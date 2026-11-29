@@ -3,6 +3,18 @@
   const featureReport=key=>window.TaekilFeaturedReports?.forTopic(key);
   if (!personas) return;
 
+  let countRequest, countExpiry=0;
+  function firstPageCounts(){
+    if(countRequest && Date.now()<countExpiry)return countRequest;
+    countExpiry=Date.now()+30000;
+    countRequest=fetch(AI_CHAT_URL.replace(/\/ai-chat$/,'/report-read-counts'),{credentials:'omit',referrerPolicy:'no-referrer'})
+      .then(response=>{
+        if(!response.ok)throw Error('Counts unavailable');
+        return response.json();
+      }).catch(()=>{countExpiry=0;return {};});
+    return countRequest;
+  }
+
   const stories = {
     love: {
       tone: '#dca7b0',
@@ -810,7 +822,14 @@
     start.dataset.storyStart = key;
     start.setAttribute('data-home-consultation', '');
     start.setAttribute('aria-describedby', dockContext.id);
-    dockInner.append(dockContext, start);
+    let countNote;
+    if(report){
+      const meta=make('div','','consultation-story-dock-meta');
+      countNote=make('small','','consultation-story-read-count');
+      countNote.hidden=true;
+      meta.append(dockContext,countNote);
+      dockInner.append(meta,start);
+    }else dockInner.append(dockContext,start);
     dock.append(dockInner);
     const legend = addChoices(entry, feature, key, question, start, context);
     addJump(actions, '내 상황 먼저 고르기', entry, legend);
@@ -834,6 +853,13 @@
       }
     }
     const focusTitle = () => {
+      if(countNote && route.classList.contains('visible')){
+        firstPageCounts().then(counts=>{
+          const count=counts[key];
+          countNote.hidden=!Number.isSafeInteger(count)||count<1;
+          if(!countNote.hidden)countNote.textContent='무료 첫 장 누적 열람 '+count.toLocaleString('ko-KR')+'회';
+        });
+      }
       if (route.classList.contains('visible') && !route.contains(document.activeElement)) {
         title.focus({preventScroll:true});
       }

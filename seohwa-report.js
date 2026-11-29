@@ -403,6 +403,14 @@
       menu.querySelector('ol').before(jumpSamples);
     }
     show([cover,layout,quick],{menu});
+    // A background tab can finish the timer before the visitor sees the result.
+    const recordVisiblePage=()=>{
+      if(document.hidden||data.firstPageSeen||active!==data||!dialog.open||!body.contains(cover))return;
+      data.firstPageSeen=true;
+      window.TaekilCampaign?.activity('firstPage_'+reading.topic);
+    };
+    requestAnimationFrame(recordVisiblePage);
+    if(document.hidden)document.addEventListener('visibilitychange',recordVisiblePage,{once:true});
   }
 
   function openPreview({profile,choice,auth,topic='love'}) {
