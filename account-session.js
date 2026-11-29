@@ -80,16 +80,17 @@
   const overlay=document.getElementById('authOverlay');
   if(overlay){
     let previous=null;
-    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','택일소 로그인');overlay.tabIndex=-1;
+    overlay.tabIndex=-1;
+    const focusable=()=>[...overlay.querySelectorAll('button,input,a[href],[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length);
     const close=overlay.querySelector('.auth-close');if(close){close.setAttribute('role','button');close.setAttribute('aria-label','로그인 닫기');close.tabIndex=0;close.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();close.click();}});}
     const originalOpen=window.openAuthModal,originalClose=window.closeAuthModal;
-    window.openAuthModal=function(){previous=document.activeElement;const result=originalOpen.apply(this,arguments);requestAnimationFrame(()=>{if(overlay.style.display!=='none')(overlay.querySelector('button,input,[tabindex="0"]')||overlay).focus({preventScroll:true});});return result;};
+    window.openAuthModal=function(){if(!overlay.contains(document.activeElement))previous=document.activeElement;const result=originalOpen.apply(this,arguments);requestAnimationFrame(()=>{if(overlay.style.display!=='none')(focusable()[0]||overlay).focus({preventScroll:true});});return result;};
     window.closeAuthModal=function(){const result=originalClose.apply(this,arguments);if(previous?.isConnected)previous.focus({preventScroll:true});return result;};
     document.addEventListener('keydown',e=>{
-      if(e.defaultPrevented||overlay.style.display==='none'||!overlay.getClientRects().length||document.body.classList.contains('report-auth-open'))return;
+      if(e.defaultPrevented||overlay.style.display==='none'||!overlay.getClientRects().length||document.getElementById('accountAgeCheck')?.open||document.body.classList.contains('report-auth-open'))return;
       if(e.key==='Escape'){e.preventDefault();closeAuthModal();return;}
       if(e.key!=='Tab')return;
-      const items=[...overlay.querySelectorAll('button,input,a[href],[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length);
+      const items=focusable();
       const first=items[0]||overlay,last=items[items.length-1]||overlay;
       if(e.shiftKey&&(document.activeElement===first||!overlay.contains(document.activeElement))){e.preventDefault();last.focus();}
       else if(!e.shiftKey&&(document.activeElement===last||!overlay.contains(document.activeElement))){e.preventDefault();first.focus();}

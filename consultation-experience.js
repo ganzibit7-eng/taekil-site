@@ -44,18 +44,51 @@
  function attachHistoryNotes(host,records){
   Array.from(host.children).forEach((row,index)=>addConversationNote(row,records[index].id));
  }
+ function recentConversation(){
+  const records=typeof getAiConversationStore==='function'?getAiConversationStore():[];
+  return records.reduce((latest,row)=>!latest||Number(row.updatedAtMs||0)>Number(latest.updatedAtMs||0)?row:latest,null);
+ }
  function renderLibrary(){
+  const keepSavedOpen=library.querySelector('.reading-saved-list')?.open===true;
   library.replaceChildren(el('h2','나의 상담 보관함'));
   if(!store.owner()){library.append(el('p','로그인하면 내 상담 기록을 확인할 수 있어요.'));return;}
-  const recent=(typeof getAiConversationStore==='function'?getAiConversationStore():[]).slice().sort((a,b)=>(Number(b.updatedAtMs)||0)-(Number(a.updatedAtMs)||0)).slice(0,1);
+  const rec=recentConversation();
   library.append(el('p','최근 상담','reading-muted'));
-  for(const rec of recent){const row=el('div',null,'reading-library-row');const advisor=consultant(rec.consultantId);row.append(el('span',advisor.name+' 상담','reading-consultant'),btn(rec.title||'지난 상담 이어가기',()=>resumeAiConversation(rec.id)),el('small',new Date(rec.updatedAtMs).toLocaleDateString('ko-KR')));addConversationNote(row,rec.id);library.append(row);}
-  if(!recent.length)library.append(el('p','첫 상담을 마치면 이곳에서 이어갈 수 있어요.','reading-muted'));
+  if(rec){const row=el('div',null,'reading-library-row');const advisor=consultant(rec.consultantId);row.dataset.recordId=rec.id;row.dataset.updatedAt=String(rec.updatedAtMs);row.append(el('span',advisor.name+' 상담','reading-consultant'),btn(rec.title||'지난 상담 이어가기',()=>resumeAiConversation(rec.id)),el('small',new Date(rec.updatedAtMs).toLocaleDateString('ko-KR')));addConversationNote(row,rec.id);library.append(row);}
+  else library.append(el('p','첫 상담을 마치면 이곳에서 이어갈 수 있어요.','reading-muted'));
   const links=el('div',null,'reading-library-links');links.append(btn('전체 보관함',()=>{goTo('history');switchHistoryTab('ai');}),btn('내 신년 리포트',()=>openNewyearConsultation()));library.append(links);
-  const saved=el('details',null,'reading-saved-list');saved.append(el('summary','저장한 답변 '+(read().saved||[]).length+'개'));
-  for(const item of read().saved||[]){const row=el('article'),answer=el('div',null,'reading-saved-text'),captured=token();const advisor=consultant(item.consultantId);answer.innerHTML=formatAiReply(item.text);if(item.evidence?.length)window.dispatchEvent(new CustomEvent('taekilso:consultationEvidence',{detail:{element:answer,evidence:item.evidence}}));row.append(el('span',advisor.name+' 상담','reading-consultant'),el('h3',item.question||'저장한 답변'),answer,btn('저장 해제',()=>{if(!store.current(captured))return;const data=read();data.saved=(data.saved||[]).filter(x=>x.id!==item.id);write(data);renderLibrary();}));saved.append(row);}library.append(saved,el('p','상담 기록은 기존 계정 보관함과 연결됩니다. 저장한 답변·메모·읽던 위치는 이 브라우저의 현재 계정에만 보관되며, 상담에 자동으로 사용되지 않습니다.','reading-muted'));
+  const saved=el('details',null,'reading-saved-list'),items=read().saved,captured=token();
+  saved.append(el('summary','저장한 답변 '+items.length+'개'));
+  function showSaved(){
+   if(!saved.open||!saved.isConnected||!store.current(captured))return;
+   saved.removeEventListener('toggle',showSaved);
+   for(const item of items){
+    const row=el('article'),answer=el('div',null,'reading-saved-text'),advisor=consultant(item.consultantId);
+    answer.innerHTML=formatAiReply(item.text);
+    if(item.evidence?.length)window.dispatchEvent(new CustomEvent('taekilso:consultationEvidence',{detail:{element:answer,evidence:item.evidence}}));
+    row.append(el('span',advisor.name+' 상담','reading-consultant'),el('h3',item.question||'저장한 답변'),answer,
+     btn('저장 해제',()=>{if(!store.current(captured))return;const data=read();data.saved=data.saved.filter(x=>x.id!==item.id);write(data);renderLibrary();}));
+    saved.append(row);
+   }
+  }
+  saved.addEventListener('toggle',showSaved);
+  library.append(saved,el('p','상담 기록은 기존 계정 보관함과 연결됩니다. 저장한 답변·메모·읽던 위치는 이 브라우저의 현재 계정에만 보관되며, 상담에 자동으로 사용되지 않습니다.','reading-muted'));
+  saved.open=keepSavedOpen;
  }
- if(profile)new MutationObserver(()=>{if(document.getElementById('view-profile').classList.contains('visible')){renderLibrary();syncAiConversationHistoryFromCloud().then(renderLibrary);}}).observe(document.getElementById('view-profile'),{attributes:true,attributeFilter:['class']});
+ if(profile){
+  const profileView=document.getElementById('view-profile');
+  new MutationObserver(()=>{
+   if(!profileView.classList.contains('visible'))return;
+   const captured=token();
+   renderLibrary();
+   if(!captured.owner)return;
+   syncAiConversationHistoryFromCloud().then(()=>{
+    if(!profileView.classList.contains('visible')||!store.current(captured))return;
+    const latest=recentConversation(),row=library.querySelector('.reading-library-row');
+    if(latest?row?.dataset.recordId!==latest.id||row.dataset.updatedAt!==String(latest.updatedAtMs):row)renderLibrary();
+   });
+  }).observe(profileView,{attributes:true,attributeFilter:['class']});
+ }
  const panel=document.getElementById('aiChatPanel'),stage=document.querySelector('.ai-chat-stage');
  const toolbar=el('div',null,'reading-toolbar'),focus=btn('읽기에 집중',()=>{const on=!stage.classList.contains('reading-focus');stage.classList.toggle('reading-focus',on);focus.setAttribute('aria-pressed',String(on));focus.textContent=on?'배경과 함께 보기':'읽기에 집중';window.dispatchEvent(new Event('taekilso:readingMode'));});focus.setAttribute('aria-pressed','false');
  let size=17;try{size=Number(localStorage.getItem('taekilso_reading_font'))===19?19:17;}catch(_){}

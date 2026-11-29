@@ -14,6 +14,37 @@ test('matched Kakao callback exchanges once and forwards its state',async()=>{
  const f=oauth();let body;f.context.KAKAO_REST_KEY='public-test';f.context.KAKAO_REDIRECT_URI='https://taekilso.com/';f.context.fetch=async(url,opts)=>{body=new URLSearchParams(opts.body);return {status:400,json:async()=>({error:'dummy-stop'})}};
  const state=f.context.createKakaoLoginState();await f.context.exchangeKakaoCode('dummy',state);assert.equal(body.get('state'),state);assert.equal(body.get('code'),'dummy');assert.equal(f.context.consumeKakaoLoginState(state),false);
 });
+test('Kakao callback uses the verified profile from the existing bridge and can finish if optional local storage is blocked',async()=>{
+ const f=oauth(),ctx=f.context,calls=[],messages=[],writes=[],member={uid:'kakao_12'};
+ const auth={currentUser:member,signInWithCustomToken:async()=>({user:member})};
+ const firebase={auth:()=>auth};
+ Object.assign(ctx,{firebase,firebaseReady:true,db:{},KAKAO_REST_KEY:'test',KAKAO_USER_KEY:'profile',
+   KAKAO_REDIRECT_URI:'https://taekilso.com/',KAKAO_TOKEN_FUNCTION_URL:'https://example.invalid/bridge',
+   localStorage:{setItem(){throw Error('storage unavailable');}},checkMemberAccess:async u=>u===member,
+   recordSignup:async(uid,p)=>writes.push([uid,p.nickname]),updateAuthNav(){},continueHomeChatAfterLogin(){},
+   showToast:text=>messages.push(text),console:{warn(){},error(){}}});
+ ctx.window.firebase=firebase;ctx.window.TaekilAccountAge={takeRedirect:()=> 'login',connect:async op=>op()};
+ vm.runInContext(source('ensureKakaoFirebaseSession'),ctx);
+ ctx.fetch=async url=>{
+   calls.push(url);
+   const data=url===ctx.KAKAO_TOKEN_FUNCTION_URL?{customToken:'fixture',profile:{id:'12',nickname:'테스트'}}:{access_token:'fixture'};
+   return {ok:true,status:200,json:async()=>data};
+ };
+ await ctx.exchangeKakaoCode('fixture',ctx.createKakaoLoginState());
+ assert.deepEqual(calls,['https://kauth.kakao.com/oauth/token',ctx.KAKAO_TOKEN_FUNCTION_URL]);
+ assert.deepEqual(writes,[['kakao_12','테스트']]);
+ assert(messages.some(text=>text.includes('로그인했어요')));
+ assert.equal(JSON.parse(f.rows.get('profile')).id,'12');
+});
+test('a cached Kakao nickname only appears for its authenticated Firebase account',()=>{
+ let user=null;
+ const context={window:{firebase:{auth:()=>({currentUser:user})}},KAKAO_USER_KEY:'profile',
+   localStorage:{getItem:()=>JSON.stringify({id:'12',nickname:'테스트'})},sessionStorage:{getItem:()=>null}};
+ vm.runInNewContext(source('getKakaoUser'),context);
+ assert.equal(context.getKakaoUser(),null);
+ for(const uid of ['google-12','kakao_34']){user={uid};assert.equal(context.getKakaoUser(),null);}
+ user={uid:'kakao_12'};assert.equal(context.getKakaoUser().nickname,'테스트');
+});
 test('inquiry queues route replies to the snapshot ID and reject stale sessions',async()=>{
  const id='x"><tag>', writes=[], notices=[];
  class Node {

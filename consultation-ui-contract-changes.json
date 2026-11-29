@@ -1,5 +1,21 @@
 [
   [
+    "  let receivedAnswer = false;\n  const controller = new AbortController();\n  let requestTimer;\n  try {\n    const deadline = new Promise((_, reject) => {\n      requestTimer = setTimeout(() => {\n        controller.abort();\n        reject(new Error('상담 연결 시간이 초과됐어요.'));\n      }, 170000);\n    });\n    const headers = await Promise.race([getAiRequestHeaders(), deadline]);\n    if (!sameConversation()) return;\n    const res = await fetch(AI_CHAT_URL, {\n      method: 'POST',\n      headers,\n      signal: controller.signal,\n",
+    "  let receivedAnswer = false;\n  try {\n    const res = await fetch(AI_CHAT_URL, {\n      method: 'POST',\n      headers: await (async () => { const headers = await getAiRequestHeaders(); if (!sameConversation()) throw new Error('ACCOUNT_CHANGED'); return headers; })(),\n"
+  ],
+  [
+    "    clearTimeout(requestTimer);\n    if (sameConversation()) sendBtn.disabled = false;",
+    "    if (sameConversation()) sendBtn.disabled = false;"
+  ],
+  [
+    "    if (startBtn) startBtn.textContent = '연우와 상담 시작하기';",
+    "    if (startBtn) startBtn.textContent = '✨ 연우와 상담 시작하기';"
+  ],
+  [
+    "    ? '연우와 상담 시작하기'\n    : '궁금한 것 무료로 물어보기';",
+    "    ? '✨ 연우와 상담 시작하기'\n    : '✨ 궁금한 것 무료로 물어보기';"
+  ],
+  [
     "  const y=document.getElementById('fortuneYear'),m=document.getElementById('fortuneMonth'),d=document.getElementById('fortuneDay');\n  if(!y||!m||!d||y.options.length) return;\n  fillYmdSelects(y.id, m.id, d.id, {isLunarFn: () => getCalType('fortuneCalType') === 'lunar'});\n  y.value=1990;m.value=1;\n  m.dispatchEvent(new Event('change'));\n  d.value=1;\n}\nfunction openFortuneModal(){",
     "  const y=document.getElementById('fortuneYear'),m=document.getElementById('fortuneMonth'),d=document.getElementById('fortuneDay');\n  if(!y||!m||!d||y.options.length) return;\n  const now=new Date();\n  for(let yy=1940;yy<=new Date().getFullYear();yy++){\n    const o=document.createElement('option');o.value=yy;o.textContent=yy+'년';y.appendChild(o);\n  }\n  for(let mm=1;mm<=12;mm++){\n    const o=document.createElement('option');o.value=mm;o.textContent=mm+'월';m.appendChild(o);\n  }\n  for(let dd=1;dd<=31;dd++){\n    const o=document.createElement('option');o.value=dd;o.textContent=dd+'일';d.appendChild(o);\n  }\n  y.value=1990;m.value=1;d.value=1;\n}\nfunction openFortuneModal(){"
   ],

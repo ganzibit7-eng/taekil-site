@@ -6,12 +6,15 @@
   const ageRow = checkbox.closest('label');
   const hintKey = 'taekilso_returning_member';
   const redirectKey = 'taekilso_age_redirect';
-  let verifiedUid, lookup, connection, approvedUid, pendingCheck;
+  let verifiedUid, lookup, connection, approvedUid, pendingCheck, activeProvider;
   const uidNow = () => window.firebase?.auth()?.currentUser?.uid;
   function sync() {
-    for (const button of actions) button.disabled = !!connection || (!ageRow.hidden && !checkbox.checked);
+    for (const button of actions) {
+      button.disabled = !!activeProvider || !!connection || (!ageRow.hidden && !checkbox.checked);
+    }
   }
   function open() {
+    endProvider('kakao');
     let returning = false;
     try { returning = localStorage.getItem(hintKey) === '1'; } catch {}
     ageRow.hidden = returning;
@@ -42,10 +45,25 @@
   checkbox.onchange = sync;
   open();
   function entry() {
-    if (connection) return null;
+    if (connection || activeProvider) return null;
     if (!ageRow.hidden && !checkbox.checked) { checkbox.focus(); return null; }
     return checkbox.checked && !ageRow.hidden ? 'signup' : 'login';
   }
+  function beginProvider(name) {
+    const intent = entry();
+    if (!intent) return null;
+    activeProvider = name;
+    sync();
+    return intent;
+  }
+  function endProvider(name) {
+    if (activeProvider !== name) return;
+    activeProvider = null;
+    sync();
+  }
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) endProvider('kakao');
+  });
   // A pre-login check belongs to the credential returned by this single provider operation.
   async function connect(operation, intent) {
     if (connection) throw Error('이미 로그인 중이에요.');
@@ -64,8 +82,15 @@
       sync();
     }
   }
-  function rememberRedirect(state, intent) {
-    sessionStorage.setItem(redirectKey, JSON.stringify({state,intent}));
+  function rememberRedirect(state, intent, route) {
+    sessionStorage.setItem(redirectKey, JSON.stringify({state,intent,route}));
+  }
+  function returnRoute(state) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(redirectKey) || 'null');
+      if (!state || saved?.state !== state || !/^[a-z][a-z0-9-]{0,60}$/.test(saved.route || '')) return '';
+      return document.getElementById('view-' + saved.route) ? saved.route : '';
+    } catch { return ''; }
   }
   function takeRedirect(state) {
     try {
@@ -133,6 +158,6 @@
     job.promise = verify(job,ref).finally(() => { if (lookup === job) lookup = null; });
     return job.promise;
   }
-  window.TaekilAccountAge = {entry,open,sync,connect,rememberRedirect,takeRedirect,observe,ensure,
+  window.TaekilAccountAge = {entry,open,sync,beginProvider,endProvider,connect,rememberRedirect,returnRoute,takeRedirect,observe,ensure,
     confirmed:() => !!verifiedUid && verifiedUid === uidNow()};
 })();

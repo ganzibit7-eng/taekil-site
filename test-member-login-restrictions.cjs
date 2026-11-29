@@ -9,7 +9,8 @@ function fixture() {
   const member = { uid: 'member-a', getIdToken: async () => 'test' };
   const auth = { currentUser: member, async signOut() { this.currentUser = null; } };
   const ctx = {
-    memberAccessCache: new Map(), MEMBER_ACCESS_STATUS_URL: 'https://example.invalid/',
+    memberAccessCache: new Map(), memberStatusReads:new WeakMap(), AbortController,setTimeout,clearTimeout,
+    MEMBER_ACCESS_STATUS_URL: 'https://example.invalid/',
     firebase: { auth: () => auth }, firebaseAuthUser: member, clearLocalKakaoSessionForBan() {},
     window: { cleared: [], clearDeletedAccountCache(uid) { this.cleared.push(uid); } },
     showToast() {}, console: { warn() {} }
@@ -46,10 +47,25 @@ test('a stale status response cannot sign out the next member', async () => {
   assert.deepEqual(ctx.window.cleared, []);
 });
 test('an outage or an unrelated positive response never enables profile creation', async () => {
-  const { ctx, member } = fixture();
+  const { ctx, member, auth } = fixture();
   ctx.fetch = async () => { throw Error('offline'); };
-  assert.equal(await ctx.checkAccountRestrictions(member), false);
+  assert.equal(await ctx.checkAccountRestrictions(member, {strict:true}), false);
+  assert.equal(auth.currentUser, member);
   ctx.fetch = async () => response(200, { allowed: true, uid: 'member-b' });
   assert.equal(await ctx.checkAccountRestrictions(member), false);
   assert.equal(ctx.memberAccessCache.size, 0);
+});
+test('session restoration and active login share the same in-flight status read', async () => {
+  const { ctx, member } = fixture();
+  let release, reads = 0;
+  ctx.fetch = () => {
+    reads++;
+    return new Promise(resolve => { release = resolve; });
+  };
+  const restored = ctx.checkAccountRestrictions(member);
+  const signedIn = ctx.checkAccountRestrictions(member, { strict:true });
+  await new Promise(setImmediate);
+  assert.equal(reads, 1);
+  release(response(200, {allowed:true, uid:member.uid}));
+  assert.deepEqual(await Promise.all([restored,signedIn]),[true,true]);
 });

@@ -20,6 +20,7 @@
   const returnLink=by('seohwaReturnLink');
   let active, loadingLibrary=0, accountOwner=accountStore.owner(), waitingLogin=false;
   let returnAttempt=null;
+  let libraryOpen=null;
   let progressTimer=0, statusTimer=0, previewTimer=0;
   const previewWaitMs=10000;
   const won=new Intl.NumberFormat('ko-KR');
@@ -102,6 +103,7 @@
     return writingVisual;
   }
   function close() {
+    libraryOpen=null;
     clearGenerationTimers();
     pauseWritingFilm();
     setContentsMenu(null);
@@ -1514,8 +1516,12 @@
   }
 
   async function reopen(id,owner,status,reading) {
-    const visible=()=>accountStore.current(owner)&&by('view-history').classList.contains('visible')&&
+    if(libraryOpen?.id===id&&libraryOpen.reading===reading&&accountStore.current(libraryOpen.owner))return;
+    const attempt={id,reading,owner};
+    libraryOpen=attempt;
+    const visible=()=>libraryOpen===attempt&&accountStore.current(owner)&&by('view-history').classList.contains('visible')&&
       by('historyReportsPanel').classList.contains('active');
+    setStatus(status,reading.name+' 리포트를 불러오고 있어요.');
     try{
       const result=await request(reading,{operation:'open',id,allowResume:true},owner);
       if(!visible())return;
@@ -1526,11 +1532,13 @@
       if(accountStore.getItem(pendingKey(reading))===id)accountStore.removeItem(pendingKey(reading));
       setStatus(status,result.adminPreview?'관리자 리포트를 열었어요.':'결제한 리포트를 열었어요.');
       await renderPurchased(result,by('seohwaLibrary'),owner,false,reading);
-    }catch(error){if(accountStore.current(owner))setStatus(status,error.message);}
+    }catch(error){if(visible())setStatus(status,error.message);}
+    finally{if(libraryOpen===attempt)libraryOpen=null;}
   }
   async function list() {
     const owner=accountStore.snapshot();
     if(!owner.owner){openAuthModal();return;}
+    libraryOpen=null;
     const version=++loadingLibrary, trigger=by('loadSeohwaReports');
     trigger.disabled=true;
     const current=()=>accountStore.current(owner)&&version===loadingLibrary;

@@ -9,7 +9,7 @@ function fixture(records = new Map(), returning = false) {
   const events={};
   const dialog={showModal(){state.opens++},close(){},addEventListener:(type,handler)=>events[type]=handler};
   const respond=value=>events.submit({preventDefault(){},submitter:{value}});
-  const label = {}, checkbox = {closest:()=>label,focus(){}},nodes={accountAgeCheck:dialog,authAgeConfirmed:checkbox,authTitle:{},authError:{style:{}},authOverlay:{getClientRects:()=>[]}};
+  const label = {}, checkbox = {closest:()=>label,focus(){}},nodes={accountAgeCheck:dialog,authAgeConfirmed:checkbox,authTitle:{},authError:{style:{}},authOverlay:{getClientRects:()=>[]},'view-plans':{}};
   const providers=[{},{}];
   const storage=new Map(returning?[['taekilso_returning_member','1']]:[]);const localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
   const auth = {get currentUser(){return state.user;},signOut:async()=>{state.user=null;}};
@@ -22,10 +22,10 @@ function fixture(records = new Map(), returning = false) {
     if(state.failSave)throw Error();
     await fn({get:r=>r.get(),set:(r,data)=>{records.set(r.uid,data);state.writes++;}});
   }};
-  const ctx={window:{firebase},firebase,db,localStorage,sessionStorage:localStorage,showToast(){},clearLocalKakaoSessionForBan(){},document:{getElementById:id=>nodes[id],querySelectorAll:()=>providers}};
+  const ctx={window:{firebase, addEventListener:(type,handler)=>events[type]=handler},firebase,db,localStorage,sessionStorage:localStorage,showToast(){},clearLocalKakaoSessionForBan(){},document:{getElementById:id=>nodes[id],querySelectorAll:()=>providers}};
   vm.runInNewContext(source,ctx);
   const gate=ctx.window.TaekilAccountAge;
-  return {gate,state,checkbox,providers,respond,login:async(intent)=>gate.connect(async()=>({user:state.user}),intent),
+  return {gate,state,checkbox,providers,respond,events,login:async(intent)=>gate.connect(async()=>({user:state.user}),intent),
     check:()=>{checkbox.checked=true;checkbox.onchange();},ensure:()=>gate.ensure(state.user)};
 }
 test('signup providers require an explicit check before authentication; only the returned account is recorded',async()=>{
@@ -39,6 +39,18 @@ test('signup providers require an explicit check before authentication; only the
   const fresh=fixture(records,true);assert.equal(fresh.gate.entry(),'login');
   assert(await fresh.ensure());assert.equal(fresh.checkbox.checked,false);assert.equal(fresh.state.writes,0);
 });
+test('both providers stay locked through verification, and going back from Kakao restores both',async()=>{
+  const f=fixture(new Map(),true);
+  assert.equal(f.gate.beginProvider('google'),'login');
+  await f.login('login');
+  assert(f.providers.every(button=>button.disabled));
+  assert.equal(f.gate.beginProvider('kakao'),null);
+  f.gate.endProvider('google');
+  assert.equal(f.gate.beginProvider('kakao'),'login');
+  assert.equal(f.gate.beginProvider('kakao'),null);
+  f.events.pageshow({persisted:true});
+  assert(f.providers.every(button=>!button.disabled));
+});
 test('existing-member login cannot register an unchecked new account',async()=>{
   const f=fixture(new Map(),true);await f.login(f.gate.entry());
   const waiting=f.ensure();await tick();assert.equal(f.state.opens,1);f.respond('cancel');
@@ -49,6 +61,18 @@ test('Kakao redirect intent is state-bound and consumed once; a cancelled Google
   f.gate.rememberRedirect('a','signup');assert.equal(f.gate.takeRedirect('a'),'signup');assert.equal(f.gate.takeRedirect('a'),'login');
   await assert.rejects(f.gate.connect(async()=>{throw Error('cancel');},'signup'));
   const pending=f.ensure();await tick();f.respond('cancel');assert.equal(await pending,false);assert.equal(f.state.writes,0);
+});
+test('a Kakao callback can only restore an existing local screen for its own state',()=>{
+  const f=fixture();
+  f.gate.rememberRedirect('current','login','plans');
+  assert.equal(f.gate.returnRoute('stale'),'');
+  assert.equal(f.gate.returnRoute('current'),'plans');
+  f.gate.takeRedirect('current');
+  assert.equal(f.gate.returnRoute('current'),'');
+  for (const route of ['unknown','https://example.invalid/']) {
+    f.gate.rememberRedirect('test','login',route);
+    assert.equal(f.gate.returnRoute('test'),'');
+  }
 });
 test('a failed record write or a switched identity never passes the account check',async()=>{
   const f=fixture();f.check();await f.login(f.gate.entry());f.state.failSave=true;

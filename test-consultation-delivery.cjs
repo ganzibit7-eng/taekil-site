@@ -27,6 +27,7 @@ function fixture() {
   const nodes = {aiChatInput:input, aiChatSendBtn:button};
   const context = {
     window, document:{getElementById:id => nodes[id] || null, querySelector:() => null},
+    AbortController, clearTimeout,
     accountStore:{snapshot:() => 'owner-A', current:token => token === 'owner-A'},
     firebaseReady:true, firebaseAuthReady:true, firebaseAuthUser:{uid:'A'}, getKakaoUser:() => null,
     getCurrentUserKey:() => 'A', getAiRequestHeaders:async () => ({}), AI_CHAT_URL:'fixture://local',
@@ -131,6 +132,34 @@ test('a pending question blocks Enter or button resubmission and protects a new 
   assert.equal(f.input.value, '새로 작성하던 질문');
   assert.equal(f.history.length, 0);
   assert.equal(f.button.disabled, false);
+});
+
+test('a stalled login header or AI connection releases the composer without resending', async () => {
+  for (const stage of ['headers','reply']) {
+    const f = fixture();
+    let timeout, releaseHeaders, begin;
+    const started = new Promise(resolve => { begin=resolve; });
+    f.context.setTimeout = (fn,ms) => { if(ms===170000)timeout=fn; };
+    if(stage==='headers'){
+      f.context.getAiRequestHeaders=()=>{begin();return new Promise(resolve=>{releaseHeaders=resolve;});};
+    }else{
+      f.context.fetch=(_url,options)=>new Promise((_resolve,reject)=>{
+        begin();
+        options.signal.addEventListener('abort',()=>reject(Error('offline')),{once:true});
+      });
+    }
+    f.input.value='보관할 질문';
+    const result=f.context.sendAiChatMessage();
+    await started;
+    timeout();
+    await result;
+    releaseHeaders?.({});
+    await Promise.resolve();
+    assert.equal(f.button.disabled,false);
+    assert.equal(f.input.value,'보관할 질문');
+    assert.equal(f.history.length,0);
+    assert.equal(f.requests.length,0);
+  }
 });
 
 test('capability and safety replies stay visible without entering future AI context', async () => {

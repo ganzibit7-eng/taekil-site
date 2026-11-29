@@ -9,7 +9,12 @@
   const retryText = '구매 가능 여부를 확인하지 못했어요.';
 
   function state(value) {
-    if(value !== 'checking')window.clearTimeout?.(checkTimer);
+    if (value === 'checking') {
+      if (checkTimer == null) checkTimer = window.setTimeout?.(() => state('unknown'), 10000);
+    } else {
+      window.clearTimeout?.(checkTimer);
+      checkTimer = null;
+    }
     for (const name of ['open','paused','unknown']) {
       root.toggleAttribute('data-checkout-' + name, value === name);
     }
@@ -18,9 +23,9 @@
   function watch(db) {
     database = db;
     unsubscribe?.();
-    state('checking');
     window.clearTimeout?.(checkTimer);
-    checkTimer=window.setTimeout?.(()=>state('unknown'),10000);
+    checkTimer = null;
+    state('checking');
     unsubscribe = db.collection('siteSettings').doc('checkout').onSnapshot(
       {includeMetadataChanges:true},
       snapshot => {

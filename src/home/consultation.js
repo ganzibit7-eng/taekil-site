@@ -1027,7 +1027,7 @@ async function updateHomeGuestHint() {
 
   if (getKakaoUser()) {
     if (hint) hint.style.display = 'none';
-    if (startBtn) startBtn.textContent = '✨ 연우와 상담 시작하기';
+    if (startBtn) startBtn.textContent = '연우와 상담 시작하기';
     return;
   }
 
@@ -1038,8 +1038,8 @@ async function updateHomeGuestHint() {
   const loggedIn = getKakaoUser() || (firebaseReady && firebaseAuthReady && firebaseAuthUser);
   if (hint) hint.style.display = loggedIn ? 'none' : 'block';
   if (startBtn) startBtn.textContent = loggedIn
-    ? '✨ 연우와 상담 시작하기'
-    : '✨ 궁금한 것 무료로 물어보기';
+    ? '연우와 상담 시작하기'
+    : '궁금한 것 무료로 물어보기';
 }
 
 async function handleHomeChatStart(btn) {
@@ -1666,10 +1666,21 @@ async function sendAiChatMessage() {
   if (stage) stage.classList.add('ai-chat-thinking'); // 캐릭터 주변이 은은하게 반응합니다.
 
   let receivedAnswer = false;
+  const controller = new AbortController();
+  let requestTimer;
   try {
+    const deadline = new Promise((_, reject) => {
+      requestTimer = setTimeout(() => {
+        controller.abort();
+        reject(new Error('상담 연결 시간이 초과됐어요.'));
+      }, 170000);
+    });
+    const headers = await Promise.race([getAiRequestHeaders(), deadline]);
+    if (!sameConversation()) return;
     const res = await fetch(AI_CHAT_URL, {
       method: 'POST',
-      headers: await (async () => { const headers = await getAiRequestHeaders(); if (!sameConversation()) throw new Error('ACCOUNT_CHANGED'); return headers; })(),
+      headers,
+      signal: controller.signal,
       body: JSON.stringify({
         uid,
         consultantId: consultant?.id || 'yeonwoo',
@@ -1831,6 +1842,7 @@ async function sendAiChatMessage() {
     }
     console.error('AI 상담 오류', err);
   } finally {
+    clearTimeout(requestTimer);
     if (sameConversation()) sendBtn.disabled = false;
     if (sameConversation() && stage) stage.classList.remove('ai-chat-thinking');
   }

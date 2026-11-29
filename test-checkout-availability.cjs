@@ -7,6 +7,38 @@ const app = fs.readFileSync('index.html', 'utf8');
 const client = fs.readFileSync('checkout-availability.js', 'utf8');
 const annual = fs.readFileSync('newyear-consultation.js','utf8').match(/async function purchase\(\)\{[\s\S]*?\n  \}/)[0];
 
+test('a warm checkout that loses its server snapshot regains the retry action', () => {
+  const attributes = new Set(), timers = new Map();
+  let timerId = 0, receive;
+  const context = vm.createContext({
+    window: {
+      addEventListener() {},
+      setTimeout(cb) {timers.set(++timerId, cb); return timerId;},
+      clearTimeout(id) {timers.delete(id);}
+    },
+    document: {documentElement: {
+      toggleAttribute(key, value) {if(value)attributes.add(key);else attributes.delete(key);},
+      hasAttribute(key) {return attributes.has(key);}
+    }}
+  });
+  vm.runInContext(client, context);
+  context.window.TaekilCheckout.watch({collection:()=>({doc:()=>({
+    onSnapshot(_options, next) {receive=next; return ()=>{};}
+  })})});
+  const snapshot = fromCache => receive({data:()=>({enabled:true}), metadata:{fromCache}});
+  snapshot(false);
+  assert(attributes.has('data-checkout-open'));
+  assert.equal(timers.size, 0);
+  snapshot(true);
+  snapshot(true);
+  assert.equal(timers.size, 1);
+  assert(!attributes.has('data-checkout-open'));
+  [...timers.values()][0]();
+  assert(attributes.has('data-checkout-unknown'));
+  snapshot(false);
+  assert(attributes.has('data-checkout-open'));
+});
+
 test('checkout opens only on an explicit server setting and closes again without a reload', async () => {
   const attributes = new Set();
   const documentElement = {

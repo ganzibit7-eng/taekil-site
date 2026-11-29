@@ -53,7 +53,7 @@ h1,h2,h3,.section-title,.results-heading,.result-date,.pf-name,.modal-title{font
 #homeIntroOverlay .home-conversion-categories button:hover{color:#C6AA76;border-color:#C6AA76;background:none}
 .home-free-value{display:none}
 #homeGuestHint{font-size:15px;line-height:1.6;color:#c2bab2;background:none;border:0;padding:0;margin:0 0 14px;text-align:left}
-#homeIntroOverlay .home-start-chat-btn{background:#C6AA76;color:#1c1a1c;border-color:#C6AA76;border-radius:9px;min-height:54px;font-size:17px;box-shadow:none}
+#homeIntroOverlay .home-start-chat-btn{border:0;border-radius:8px;min-height:54px;font-size:17px;box-shadow:none}
 .home-conversion-trust{font-size:13px;color:#c2bab2;line-height:1.6;justify-content:flex-start;gap:8px;margin-top:14px}
 .home-conversion-trust i{color:#C6AA76}
 .home-first-block .ai-chat-bubble-npc{background:#252224;color:#F0EBE1;border:0;border-radius:12px;backdrop-filter:none;max-width:100%;font-size:16px;line-height:1.6;padding:16px}
@@ -239,7 +239,6 @@ input:focus,select:focus,textarea:focus{box-shadow:none!important;transform:none
 #homeIntroOverlay .home-conversion-bubble strong{font-size:42px;line-height:1.55;letter-spacing:-.035em}
 #homeIntroOverlay .home-conversion-bubble span{font-size:17px;line-height:1.75}
 #homeIntroOverlay .home-conversion-categories button{background:transparent;border-color:#514b48;color:#DCE0D6;font-weight:400}
-#homeIntroOverlay .home-start-chat-btn{background:#C6AA76;border:0;color:#1c1a1c;font-weight:600}
 .home-first-block .ai-chat-stage{min-height:650px}
 .home-first-block .ai-chat-bgvideo{border-radius:4px}
 .topbar{top:0;margin-top:0;border:0;border-bottom:1px solid #514b48;border-radius:0;background:#1c1a1c;padding-top:calc(11px + env(safe-area-inset-top,0px))}
@@ -293,7 +292,7 @@ body:has(#view-home.visible) .topbar{max-width:760px;margin-left:auto;margin-rig
 #homeIntroOverlay .home-conversion-bubble span{font-size:16px;line-height:1.75;max-width:370px;margin:0 auto;color:#c2bab2}
 #homeIntroOverlay .home-conversion-question{padding-top:10px;font-family:var(--serif);font-size:22px;font-weight:600}
 #homeIntroOverlay .home-conversion-categories{margin-bottom:40px}
-#homeIntroOverlay .home-start-chat-btn{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:min(512px,calc(100% - 40px))!important;z-index:81;min-height:54px;border-radius:6px!important;background:#C6AA76;color:#1c1a1c}
+#homeIntroOverlay .home-start-chat-btn{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:min(512px,calc(100% - 40px))!important;z-index:81}
 #homeIntroOverlay .home-start-chat-btn:hover{transform:translateX(-50%)}
 #homeIntroOverlay #homeGuestHint{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);width:min(560px,100%);margin:0;padding:12px 20px 10px;text-align:center;background:#1c1a1c;z-index:80;font-size:14px;line-height:1.6;border-top:1px solid #514b48}
 #homeIntroOverlay #homeGuestHint{border-radius:0}
@@ -426,7 +425,8 @@ body:has(#view-home.visible) .topbar{max-width:560px}body:has(#view-home.visible
 .ui-real-answer .ai-chat-strong{font-weight:600;color:#F0EBE1}.ui-real-answer .ai-chat-bullet{display:inline-block;padding-left:12px;position:relative}.ui-real-answer .ai-chat-bullet:before{content:'·';position:absolute;left:0;color:#C6AA76}
 .ui-real-answer hr{height:0;border:0;border-top:1px solid #514b48;margin:28px 0}
 .ui-real-calculation{margin:0 0 24px;border:0}.ui-real-calculation>summary{font-size:14px;color:#9CA69A;padding:8px 0;line-height:1.7}.brand-story .ui-real-calculation p{font-size:14px!important;line-height:1.8!important;padding:14px 0}
-.brand-story-start{margin:30px 0 18px;min-height:54px;min-width:260px;font-size:17px;background:#C6AA76;border:0;color:#1c1a1c;border-radius:6px;font-weight:550}
+.brand-story-start{margin:30px 0 18px;min-height:54px;min-width:260px;font-size:17px;background:var(--home-chat-button);border:0;color:var(--home-chat-button-ink);border-radius:8px;font-weight:650}
+.brand-story-start:hover{background:var(--home-chat-button-hover)}
 .brand-story .brand-story-benefit{font-size:14px!important;line-height:1.8!important;color:#9CA69A!important}
 .brand-story-links{margin:0 28px 20px;border-top:1px solid #514b48}
 .brand-story-links a{display:flex;flex-direction:column;gap:9px;padding:24px 0;border-bottom:1px solid #514b48;color:#F0EBE1;min-height:96px}
