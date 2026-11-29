@@ -4,10 +4,10 @@
   if (!personas) return;
 
   let countRequest, countExpiry=0;
-  function firstPageCounts(){
+  function previewRequestCounts(){
     if(countRequest && Date.now()<countExpiry)return countRequest;
     countExpiry=Date.now()+30000;
-    countRequest=fetch(AI_CHAT_URL.replace(/\/ai-chat$/,'/report-read-counts'),{credentials:'omit',referrerPolicy:'no-referrer'})
+    countRequest=fetch(AI_CHAT_URL.replace(/\/ai-chat$/,'/report-preview-counts'),{credentials:'omit',referrerPolicy:'no-referrer'})
       .then(response=>{
         if(!response.ok)throw Error('Counts unavailable');
         return response.json();
@@ -854,10 +854,10 @@
     }
     const focusTitle = () => {
       if(countNote && route.classList.contains('visible')){
-        firstPageCounts().then(counts=>{
+        previewRequestCounts().then(counts=>{
           const count=counts[key];
           countNote.hidden=!Number.isSafeInteger(count)||count<1;
-          if(!countNote.hidden)countNote.replaceChildren('무료 첫 장 누적 열람 ',make('strong',count.toLocaleString('ko-KR')+'회'));
+          if(!countNote.hidden)countNote.replaceChildren('무료 첫 장 열람 요청 ',make('strong',count.toLocaleString('ko-KR')+'회'));
         });
       }
       if (route.classList.contains('visible') && !route.contains(document.activeElement)) {
