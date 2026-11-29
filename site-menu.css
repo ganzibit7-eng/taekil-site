@@ -90,9 +90,6 @@ html.site-menu-open{overflow:hidden!important;scrollbar-gutter:stable}
 .site-menu-secondary h3{grid-column:1/-1}
 .site-menu-secondary button{color:#c1c8bd;font-size:14px;padding-inline:4px}
 :is(.site-menu,.topbar) :is(button,a):focus-visible{outline:2px solid #c6aa76;outline-offset:4px}
-#homeIntroOverlay #homeStartChatBtn.home-start-chat-btn{gap:10px}
-#homeIntroOverlay #homeStartChatBtn:before{content:"";display:inline-block;position:static;inset:auto;transform:none;flex:none;width:25px;height:25px;background:url('assets/consultation-sparkle.svg') center/contain no-repeat;vertical-align:middle}
-#homeIntroOverlay #homeStartChatBtn:disabled:before{display:none}
 @media screen, (max-width: 480px) {
   .site-menu{width:min(390px,calc(100% - 18px));padding-inline:20px}
   .site-menu-heading h2{font-size:25px}

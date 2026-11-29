@@ -15,6 +15,7 @@ const firebaseConfig = {
 
 
 const memberAccessCache = new Map();
+const memberStatusReads = new WeakMap();
 
 function clearLocalKakaoSessionForBan() {
   try { localStorage.removeItem(KAKAO_USER_KEY); } catch(e) {}
@@ -32,6 +33,7 @@ async function checkAccountRestrictions(user, options = {}) {
   const strict = !!options.strict;
   if (!user || user.isAnonymous) return true;
   if (!MEMBER_ACCESS_STATUS_URL) return false;
+  if (firebase.auth().currentUser !== user) return false;
 
   const uid = String(user.uid || '');
   const cached = memberAccessCache.get(uid);
@@ -39,20 +41,22 @@ async function checkAccountRestrictions(user, options = {}) {
 
   async function requestAccessStatus(forceRefreshToken = false) {
     const token = await user.getIdToken(!!forceRefreshToken);
-    const res = await fetch(MEMBER_ACCESS_STATUS_URL, {
-      method:'POST',
-      headers:{
-        'Content-Type':'application/json',
-        'Authorization':'Bearer ' + token
-      },
-      body:'{}',
-      cache:'no-store'
-    });
-    const data = await res.json().catch(() => ({}));
-    return { res, data };
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(MEMBER_ACCESS_STATUS_URL, {
+        method:'POST',
+        headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + token},
+        body:'{}', cache:'no-store', signal:controller.signal
+      });
+      const data = await res.json().catch(() => ({}));
+      return {res, data};
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
-  try {
+  async function readStatus() {
     let result = await requestAccessStatus(false);
 
     if (result.res.status === 401) {
@@ -68,8 +72,15 @@ async function checkAccountRestrictions(user, options = {}) {
       result = await requestAccessStatus(true);
     }
 
-    const res = result.res;
-    const data = result.data;
+    return result;
+  }
+  try {
+    let read = memberStatusReads.get(user);
+    if (!read) {
+      read = readStatus().finally(() => memberStatusReads.delete(user));
+      memberStatusReads.set(user, read);
+    }
+    const {res, data} = await read;
     if (firebase.auth().currentUser !== user) return false;
 
     if (
@@ -105,8 +116,10 @@ async function checkAccountRestrictions(user, options = {}) {
         ? '로그인 인증을 확인하지 못했어요. 다시 로그인해주세요.'
         : '회원 이용상태 서버를 확인하지 못했어요. 잠시 후 다시 시도해주세요.';
       showToast(msg);
-      try { await firebase.auth().signOut(); } catch(e) {}
-      firebaseAuthUser = null;
+      if (res.status === 401) {
+        try { await firebase.auth().signOut(); } catch(e) {}
+        if (!firebase.auth().currentUser) firebaseAuthUser = null;
+      }
       return false;
     }
 
@@ -118,8 +131,6 @@ async function checkAccountRestrictions(user, options = {}) {
 
     if (strict) {
       showToast('회원 이용상태 서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요.');
-      try { await firebase.auth().signOut(); } catch(e) {}
-      firebaseAuthUser = null;
       return false;
     }
 
@@ -174,8 +185,9 @@ try {
             // 과거 오류로 빠져 있는 회원도 로그인 시 자동 복구합니다.
             // 밴 확인이 끝난 정상 회원에 대해서만 문서를 복구합니다.
             if (!user.isAnonymous) {
-              ensureMemberDocumentFromAuth(user);
-              touchMemberLastSeen(user, { force:true });
+              ensureMemberDocumentFromAuth(user).then(() => {
+                if (firebase.auth().currentUser === user) touchMemberLastSeen(user, { force:true });
+              });
             }
 
             reconcilePremiumWithAccount(user.uid);
@@ -358,15 +370,25 @@ async function recordSignup(uid, data) {
 
   try {
     const ref = db.collection('users').doc(uid);
-    const snap = await ref.get({ source: 'server' });
-
-    if (!snap.exists) {
-      await ref.set({
-        ...(data || {}),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-        premium: false
-      }, { merge: true });
-
+    const created = await db.runTransaction(async transaction => {
+      const snap = await transaction.get(ref);
+      if (!snap.exists) {
+        transaction.set(ref,{
+          ...(data || {}),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          premium:false
+        });
+        return true;
+      }
+      const existing = snap.data() || {};
+      const patch = {};
+      for (const field of ['email','nickname','provider']) {
+        if (!existing[field] && data?.[field]) patch[field] = data[field];
+      }
+      if (Object.keys(patch).length) transaction.update(ref, patch);
+      return false;
+    });
+    if (created) {
       // 레거시 통계도 유지하되, 관리자 화면의 총 가입자수는 실제 users 문서 수를 사용합니다.
       bumpStat('signups');
       bumpDailyFunnel('signups');
@@ -375,16 +397,7 @@ async function recordSignup(uid, data) {
       window.__lastSignupCreatedAt = Date.now();
       window.dispatchEvent(new CustomEvent('taekilso:signupCreated'));
       /* REPORT_SIGNUP_EVENT_END */
-      return;
     }
-
-    // 기존 회원 재로그인은 가입자수에 다시 더하지 않고, 빠진 프로필만 보완합니다.
-    const existing = snap.data() || {};
-    const patch = {};
-    if (!existing.email && data && data.email) patch.email = data.email;
-    if (!existing.nickname && data && data.nickname) patch.nickname = data.nickname;
-    if (!existing.provider && data && data.provider) patch.provider = data.provider;
-    if (Object.keys(patch).length) await ref.set(patch, { merge: true });
 
   } catch (err) {
     console.error('가입 기록 실패', err);
@@ -721,10 +734,12 @@ const KAKAO_USER_KEY = 'taekilso_kakao_user';
 
 function getKakaoUser() {
   try {
+    const uid = window.firebase?.auth()?.currentUser?.uid;
+    if (!uid?.startsWith('kakao_')) return null;
     const raw = localStorage.getItem(KAKAO_USER_KEY) || sessionStorage.getItem(KAKAO_USER_KEY);
     if (!raw) return null;
     const user = JSON.parse(raw);
-    return (user && user.id) ? user : null;
+    return user?.id && uid === 'kakao_' + user.id ? user : null;
   } catch (err) { return null; }
 }
 

@@ -41,9 +41,96 @@
   box-sizing:border-box;width:100%;margin:0;border:0;border-radius:0;padding:1.25rem var(--folio-gutter);
   background:var(--folio-paper);color:var(--folio-ink);
 }
+#view-newyear.has-report .newyear-report-contents {scroll-margin-top:calc(84px + env(safe-area-inset-top));}
 #view-newyear.has-report .newyear-content .annual-manuscript {background:var(--folio-paper);}
 #view-newyear.has-report .annual-manuscript .report-sheet {padding-inline:var(--folio-gutter);background:transparent;}
-#view-newyear.has-report .newyear-content > .newyear-calculation {padding-inline:var(--folio-gutter);color:var(--folio-muted);}
+#view-newyear.has-report .newyear-content > :is(.newyear-calculation,.reading-report-note,.newyear-muted,.reading-muted) {
+  margin:0;
+  padding-inline:var(--folio-gutter);
+  color:var(--folio-muted);
+}
+#view-newyear.has-report .newyear-content > :is(.newyear-calculation,.reading-report-note) {
+  padding-block:0;
+  border:0;
+  border-block-start:1px solid var(--folio-rule);
+  border-radius:0;
+  background:transparent;
+}
+#view-newyear.has-report .newyear-content > :is(.newyear-calculation,.reading-report-note) > summary {
+  position:relative;
+  list-style:none;
+  padding:13px 26px 13px 0;
+  min-height:44px;
+  color:var(--folio-ink);
+  font:650 16px/1.6 var(--sans);
+}
+#view-newyear.has-report .newyear-content > :is(.newyear-calculation,.reading-report-note) > summary::-webkit-details-marker {display:none;}
+#view-newyear.has-report .newyear-content > :is(.newyear-calculation,.reading-report-note) > summary::after {
+  content:'';
+  position:absolute;
+  inset:20px 3px auto auto;
+  width:8px;
+  height:8px;
+  border:solid var(--folio-muted);
+  border-width:0 1px 1px 0;
+  transform:rotate(45deg);
+}
+#view-newyear.has-report .newyear-content > details[open] > summary::after {transform:rotate(225deg);}
+#view-newyear.has-report .newyear-calculation p {
+  margin:0 0 14px;
+  color:var(--folio-ink);
+  font-size:15px;
+  line-height:1.75;
+}
+#view-newyear.has-report .newyear-content > .newyear-muted {padding-block:14px 0;}
+#view-newyear.has-report .newyear-content > .reading-muted {padding-block:0 12px;}
+#view-newyear.has-report .newyear-content > :is(.newyear-muted,.reading-muted) {font-size:14px;line-height:1.7;}
+#view-newyear.has-report .newyear-content > .annual-report-follow-up {
+  display:block;
+  width:auto;
+  margin:12px var(--folio-gutter) 20px;
+  padding:8px 14px;
+  min-height:44px;
+}
+#view-newyear.has-report .newyear-content > .annual-report-follow-up,
+#view-newyear.has-report .newyear-content .reading-report-note button,
+#view-newyear.has-report .newyear-report-contents button {
+  background:#f4eadb;
+  border:1px solid #bcaa91;
+  box-shadow:none;
+  color:#513d30;
+}
+#view-newyear.has-report .newyear-content > .annual-report-follow-up:hover,
+#view-newyear.has-report .newyear-content .reading-report-note button:hover,
+#view-newyear.has-report .newyear-report-contents button:hover,
+#view-newyear.has-report .newyear-report-contents .annual-report-resume {background:#ecdfcb;color:#513d30;}
+#view-newyear.has-report .reading-report-note[open] {padding-bottom:12px;}
+#view-newyear.has-report .reading-report-note :is(label,.reading-muted) {color:var(--folio-muted);}
+#view-newyear.has-report .reading-report-note textarea {
+  background:#fffdf8;
+  border-color:#bcaa91;
+  color:var(--folio-ink);
+}
+#view-newyear.has-report .reading-report-note textarea::placeholder {color:var(--folio-muted);}
+#view-newyear.has-report .reading-report-note :is(textarea,button):focus-visible {
+  outline:2px solid #855b39;
+  outline-offset:2px;
+}
+#view-newyear.has-report .newyear-content > .annual-report-back {
+  display:block;
+  width:auto;
+  min-height:44px;
+  margin-inline:var(--folio-gutter);
+  padding:6px 0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  color:var(--folio-muted);
+  font-size:14px;
+  text-decoration:underline;
+  text-underline-offset:.25em;
+}
+body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 .report-reading-shell.report-sheet {padding:clamp(24px,5vw,48px) var(--folio-gutter);}
 .report-reading-shell.report-sheet::before {display:none;}
 .report-reading-shell.report-sheet > h3 {margin:0 0 1rem;line-height:1.35;font-size:clamp(24px,4vw,36px);}
@@ -64,6 +151,7 @@
 }
 #view-newyear .newyear-example :is(h2,h3,dt,summary,.newyear-example-index strong) {color:#523e31;}
 #view-newyear .newyear-example :is(p,dd,.newyear-example-intro,.newyear-example-index span) {color:#52463d;}
+#view-newyear .newyear-example .newyear-action {color:#513d30!important;border-color:#9b7451;}
 #view-newyear .newyear-example :is(.newyear-preview-scope dd,.newyear-example-index li) {border-color:#ded3c3;}
 #view-newyear .newyear-example .newyear-report-section {
   margin:0;padding:1.35rem 0;background:transparent;border:0;border-top:1px solid #ded3c3;border-radius:0;

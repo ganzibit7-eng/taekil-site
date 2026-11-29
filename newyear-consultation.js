@@ -5,7 +5,9 @@
   if(!view)return;
   const status=view.querySelector('[data-year-status]'),content=view.querySelector('[data-year-content]');
   const account=view.querySelector('.newyear-account'),refresh=view.querySelector('[data-year-refresh]');
-  let active=false,busy=false,timer=0,version=0,pendingChat=false,pendingQuestion='',profiles=[],progressClock=0,progressStarted=0,progressView=null,completionTimer=0,draft=null,draftOwner=null,paymentPolls=0;
+  let active=false,timer=0,version=0,pendingChat=false,pendingQuestion='',profiles=[],progressClock=0,progressStarted=0,progressView=null,completionTimer=0,draft=null,draftOwner=null,paymentPolls=0;
+  let loadingVersion=null,generatingVersion=null;
+  let lastStatusAt=0,shownReportKey=null;
   const price=6900, productName='2027 신년운세 리포트', pendingKey='taekilso_newyear_report_pending_v1';
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
   const button=(text,action,primary=false)=>{const b=el('button',text,'btn'+(primary?' btn-primary':''));b.type='button';b.addEventListener('click',action);return b;};
@@ -163,7 +165,7 @@
     const confirmation=el('label',null,'newyear-confirm'),check=el('input'),confirmText=document.createTextNode('선택한 생년월일을 확인했습니다. 이 사주로 나만의 신년 리포트를 작성합니다.');check.type='checkbox';confirmation.append(check,confirmText);
     const error=el('p',null,'newyear-input-error');error.setAttribute('role','alert');
     const generate=button('연우의 2027 신년 리포트 작성하기',async()=>{
-      if(busy||!check.checked)return;
+      if(generatingVersion===version||!check.checked)return;
       let profile;
       try{
         profile=select.value==='new'?{name:name.value.trim()||'나',y:Number(year.value),m:Number(month.value),d:Number(day.value),calType:calendar.value,isLeap:calendar.value==='lunar'&&leap.checked,hourValue:hour.value,gender:gender.value}:profiles[Number(select.value)];
@@ -174,24 +176,24 @@
         if(p.calType==='lunar'){const back=Lunar.fromYmd(Number(p.y),p.isLeap?-Number(p.m):Number(p.m),Number(p.d)).getSolar().getLunar();if(back.getYear()!==Number(p.y)||back.getMonth()!==(p.isLeap?-Number(p.m):Number(p.m))||back.getDay()!==Number(p.d))throw Error('음력 날짜와 윤달 여부를 다시 확인해 주세요.');}
       }catch(e){error.textContent=e.message;check.checked=false;generate.disabled=true;return;}
       const actor=owner(),accountToken=window.accountStore.snapshot(),requestVersion=++version;
-      busy=true;generate.disabled=true;
+      generatingVersion=requestVersion;generate.disabled=true;
       try {
-        const consent = await window.TaekilPrivacy?.confirmAI(content);
+        let consent;
+        try{consent=await window.TaekilPrivacy?.confirmAI(content);}catch(_){consent=false;}
         if (!consent || !check.checked || actor!==owner() || !window.accountStore.current(accountToken) || requestVersion!==version || !active) {
-          generate.disabled=!check.checked;busy=false;return;
+          generate.disabled=!check.checked;return;
         }
-      } catch (_) {
-        generate.disabled=!check.checked;busy=false;return;
-      }
-      if(select.value==='new'){draft={...profile};draftOwner=actor;}select.disabled=true;check.disabled=true;
-      message('선택한 사주로 신년 리포트를 작성하고 있습니다.');showProgress(Date.now());
-      try{const data=await request('generate',profile);if(actor===owner()&&requestVersion===version&&active)render(data);}
-      catch(e){
+        if(select.value==='new'){draft={...profile};draftOwner=actor;}select.disabled=true;check.disabled=true;
+        message('선택한 사주로 신년 리포트를 작성하고 있습니다.');showProgress(Date.now());
+        const data=await request('generate',profile);
+        if(actor===owner()&&requestVersion===version&&active)render(data);
+      }catch(e){
         if(actor!==owner()||requestVersion!==version||!active)return;
         // A slow client connection must not hide a report already saved by the server.
         try{const data=await request('status');if(actor===owner()&&requestVersion===version&&active&&(data.status==='ready'||data.status==='pending')){render(data);return;}}catch(_){}
+        if(actor!==owner()||requestVersion!==version||!active)return;
         stopProgress();selectProfile();message(e.message||'리포트를 마치지 못했어요. 다시 작성해 주세요. 추가 결제나 일반 질문 차감은 없습니다.');
-      }finally{busy=false;}
+      }finally{if(generatingVersion===requestVersion)generatingVersion=null;}
     },true);
     generate.disabled=true;check.addEventListener('change',()=>{generate.disabled=!check.checked;error.textContent='';});
     function reset(){check.checked=false;generate.disabled=true;error.textContent='';form.hidden=select.value!=='new';leapLabel.hidden=calendar.value!=='lunar';if(calendar.value!=='lunar')leap.checked=false;}
@@ -258,6 +260,7 @@
     return {focus,decade};
   }
   function showReport(data){
+    shownReportKey=reportKey(data);
     window.TaekilCampaign?.activity('read_newyear');
     const wasGenerating=view.classList.contains('is-generating');stopProgress();view.classList.add('has-report');content.style.minHeight='';
     content.replaceChildren();const r=data.report;
@@ -367,15 +370,25 @@
       for(const [id,value]of Object.entries(values)){const input=document.getElementById(id);if(input)input.value=String(value);}
       document.getElementById('aiChatLeap').checked=!!p.isLeap;startAiChat({source:'newyear-report'});
     };
-    if(data.chatAccess??data.access)content.append(button('리포트가 궁금하다면, 연우에게 이어 묻기',()=>askReport(),true));
+    if(data.chatAccess??data.access){
+      const followUp=button('연우에게 이어 묻기',()=>askReport());
+      followUp.classList.add('annual-report-follow-up');
+      content.append(followUp);
+    }
     window.TaekilExperience?.report(content,{...data,access:data.chatAccess??data.access},askReport);
+    contents.tabIndex=-1;
+    const backToContents=button('목차로 돌아가기',()=>focusReportHeading(contents));
+    backToContents.classList.add('annual-report-back');
+    content.append(backToContents);
     if(wasGenerating)requestAnimationFrame(()=>{
       if(!active||!cover.isConnected)return;
       reportTitle.focus({preventScroll:true});
       cover.scrollIntoView({block:'start',behavior:'instant'});
     });
   }
-  function render(data){
+  function reportKey(data){return JSON.stringify([data.createdAt,data.expiresAtMs,data.access,data.chatAccess,data.adminPreview]);}
+  function render(data,keepPlace=false){
+    lastStatusAt=Date.now();
     clearTimeout(timer);
     if(data.paymentState==='pending'&&!data.access){
       stopProgress();
@@ -394,6 +407,7 @@
     }
     if(data.status==='ready'&&data.report){
       message('2027 신년운세 리포트가 준비됐어요.');
+      if(keepPlace&&content.querySelector('.annual-report-cover')&&shownReportKey===reportKey(data))return;
       if(progressView?.bar.isConnected)finishProgress(data);else showReport(data);
       return;
     }
@@ -435,14 +449,20 @@
       '리포트를 마치지 못했어요. 같은 이용권으로 다시 작성할 수 있으며 추가 결제는 필요하지 않습니다.')
       :data.adminPreview?'관리자 계정을 확인했어요. 출생 정보를 선택하면 결제 없이 작성할 수 있어요.'
         :'이용권을 확인했습니다. 아래에서 사주를 확인하고 작성 버튼을 눌러 주세요.');
-    selectProfile();
+    if(!keepPlace||!content.querySelector('#newyearProfile'))selectProfile();
   }
-  async function load(){
-    const token=++version;if(typeof waitForAuthSettled==='function')await waitForAuthSettled(4000).catch(()=>{});if(token!==version||!active)return;
-    refresh.hidden=!loggedIn();
-    if(!loggedIn()){render({access:false,status:'none'});return;}
-    if(!view.classList.contains('is-generating'))message('나의 신년운세를 확인하고 있어요.');
+  async function load(keepPlace=false){
+    keepPlace=keepPlace===true;
+    if(!active||loadingVersion===version||generatingVersion===version)return;
+    const token=++version;
+    loadingVersion=token;
+    clearTimeout(timer);
     try{
+      if(typeof waitForAuthSettled==='function')await waitForAuthSettled(4000).catch(()=>{});
+      if(token!==version||!active)return;
+      refresh.hidden=!loggedIn();
+      if(!loggedIn()){render({access:false,status:'none'});return;}
+      if(!keepPlace&&!view.classList.contains('is-generating'))message('나의 신년운세를 확인하고 있어요.');
       const orderId=new URL(location.href).searchParams.get('annualOrder');
       let data=orderId?await request('checkout-status',null,{orderId}):await request('status');
       if(token!==version||!active)return;
@@ -450,10 +470,13 @@
         clearOrderReturn();
         if(data.paymentState==='missing')data=await request('status');
       }
-      if(token===version&&active)render(data);
+      if(token===version&&active)render(data,keepPlace);
     }
     catch(e){
       if(token!==version||!active)return;
+      if(keepPlace&&content.querySelector('#newyearProfile,.annual-report-cover')){
+        message('연결 상태를 확인한 뒤 이용권을 다시 확인해 주세요.');return;
+      }
       if(view.classList.contains('is-generating')){
         message('작성 상태를 다시 확인하고 있어요.');
         clearTimeout(timer);
@@ -461,7 +484,7 @@
         return;
       }
       message(e.message);content.replaceChildren(button('다시 확인하기',load));
-    }
+    }finally{if(loadingVersion===token)loadingVersion=null;}
   }
   refresh.addEventListener('click',load);
   function jumpToAccount(){
@@ -475,26 +498,40 @@
   document.querySelectorAll('[data-open-newyear]').forEach(b=>b.addEventListener('click',openYear));
   const observe=new MutationObserver(()=>{const next=view.classList.contains('visible');if(next!==active){active=next;if(active)load();else{++version;clearTimeout(timer);stopProgress();}}});observe.observe(view,{attributes:true,attributeFilter:['class']});
   const panel=document.getElementById('aiChatPanel'),intro=document.getElementById('homeIntroOverlay');
-  new MutationObserver(()=>{
+  const chatViewObserver=new MutationObserver(()=>{
     if(panel.style.display==='flex'&&pendingChat){window.__newyearChatContext=true;pendingChat=false;window.prepareAiQuestion?.(pendingQuestion);pendingQuestion='';}
     if(intro.style.display!=='none'){window.__newyearChatContext=false;pendingChat=false;}
-  }).observe(document.getElementById('view-home'),{subtree:true,attributes:true,attributeFilter:['style']});
+  });
+  for(const element of [panel,intro])chatViewObserver.observe(element,{attributes:true,attributeFilter:['style']});
   document.getElementById('consultationExit')?.addEventListener('click',()=>{window.__newyearChatContext=false;pendingChat=false;});
   window.addEventListener('taekilso:freeReportHandoff',()=>{window.__newyearChatContext=false;pendingChat=false;});
-  window.addEventListener('focus',()=>{if(active&&!busy)load();});
+  window.addEventListener('focus',()=>{
+    if(!active)return;
+    const settled=!!content.querySelector('#newyearProfile,.annual-report-cover');
+    if(settled&&Date.now()-lastStatusAt<30000)return;
+    void load(settled);
+  });
   let wasLoggedIn=loggedIn(),previousOwner=owner();
   function syncAuth(){
     const current=loggedIn();
     const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();content.replaceChildren();if(active)load();}
   }
-  const authWatch=setInterval(syncAuth,1500);
   window.addEventListener('taekilso:authChanged',syncAuth);
+  window.addEventListener('pageshow',syncAuth);
   // Existing payment verification remains authoritative. Only refresh the return screen.
   let returnChecks=0;
-  const returnTimer=setInterval(async()=>{
-    if(!sessionStorage.getItem('taekilso_newyear_return')||!loggedIn()||busy)return;
-    if(++returnChecks>60){clearInterval(returnTimer);return;}
-    try{const data=await request('status');if(data.access){sessionStorage.removeItem('taekilso_newyear_return');clearInterval(returnTimer);openYear();render(data);}}catch(_){}
-  },5000);
+  async function checkLegacyReturn(){
+    try{if(!sessionStorage.getItem('taekilso_newyear_return'))return;}catch(_){return;}
+    if(returnChecks>=60)return;
+    try{
+      if(loggedIn()&&generatingVersion!==version){
+        returnChecks++;
+        const data=await request('status');
+        if(data.access){sessionStorage.removeItem('taekilso_newyear_return');openYear();render(data);return;}
+      }
+    }catch(_){}
+    setTimeout(checkLegacyReturn,5000);
+  }
+  void checkLegacyReturn();
   if(location.hash==='#newyear')openYear();
 })();

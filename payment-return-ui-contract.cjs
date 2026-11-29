@@ -14,6 +14,16 @@ module.exports = function normalizePaymentReturn(source) {
     .replace("  /* CHECKOUT_END */\n}\nwindow.addEventListener('taekilso:questionPackPurchased'", "  /* CHECKOUT_END */\n  scrollAiChatToBottom(win);\n}\nwindow.addEventListener('taekilso:questionPackPurchased'")
     .replace('  if (typeof appendAiChatUpsell === \'function\') appendAiChatUpsell(question);\n}', '  if (typeof appendAiChatUpsell === \'function\') appendAiChatUpsell(question);\n  scrollAiChatToBottom(document.getElementById(\'aiChatWindow\'));\n}');
   if (!source.includes('async function confirmReturnedPayment()')) return source;
+  // Match the previous purchase body after the separately tested order-save and account checks.
+  source = source.replace('  const initiatingOwner = accountStore.owner();\n','')
+    .replace('  const buyer = accountStore.snapshot();\n  if (!paymentUser || paymentUser.isAnonymous || paymentUser.uid !== buyer.owner ||\n      (initiatingOwner && initiatingOwner !== buyer.owner)) {','  if (!paymentUser || paymentUser.isAnonymous) {')
+    .replace('  // The local draft is saved synchronously; its optional cloud backup can overlap order preparation.\n  void saveCurrentAiConversation().catch(e => console.warn(\'결제 전 상담 저장 실패\', e));', "  // 결제창으로 이동하기 전에 현재 상담을 로컬/클라우드 기록에 확실히 저장합니다.\n  try { await saveCurrentAiConversation(); } catch (e) { console.warn('결제 전 상담 저장 실패', e); }")
+    .replace('  const draft = reserveQuestionPackOrder(paymentUser.uid, packId);\n  const orderId = draft.id;',previousCheckout.match(/^  const orderId = 'TAK-'[^\n]+/m)[0])
+    .replace("      if (!draft.write) draft.write = db.collection('paymentOrders')", "      await db.collection('paymentOrders')")
+    .replace('      }).catch(error => {\n        draft.write = null;\n        throw error;\n      });','      });')
+    .replace('    unsubmittedPackOrder = null;\n    PayApp.payrequest();','    PayApp.payrequest();')
+    .replace(/      let timeout;\n      try \{\n        \/\/ An offline Firestore write[^]*?        clearTimeout\(timeout\);\n      \}\n/,'')
+    .replace("    if (readPendingPayment()?.orderId === orderId) localStorage.removeItem('taekilso_pending_order');","    localStorage.removeItem('taekilso_pending_order');");
   function restore(start,end,oldStart=start) {
     const from=source.indexOf(start),to=source.indexOf(end,from);
     const oldFrom=previousCheckout.indexOf(oldStart),oldTo=previousCheckout.indexOf(end,oldFrom);

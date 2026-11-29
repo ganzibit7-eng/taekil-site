@@ -72,7 +72,17 @@ for(const [after,before] of [...pricingChanges,...reportLibraryChanges,...adminD
  assert.equal(entries[0][1].split(after).length,2,'Approved change must match only once');
  entries[0][1]=entries[0][1].replace(after,()=>before);
 }
-assert.deepEqual(normalizedScripts,scripts(baseline),'Existing inline and external scripts must remain exactly unchanged');
+// Printing uses the browser's native print dialog in all three entry points.
+const retiredPrintScripts = new Set([
+  ' src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"',
+  ' src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"'
+]);
+const scopedObserver = "  const dateCards = document.getElementById('dateCards');\n  if (dateCards) mo.observe(dateCards, {childList:true});";
+assert(current.includes(scopedObserver));
+assert(!scripts(current).some(([attrs]) => /html2canvas|jspdf/i.test(attrs)));
+const beforeObserverChange = normalizedScripts.map(([attrs, body]) => [attrs,
+  body.replace(scopedObserver, '  mo.observe(document.body,{subtree:true,childList:true});')]);
+assert.deepEqual(beforeObserverChange,scripts(baseline).filter(([attrs]) => !retiredPrintScripts.has(attrs)),'Preserve all other existing inline and external scripts');
 new Function(fs.readFileSync('premium-motion.js','utf8'));
 new Function(fs.readFileSync('site-menu.js','utf8'));
 const hooks=html=>[...html.matchAll(/\bon(?:click|change|input|keydown|submit)="[^"]*"/g)].map(m=>m[0]);

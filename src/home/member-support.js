@@ -393,14 +393,14 @@ function getGoogleProvider(){
 }
 
 async function loginWithGoogle() {
-  const ageIntent = window.TaekilAccountAge.entry();
-  if (!ageIntent) return;
   if (!firebaseReady || !window.firebase || !firebase.auth) {
     document.getElementById('authSetupNotice').style.display = 'block';
-    showAuthError('Firebase Authentication이 연결되지 않았어요. firebaseConfig와 Authentication 설정을 확인해주세요.');
+    showAuthError('로그인 연결을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');
     return;
   }
-
+  const ageIntent = window.TaekilAccountAge.beginProvider('google');
+  if (!ageIntent) return;
+  document.getElementById('authError').style.display = 'none';
   const btn = document.querySelector('#authOverlay button[onclick="loginWithGoogle()"]');
   if (btn) {
     btn.disabled = true;
@@ -408,16 +408,7 @@ async function loginWithGoogle() {
   }
 
   try {
-    if (firebaseAuthInitPromise) await firebaseAuthInitPromise;
-
-    try { localStorage.removeItem(KAKAO_USER_KEY); } catch(e) {}
-    try { sessionStorage.removeItem(KAKAO_USER_KEY); } catch(e) {}
-    try { sessionStorage.removeItem('taekilso_kakao_access_token'); } catch(e) {}
-
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt:'select_account' });
-
-    const result = await window.TaekilAccountAge.connect(() => firebase.auth().signInWithPopup(provider), ageIntent);
+    const result = await window.TaekilAccountAge.connect(() => firebase.auth().signInWithPopup(getGoogleProvider()), ageIntent);
 
     if (!result || !result.user) {
       throw new Error('Google 로그인 결과를 확인하지 못했어요.');
@@ -426,14 +417,7 @@ async function loginWithGoogle() {
     const allowed = await checkMemberAccess(result.user, { strict:true });
     if (!allowed) return;
 
-    if (result.additionalUserInfo && result.additionalUserInfo.isNewUser) {
-      await recordSignup(result.user.uid, {
-        email: result.user.email,
-        provider:'google'
-      });
-    } else {
-      ensureMemberDocumentFromAuth(result.user);
-    }
+    clearLocalKakaoSessionForBan();
 
     closeAuthModal();
     showToast('Google 계정으로 로그인했어요.');
@@ -456,10 +440,9 @@ async function loginWithGoogle() {
 
   } finally {
     if (btn) {
-      btn.disabled = false;
       btn.querySelector('[data-provider-label]').textContent = 'Google로 시작하기';
-      window.TaekilAccountAge.sync();
     }
+    window.TaekilAccountAge.endProvider('google');
   }
 }
 
@@ -493,8 +476,8 @@ async function ensureKakaoFirebaseSession(accessToken, ageIntent = 'login') {
       bannedErr.code = bridgeData.error;
       throw bannedErr;
     }
-    if (!bridgeRes.ok || !bridgeData.customToken) {
-      console.warn('카카오→Firebase 연결 실패', bridgeData);
+    if (!bridgeRes.ok || !bridgeData.customToken || !bridgeData.profile?.id) {
+      console.warn('카카오 로그인 확인 실패', bridgeRes.status);
       return null;
     }
 
@@ -502,9 +485,11 @@ async function ensureKakaoFirebaseSession(accessToken, ageIntent = 'login') {
     if (credential.additionalUserInfo?.isNewUser && credential.user?.uid) {
       window.clearDeletedAccountCache?.(credential.user.uid, {storedOnly:true});
     }
-    firebaseAuthUser = credential.user || firebase.auth().currentUser || null;
+    if (!credential.user || credential.user.uid !== 'kakao_' + bridgeData.profile.id ||
+        credential.user !== firebase.auth().currentUser) return null;
+    firebaseAuthUser = credential.user;
     firebaseAuthReady = true;
-    return firebaseAuthUser;
+    return {user:credential.user, profile:bridgeData.profile};
   } catch (err) {
     console.warn('카카오→Firebase 연결 중 오류', err);
     if (err && (err.code === 'ACCOUNT_BANNED' || err.code === 'ACCOUNT_REJOIN_COOLDOWN')) throw err;
@@ -524,24 +509,6 @@ async function ensureFirestorePaymentAuth() {
     firebaseAuthUser = current;
     firebaseAuthReady = true;
     return current;
-  }
-
-  if (getKakaoUser()) {
-    try {
-      current = await ensureKakaoFirebaseSession();
-    } catch (err) {
-      if (err && (err.code === 'ACCOUNT_BANNED' || err.code === 'ACCOUNT_REJOIN_COOLDOWN')) {
-        clearLocalKakaoSessionForBan();
-        showToast(err.message);
-        return null;
-      }
-      throw err;
-    }
-    if (current && !current.isAnonymous) {
-      const allowed = await checkMemberAccess(current, { strict:true });
-      if (!allowed) return null;
-      return current;
-    }
   }
 
   return null;
@@ -588,20 +555,21 @@ function consumeKakaoLoginState(state) {
 }
 
 async function loginWithKakao() {
-  const ageIntent = window.TaekilAccountAge.entry();
-  if (!ageIntent) return;
-  if (!kakaoReady) {
-    showToast('카카오 로그인 설정이 아직 안 됐어요.');
+  if (!kakaoReady || !firebaseReady) {
+    showAuthError('카카오 로그인 연결을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');
     return;
   }
-  if (firebaseReady && firebaseAuthUser && !firebaseAuthUser.isAnonymous) {
-    try { await firebase.auth().signOut(); } catch (e) {}
-  }
+  const ageIntent = window.TaekilAccountAge.beginProvider('kakao');
+  if (!ageIntent) return;
+  document.getElementById('authError').style.display = 'none';
   try {
     const state = createKakaoLoginState();
-    window.TaekilAccountAge.rememberRedirect(state, ageIntent);
-    Kakao.Auth.authorize({ redirectUri: KAKAO_REDIRECT_URI, scope: 'profile_nickname', state });
-  } catch (_) { showToast('로그인 보안 정보를 저장하지 못했어요. 브라우저 저장 설정을 확인하고 다시 시도해주세요.'); }
+    window.TaekilAccountAge.rememberRedirect(state, ageIntent, routeAtLocation());
+    await Kakao.Auth.authorize({ redirectUri: new URL('/', window.location.href).href, scope: 'profile_nickname', state });
+  } catch (_) {
+    window.TaekilAccountAge.endProvider('kakao');
+    showAuthError('카카오 로그인을 시작하지 못했어요. 브라우저 저장 설정과 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+  }
 }
 
 async function exchangeKakaoCode(code, state) {
@@ -647,35 +615,16 @@ async function exchangeKakaoCode(code, state) {
       throw new Error((tokenData.error || '오류') + ': ' + (tokenData.error_description || '토큰 발급 실패'));
     }
 
-    const kakaoBridgePromise = ensureKakaoFirebaseSession(tokenData.access_token, window.TaekilAccountAge.takeRedirect(state));
-    const meRes = await fetch('https://kapi.kakao.com/v2/user/me', {
-      headers: { Authorization: 'Bearer ' + tokenData.access_token }
-    });
-    const me = await meRes.json();
-    if (!me || !me.id) throw new Error('카카오 사용자 정보를 확인하지 못했어요.');
-
-    const account = me.kakao_account || {};
-    const profile = {
-      id: me.id,
-      nickname: (account.profile && account.profile.nickname) || '카카오 사용자',
-      email: account.email || null
-    };
-
-    // 먼저 서버에서 Kakao 계정의 밴 여부를 확인하고 Firebase 보안 세션을 만듭니다.
-    // 밴 계정은 로컬 로그인 상태조차 저장하지 않습니다.
-    const bridgedUser = await kakaoBridgePromise;
-    if (!bridgedUser || bridgedUser.isAnonymous) throw new Error('카카오 로그인 보안 연결을 완료하지 못했어요.');
+    const session = await ensureKakaoFirebaseSession(tokenData.access_token, window.TaekilAccountAge.takeRedirect(state));
+    if (!session?.user || session.user.isAnonymous) throw new Error('카카오 로그인 보안 연결을 완료하지 못했어요.');
+    const {user:bridgedUser, profile} = session;
     const firestoreUid = bridgedUser.uid;
-
-    if (!firestoreUid) {
-      throw new Error('카카오 로그인 보안 연결을 완료하지 못했어요.');
-    }
 
     const allowed = await checkMemberAccess(bridgedUser, { strict:true });
     if (!allowed) return;
 
-    localStorage.setItem(KAKAO_USER_KEY, JSON.stringify(profile));
-    sessionStorage.setItem(KAKAO_USER_KEY, JSON.stringify(profile));
+    try { localStorage.setItem(KAKAO_USER_KEY, JSON.stringify(profile)); } catch {}
+    try { sessionStorage.setItem(KAKAO_USER_KEY, JSON.stringify(profile)); } catch {}
     // Only Firebase maintains the signed-in session after the token exchange.
 
     updateAuthNav();
@@ -689,12 +638,6 @@ async function exchangeKakaoCode(code, state) {
         provider: 'kakao'
       });
 
-      // 카카오 로그인 직후에는 onAuthStateChanged 타이밍에 기대지 않고
-      // 해당 kakao_UID의 최근 접속시간을 즉시 기록합니다.
-      await touchMemberLastSeen(bridgedUser, { force:true });
-
-      reconcilePremiumWithAccount(firestoreUid);
-      flushLocalOnlyInquiries();
     } else {
       console.warn('카카오 로그인은 완료됐지만 Firebase 보안 세션이 준비되지 않았습니다.');
     }
@@ -717,6 +660,14 @@ async function exchangeKakaoCode(code, state) {
 (function checkKakaoRedirect() {
   const params = new URLSearchParams(window.location.search);
   const code = params.get('code');
+  if (code || params.has('error')) {
+    const route = window.TaekilAccountAge.returnRoute(params.get('state'));
+    if (route && route !== 'home') {
+      const url = new URL(window.location.href);
+      url.hash = route;
+      window.history.replaceState({}, document.title, url.toString());
+    }
+  }
   if (code) exchangeKakaoCode(code, params.get('state'));
   else if (params.has('error') && params.has('state')) {
     consumeKakaoLoginState(params.get('state'));

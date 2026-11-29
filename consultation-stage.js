@@ -124,7 +124,11 @@
   });
 
   if (location.pathname === '/' && new URLSearchParams(location.search).get('start') === 'basic' && !location.hash) {
-    window.addEventListener('load', () => document.querySelector('[data-open-basic-report]')?.click(), {once: true});
+    const openBasic = () => {
+      if (!location.hash) document.querySelector('[data-open-basic-report]')?.click();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openBasic, {once: true});
+    else openBasic();
   }
 
   function updateProfileLine() {

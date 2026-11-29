@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
 <script src="/home-layout.js?v=reader-1126"></script>
-<link rel="stylesheet" href="/home-layout.css?v=feature-framing-1">
+<link rel="stylesheet" href="/home-layout.css?v=refined-directory-2">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
 <meta name="description" content="로그인 없이 내 오행과 기본 성향을 확인하세요. 연애·재물·재회·직업 리포트의 첫 장, 2027 신년운세와 고민별 상담사를 만나보세요.">
@@ -123,14 +123,15 @@ const ADMIN_EMAIL = "green092432@gmail.com";
     <div id="authSetupNotice" class="setup-notice" style="display:none;">
       로그인 연결을 준비하지 못했어요. 잠시 후 새로고침해 주세요. 계속되면 고객센터로 문의해 주세요.
     </div>
-    <button class="btn" style="width:100%; margin-bottom:9px; gap:8px;" data-provider="google" disabled onclick="loginWithGoogle()">
-      <svg width="16" height="16" viewBox="0 0 48 48" style="margin-right:6px;"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3c-7.6 0-14.1 4.3-17.4 10.7z"/><path fill="#4CAF50" d="M24 45c5.4 0 10.3-1.8 14.1-5l-6.5-5.5C29.5 36 26.9 37 24 37c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.9 40.6 16.4 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.4-2.3 4.4-4.3 5.9l6.5 5.5C40.8 36.9 44 30.9 44 24c0-1.4-.1-2.4-.4-3.5z"/></svg>
+    <button class="btn" type="button" data-provider="google" disabled onclick="loginWithGoogle()">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3c-7.6 0-14.1 4.3-17.4 10.7z"/><path fill="#4CAF50" d="M24 45c5.4 0 10.3-1.8 14.1-5l-6.5-5.5C29.5 36 26.9 37 24 37c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.9 40.6 16.4 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.4-2.3 4.4-4.3 5.9l6.5 5.5C40.8 36.9 44 30.9 44 24c0-1.4-.1-2.4-.4-3.5z"/></svg>
       <span data-provider-label>Google로 시작하기</span>
     </button>
-    <button class="btn" style="width:100%; margin-bottom:9px; background:#FEE500; color:#181600; border:0;" data-provider="kakao" disabled onclick="loginWithKakao()">
-      <span class="kakao-bubble" aria-hidden="true"></span> 카카오로 시작하기
+    <button class="btn" type="button" data-provider="kakao" disabled onclick="loginWithKakao()">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 1.5c-4.5 0-8 2.8-8 6.3 0 2.2 1.4 4.1 3.7 5.2l-.9 3.2a.3.3 0 0 0 .5.3l3.9-2.5.8.1c4.4 0 8-2.8 8-6.3s-3.6-6.3-8-6.3Z"/></svg>
+      <span data-provider-label>카카오로 시작하기</span>
     </button>
-    <div id="authError" class="auth-error" style="display:none;"></div>
+    <div id="authError" class="auth-error" role="alert" style="display:none;"></div>
     <button type="button" class="auth-close" aria-label="닫기" onclick="closeAuthModal()"><span aria-hidden="true">×</span></button>
   </div>
 </div>
@@ -259,15 +260,13 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <!-- include account-and-tools.fragment -->
 
 <script src="account-session-core.js?v=20261111-1"></script>
-<script src="checkout-availability.js?v=home-paths-1"></script>
+<script src="checkout-availability.js?v=resume-1129"></script>
 <script src="metrics-preference.js?v=1"></script>
-<script src="/account-age.js?v=3"></script>
+<script src="/account-age.js?v=4"></script>
 <script src="privacy-controls.js?v=7"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.5/lunar.min.js" integrity="sha384-qgrj9Ih88CpqQEaDKCVdEY+GvClfNBHPQECl6AaMJnZm/lkMtciFybNl4K6WlT7E" crossorigin="anonymous"></script>
 <script src="birth-time-range.js?v=1"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
 <script src="/inquiry-queue.js?v=pending-notice-1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js" integrity="sha384-yuGdyIzzYtOBlBG6JOWn+Ey9kpq7HocusNuxEGyyohr1eEyXpeEyehIIXC/hznw4" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js" integrity="sha384-lI+CxEx/bCvWP1b0OK13j5HTrTZP7yf1xle8TVOFq2smz6KC1RChTarRV/RHP5PP" crossorigin="anonymous"></script>
@@ -330,11 +329,11 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 </figure>
 <link rel="stylesheet" href="yeonwoo-video.css?v=home-play-only-1"><script src="yeonwoo-video.js?v=home-play-only-1"></script><script src="premium-motion.js" defer></script>
 <script src="consultation-draft-core.js?v=featured-report-1"></script>
-<script src="consultation-stage.js?v=story-return-1"></script>
+<script src="consultation-stage.js?v=basic-entry-1129"></script>
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
-<script src="consultation-experience.js?v=recent-library-1"></script>
+<script src="consultation-experience.js?v=saved-on-open-1"></script>
 
 <script src="navigation-stability.js?v=20261111-2"></script>
 <link rel="stylesheet" href="report-pillar-guide.css?v=continuous-1126">
@@ -342,19 +341,19 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="newyear-consultation.css?v=continuous-1126">
 <link rel="stylesheet" href="report-pages-preview.css?v=1">
 <script src="report-pages-preview.js?v=1"></script><script src="report-write-estimate.js?v=1"></script>
-<script src="newyear-consultation.js?v=samples-1126"></script><script src="newyear-example.js?v=samples-1126"></script>
+<script src="newyear-consultation.js?v=keep-reading-1"></script><script src="newyear-example.js?v=samples-1126"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=continuous-1126"></script>
 <link rel="stylesheet" href="navigation-refinement.css?v=footer-flow-2">
 <script src="navigation-refinement.js?v=20261110-1"></script>
 <script src="profile-picker-controls.js?v=20261118-confirmed-delete"></script>
-<link rel="stylesheet" href="consultation-quality.css?v=entry-1120">
+<link rel="stylesheet" href="consultation-quality.css?v=entry-1129">
 <script src="support-channels.js?v=20261124-inquiry"></script>
 <script src="consultation-quality.js?v=20261117-saved-evidence"></script>
-<link rel="stylesheet" href="site-menu.css?v=flat-nav-1"><script src="site-menu.js?v=flat-nav-1"></script>
-<link rel="stylesheet" href="interaction-refinement.css?v=ink-1120">
-<script src="account-session.js?v=member-restrictions-1"></script>
+<link rel="stylesheet" href="site-menu.css?v=flat-nav-2"><script src="site-menu.js?v=flat-nav-1"></script>
+<link rel="stylesheet" href="interaction-refinement.css?v=home-chat-button-1">
+<script src="account-session.js?v=member-login-1129"></script>
 <link rel="stylesheet" href="report-coupons.css?v=gift-guide-1">
 <script src="report-coupons.js?v=gift-guide-1"></script>
 <script src="report-coupon-use.js?v=gift-guide-1"></script>
@@ -375,7 +374,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
 <script src="report-preview-stories.js?v=continuous-1126"></script>
-<script src="seohwa-report.js?v=manuscript-1126"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=1">
+<script src="seohwa-report.js?v=library-open-1"></script>
+<link rel="stylesheet" href="report-manuscript.css?v=annual-legibility-1">
 </body>
 </html>

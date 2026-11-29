@@ -13,6 +13,15 @@ async function purchaseQuestionPack(packId) {
   return window.TaekilCheckout.run(() => startQuestionPackCheckout(packId));
 }
 
+let unsubmittedPackOrder = null;
+function reserveQuestionPackOrder(uid, product) {
+  if (!unsubmittedPackOrder || unsubmittedPackOrder.uid !== uid || unsubmittedPackOrder.product !== product) {
+    const id = 'TAK-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    unsubmittedPackOrder = { id, uid, product, write: null };
+  }
+  return unsubmittedPackOrder;
+}
+
 async function startQuestionPackCheckout(packId) {
   /* CHECKOUT_END */
   const pack = AI_QUESTION_PACKS[packId];
@@ -23,6 +32,7 @@ async function startQuestionPackCheckout(packId) {
     openAuthModal();
     return;
   }
+  const initiatingOwner = accountStore.owner();
   if (!await window.TaekilCheckout.loadSdk()) return;
   if (typeof PayApp === 'undefined') { showToast('결제 모듈을 불러오지 못했어요. 잠시 후 다시 시도해주세요.'); return; }
 
@@ -34,29 +44,44 @@ async function startQuestionPackCheckout(packId) {
     showToast('결제 인증을 준비하지 못했어요. 잠시 후 다시 시도해주세요.');
     return;
   }
-  if (!paymentUser || paymentUser.isAnonymous) {
+  const buyer = accountStore.snapshot();
+  if (!paymentUser || paymentUser.isAnonymous || paymentUser.uid !== buyer.owner ||
+      (initiatingOwner && initiatingOwner !== buyer.owner)) {
     showToast('로그인 보안 연결을 확인하지 못했어요. 다시 로그인한 뒤 결제를 시도해주세요.');
     return;
   }
 
-  // 결제창으로 이동하기 전에 현재 상담을 로컬/클라우드 기록에 확실히 저장합니다.
-  try { await saveCurrentAiConversation(); } catch (e) { console.warn('결제 전 상담 저장 실패', e); }
+  // The local draft is saved synchronously; its optional cloud backup can overlap order preparation.
+  void saveCurrentAiConversation().catch(e => console.warn('결제 전 상담 저장 실패', e));
 
-  const orderId = 'TAK-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  const draft = reserveQuestionPackOrder(paymentUser.uid, packId);
+  const orderId = draft.id;
   const uidForOrder = paymentUser.uid;
   try {
     if (PAYAPP_FEEDBACK_URL) {
       if (!db) { showToast('결제 요청 저장소에 연결하지 못했어요. 잠시 후 다시 시도해주세요.'); return; }
-      await db.collection('paymentOrders').doc(orderId).set({
+      if (!draft.write) draft.write = db.collection('paymentOrders').doc(orderId).set({
         uid: uidForOrder,
         amount: pack.price,
         product: packId,
         status: 'pending',
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).catch(error => {
+        draft.write = null;
+        throw error;
       });
+      let timeout;
+      try {
+        // An offline Firestore write can stay queued indefinitely. Only a confirmed write may open PayApp.
+        await Promise.race([draft.write, new Promise((_, reject) => {
+          timeout = setTimeout(() => reject(new Error('주문 저장 시간 초과')), 15000);
+        })]);
+      } finally {
+        clearTimeout(timeout);
+      }
     }
     /* CHECKOUT_START */
-    if (!window.TaekilCheckout?.requireOpen()) return;
+    if (!accountStore.current(buyer) || !window.TaekilCheckout?.requireOpen()) return;
     /* CHECKOUT_END */
     localStorage.setItem('taekilso_pending_order', JSON.stringify({
       orderId,
@@ -84,6 +109,7 @@ async function startQuestionPackCheckout(packId) {
     if (PAYAPP_FEEDBACK_URL) payParams.feedbackurl = PAYAPP_FEEDBACK_URL;
     PayApp.setParam(payParams);
     PayApp.setTarget('_self');
+    unsubmittedPackOrder = null;
     PayApp.payrequest();
     showToast('결제창을 열었어요. 결제 완료 후 화면에 나오는 "확인" 버튼을 꼭 눌러주세요.');
     /* CHECKOUT_START */
@@ -91,7 +117,7 @@ async function startQuestionPackCheckout(packId) {
     /* CHECKOUT_END */
   } catch (e) {
     console.error(e);
-    localStorage.removeItem('taekilso_pending_order');
+    if (readPendingPayment()?.orderId === orderId) localStorage.removeItem('taekilso_pending_order');
     showToast('결제창을 열지 못했어요. 잠시 후 다시 시도해주세요.');
   }
 }
@@ -162,7 +188,7 @@ async function readPaymentConfirmation(pending, owner, questionPack) {
 let paymentConfirmationRunning = false;
 async function confirmReturnedPayment() {
   const pending = readPendingPayment();
-  if (paymentConfirmationRunning || !db || !pending?.orderId ||
+  if (paymentConfirmationRunning || document.hidden || !db || !pending?.orderId ||
       !Number.isFinite(pending.createdAt) || Date.now() - pending.createdAt > 30 * 60 * 1000) return;
   const token = accountStore.snapshot();
   if (!token.owner || (pending.paymentUid && token.owner !== pending.paymentUid)) return;
@@ -174,7 +200,8 @@ async function confirmReturnedPayment() {
   paymentConfirmationRunning = true;
   showToast('결제와 이용권 지급을 확인하고 있어요…');
   try {
-    while (current() && Date.now() < retryUntil) {
+    let delay = 1500;
+    while (!document.hidden && current() && Date.now() < retryUntil) {
       const result = await readPaymentConfirmation(pending, token.owner, questionPack).catch(() => ({ state:'pending' }));
       if (!current()) return;
       if (result.state === 'review') {
@@ -209,9 +236,10 @@ async function confirmReturnedPayment() {
         }, 700);
         return;
       }
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise(resolve => setTimeout(resolve, delay));
+      delay = Math.min(delay * 2, 6000);
     }
-    if (current()) showToast('아직 결제 확인 중이에요. 다시 결제하기 전에 새로고침해서 확인해 주세요.');
+    if (!document.hidden && current()) showToast('아직 결제 확인 중이에요. 다시 결제하기 전에 새로고침해서 확인해 주세요.');
   } finally {
     paymentConfirmationRunning = false;
     // Authentication can change while a server read with the previous session is pending.
@@ -228,6 +256,9 @@ document.addEventListener('DOMContentLoaded', () => {
     window.history.replaceState(window.history.state, '', url);
   }
   window.addEventListener('taekilso:authChanged', confirmReturnedPayment);
+  window.addEventListener('pageshow', event => { if (event.persisted) void confirmReturnedPayment(); });
+  window.addEventListener('online', confirmReturnedPayment);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void confirmReturnedPayment(); });
   void waitForAuthSettled(6000).then(confirmReturnedPayment);
 });
 

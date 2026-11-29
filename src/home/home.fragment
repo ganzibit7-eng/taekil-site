@@ -29,7 +29,7 @@
     <section class="directory-section directory-report-mode" aria-labelledby="directoryTopicsTitle">
       <div class="directory-mode-heading">
         <h2 id="directoryTopicsTitle" tabindex="-1">사주 리포트</h2>
-        <p class="directory-report-note">첫 장 무료 · 1회 결제 · 담당 상담사와 채팅 3회 포함</p>
+        <p class="directory-report-note">첫 장 무료 · 구매 시 채팅 3회</p>
       </div>
       <div class="directory-characters" role="group" aria-label="고민별 사주 리포트">
         <a href="#topic-love" class="directory-character character-love" data-story-topic="love" data-consultation-topic="love" data-consultation-question="제 사주로 볼 때 연애와 관계에서 어떤 패턴이 반복되나요? 제가 먼저 바꿔볼 점을 알려주세요.">
@@ -50,12 +50,12 @@
         </a>
       </div>
       <div class="directory-features">
-        <section class="directory-section" aria-labelledby="directoryNewyearTitle">
+        <section class="directory-section directory-feature-with-preview" aria-labelledby="directoryNewyearTitle">
           <a class="directory-feature directory-feature-year" href="#newyear">
             <span class="directory-feature-copy"><strong id="directoryNewyearTitle">2027년 신년운세</strong><small>한 해 총평과 열두 달 풀이</small></span>
             <img src="assets/yeonwoo-moonlight.jpg" width="1122" height="1402" alt="" loading="lazy" decoding="async">
           </a>
-          <a class="directory-text-link directory-year-preview" href="#newyear" data-newyear-preview>신년 리포트 한 달 미리보기</a>
+          <a class="directory-text-link directory-year-preview" href="#newyear" data-newyear-preview aria-label="2027년 신년운세 한 달 미리보기">한 달 미리보기</a>
         </section>
         <section class="directory-section" aria-labelledby="directoryFeaturedTitle">
           <button type="button" class="directory-feature" data-open-basic-report>
@@ -79,7 +79,6 @@
       <header class="directory-chat-intro">
         <div class="directory-mode-heading">
           <h2 id="directoryChatTitle" tabindex="-1">채팅 상담</h2>
-          <p>고민에 맞는 상담사에게 질문해 보세요.</p>
         </div>
         <button type="button" class="directory-chat-start" data-home-consultation data-directory-chat-start onclick="handleHomeChatStart(this)">연우와 채팅 상담하기</button>
       </header>

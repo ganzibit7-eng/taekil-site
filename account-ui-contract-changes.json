@@ -1038,5 +1038,110 @@
     "before": "    firebaseAuthUser = credential.user || firebase.auth().currentUser || null;",
     "after": "    if (credential.additionalUserInfo?.isNewUser && credential.user?.uid) {\n      window.clearDeletedAccountCache?.(credential.user.uid, {storedOnly:true});\n    }\n    firebaseAuthUser = credential.user || firebase.auth().currentUser || null;",
     "count": 1
+  },
+  {
+    "before": "\nconst memberAccessCache = new Map();\n\nfunction clearLocalKakaoSessionForBan() {\n",
+    "after": "\nconst memberAccessCache = new Map();\nconst memberStatusReads = new WeakMap();\n\nfunction clearLocalKakaoSessionForBan() {\n",
+    "count": 1
+  },
+  {
+    "before": "  if (!user || user.isAnonymous) return true;\n  if (!MEMBER_ACCESS_STATUS_URL) return false;\n\n  const uid = String(user.uid || '');\n",
+    "after": "  if (!user || user.isAnonymous) return true;\n  if (!MEMBER_ACCESS_STATUS_URL) return false;\n  if (firebase.auth().currentUser !== user) return false;\n\n  const uid = String(user.uid || '');\n",
+    "count": 1
+  },
+  {
+    "before": "  async function requestAccessStatus(forceRefreshToken = false) {\n    const token = await user.getIdToken(!!forceRefreshToken);\n    const res = await fetch(MEMBER_ACCESS_STATUS_URL, {\n      method:'POST',\n      headers:{\n        'Content-Type':'application/json',\n        'Authorization':'Bearer ' + token\n      },\n      body:'{}',\n      cache:'no-store'\n    });\n    const data = await res.json().catch(() => ({}));\n    return { res, data };\n  }\n\n  try {\n    let result = await requestAccessStatus(false);\n\n",
+    "after": "  async function requestAccessStatus(forceRefreshToken = false) {\n    const token = await user.getIdToken(!!forceRefreshToken);\n    const controller = new AbortController();\n    const timeout = setTimeout(() => controller.abort(), 12000);\n    try {\n      const res = await fetch(MEMBER_ACCESS_STATUS_URL, {\n        method:'POST',\n        headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + token},\n        body:'{}', cache:'no-store', signal:controller.signal\n      });\n      const data = await res.json().catch(() => ({}));\n      return {res, data};\n    } finally {\n      clearTimeout(timeout);\n    }\n  }\n\n  async function readStatus() {\n    let result = await requestAccessStatus(false);\n\n",
+    "count": 1
+  },
+  {
+    "before": "    }\n\n    const res = result.res;\n    const data = result.data;\n    if (firebase.auth().currentUser !== user) return false;\n\n",
+    "after": "    }\n\n    return result;\n  }\n  try {\n    let read = memberStatusReads.get(user);\n    if (!read) {\n      read = readStatus().finally(() => memberStatusReads.delete(user));\n      memberStatusReads.set(user, read);\n    }\n    const {res, data} = await read;\n    if (firebase.auth().currentUser !== user) return false;\n\n",
+    "count": 1
+  },
+  {
+    "before": "        : '회원 이용상태 서버를 확인하지 못했어요. 잠시 후 다시 시도해주세요.';\n      showToast(msg);\n      try { await firebase.auth().signOut(); } catch(e) {}\n      firebaseAuthUser = null;\n      return false;\n    }\n",
+    "after": "        : '회원 이용상태 서버를 확인하지 못했어요. 잠시 후 다시 시도해주세요.';\n      showToast(msg);\n      if (res.status === 401) {\n        try { await firebase.auth().signOut(); } catch(e) {}\n        if (!firebase.auth().currentUser) firebaseAuthUser = null;\n      }\n      return false;\n    }\n",
+    "count": 1
+  },
+  {
+    "before": "    if (strict) {\n      showToast('회원 이용상태 서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요.');\n      try { await firebase.auth().signOut(); } catch(e) {}\n      firebaseAuthUser = null;\n      return false;\n    }\n",
+    "after": "    if (strict) {\n      showToast('회원 이용상태 서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요.');\n      return false;\n    }\n",
+    "count": 1
+  },
+  {
+    "before": "            // 밴 확인이 끝난 정상 회원에 대해서만 문서를 복구합니다.\n            if (!user.isAnonymous) {\n              ensureMemberDocumentFromAuth(user);\n              touchMemberLastSeen(user, { force:true });\n            }\n\n",
+    "after": "            // 밴 확인이 끝난 정상 회원에 대해서만 문서를 복구합니다.\n            if (!user.isAnonymous) {\n              ensureMemberDocumentFromAuth(user).then(() => {\n                if (firebase.auth().currentUser === user) touchMemberLastSeen(user, { force:true });\n              });\n            }\n\n",
+    "count": 1
+  },
+  {
+    "before": "  try {\n    const ref = db.collection('users').doc(uid);\n    const snap = await ref.get({ source: 'server' });\n\n    if (!snap.exists) {\n      await ref.set({\n        ...(data || {}),\n        createdAt: firebase.firestore.FieldValue.serverTimestamp(),\n        premium: false\n      }, { merge: true });\n\n      // 레거시 통계도 유지하되, 관리자 화면의 총 가입자수는 실제 users 문서 수를 사용합니다.\n      bumpStat('signups');\n",
+    "after": "  try {\n    const ref = db.collection('users').doc(uid);\n    const created = await db.runTransaction(async transaction => {\n      const snap = await transaction.get(ref);\n      if (!snap.exists) {\n        transaction.set(ref,{\n          ...(data || {}),\n          createdAt: firebase.firestore.FieldValue.serverTimestamp(),\n          premium:false\n        });\n        return true;\n      }\n      const existing = snap.data() || {};\n      const patch = {};\n      for (const field of ['email','nickname','provider']) {\n        if (!existing[field] && data?.[field]) patch[field] = data[field];\n      }\n      if (Object.keys(patch).length) transaction.update(ref, patch);\n      return false;\n    });\n    if (created) {\n      // 레거시 통계도 유지하되, 관리자 화면의 총 가입자수는 실제 users 문서 수를 사용합니다.\n      bumpStat('signups');\n",
+    "count": 1
+  },
+  {
+    "before": "      window.dispatchEvent(new CustomEvent('taekilso:signupCreated'));\n      /* REPORT_SIGNUP_EVENT_END */\n      return;\n    }\n\n    // 기존 회원 재로그인은 가입자수에 다시 더하지 않고, 빠진 프로필만 보완합니다.\n    const existing = snap.data() || {};\n    const patch = {};\n    if (!existing.email && data && data.email) patch.email = data.email;\n    if (!existing.nickname && data && data.nickname) patch.nickname = data.nickname;\n    if (!existing.provider && data && data.provider) patch.provider = data.provider;\n    if (Object.keys(patch).length) await ref.set(patch, { merge: true });\n\n  } catch (err) {\n    console.error('가입 기록 실패', err);\n",
+    "after": "      window.dispatchEvent(new CustomEvent('taekilso:signupCreated'));\n      /* REPORT_SIGNUP_EVENT_END */\n    }\n\n  } catch (err) {\n    console.error('가입 기록 실패', err);\n",
+    "count": 1
+  },
+  {
+    "before": "function getKakaoUser() {\n  try {\n    const raw = localStorage.getItem(KAKAO_USER_KEY) || sessionStorage.getItem(KAKAO_USER_KEY);\n    if (!raw) return null;\n    const user = JSON.parse(raw);\n    return (user && user.id) ? user : null;\n  } catch (err) { return null; }\n}\n",
+    "after": "function getKakaoUser() {\n  try {\n    const uid = window.firebase?.auth()?.currentUser?.uid;\n    if (!uid?.startsWith('kakao_')) return null;\n    const raw = localStorage.getItem(KAKAO_USER_KEY) || sessionStorage.getItem(KAKAO_USER_KEY);\n    if (!raw) return null;\n    const user = JSON.parse(raw);\n    return user?.id && uid === 'kakao_' + user.id ? user : null;\n  } catch (err) { return null; }\n}\n",
+    "count": 1
+  },
+  {
+    "before": "\nasync function loginWithGoogle() {\n  const ageIntent = window.TaekilAccountAge.entry();\n  if (!ageIntent) return;\n  if (!firebaseReady || !window.firebase || !firebase.auth) {\n    document.getElementById('authSetupNotice').style.display = 'block';\n    showAuthError('Firebase Authentication이 연결되지 않았어요. firebaseConfig와 Authentication 설정을 확인해주세요.');\n    return;\n  }\n\n  const btn = document.querySelector('#authOverlay button[onclick=\"loginWithGoogle()\"]');\n  if (btn) {\n",
+    "after": "\nasync function loginWithGoogle() {\n  if (!firebaseReady || !window.firebase || !firebase.auth) {\n    document.getElementById('authSetupNotice').style.display = 'block';\n    showAuthError('로그인 연결을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');\n    return;\n  }\n  const ageIntent = window.TaekilAccountAge.beginProvider('google');\n  if (!ageIntent) return;\n  document.getElementById('authError').style.display = 'none';\n  const btn = document.querySelector('#authOverlay button[onclick=\"loginWithGoogle()\"]');\n  if (btn) {\n",
+    "count": 1
+  },
+  {
+    "before": "\n  try {\n    if (firebaseAuthInitPromise) await firebaseAuthInitPromise;\n\n    try { localStorage.removeItem(KAKAO_USER_KEY); } catch(e) {}\n    try { sessionStorage.removeItem(KAKAO_USER_KEY); } catch(e) {}\n    try { sessionStorage.removeItem('taekilso_kakao_access_token'); } catch(e) {}\n\n    const provider = new firebase.auth.GoogleAuthProvider();\n    provider.setCustomParameters({ prompt:'select_account' });\n\n    const result = await window.TaekilAccountAge.connect(() => firebase.auth().signInWithPopup(provider), ageIntent);\n\n    if (!result || !result.user) {\n",
+    "after": "\n  try {\n    const result = await window.TaekilAccountAge.connect(() => firebase.auth().signInWithPopup(getGoogleProvider()), ageIntent);\n\n    if (!result || !result.user) {\n",
+    "count": 1
+  },
+  {
+    "before": "    if (!allowed) return;\n\n    if (result.additionalUserInfo && result.additionalUserInfo.isNewUser) {\n      await recordSignup(result.user.uid, {\n        email: result.user.email,\n        provider:'google'\n      });\n    } else {\n      ensureMemberDocumentFromAuth(result.user);\n    }\n\n    closeAuthModal();\n",
+    "after": "    if (!allowed) return;\n\n    clearLocalKakaoSessionForBan();\n\n    closeAuthModal();\n",
+    "count": 1
+  },
+  {
+    "before": "  } finally {\n    if (btn) {\n      btn.disabled = false;\n      btn.querySelector('[data-provider-label]').textContent = 'Google로 시작하기';\n      window.TaekilAccountAge.sync();\n    }\n  }\n}\n",
+    "after": "  } finally {\n    if (btn) {\n      btn.querySelector('[data-provider-label]').textContent = 'Google로 시작하기';\n    }\n    window.TaekilAccountAge.endProvider('google');\n  }\n}\n",
+    "count": 1
+  },
+  {
+    "before": "      throw bannedErr;\n    }\n    if (!bridgeRes.ok || !bridgeData.customToken) {\n      console.warn('카카오→Firebase 연결 실패', bridgeData);\n      return null;\n    }\n",
+    "after": "      throw bannedErr;\n    }\n    if (!bridgeRes.ok || !bridgeData.customToken || !bridgeData.profile?.id) {\n      console.warn('카카오 로그인 확인 실패', bridgeRes.status);\n      return null;\n    }\n",
+    "count": 1
+  },
+  {
+    "before": "      window.clearDeletedAccountCache?.(credential.user.uid, {storedOnly:true});\n    }\n    firebaseAuthUser = credential.user || firebase.auth().currentUser || null;\n    firebaseAuthReady = true;\n    return firebaseAuthUser;\n  } catch (err) {\n    console.warn('카카오→Firebase 연결 중 오류', err);\n",
+    "after": "      window.clearDeletedAccountCache?.(credential.user.uid, {storedOnly:true});\n    }\n    if (!credential.user || credential.user.uid !== 'kakao_' + bridgeData.profile.id ||\n        credential.user !== firebase.auth().currentUser) return null;\n    firebaseAuthUser = credential.user;\n    firebaseAuthReady = true;\n    return {user:credential.user, profile:bridgeData.profile};\n  } catch (err) {\n    console.warn('카카오→Firebase 연결 중 오류', err);\n",
+    "count": 1
+  },
+  {
+    "before": "  }\n\n  if (getKakaoUser()) {\n    try {\n      current = await ensureKakaoFirebaseSession();\n    } catch (err) {\n      if (err && (err.code === 'ACCOUNT_BANNED' || err.code === 'ACCOUNT_REJOIN_COOLDOWN')) {\n        clearLocalKakaoSessionForBan();\n        showToast(err.message);\n        return null;\n      }\n      throw err;\n    }\n    if (current && !current.isAnonymous) {\n      const allowed = await checkMemberAccess(current, { strict:true });\n      if (!allowed) return null;\n      return current;\n    }\n  }\n\n  return null;\n}\n",
+    "after": "  }\n\n  return null;\n}\n",
+    "count": 1
+  },
+  {
+    "before": "\nasync function loginWithKakao() {\n  const ageIntent = window.TaekilAccountAge.entry();\n  if (!ageIntent) return;\n  if (!kakaoReady) {\n    showToast('카카오 로그인 설정이 아직 안 됐어요.');\n    return;\n  }\n  if (firebaseReady && firebaseAuthUser && !firebaseAuthUser.isAnonymous) {\n    try { await firebase.auth().signOut(); } catch (e) {}\n  }\n  try {\n    const state = createKakaoLoginState();\n    window.TaekilAccountAge.rememberRedirect(state, ageIntent);\n    Kakao.Auth.authorize({ redirectUri: KAKAO_REDIRECT_URI, scope: 'profile_nickname', state });\n  } catch (_) { showToast('로그인 보안 정보를 저장하지 못했어요. 브라우저 저장 설정을 확인하고 다시 시도해주세요.'); }\n}\n\n",
+    "after": "\nasync function loginWithKakao() {\n  if (!kakaoReady || !firebaseReady) {\n    showAuthError('카카오 로그인 연결을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');\n    return;\n  }\n  const ageIntent = window.TaekilAccountAge.beginProvider('kakao');\n  if (!ageIntent) return;\n  document.getElementById('authError').style.display = 'none';\n  try {\n    const state = createKakaoLoginState();\n    window.TaekilAccountAge.rememberRedirect(state, ageIntent, routeAtLocation());\n    await Kakao.Auth.authorize({ redirectUri: new URL('/', window.location.href).href, scope: 'profile_nickname', state });\n  } catch (_) {\n    window.TaekilAccountAge.endProvider('kakao');\n    showAuthError('카카오 로그인을 시작하지 못했어요. 브라우저 저장 설정과 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');\n  }\n}\n\n",
+    "count": 1
+  },
+  {
+    "before": "    }\n\n    const kakaoBridgePromise = ensureKakaoFirebaseSession(tokenData.access_token, window.TaekilAccountAge.takeRedirect(state));\n    const meRes = await fetch('https://kapi.kakao.com/v2/user/me', {\n      headers: { Authorization: 'Bearer ' + tokenData.access_token }\n    });\n    const me = await meRes.json();\n    if (!me || !me.id) throw new Error('카카오 사용자 정보를 확인하지 못했어요.');\n\n    const account = me.kakao_account || {};\n    const profile = {\n      id: me.id,\n      nickname: (account.profile && account.profile.nickname) || '카카오 사용자',\n      email: account.email || null\n    };\n\n    // 먼저 서버에서 Kakao 계정의 밴 여부를 확인하고 Firebase 보안 세션을 만듭니다.\n    // 밴 계정은 로컬 로그인 상태조차 저장하지 않습니다.\n    const bridgedUser = await kakaoBridgePromise;\n    if (!bridgedUser || bridgedUser.isAnonymous) throw new Error('카카오 로그인 보안 연결을 완료하지 못했어요.');\n    const firestoreUid = bridgedUser.uid;\n\n    if (!firestoreUid) {\n      throw new Error('카카오 로그인 보안 연결을 완료하지 못했어요.');\n    }\n\n    const allowed = await checkMemberAccess(bridgedUser, { strict:true });\n    if (!allowed) return;\n\n    localStorage.setItem(KAKAO_USER_KEY, JSON.stringify(profile));\n    sessionStorage.setItem(KAKAO_USER_KEY, JSON.stringify(profile));\n    // Only Firebase maintains the signed-in session after the token exchange.\n\n",
+    "after": "    }\n\n    const session = await ensureKakaoFirebaseSession(tokenData.access_token, window.TaekilAccountAge.takeRedirect(state));\n    if (!session?.user || session.user.isAnonymous) throw new Error('카카오 로그인 보안 연결을 완료하지 못했어요.');\n    const {user:bridgedUser, profile} = session;\n    const firestoreUid = bridgedUser.uid;\n\n    const allowed = await checkMemberAccess(bridgedUser, { strict:true });\n    if (!allowed) return;\n\n    try { localStorage.setItem(KAKAO_USER_KEY, JSON.stringify(profile)); } catch {}\n    try { sessionStorage.setItem(KAKAO_USER_KEY, JSON.stringify(profile)); } catch {}\n    // Only Firebase maintains the signed-in session after the token exchange.\n\n",
+    "count": 1
+  },
+  {
+    "before": "      });\n\n      // 카카오 로그인 직후에는 onAuthStateChanged 타이밍에 기대지 않고\n      // 해당 kakao_UID의 최근 접속시간을 즉시 기록합니다.\n      await touchMemberLastSeen(bridgedUser, { force:true });\n\n      reconcilePremiumWithAccount(firestoreUid);\n      flushLocalOnlyInquiries();\n    } else {\n      console.warn('카카오 로그인은 완료됐지만 Firebase 보안 세션이 준비되지 않았습니다.');\n",
+    "after": "      });\n\n    } else {\n      console.warn('카카오 로그인은 완료됐지만 Firebase 보안 세션이 준비되지 않았습니다.');\n",
+    "count": 1
+  },
+  {
+    "before": "  const params = new URLSearchParams(window.location.search);\n  const code = params.get('code');\n  if (code) exchangeKakaoCode(code, params.get('state'));\n  else if (params.has('error') && params.has('state')) {\n",
+    "after": "  const params = new URLSearchParams(window.location.search);\n  const code = params.get('code');\n  if (code || params.has('error')) {\n    const route = window.TaekilAccountAge.returnRoute(params.get('state'));\n    if (route && route !== 'home') {\n      const url = new URL(window.location.href);\n      url.hash = route;\n      window.history.replaceState({}, document.title, url.toString());\n    }\n  }\n  if (code) exchangeKakaoCode(code, params.get('state'));\n  else if (params.has('error') && params.has('state')) {\n",
+    "count": 1
   }
 ]

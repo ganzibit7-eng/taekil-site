@@ -98,3 +98,89 @@ test('a restored chat shows its current server balance without overwriting a new
   await pending;
   assert.equal(f.nodes.aiChatStatus.textContent,'질문권 3개 남음');
 });
+
+test('resuming a cached payment page checks the order once even if connectivity returns at the same time', async () => {
+  const f = fixture();
+  f.documentEvents.DOMContentLoaded();
+  await new Promise(setImmediate);
+  f.context.document.hidden = true;
+  f.setOwner('owner');
+  await f.authEvents.online();
+  assert.deepEqual(f.calls, []);
+  f.context.document.hidden = false;
+  f.authEvents.pageshow({persisted:true});
+  f.documentEvents.visibilitychange();
+  await f.authEvents.online();
+  await new Promise(setImmediate);
+  assert.deepEqual(f.calls, [['paymentOrders','fixture-order'],['users','owner'],'restore']);
+  assert.equal(f.events.length, 1);
+});
+
+function packFixture() {
+  const calls = [], timers = new Map();
+  const button = {disabled:false}, flags = new Set(['data-checkout-open']);
+  let owner = 'buyer', finishWrite, stored = JSON.stringify({orderId:'another-order'});
+  const context = vm.createContext({
+    window:{addEventListener(){}},document:{
+      querySelectorAll:()=>button.disabled ? [] : [button],
+      documentElement:{hasAttribute:key=>flags.has(key),setAttribute:key=>flags.add(key),removeAttribute:key=>flags.delete(key)}
+    },
+    accountStore:{owner:()=>owner,snapshot:()=>({owner}),current:token=>token.owner===owner},
+    AI_QUESTION_PACKS:{pack:{price:1900,goodname:'질문권 5개',count:5}},PAYAPP_USERID:'test',
+    PAYAPP_FEEDBACK_URL:'https://example.test/callback',PAYAPP_RETURN_URL:'https://example.test/',
+    getKakaoUser:()=>true,ensureFirestorePaymentAuth:async()=>({uid:owner}),
+    saveCurrentAiConversation:()=>{calls.push('backup');return new Promise(()=>{});},
+    trackAiFunnel(){},getPendingPaidAiQuestion(){},console:{warn(){},error(){}},showToast:msg=>calls.push(msg),
+    db:{collection:()=>({doc:()=>({set:()=>new Promise(resolve=>{calls.push('write');finishWrite=resolve;})})})},
+    firebase:{firestore:{FieldValue:{serverTimestamp:()=>0}}},
+    PayApp:{setParam(){}, setTarget(){}, payrequest(){calls.push('pay');}},
+    localStorage:{setItem(_key,value){stored=value;},getItem:()=>stored,removeItem:()=>{stored=null;}},
+    setTimeout(fn,ms){timers.set(ms,fn);return ms;},clearTimeout(ms){timers.delete(ms);}
+  });
+  context.window.PayApp=context.PayApp;
+  vm.runInContext(readFileSync('checkout-availability.js','utf8'),context);
+  vm.runInContext(source.slice(source.indexOf('let unsubmittedPackOrder'),source.indexOf('async function getQuestionCreditsFromServer'))+
+    source.slice(source.indexOf('function readPendingPayment()'),source.indexOf('async function readPaymentConfirmation')),context);
+  return {calls, timers, button, checkout:()=>context.startQuestionPackCheckout('pack'),
+    click:()=>context.window.TaekilCheckout.run(()=>context.startQuestionPackCheckout('pack')),ack:()=>finishWrite(),
+    setOwner:value=>{owner=value;}, pending:()=>JSON.parse(stored)};
+}
+
+test('a delayed chat backup does not block checkout and the order must be acknowledged before handoff', async () => {
+  const f=packFixture(), result=f.checkout();
+  await new Promise(setImmediate);
+  assert.deepEqual(f.calls,['backup','write']);
+  f.ack();
+  assert.equal(await result,true);
+  assert.equal(f.calls.filter(item=>item==='pay').length,1);
+  assert.equal(f.pending().paymentUid,'buyer');
+  assert.equal(f.timers.size,0);
+});
+
+test('a late order acknowledgement cannot open payment after timeout or an account switch', async () => {
+  for (const change of ['timeout','switch']) {
+    const f=packFixture(), result=f.click();
+    await new Promise(setImmediate);
+    assert.equal(f.button.disabled,true);
+    if(change==='timeout')f.timers.get(15000)();
+    else f.setOwner('other');
+    f.ack();
+    await result;
+    assert.equal(f.button.disabled,false);
+    assert(!f.calls.includes('pay'));
+    assert.equal(f.pending().orderId,'another-order');
+  }
+});
+
+test('a same-account timeout retry reuses the in-flight order and hands off only once', async () => {
+  const f=packFixture(), first=f.checkout();
+  await new Promise(setImmediate);
+  f.timers.get(15000)();
+  await first;
+  const retry=f.checkout();
+  await new Promise(setImmediate);
+  assert.equal(f.calls.filter(item=>item==='write').length,1);
+  f.ack();
+  assert.equal(await retry,true);
+  assert.equal(f.calls.filter(item=>item==='pay').length,1);
+});
