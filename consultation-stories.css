@@ -277,6 +277,34 @@ html:has(:is(.view[data-story-feature],#view-wedding).visible) #tmTop { bottom: 
   font: 500 14px/1.5 var(--sans);
 }
 .consultation-story-dock-context span { color: #f0ebe1; font-weight: 600; }
+.consultation-story-dock-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.consultation-story-dock-meta .consultation-story-dock-context { flex: 1 1 8em; }
+.consultation-story-read-count:not([hidden]) {
+  position: relative;
+  margin-inline-start: auto;
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: #383033;
+  color: #f0e1da;
+  font: 500 12px/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.consultation-story-read-count::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  right: 12px;
+  border-inline: 3px solid transparent;
+  border-top: 3px solid #383033;
+}
 .consultation-story-dock .btn {
   justify-content: center;
   min-height: 48px;

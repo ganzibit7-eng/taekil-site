@@ -36,6 +36,7 @@
  const cardTopics = ["love","wealth","career","wedding","first-date","reunion","marriage","career-start","side-job","saving","career-growth","study-routine","exam-planning","major-choice","new-learning","first-home","family-boundaries","work-rest","friendships","move-planning","opening-plan","contract-prep","yeonwoo","newyear"];
  const reportTopics = ['love','wealth','reunion','career','newyear','date','relationship'];
  const allowedActions = new Set([
+   ...['love','wealth','reunion','career'].map(topic=>'firstPage_'+topic),
    'exampleReads','consultationOpens','homeBasicStart','basicResult','loginStart',
    ...cardTopics.map(topic=>'card_'+topic),
    ...reportTopics.flatMap(topic=>['preview','buy','checkout','openError','read'].map(stage=>stage+'_'+topic))
