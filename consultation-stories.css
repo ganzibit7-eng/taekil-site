@@ -289,21 +289,28 @@ html:has(:is(.view[data-story-feature],#view-wedding).visible) #tmTop { bottom: 
 .consultation-story-read-count:not([hidden]) {
   position: relative;
   margin-inline-start: auto;
-  padding: 3px 9px;
-  border-radius: 12px;
-  background: #383033;
-  color: #f0e1da;
-  font: 500 12px/1.4 var(--sans);
+  --note-edge: color-mix(in srgb, var(--story-tone) 32%, #292528);
+  padding: 4px 10px;
+  border: 1px solid var(--note-edge);
+  border-radius: 8px;
+  background: #262225;
+  color: #e4dad5;
+  font: 400 12px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.consultation-story-read-count strong { margin-inline-start: 4px; color: var(--story-tone); font-weight: 650; }
 .consultation-story-read-count::after {
   content: '';
   position: absolute;
   bottom: -3px;
-  right: 12px;
-  border-inline: 3px solid transparent;
-  border-top: 3px solid #383033;
+  right: 15px;
+  width: 4px;
+  height: 4px;
+  background: #262225;
+  border-right: 1px solid var(--note-edge);
+  border-bottom: 1px solid var(--note-edge);
+  transform: rotate(45deg);
 }
 .consultation-story-dock .btn {
   justify-content: center;
