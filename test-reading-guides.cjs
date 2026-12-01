@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const calendar = read('src/home/saju-calendar.js').split('function scoreDate')[0];
 
 test('Every date on the 2027 moving calendar matches the Korean lunar day used by the calculator', () => {
-  const lunarInfo = vm.runInNewContext(calendar + '\ngetLunarInfo', {renderTodayGanji() {}});
+  const lunarInfo = vm.runInNewContext('Array.prototype.findLast = undefined;\n' + calendar + '\ngetLunarInfo', {renderTodayGanji() {}});
   const page = read('son-eomneun-nal-2027/index.html');
   const published = [...page.matchAll(/<li( data-weekend)?><time datetime="(2027-[\d-]+)">[^<]+<span>[^<]+<\/span><\/time><small>음력 \d+\.(\d+)<\/small>/g)];
   const dangi = new Intl.DateTimeFormat('ko-KR-u-ca-dangi', {day:'numeric', timeZone:'UTC'});

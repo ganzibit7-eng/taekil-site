@@ -41,7 +41,7 @@ function getLunarInfo(date) {
   try {
     if (date.getFullYear() === 2027) {
       const civilDay = Date.UTC(2027, date.getMonth(), date.getDate());
-      const monthStart = koreanMonthStarts2027.findLast(start => start <= civilDay);
+      const monthStart = koreanMonthStarts2027.filter(start => start <= civilDay).pop();
       const lunarDay = (civilDay - monthStart) / 86400000 + 1;
       return {lunarDay, isSonEomneun: lunarDay % 10 === 9 || lunarDay % 10 === 0};
     }
@@ -201,16 +201,31 @@ function fillYmdSelects(yearId, monthId, dayId, opts) {
     const y = parseInt(yearSel.value, 10);
     const m = parseInt(monthSel.value, 10);
     const isLunar = opts && opts.isLunarFn && opts.isLunarFn();
-    const maxDay = (!isLunar && y && m) ? new Date(y, m, 0).getDate() : 30;
+    let maxDay = (!isLunar && y && m) ? new Date(y, m, 0).getDate() : 30;
+    /* LUNAR_INPUT_START */
+    if (isLunar && y && m && typeof LunarMonth !== 'undefined') {
+      const leap = document.getElementById(monthId.replace(/Month$/, 'Leap'));
+      const month = LunarMonth.fromYm(y, leap?.checked ? -m : m);
+      maxDay = month ? month.getDayCount() : 0;
+    }
+    /* LUNAR_INPUT_END */
     const prevVal = daySel.value;
     daySel.innerHTML = '<option value="">일</option>' +
       Array.from({ length: maxDay }, (_, i) => i + 1).map(d => `<option value="${d}">${d}일</option>`).join('');
     if (prevVal && parseInt(prevVal, 10) <= maxDay) daySel.value = prevVal;
+    /* LUNAR_INPUT_START */
+    if (!maxDay) daySel.options[0].textContent = '해당 윤달 없음';
+    /* LUNAR_INPUT_END */
   }
   refreshDays();
 
   yearSel.addEventListener('change', () => { refreshDays(); opts && opts.onChange && opts.onChange(); });
   monthSel.addEventListener('change', () => { refreshDays(); opts && opts.onChange && opts.onChange(); });
+  /* LUNAR_INPUT_START */
+  document.getElementById(monthId.replace(/Month$/, 'Leap'))?.addEventListener('change', () => {
+    monthSel.dispatchEvent(new Event('change', {bubbles:true}));
+  });
+  /* LUNAR_INPUT_END */
   daySel.addEventListener('change', () => { opts && opts.onChange && opts.onChange(); });
 }
 
@@ -299,6 +314,15 @@ function applyLockedBirthTo(prefix) {
     monthSel.value = locked.month;
     // 일(day) 옵션은 연/월이 바뀐 뒤 다시 채워지므로, change 이벤트로 옵션 목록을 먼저 갱신합니다.
     yearSel.dispatchEvent(new Event('change'));
+    /* LUNAR_INPUT_START */
+    if (yearSel.options.length && !Array.from(daySel.options).some(option => option.value === String(locked.day))) {
+      daySel.value = '';
+      daySel.dispatchEvent(new Event('change'));
+      if (lockChk) lockChk.checked = false;
+      setInputsDisabled(prefix, false);
+      return;
+    }
+    /* LUNAR_INPUT_END */
     daySel.value = locked.day;
     daySel.dispatchEvent(new Event('change'));
     if (lockChk) lockChk.checked = true;
@@ -338,6 +362,12 @@ function onBirthLockToggle(prefix) {
     const calType = getCalType(prefix + 'CalType');
     const leapChk = document.getElementById(prefix + 'Leap');
     const isLeap = leapChk ? leapChk.checked : false;
+    /* LUNAR_INPUT_START */
+    if (!resolveBirthDate([year, month, day].join('-'), calType, isLeap)) {
+      lockChk.checked = false;
+      return;
+    }
+    /* LUNAR_INPUT_END */
     accountStore.setItem(BIRTH_LOCK_KEY, JSON.stringify({ year, month, day, calType, isLeap }));
     setInputsDisabled(prefix, true);
     showToast('생년월일을 고정했어요. 다른 화면에서도 자동으로 채워져요.');

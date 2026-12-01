@@ -29,6 +29,8 @@ const normalizePaymentReturn=require('./payment-return-ui-contract.cjs');
 const stripCheckout=source=>source.replace(/^ +\/\* CHECKOUT_START \*\/[\s\S]*?^ +\/\* CHECKOUT_END \*\/\n/gm,'');
 const normalizeStandalone=require('./standalone-checkout-ui-contract.cjs');
 const normalizeInsightPreview=source=>source
+.replace(/^ +\/\* LUNAR_INPUT_START \*\/[\s\S]*?^ +\/\* LUNAR_INPUT_END \*\/\n/gm,'')
+.replace('let maxDay = (!isLunar && y && m)', 'const maxDay = (!isLunar && y && m)')
   .replace(/^ +\/\* INSIGHT_PREVIEW_START \*\/[\s\S]*?^ +\/\* INSIGHT_PREVIEW_END \*\/\n/gm,'')
   .replace('window.calculateSajuInsight=function({restore=false}={})','window.calculateSajuInsight=function()');
 const normalizeReport=source=>normalizeAccounts(normalizeConsultation(stripCheckout(normalizePaymentReturn(require('./inquiry-ui-contract.cjs')(source.replace(/^ +\/\* (?:SEOHWA_SCOPE|BIRTH_TIME)_START \*\/[\s\S]*?^ +\/\* (?:SEOHWA_SCOPE|BIRTH_TIME)_END \*\/\n/gm,'').replaceAll("window.TaekilBirthTime?.range(p.hourValue)?.label || (p.hourValue==='unknown'?'시간 모름':String(p.hourValue).padStart(2,'0')+'시')","p.hourValue==='unknown'?'시간 모름':String(p.hourValue).padStart(2,'0')+'시'"))))))
