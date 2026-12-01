@@ -5,6 +5,9 @@
   if(!view)return;
   const status=view.querySelector('[data-year-status]'),content=view.querySelector('[data-year-content]');
   const account=view.querySelector('.newyear-account'),refresh=view.querySelector('[data-year-refresh]');
+  const trialEntry=view.querySelector('[data-year-trial-entry]');
+  const trialDeadline=Date.parse('2026-12-10T00:00:00+09:00');
+  let trialOpen=false;
   let active=false,timer=0,version=0,pendingChat=false,pendingQuestion='',profiles=[],progressClock=0,progressStarted=0,progressView=null,completionTimer=0,draft=null,draftOwner=null,paymentPolls=0;
   let loadingVersion=null,generatingVersion=null;
   let lastStatusAt=0,shownReportKey=null;
@@ -13,11 +16,11 @@
   const button=(text,action,primary=false)=>{const b=el('button',text,'btn'+(primary?' btn-primary':''));b.type='button';b.addEventListener('click',action);return b;};
   const loggedIn=()=>!!((typeof getKakaoUser==='function'&&getKakaoUser())||(typeof firebaseAuthUser!=='undefined'&&firebaseAuthUser&&!firebaseAuthUser.isAnonymous));
   const owner=()=>typeof getCurrentUserKey==='function'?getCurrentUserKey():null;
-  async function request(operation,profile,extra={}){
+  async function request(operation,profile,extra={},action='newyear-report'){
     const accountToken=window.accountStore.snapshot();
     const actor=owner(),headers=await getAiRequestHeaders();
     if(actor!==owner()||!window.accountStore.current(accountToken))throw new Error('계정이 변경되었어요. 이용권을 다시 확인해 주세요.');
-    const response=await fetch(AI_CHAT_URL,{method:'POST',headers,signal:AbortSignal.timeout(170000),body:JSON.stringify({action:'newyear-report',operation,profile,...extra})});
+    const response=await fetch(AI_CHAT_URL,{method:'POST',headers,signal:AbortSignal.timeout(170000),body:JSON.stringify({action,operation,profile,...extra})});
     const data=await response.json();
     if(actor!==owner()||!window.accountStore.current(accountToken))throw new Error('계정이 변경되었어요. 이용권을 다시 확인해 주세요.');
     if(!response.ok){const error=new Error(data.message||'신년운세를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');error.code=data.error;throw error;}
@@ -132,7 +135,7 @@
     url.searchParams.delete('annualOrder');
     history.replaceState(history.state,'',url);
   }
-  function selectProfile(){
+  function selectProfile(trial=false){
     view.classList.remove('has-report');
     stopProgress();content.style.minHeight='';content.replaceChildren();
     profiles=typeof getSajuVault==='function'?getSajuVault():[];
@@ -141,7 +144,8 @@
       const suggested=window.TaekilReportHandoff?.pending(raw,Date.now(),owner());
       if(suggested?.destination==='newyear')profiles=[{...suggested.profile,_fromFreeReport:true},...profiles];
     }catch(_){}
-    content.append(el('h2','어느 분의 한 해를 살펴볼까요?'),el('p','저장된 사주를 선택하거나 여기에서 생년월일을 직접 입력해 주세요. 계정당 한 분의 리포트로 보관되므로 작성 전에 정보를 확인해 주세요.','newyear-muted'));
+    content.append(el('h2',trial?'2027년, 내 사주에서 눈여겨볼 한 달':'어느 분의 한 해를 살펴볼까요?'),
+      el('p',trial?'보고 싶은 주제를 고르면 연우가 내 사주를 바탕으로 한 달을 짚어줘요. 12월 9일까지 계정당 한 번 작성할 수 있어요.':'저장된 사주를 선택하거나 여기에서 생년월일을 직접 입력해 주세요. 계정당 한 분의 리포트로 보관되므로 작성 전에 정보를 확인해 주세요.','newyear-muted'));
     const label=el('label','상담할 사주');label.htmlFor='newyearProfile';const select=el('select');select.id='newyearProfile';
     const fresh=el('option','+ 생년월일 직접 입력');fresh.value='new';select.append(fresh);
     profiles.forEach((p,i)=>{const o=el('option',`${p._fromFreeReport?'무료 리포트에서 가져온 사주':p.name||'상담자'} · ${p.y}.${p.m}.${p.d} · ${p.calType==='lunar'?'음력':'양력'}${p.isLeap?' 윤달':''}`);o.value=String(i);select.append(o);});
@@ -162,9 +166,11 @@
     form.append(field('이름·호칭',name),field('달력 기준',calendar),dateGroup,leapLabel,extra,el('p','시간을 몰라도 리포트를 만들 수 있어요. 확인되지 않은 시주나 대운 시작 시점은 임의로 채우지 않습니다.','newyear-muted'));
     window.TaekilDateEntry?.mountParts(dateGroup,year,month,day,'신년 리포트 생년월일');
     if(draft&&draftOwner===owner()){select.value='new';name.value=draft.name||'';calendar.value=draft.calType||'solar';year.value=String(draft.y);month.value=String(draft.m);day.value=String(draft.d);leap.checked=!!draft.isLeap;hour.value=draft.hourValue||'unknown';gender.value=draft.gender||'unknown';}
-    const confirmation=el('label',null,'newyear-confirm'),check=el('input'),confirmText=document.createTextNode('선택한 생년월일을 확인했습니다. 이 사주로 나만의 신년 리포트를 작성합니다.');check.type='checkbox';confirmation.append(check,confirmText);
+    const topic=el('select');topic.id='newyearTrialTopic';
+    for(const value of ['직업·사업','수입·자산','연애·결혼','가족·건강관리']){const option=el('option',value);option.value=value;topic.append(option);}
+    const confirmation=el('label',null,'newyear-confirm'),check=el('input'),confirmText=document.createTextNode(trial?'선택한 생년월일을 확인했어요.':'선택한 생년월일을 확인했습니다. 이 사주로 나만의 신년 리포트를 작성합니다.');check.type='checkbox';confirmation.append(check,confirmText);
     const error=el('p',null,'newyear-input-error');error.setAttribute('role','alert');
-    const generate=button('연우의 2027 신년 리포트 작성하기',async()=>{
+    const generate=button(trial?'내 한 달 풀이 받기':'연우의 2027 신년 리포트 작성하기',async()=>{
       if(generatingVersion===version||!check.checked)return;
       let profile;
       try{
@@ -183,12 +189,23 @@
         if (!consent || !check.checked || actor!==owner() || !window.accountStore.current(accountToken) || requestVersion!==version || !active) {
           generate.disabled=!check.checked;return;
         }
-        if(select.value==='new'){draft={...profile};draftOwner=actor;}select.disabled=true;check.disabled=true;
+        if(!trial&&select.value==='new'){draft={...profile};draftOwner=actor;}select.disabled=true;check.disabled=true;topic.disabled=true;
+        if(trial){
+          message('연우가 내 사주와 2027년 월운을 비교하고 있어요.');
+          const data=await request('generate',profile,{topic:topic.value},'newyear-trial');
+          if(actor===owner()&&requestVersion===version&&active)renderTrial(data);
+          return;
+        }
         message('선택한 사주로 신년 리포트를 작성하고 있습니다.');showProgress(Date.now());
         const data=await request('generate',profile);
         if(actor===owner()&&requestVersion===version&&active)render(data);
       }catch(e){
         if(actor!==owner()||requestVersion!==version||!active)return;
+        if(trial){
+          message(e.message);
+          content.replaceChildren(trialRefresh(),exitTrial());
+          return;
+        }
         // A slow client connection must not hide a report already saved by the server.
         try{const data=await request('status');if(actor===owner()&&requestVersion===version&&active&&(data.status==='ready'||data.status==='pending')){render(data);return;}}catch(_){}
         if(actor!==owner()||requestVersion!==version||!active)return;
@@ -198,7 +215,70 @@
     generate.disabled=true;check.addEventListener('change',()=>{generate.disabled=!check.checked;error.textContent='';});
     function reset(){check.checked=false;generate.disabled=true;error.textContent='';form.hidden=select.value!=='new';leapLabel.hidden=calendar.value!=='lunar';if(calendar.value!=='lunar')leap.checked=false;}
     select.addEventListener('change',reset);form.addEventListener('input',reset);form.addEventListener('change',reset);reset();
-    content.append(label,select,childPrivacy,form,confirmation,error,generate,el('p','리포트 작성은 일반 질문 횟수에서 차감하지 않습니다. 작성 후에는 같은 계정에서 다시 읽을 수 있어요.','newyear-muted'));
+    content.append(label,select,childPrivacy,form);
+    if(trial)content.append(field('보고 싶은 주제',topic));
+    content.append(confirmation,error,generate);
+    if(trial)content.append(exitTrial());
+    else content.append(el('p','리포트 작성은 일반 질문 횟수에서 차감하지 않습니다. 작성 후에는 같은 계정에서 다시 읽을 수 있어요.','newyear-muted'));
+  }
+
+  function exitTrial(){
+    return button('신년운세 전체 보기',()=>{trialOpen=false;clearTimeout(timer);++version;void load();});
+  }
+  function trialRefresh(){return button('작성 상태 다시 확인',openTrial);}
+  function renderTrial(data){
+    lastStatusAt=Date.now();
+    clearTimeout(timer);
+    if(data.status==='ready'&&data.result){
+      const r=data.result;
+      message('나의 2027 신년운세 · 한 달 체험');
+      const result=el('article',null,'annual-trial-reading');
+      result.append(el('p',r.topic,'newyear-muted'),el('h2',r.month+'월 · '+r.title));
+      const reading=el('div');appendReading(reading,r.reading);result.append(reading);
+      result.append(el('h3','이 달에 해볼 일'),el('p',r.action));
+      const basis=el('details');basis.append(el('summary','사주 풀이 근거'),
+        el('p',`일주 ${r.pillars.day} · 월운 ${r.period.monthGanZhi} · ${r.evidence}`),
+        el('p',`${r.period.from.slice(0,16)}부터 ${r.period.untilExclusive.slice(0,16)} 직전까지 (한국시간)`));
+      result.append(basis);
+      content.replaceChildren(result,button('열두 달 전체 흐름 보기',()=>{trialOpen=false;++version;void load();},true));
+      return;
+    }
+    if(data.status==='pending'){
+      message('연우가 풀이를 작성하고 있어요.');
+      content.replaceChildren(trialRefresh(),exitTrial());
+      timer=setTimeout(()=>{if(active&&trialOpen)void openTrial();},6000);
+      return;
+    }
+    if(data.status==='closed'){
+      message('한 달 체험 접수가 마감됐어요.');
+      content.replaceChildren(exitTrial());
+      return;
+    }
+    message('계정당 1회 무료 체험');
+    selectProfile(true);
+  }
+  async function openTrial(){
+    if(!active||generatingVersion===version)return;
+    trialOpen=true;
+    clearTimeout(timer);
+    stopProgress();
+    view.classList.remove('has-report');
+    content.style.minHeight='';
+    content.replaceChildren();
+    jumpToAccount();
+    const token=++version;
+    if(!loggedIn()){
+      message('로그인하고 나의 한 달 풀이를 받아보세요.');
+      content.replaceChildren(button('로그인하기',openAuthModal,true),exitTrial());
+      return;
+    }
+    message('한 달 체험 이용 상태를 확인하고 있어요.');
+    try{
+      const data=await request('status',null,{},'newyear-trial');
+      if(active&&token===version)renderTrial(data);
+    }catch(e){
+      if(active&&token===version){message(e.message);content.replaceChildren(trialRefresh(),exitTrial());}
+    }
   }
 
   function appendReading(target,text){
@@ -454,6 +534,10 @@
   async function load(keepPlace=false){
     keepPlace=keepPlace===true;
     if(!active||loadingVersion===version||generatingVersion===version)return;
+    if(trialOpen){
+      if(keepPlace&&content.querySelector('#newyearTrialTopic,.annual-trial-reading'))return;
+      return openTrial();
+    }
     const token=++version;
     loadingVersion=token;
     clearTimeout(timer);
@@ -496,6 +580,13 @@
     entry.addEventListener('click',()=>{openYear();jumpToAccount();});
   });
   document.querySelectorAll('[data-open-newyear]').forEach(b=>b.addEventListener('click',openYear));
+  trialEntry?.addEventListener('click',openTrial);
+  function updateTrialEntry(){
+    if(!trialEntry)return;
+    trialEntry.hidden=Date.now()>=trialDeadline&&!loggedIn();
+    trialEntry.textContent=Date.now()<trialDeadline?'내 사주로 한 달 무료 체험':'내 한 달 체험 다시 보기';
+  }
+  updateTrialEntry();
   const observe=new MutationObserver(()=>{const next=view.classList.contains('visible');if(next!==active){active=next;if(active)load();else{++version;clearTimeout(timer);stopProgress();}}});observe.observe(view,{attributes:true,attributeFilter:['class']});
   const panel=document.getElementById('aiChatPanel'),intro=document.getElementById('homeIntroOverlay');
   const chatViewObserver=new MutationObserver(()=>{
@@ -507,12 +598,13 @@
   window.addEventListener('taekilso:freeReportHandoff',()=>{window.__newyearChatContext=false;pendingChat=false;});
   window.addEventListener('focus',()=>{
     if(!active)return;
-    const settled=!!content.querySelector('#newyearProfile,.annual-report-cover');
+    const settled=!!content.querySelector('#newyearProfile,.annual-report-cover,.annual-trial-reading');
     if(settled&&Date.now()-lastStatusAt<30000)return;
     void load(settled);
   });
   let wasLoggedIn=loggedIn(),previousOwner=owner();
   function syncAuth(){
+    updateTrialEntry();
     const current=loggedIn();
     const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();content.replaceChildren();if(active)load();}
   }
