@@ -233,7 +233,7 @@
         <a href="#services" onclick="goTo('services');return false;">서비스 안내</a>
         <a href="#plans" onclick="goTo('plans');return false;">이용권 안내</a>
         <a href="#faq">자주 묻는 질문</a>
-        <a href="/blog/">사주·택일 읽는 법</a>
+        <a href="/reading-library/">사주·택일 읽는 법</a>
       </nav>
     </div>
   </div>
