@@ -12,7 +12,7 @@
   ];
   const elements=['목','화','토','금','수'];
   const stemElements='목목화화토토금금수수';
-  const branchElements='수토목목토화화토금금수';
+  const branchElements='수토목목토화화토금금토수';
   const formatPercent=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:1});
   const motifs={
     목:{color:'잎빛 청록',food:'쑥떡',item:'천 책갈피'},

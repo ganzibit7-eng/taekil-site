@@ -32,6 +32,8 @@ const normalizeInsightPreview=source=>source
   .replace(/^ +\/\* INSIGHT_PREVIEW_START \*\/[\s\S]*?^ +\/\* INSIGHT_PREVIEW_END \*\/\n/gm,'')
   .replace('window.calculateSajuInsight=function({restore=false}={})','window.calculateSajuInsight=function()');
 const normalizeReport=source=>normalizeAccounts(normalizeConsultation(stripCheckout(normalizePaymentReturn(require('./inquiry-ui-contract.cjs')(source.replace(/^ +\/\* (?:SEOHWA_SCOPE|BIRTH_TIME)_START \*\/[\s\S]*?^ +\/\* (?:SEOHWA_SCOPE|BIRTH_TIME)_END \*\/\n/gm,'').replaceAll("window.TaekilBirthTime?.range(p.hourValue)?.label || (p.hourValue==='unknown'?'시간 모름':String(p.hourValue).padStart(2,'0')+'시')","p.hourValue==='unknown'?'시간 모름':String(p.hourValue).padStart(2,'0')+'시'"))))))
+.replace(/\/\/ KASI civil dates[^\n]*\nconst koreanMonthStarts2027 = \[[\s\S]*?\]\.map\([^\n]+\n/, '')
+.replace(/(function getLunarInfo\(date\) \{\n  try \{\n)    if \(date.getFullYear\(\) === 2027\) \{[^}]+\};\n    \}\n/, '$1')
 .replace(/^[ ]*\/\* STARTUP_READY \*\/[\s\S]*?\/\* END_STARTUP_READY \*\/\n/gm,'')
 .replaceAll('https://taekilso-api-jhqz3vlila-du.a.run.app','https://taekilso-backend-lemon.vercel.app') // Approved host migration only; API paths and handler logic remain invariant.
 .replace('// 서버의 ADMIN_DELETE_PASSWORD Secret과 서버에서만 비교합니다.','// Vercel의 ADMIN_DELETE_PASSWORD Secret과 서버에서만 비교합니다.')
@@ -138,6 +140,14 @@ console.log('PASS: original scripts/actions, IDs, profile image/name, authentica
 const detailFiles=cp.execFileSync('git',['ls-files','*.html'],{encoding:'utf8'}).trim().split('\n').filter(f=>f.endsWith('/index.html')||f==='404.html');
 const anchors=html=>[...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/gi)].map(m=>m[1]);
 for(const file of detailFiles){
+ const readingSlugs = ['lunar-birthday-guide', 'five-elements-reading', 'son-eomneun-nal-2027'];
+ if (readingSlugs.some(slug => file === slug + '/index.html')) {
+   const page=fs.readFileSync(file,'utf8');
+   assert(page.includes('href="https://taekilso.com/'+file.replace('index.html','')+'"'));
+   assert(page.includes('href="/reading-guides.css"'));
+   assert.equal((page.match(/<h1>/g)||[]).length,1);
+   continue;
+ }
  let original=cp.execFileSync('git',['show',baselineRef+':'+file],{encoding:'utf8'}).replace(/\r\n/g,'\n');
  if(file==='404.html')original=original.replace('href="/taekil-site/"','href="/"');
  if(['compatibility','wealth','moving-date','opening-date','wedding-date'].includes(file.split('/')[0])){
@@ -148,6 +158,19 @@ for(const file of detailFiles){
  // The approved static business footer adds public identity/contact details only.
  // Strip that separately verified block when comparing the original article.
  let updated=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n').replace(/<!-- BUSINESS_INFO_START -->\n[\s\S]*?\n<!-- BUSINESS_INFO_END -->\n/g,'');
+ const relatedLinks=updated.match(/<nav class="links" aria-label="함께 읽는 가이드">.*?<\/nav>/);
+ if(relatedLinks){
+   assert(anchors(relatedLinks[0]).every(href=>readingSlugs.some(slug=>href==='/'+slug+'/')));
+   updated=updated.replace(relatedLinks[0],'');
+ }
+ if(file==='blog/index.html'){
+   const latest=updated.match(/<h2>생일과 이사 날짜, 직접 확인해 보세요<\/h2><div class="grid">.*?<\/div><h2>상담과 택일 이야기<\/h2>/);
+   assert.deepEqual(anchors(latest[0]),readingSlugs.map(slug=>'/'+slug+'/'));
+   updated=updated.replace(latest[0],'<h2>최신 글</h2>');
+ }
+ if(file==='blog/isa-sonobneun-nal-guide/index.html'){
+   original=original.replace('/?seo_landing=blog-isa-sonobneun-nal-guide#ai-chat">이사 날짜 비교하기','/#moving">이사 날짜 찾아보기');
+ }
  const guideRoutes={'wealth':'wealth','2027-money-fortune':'wealth','2027-love-fortune':'love','2027-reunion-fortune':'reunion','2027-career-fortune':'career','2027-fortune':'newyear','free-saju':'love'};
  const guideTopic=guideRoutes[file.split('/')[0]];
  if(guideTopic){

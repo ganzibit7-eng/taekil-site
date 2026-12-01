@@ -31,8 +31,20 @@ function ohaengOf(idx) { return CHEONGAN_OHAENG[idx % 10]; }
 renderTodayGanji();
 
 /* ---------- 손없는 날 (lunar day ending in 9 or 0) via lunar-javascript ---------- */
+// KASI civil dates of the lunar months spanning the 2027 moving calendar.
+const koreanMonthStarts2027 = [
+  '2026-12-09', '2027-01-08', '2027-02-07', '2027-03-08', '2027-04-07',
+  '2027-05-06', '2027-06-05', '2027-07-04', '2027-08-02', '2027-09-01',
+  '2027-09-30', '2027-10-29', '2027-11-28', '2027-12-28'
+].map(day => Date.parse(day + 'T00:00:00Z'));
 function getLunarInfo(date) {
   try {
+    if (date.getFullYear() === 2027) {
+      const civilDay = Date.UTC(2027, date.getMonth(), date.getDate());
+      const monthStart = koreanMonthStarts2027.findLast(start => start <= civilDay);
+      const lunarDay = (civilDay - monthStart) / 86400000 + 1;
+      return {lunarDay, isSonEomneun: lunarDay % 10 === 9 || lunarDay % 10 === 0};
+    }
     if (typeof Solar === 'undefined') return null;
     const solar = Solar.fromYmd(date.getFullYear(), date.getMonth() + 1, date.getDate());
     const lunar = solar.getLunar();
