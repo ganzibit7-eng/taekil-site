@@ -115,7 +115,15 @@ test('login modal traps keyboard focus, closes with Escape and restores its trig
 test('owned report handoffs cannot reappear after logout; an intentional guest handoff survives sign-in',()=>{
  const H=require('./free-report-handoff-core'),p={id:'flow',createdAt:Date.now(),profile:{y:1990,m:1,d:1,calType:'solar',isLeap:false},question:'fixture',stage:'awaiting-auth',owner:'A'};assert.equal(H.pending(p,Date.now(),null),null);assert(H.pending({...p,owner:null},Date.now(),'B'));
 });
-test('newyear payment-return response is rejected after switching accounts',async()=>{
- const f=fixture(),pending=deferred(),text=fs.readFileSync('newyear-consultation.js','utf8'),request=text.match(/async function request\(operation,profile,extra=\{\}\)\{[\s\S]*?\n  }/)[0];
- const ctx={window:{accountStore:f.store},owner:()=>f.store.owner(),getAiRequestHeaders:async()=>({}),fetch:()=>pending.promise,AI_CHAT_URL:'fixture://no-network',AbortSignal:{timeout:()=>null}};vm.createContext(ctx);vm.runInContext(request,ctx);const result=ctx.request('status');await Promise.resolve();f.as('B');pending.resolve({ok:true,json:async()=>({profile:{name:'A private'},status:'ready'})});await assert.rejects(result,/계정이 변경/);
+test('annual purchase and trial responses are rejected after switching accounts',async()=>{
+ const text=fs.readFileSync('newyear-consultation.js','utf8');
+ const request=text.match(/async function request\([^\n]+\)\{[\s\S]*?\n  }/)[0];
+ for(const action of ['newyear-report','newyear-trial']){
+   const f=fixture(),pending=deferred();
+   const ctx={window:{accountStore:f.store},owner:()=>f.store.owner(),getAiRequestHeaders:async()=>({}),fetch:()=>pending.promise,AI_CHAT_URL:'fixture://no-network',AbortSignal:{timeout:()=>null}};
+   vm.createContext(ctx);vm.runInContext(request,ctx);
+   const result=ctx.request('status',null,{},action);await Promise.resolve();
+   f.as('B');pending.resolve({ok:true,json:async()=>({profile:{name:'A private'},status:'ready'})});
+   await assert.rejects(result,/계정이 변경/);
+ }
 });

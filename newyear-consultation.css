@@ -241,3 +241,30 @@
 .newyear-preview-scope :is(h3,dt) {color:#ead6b6}
 .newyear-preview-scope dt {margin:12px 0 3px;font-weight:650}
 .newyear-preview-scope dd {margin:0;padding:0 0 12px;border-bottom:1px solid #544846;color:#d5cac0;line-height:1.7}
+.annual-trial-reading {
+  background: #faf4eb;
+  color: #332822;
+  border-radius: 12px;
+  padding: clamp(20px, 4vw, 32px);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.annual-trial-reading h2, .annual-trial-reading h3 { color: #382921; }
+.annual-trial-reading .newyear-muted { color: #69503c; }
+.annual-trial-reading details {
+  border-top: 1px solid #dfcbb7;
+  padding-block-start: 12px;
+  margin-top: 16px;
+  color: #534236;
+}
+.annual-trial-reading + button { margin-top: 18px; }
+.annual-trial-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.annual-trial-links [data-year-trial-entry] {
+  padding: 8px 14px;
+  border-radius: 7px;
+  background: #e5cfad;
+  color: #302319;
+  text-decoration: none;
+}
+.annual-trial-links [data-year-trial-entry]:hover { background: #f0dfc6; color: #302319; }
