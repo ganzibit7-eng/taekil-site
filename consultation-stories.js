@@ -857,7 +857,7 @@
         firstPageCounts().then(counts=>{
           const count=counts[key];
           countNote.hidden=!Number.isSafeInteger(count)||count<1;
-          if(!countNote.hidden)countNote.replaceChildren('무료 첫 장 누적 열람 ',make('strong',count.toLocaleString('ko-KR')+'회'));
+          if(!countNote.hidden)countNote.replaceChildren('리포트 미리보기 ',make('strong',count.toLocaleString('ko-KR')+'회'));
         });
       }
       if (route.classList.contains('visible') && !route.contains(document.activeElement)) {
