@@ -802,3 +802,7 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 .sr-access-methods h4 {margin:1.25rem 0 .75rem;color:inherit;font-size:1.05rem}
 .sr-access-methods .sr-secondary {margin-top:.65rem}
 .seohwa-report-dialog[data-advisor] .sr-wealth-quick[hidden] {display:none}
+
+.sr-wealth-glossary dl {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.7rem 1rem;margin:.35rem 0 1rem}
+.sr-wealth-glossary dt {font-weight:700}
+.sr-wealth-glossary dd {margin:0;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
