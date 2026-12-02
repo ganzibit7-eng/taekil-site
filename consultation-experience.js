@@ -102,7 +102,7 @@
  }
  function report(content,data,ask){
   if(!store.owner())return;const captured=token(),key='year:'+core.hash(JSON.stringify([data.profile,data.report.overview]));
-  const sections=[...content.querySelectorAll(':scope > .newyear-report-section,:scope > .newyear-areas,:scope > .newyear-months')];
+  const sections=[...content.querySelectorAll('[data-newyear-section]')];
   const nav=content.querySelector('.newyear-report-contents');
   const monthsSection=content.querySelector('.newyear-months');
   const monthIndex=sections.indexOf(monthsSection);

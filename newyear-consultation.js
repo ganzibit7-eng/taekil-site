@@ -252,9 +252,10 @@
       const r=data.result;
       message('나의 2027 신년운세 · 한 달 체험');
       const result=el('article',null,'annual-trial-reading');
-      result.append(el('p',r.topic,'newyear-muted'),el('h2',r.month+'월 · '+r.title));
+      result.append(el('p','나의 한 달 체험 · '+r.topic,'annual-rubric'),el('p',r.month+'월','annual-trial-month'),el('h2',r.title));
       const reading=el('div');appendReading(reading,r.reading);result.append(reading);
-      result.append(el('h3','이 달에 해볼 일'),el('p',r.action));
+      const practice=el('aside',null,'annual-practice');
+      practice.append(el('strong','이달에 해볼 일'),el('p',r.action));result.append(practice);
       const basis=el('details');basis.append(el('summary','사주 풀이 근거'),
         el('p',`일주 ${r.pillars.day} · 월운 ${r.period.monthGanZhi} · ${r.evidence}`),
         el('p',`${r.period.from.slice(0,16)}부터 ${r.period.untilExclusive.slice(0,16)} 직전까지 (한국시간)`));
@@ -313,7 +314,7 @@
   }
 
   function appendReading(target,text){
-    for(const paragraph of text.trim().split(/\n{2,}/))target.append(el('p',paragraph));
+    for(const paragraph of window.TaekilAnnualLayout.paragraphs(text))target.append(el('p',paragraph));
   }
   function appendCalculationNote(target,text){
     if(!text)return;
@@ -384,7 +385,7 @@
     const reportTitle=el('h1','2027 신년운세');
     reportTitle.tabIndex=-1;
     coverText.append(el('p',data.adminPreview?'택일소 · 연우 · 관리자용':'택일소 · 연우','annual-report-label'),reportTitle,
-      el('strong',`${data.profile.name} 님의 한 해`));
+      el('strong',`${data.profile.name||'나'} 님의 한 해`));
     const birth=window.TaekilReportGuide.birthDate(data.profile);
     if(birth)coverText.append(birth);
     coverText.append(el('p',window.TaekilBirthTime.label(data.profile.hourValue),'newyear-report-owner'));
@@ -432,21 +433,25 @@
       contents.append(jump);
     }
     const index=window.TaekilReportGuide.documentIndex([
-      ...introduction.querySelectorAll('h2'),...sections.map(section=>section.querySelector('h2'))
+      ...introduction.querySelectorAll('h2'),...sections.slice(1).map(section=>section.querySelector('h2'))
     ],{'한 해의 큰 흐름':'올해 내 선택에서 가장 크게 달라질 주제를 먼저 읽어요.',
       '나의 사주와 2027년':'원국에 올해의 글자가 더해질 때 드러나는 변화를 살펴봐요.',
       '분야별 풀이':'일·재물·관계·생활을 각각 풀어봐요.',
       '열두 달, 나의 흐름':'각 달에 눈여겨볼 일과 그 시기를 읽은 근거를 확인해요.'});
     sections.forEach((section,position)=>{
+      section.dataset.newyearSection=String(position);
       if(section!==motif&&section.classList.contains('report-sheet')){
         section.prepend(el('p',String(position+1).padStart(2,'0')+'장','report-folio'));
       }
     });
     const manuscript=el('article',null,'annual-manuscript');
-    manuscript.append(introduction,...sections);
-    content.append(cover,contents,index,manuscript);
+    manuscript.append(overview,index,introduction,...sections.slice(1));
+    content.append(cover,contents,manuscript);
     const monthIndex=el('nav',null,'newyear-month-index');
     monthIndex.setAttribute('aria-label','월별 풀이 바로가기');
+    monthIndex.tabIndex=-1;
+    const monthHeadings=new Map();
+    monthIndex.append(window.TaekilAnnualLayout.calendar(r.months,m=>focusReportHeading(monthHeadings.get(m))));
     months.append(monthIndex);
     for(const m of r.months){
       const month=el('section',null,'annual-report-month');
@@ -461,10 +466,8 @@
       reading.append(el('p',m.action,'newyear-action'));
       appendCalculationNote(reading,m.calculationNote);
       months.append(month);
-      const shortcut=button(m.month+'월',()=>focusReportHeading(heading));
-      shortcut.setAttribute('aria-controls',month.id);
-      shortcut.dataset.newyearMonth=String(m.month);
-      monthIndex.append(shortcut);
+      monthHeadings.set(m.month,heading);
+      month.append(button('다른 달 보기',()=>focusReportHeading(monthIndex)));
     }
     const calculation=el('details',null,'newyear-calculation');calculation.append(el('summary','계산 기준과 해석 범위'));
     calculation.append(el('p',`사주에서는 입춘부터 한 해의 기준이 바뀌어요. 2027년 입춘은 ${data.calculation.annual.startsAt}이고, 이때부터 정미(丁未), 그전까지는 병오(丙午)의 해로 봐요. 열두 달은 양력 순서로 보여드리며, 각 달에서 절기로 기준이 바뀌는 시점도 반영했어요.`));
