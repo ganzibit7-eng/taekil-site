@@ -557,6 +557,43 @@
     });
   }
   const wealthTimingLabels={income:'수입을 넓혀보기 좋은 구간',margin:'번 돈을 남기기 좋은 구간',risk:'내 몫이 줄기 쉬운 구간'};
+  const wealthTerms = {
+    비견:'다른 사람과 대등하게 협력하면서도 내 몫은 스스로 정하려는 힘을 뜻해요.',
+    겁재:'한정된 몫을 두고 다른 사람과 경쟁하거나, 함께 얻은 것을 나누는 관계를 뜻해요.',
+    식신:'익힌 솜씨를 꾸준히 발휘해 수입의 바탕을 만드는 힘을 뜻해요.',
+    상관:'새로운 표현이나 아이디어로 이미 가진 재능의 쓰임을 넓히는 힘을 뜻해요.',
+    편재:'여러 경로에서 들어오고 나가며 규모가 달라지는 재물을 가리켜요.',
+    정재:'일정하게 들어와 차근차근 관리할 수 있는 몫을 가리켜요.',
+    편관:'부담이나 예상 밖의 제약을 만났을 때 결단을 내리는 힘을 뜻해요.',
+    정관:'돈을 다룰 때에도 약속과 규칙을 지키고 책임을 맡는 성향을 뜻해요.',
+    편인:'익숙한 일을 다른 각도에서 살피고 배운 것을 새롭게 응용하는 힘을 뜻해요.',
+    정인:'차근차근 쌓은 배움이나 주변의 도움처럼, 내 활동을 뒷받침하는 바탕을 뜻해요.'
+  };
+  function wealthGlossary(report) {
+    const found = new Set();
+    const addTerm = term => {
+      if (Object.hasOwn(wealthTerms, term)) found.add(term);
+    };
+    for (const chapter of [report.first, ...report.body]) {
+      for (const item of [].concat(chapter.basis || [])) addTerm(item?.term);
+    }
+    const { rows, ranking } = report.calendar;
+    const highlightedMonths = new Set([ranking.opportunity[0], ranking.expense[0]]);
+    for (const row of rows) {
+      if (!highlightedMonths.has(row.month)) continue;
+      addTerm(row.term);
+      if (typeof row.basis === 'string') {
+        for (const term of row.basis.split('·')) addTerm(term.trim());
+      }
+    }
+    if(!found.size)return null;
+    const panel=el('details',null,'sr-evidence sr-wealth-glossary');
+    const list=el('dl');
+    for(const term of found)list.append(el('dt',term),el('dd',wealthTerms[term]));
+    panel.append(el('summary','이 풀이에 나온 사주 용어'),list);
+    return panel;
+  }
+
   function wealthJudgment(judgment) {
     const article=el('section',null,'sr-wealth-judgment');
     article.append(el('h4','도겸이 먼저 짚은 재물 흐름'),el('p',judgment.route.title,'sr-wealth-route'),el('p',judgment.route.description));
@@ -1287,6 +1324,8 @@
         if(!report.calendar.pillars.month||!report.calendar.pillars.year)natal.append(el('p','출생 시각에 따라 달라지는 기둥은 제외했어요.'));
         summary.append(natal);
       }
+      const glossary=wealthGlossary(report);
+      if(glossary)summary.append(glossary);
       front.push(summary);
       if(report.calendar.assetGuide)choiceSection=assetReading(report.calendar.assetGuide);
       monthlyReading=wealthRanking(report.calendar);
