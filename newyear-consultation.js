@@ -123,7 +123,7 @@
         if(order.state==='owned'){
           trialOpen=false;purchaseVersion=null;await load();if(active&&accountStore.current(token))jumpToAccount();
         }else if(order.state==='resume'){
-          client.showResume(notice,order,pendingKey,true);
+          return client.showResume(notice,order,pendingKey,price);
         }else if(order.state==='paused'){
           notice.textContent='신규 결제를 잠시 중단했어요.';
         }else if(order.state==='pending'){
@@ -146,6 +146,21 @@
         if(purchaseVersion===attempt)purchaseVersion=null;
       }
     });
+  }
+  function annualCoupon(){
+    const control=window.TaekilReportCouponUse.control('taekilso_newyear_2027_report',async(passId,token)=>{
+      const current=()=>control.isConnected&&active&&window.accountStore.current(token);
+      if(!current())return;
+      const agreed=await window.TaekilPrivacy.confirmAI(content);
+      if(!current())return;
+      if(!agreed)throw Error('AI 풀이 이용에 동의하면 신년운세를 열 수 있어요. 쿠폰은 내 계정에 보관돼요.');
+      const result=await request('coupon-open',null,{passId});
+      if(!current())return;
+      if(result.state!=='owned')throw Error('쿠폰으로 신년운세를 열지 못했어요. 이용권을 다시 확인해 주세요.');
+      trialOpen=false;
+      await load();
+    });
+    return control;
   }
   function purchaseButton(text, primary = false) {
     const action = button(text, purchase, primary);
@@ -287,18 +302,24 @@
         el('p',`${r.period.from.slice(0,16)}부터 ${r.period.untilExclusive.slice(0,16)} 직전까지 (한국시간)`));
       result.append(basis);
       const offer=el('section',null,'annual-trial-offer');
+      const choices=el('section',null,'annual-purchase-choices');
+      const choiceTitle=el('h3','결제 또는 쿠폰 사용');
+      choices.append(choiceTitle,purchaseButton('6,900원 결제하기',true),pausedNotice(),annualCoupon());
+      choices.hidden=true;
+      const select=button('전체 리포트 열기 · 6,900원 또는 쿠폰',()=>{
+        select.hidden=true;choices.hidden=false;reveal(choices,choiceTitle);
+      },true);
       offer.append(el('h3','내 사주로 열두 달 이어 보기'),
         el('p','2027년 1월부터 12월까지, 매달 눈여겨볼 일과 시기를 읽을 수 있어요.'),
-        purchaseButton('신년운세 전체 구매하기 · 6,900원',true),pausedNotice());
+        select,choices);
       content.replaceChildren(result,offer);
       reveal(result,result.querySelector('h2'));
       const actor=accountStore.snapshot();
       void request('status').then(saved=>{
         if(!offer.isConnected||!accountStore.current(actor)||purchaseVersion===version)return;
-        const action=offer.querySelector('.newyear-purchase-action');
         if(saved.access||saved.status==='ready'){
           offer.replaceChildren(button('내 신년운세 전체 열기',openFullAccount,true));
-        }else if(saved.paymentState==='pending')action.textContent='기존 주문 결제 이어하기';
+        }
       }).catch(()=>{});
       return;
     }
@@ -532,10 +553,14 @@
     clearTimeout(timer);
     if(data.paymentState==='pending'&&!data.access){
       stopProgress();
-      message('신년운세 결제를 확인하고 있어요.');
-      content.replaceChildren(el('p','승인되면 이곳에서 리포트를 작성할 수 있어요.','newyear-muted'),
-        purchaseButton('결제 이어하기 · 결제수단 선택',true),button('결제 상태 다시 확인',load));
-      if(paymentPolls++<12)timer=setTimeout(load,5000);
+      message('아직 결제 완료가 확인되지 않았어요.');
+      if(!content.querySelector('.annual-pending-methods')){
+        const methods=el('section',null,'annual-pending-methods');
+        methods.append(el('p','결제창을 닫으셨다면 결제하거나 리포트 쿠폰을 사용할 수 있어요. 승인 알림을 받으셨다면 결제 상태를 확인해 주세요.','newyear-muted'),
+          purchaseButton('6,900원 결제하기',true),annualCoupon(),button('결제 상태 다시 확인',()=>load(true)));
+        content.replaceChildren(methods);
+      }
+      if(paymentPolls++<12)timer=setTimeout(()=>load(true),5000);
       return;
     }
     paymentPolls=0;
@@ -562,21 +587,10 @@
         el('p', window.TaekilAccountReport.retentionNotice+'할 수 있어요.', 'newyear-muted')
       );
       if (!loggedIn()) {
-        const signIn = button('로그인하고 내 리포트 확인하기', openAuthModal);
+        const signIn = button('로그인하고 쿠폰 사용 · 내 리포트 확인', openAuthModal);
         content.append(signIn);
       } else {
-        const generation=version;
-        content.append(window.TaekilReportCouponUse.control('taekilso_newyear_2027_report',async(passId,token)=>{
-          const current=()=>generation===version&&active&&window.accountStore.current(token);
-          if(!current())return;
-          const agreed=await window.TaekilPrivacy.confirmAI(content);
-          if(!current())return;
-          if(!agreed)throw Error('AI 풀이 이용에 동의하면 신년운세를 열 수 있어요. 쿠폰은 내 계정에 보관돼요.');
-          const result=await request('coupon-open',null,{passId});
-          if(!current())return;
-          if(result.state!=='owned')throw Error('쿠폰으로 신년운세를 열지 못했어요. 이용권을 다시 확인해 주세요.');
-          await load();
-        }));
+        content.append(annualCoupon());
       }
       return;
     }

@@ -320,7 +320,7 @@
         if (data.state==='ready') {
           displaySaved(data);
         } else if (data.state==='resume') {
-          client.showResume(purchaseStatus,data,pendingKey,true);
+          return client.showResume(purchaseStatus,data,pendingKey,price);
         } else if (data.state==='pending') {
           accountStore.setItem(pendingKey,data.id);
           purchaseStatus.textContent=client.pendingMessage(data);

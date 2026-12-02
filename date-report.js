@@ -205,8 +205,7 @@
         return false;
       }
       if(data.state==='resume') {
-        client.showResume(status,data,pendingKey,purchase);
-        return false;
+        return client.showResume(status,data,pendingKey,purchase ? 3900 : undefined);
       }
       return client.pay(data,{price:3900,name:'정밀 택일 1건권',pendingKey,
         metricTopic:'date',returnFlag:'dateReport',memo:'선택한 후보일 2~5개 정밀 비교 리포트 1건'});

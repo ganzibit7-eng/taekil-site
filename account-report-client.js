@@ -67,29 +67,33 @@
     return true;
   }
 
-  function showResume(status,data,pendingKey,openNow=false){
+  function showResume(status,data,pendingKey,purchasePrice){
     const url=new URL(data.resumeUrl);
     if(url.protocol!=='https:' || !['payapp.kr','www.payapp.kr','lite.payapp.kr'].includes(url.hostname) ||
         url.username || url.password || url.port) throw new Error('결제 주소를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.');
     const owner=accountStore.snapshot();
+    const orderPrice=data.price ?? purchasePrice;
+    if(data.price!=null && (!Number.isSafeInteger(data.price)||data.price<=0))throw new Error('결제 금액을 확인하지 못했어요.');
+    if(purchasePrice>0 && purchasePrice===orderPrice){
+      if(!accountStore.current(owner)||!checkout.requireOpen())return false;
+      accountStore.setItem(pendingKey,data.id);
+      status.textContent='';
+      window.location.assign(url.href);
+      return true;
+    }
     const link=document.createElement('a');
     link.href=url.href;
     link.className='btn';
-    link.textContent=Number.isSafeInteger(data.price) && data.price > 0
-      ? '기존 ' + data.price.toLocaleString('ko-KR') + '원 주문 이어하기'
-      : '결제 이어하기';
+    link.textContent=orderPrice ? orderPrice.toLocaleString('ko-KR')+'원 결제하기' : '결제하기';
     link.rel='noreferrer';
+    link.target='_self';
     link.addEventListener('click',event=>{
       if(!accountStore.current(owner) || !checkout.requireOpen()){event.preventDefault();return;}
       accountStore.setItem(pendingKey,data.id);
     });
-    link.target='_self';
-    status.replaceChildren(document.createTextNode('결제창에서 결제수단을 선택해 주세요. '),link);
-    if(openNow && accountStore.current(owner) && checkout.requireOpen()){
-      accountStore.setItem(pendingKey,data.id);
-      // An older order may have a different price. Show that amount before continuing.
-      if(!data.price)window.location.assign(url.href);
-    }
+    const note=purchasePrice ? '앞서 신청한 주문의 금액이 달라요. 금액을 확인해 주세요. ' : '';
+    status.replaceChildren(document.createTextNode(note),link);
+    return false;
   }
   function pendingMessage(data){
     if(data.waiting==='deposit') return '가상계좌 입금을 기다리고 있어요. 입금 후 내 기록을 다시 확인해 주세요.';
