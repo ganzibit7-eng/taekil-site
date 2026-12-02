@@ -1,7 +1,8 @@
 /* Successful production generations measured 2026-11-26. Rounded display estimates;
-   Annual updated 2026-12-02: one full report (71.8s), two trials (9.4s mean). */
+   Annual updated 2026-12-02: one full report (71.8s), two trials (9.4s mean).
+   Dogyeom v14 measured 2026-12-02 on six synthetic profiles (50.7s mean). */
 (() => {
-  const meanSeconds = {dogyeom:41,seohwa:35,ijun:31,mujin:34,newyear:72,newyearTrial:9.4};
+  const meanSeconds = {dogyeom:50.7,seohwa:35,ijun:31,mujin:34,newyear:72,newyearTrial:9.4};
   function estimate(type, elapsedMs) {
     const mean = meanSeconds[type];
     const seconds = Math.max(0, elapsedMs / 1000);
