@@ -120,7 +120,8 @@ test('pack and annual report share one lock through handoff, restoring on failur
   let calls = 0, annualCalls=0, finish;
   Object.assign(context,{
     loggedIn:()=>true,active:true,accountStore:{snapshot:()=>({}),current:()=>true},
-    content:{querySelector:()=>({disabled:false})},load:async()=>{},message:()=>{},
+    version:0,purchaseVersion:null,trialOpen:false,timer:0,clearTimeout(){},jumpToAccount(){},
+    el:()=>({setAttribute(){}}),content:{querySelector:s=>s==='.newyear-purchase-action'?{after(){}}:null},load:async()=>{},message:()=>{},
     request:async()=>{annualCalls++;return {state:'owned'};}
   });
   context.startQuestionPackCheckout = () => { calls++; return new Promise(resolve => {finish = resolve;}); };

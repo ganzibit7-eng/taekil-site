@@ -260,7 +260,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <!-- include account-and-tools.fragment -->
 
 <script src="account-session-core.js?v=20261111-1"></script>
-<script src="checkout-availability.js?v=resume-1129"></script>
+<script src="checkout-availability.js?v=checkout-dec02"></script>
 <script src="metrics-preference.js?v=1"></script>
 <script src="/account-age.js?v=4"></script>
 <script src="privacy-controls.js?v=7"></script>
@@ -338,10 +338,10 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="navigation-stability.js?v=20261111-2"></script>
 <link rel="stylesheet" href="report-pillar-guide.css?v=continuous-1126">
 <script src="report-pillar-guide.js?v=elements-1201"></script>
-<link rel="stylesheet" href="newyear-consultation.css?v=one-month-trial">
+<link rel="stylesheet" href="newyear-consultation.css?v=checkout-dec02">
 <link rel="stylesheet" href="report-pages-preview.css?v=1">
 <script src="report-pages-preview.js?v=1"></script><script src="report-write-estimate.js?v=1"></script>
-<script src="newyear-consultation.js?v=one-month-trial"></script><script src="newyear-example.js?v=samples-1126"></script>
+<script src="newyear-consultation.js?v=checkout-dec02"></script><script src="newyear-example.js?v=checkout-dec02"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=continuous-1126"></script>
@@ -360,21 +360,21 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=first-page-counts-1"></script>
 <script src="preview-funnel.js?v=20261119-daily"></script>
 <link rel="stylesheet" href="date-comparison.css?v=date-purpose-2">
-<script src="account-report-client.js?v=report-library-1"></script>
+<script src="account-report-client.js?v=checkout-dec02"></script>
 <script src="report-decision-core.js?v=paid-guide-1"></script>
-<script src="date-report.js?v=samples-1126"></script>
+<script src="date-report.js?v=checkout-dec02"></script>
 <script src="date-comparison.js?v=date-purpose-2"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
 <link rel="stylesheet" href="relationship-report.css?v=photo-framing-2">
-<script src="relationship-report.js?v=samples-1126"></script>
+<script src="relationship-report.js?v=checkout-dec02"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=continuous-1126">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=4"></script>
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
 <script src="report-preview-stories.js?v=continuous-1126"></script>
-<script src="seohwa-report.js?v=first-page-counts-1"></script>
+<script src="seohwa-report.js?v=checkout-dec02"></script>
 <link rel="stylesheet" href="report-manuscript.css?v=annual-legibility-1">
 </body>
 </html>
