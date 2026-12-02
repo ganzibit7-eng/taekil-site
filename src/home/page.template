@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
 <script src="/home-layout.js?v=reader-1126"></script>
-<link rel="stylesheet" href="/home-layout.css?v=refined-directory-2">
+<link rel="stylesheet" href="/home-layout.css?v=directory-hierarchy-1">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
 <meta name="description" content="로그인 없이 내 오행과 기본 성향을 확인하세요. 연애·재물·재회·직업 리포트의 첫 장, 2027 신년운세와 고민별 상담사를 만나보세요.">
@@ -333,15 +333,16 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
-<script src="consultation-experience.js?v=saved-on-open-1"></script>
+<script src="consultation-experience.js?v=annual-edition-1"></script>
 
 <script src="navigation-stability.js?v=20261111-2"></script>
 <link rel="stylesheet" href="report-pillar-guide.css?v=continuous-1126">
 <script src="report-pillar-guide.js?v=elements-1201"></script>
 <link rel="stylesheet" href="newyear-consultation.css?v=checkout-dec02">
 <link rel="stylesheet" href="report-pages-preview.css?v=1">
-<script src="report-pages-preview.js?v=1"></script><script src="report-write-estimate.js?v=1"></script>
-<script src="newyear-consultation.js?v=checkout-dec02"></script><script src="newyear-example.js?v=checkout-dec02"></script>
+<script src="report-pages-preview.js?v=1"></script><script src="report-write-estimate.js?v=annual-times-1202"></script>
+<script src="annual-reading-layout.js?v=1"></script>
+<script src="newyear-consultation.js?v=annual-edition-1"></script><script src="newyear-example.js?v=annual-edition-1"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=continuous-1126"></script>
@@ -375,6 +376,6 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="topic-report-choices.js?v=1"></script>
 <script src="report-preview-stories.js?v=continuous-1126"></script>
 <script src="seohwa-report.js?v=checkout-dec02"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=annual-legibility-1">
+<link rel="stylesheet" href="report-manuscript.css?v=annual-edition-1">
 </body>
 </html>

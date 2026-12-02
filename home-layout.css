@@ -141,11 +141,18 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
   margin-top: clamp(38px, 6vw, 56px);
 }
 .directory-chat-mode > .directory-section { margin-top: 25px; }
-.directory-chat-mode > .directory-section > h3 {
-  margin-bottom: 8px;
-  font-family: var(--sans);
-  font-size: 17px;
-  letter-spacing: -.02em;
+#homeDirectory .directory-chat-intro h2 {
+  font: 650 clamp(29px, 4.8vw, 36px)/1.3 var(--serif);
+  letter-spacing: -.045em;
+}
+#homeDirectory .directory-chat-mode > .directory-section > h3 {
+  margin: 0 0 12px;
+  color: #ddd0be;
+  font: 600 clamp(20px, 3vw, 23px)/1.45 var(--sans);
+  letter-spacing: -.025em;
+}
+#homeDirectory .directory-chat-mode .directory-card-copy strong {
+  font-size: clamp(18px, 2.5vw, 20px);
 }
 .directory-banner {
   display: grid;

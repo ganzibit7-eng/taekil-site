@@ -16,7 +16,7 @@ test('public business details contain valid contacts and use the home visibility
   }
   assert.ok(!/2004|생년월일|간이과세자|<img/.test(block),file+': unrelated certificate data');
   assert.equal((html.match(/href="\/business-info\.css\?v=[\w-]+"/g)||[]).length,1,file);
-  assert.ok(html.indexOf(block)<html.lastIndexOf('© 2026 택일소. All rights reserved.'),file+': business details before copyright');count++;
+  assert.ok(html.indexOf(block)<html.lastIndexOf('© 2026 TALEMORRA. All rights reserved.'),file+': business details before copyright');count++;
  }
  assert.ok(count>=70);
 });
