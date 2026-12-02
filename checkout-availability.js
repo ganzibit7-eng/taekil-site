@@ -55,11 +55,13 @@
     return false;
   }
 
-  let busy = false;
+  let busy = false, handedOff = false, leftPage = false;
   const lockedButtons = new Set();
 
   function unlock() {
     busy = false;
+    handedOff = false;
+    leftPage = false;
     for (const button of lockedButtons) button.disabled = false;
     lockedButtons.clear();
     root.removeAttribute('data-checkout-busy');
@@ -73,7 +75,7 @@
       lockedButtons.add(button);
       button.disabled = true;
     }
-    let handedOff = false;
+    handedOff = false;
     try {
       handedOff = await start() === true;
     } finally {
@@ -82,7 +84,12 @@
   }
 
   window.addEventListener('pageshow', event => {
-    if (event.persisted) unlock();
+    if (handedOff && (event.persisted || leftPage)) unlock();
+  });
+  window.addEventListener('pagehide',()=>{if(busy)leftPage=true;});
+  document.addEventListener?.('visibilitychange',()=>{
+    if(document.hidden && busy)leftPage=true;
+    if(!document.hidden && leftPage && handedOff)unlock();
   });
   let sdkPromise;
   async function loadSdk() {

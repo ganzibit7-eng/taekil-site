@@ -99,7 +99,10 @@
       ask.type = 'button';
       ask.setAttribute('data-home-consultation','');
       ask.dataset.openExampleQuestion = '함께 여행이나 모임을 준비할 때 돈과 시간을 나누는 게 고민이에요. 제 사주를 바탕으로 어떤 기준으로 상의하면 좋을까요?';
-      body.replaceChildren(overview,contents,featured,ask);
+      const full=make('button','내 신년운세 전체 보기 · 6,900원','btn btn-primary');
+      full.type='button';
+      full.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
+      body.replaceChildren(overview,contents,featured,full,ask);
       window.TaekilCampaign?.activity('preview_newyear');
       loaded = true;
     } catch (_) {

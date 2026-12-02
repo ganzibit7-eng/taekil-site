@@ -386,9 +386,10 @@
     const preview=freeSamples(data);
     contents.append(chart,chapter,...(preview?[preview]:[]),...(excerpts.length?[samples]:[]),window.TaekilPaidPageSample(reading.id),gate);
     const quick=el('div',null,'sr-wealth-quick');
-    const jump=button('전체 리포트 · '+won.format(reading.PRICE)+'원','sr-primary',()=>{
+    const jump=button(adminPreview?client.adminLabel:'전체 리포트 구매하기 · '+won.format(reading.PRICE)+'원','sr-primary',()=>{
       pay.focus({preventScroll:true});
       pay.scrollIntoView({block:'center'});
+      pay.click();
     });
     jump.dataset.checkoutAction='';
     quick.append(jump);
@@ -528,7 +529,7 @@
         const order=await request(reading,{operation:'prepare',comparison:{profile:data.profile,choice:data.choice},checkout:true,allowResume:true,expectedPrice:reading.PRICE},owner);
         if(!current())return false;
         if(order.id && ['paid','generating','ready'].includes(order.state)){await renderPurchased(order,data.host,owner,false,reading);return false;}
-        if(order.state==='resume'){client.showResume(status,order,pendingKey(reading));return false;}
+        if(order.state==='resume'){client.showResume(status,order,pendingKey(reading),true);return false;}
         if(order.state==='pending'){
           accountStore.setItem(pendingKey(reading),order.id);
           close();

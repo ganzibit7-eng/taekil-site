@@ -67,7 +67,7 @@
     return true;
   }
 
-  function showResume(status,data,pendingKey){
+  function showResume(status,data,pendingKey,openNow=false){
     const url=new URL(data.resumeUrl);
     if(url.protocol!=='https:' || !['payapp.kr','www.payapp.kr','lite.payapp.kr'].includes(url.hostname) ||
         url.username || url.password || url.port) throw new Error('결제 주소를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.');
@@ -83,11 +83,18 @@
       if(!accountStore.current(owner) || !checkout.requireOpen()){event.preventDefault();return;}
       accountStore.setItem(pendingKey,data.id);
     });
-    status.replaceChildren(document.createTextNode('기존 주문의 결제창을 다시 열 수 있어요. '),link);
+    link.target='_self';
+    status.replaceChildren(document.createTextNode('결제창에서 결제수단을 선택해 주세요. '),link);
+    if(openNow && accountStore.current(owner) && checkout.requireOpen()){
+      accountStore.setItem(pendingKey,data.id);
+      // An older order may have a different price. Show that amount before continuing.
+      if(!data.price)window.location.assign(url.href);
+    }
   }
   function pendingMessage(data){
     if(data.waiting==='deposit') return '가상계좌 입금을 기다리고 있어요. 입금 후 내 기록을 다시 확인해 주세요.';
-    return '기존 주문의 결제 상태를 확인 중이에요. 내 기록에서 잠시 후 다시 확인해 주세요.';
+    if(data.waiting==='declined') return '페이앱에서 결제 요청을 접수하지 못했어요. 30초 뒤 다시 눌러 주세요.';
+    return '아직 페이앱에서 결제창 주소를 확인하지 못했어요. 잠시 후 결제 상태를 다시 확인해 주세요. 이미 승인 알림을 받으셨다면 다시 결제하지 마세요.';
   }
   window.TaekilAccountReport = {request,pay,showResume,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
 })();

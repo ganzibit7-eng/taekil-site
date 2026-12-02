@@ -258,7 +258,12 @@
   margin-top: 16px;
   color: #534236;
 }
-.annual-trial-reading + button { margin-top: 18px; }
+.annual-trial-offer { margin-top: 24px; }
+.annual-trial-offer h3 { margin: 0 0 8px; }
+.annual-trial-offer p, .newyear-checkout-notice { line-height: 1.65; word-break: keep-all; }
+.annual-trial-offer .newyear-purchase-action { width: 100%; min-height: 48px; font-size: 1rem; }
+.newyear-checkout-notice { margin-block: 12px; }
+.newyear-checkout-notice .btn { min-height: 44px; }
 .annual-trial-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .annual-trial-links [data-year-trial-entry] {
   padding: 8px 14px;

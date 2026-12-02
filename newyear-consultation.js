@@ -7,7 +7,7 @@
   const account=view.querySelector('.newyear-account'),refresh=view.querySelector('[data-year-refresh]');
   const trialEntry=view.querySelector('[data-year-trial-entry]');
   const trialDeadline=Date.parse('2026-12-10T00:00:00+09:00');
-  let trialOpen=false;
+  let trialOpen=false,purchaseVersion=null;
   let active=false,timer=0,version=0,pendingChat=false,pendingQuestion='',profiles=[],progressClock=0,progressStarted=0,progressView=null,completionTimer=0,draft=null,draftOwner=null,paymentPolls=0;
   let loadingVersion=null,generatingVersion=null;
   let lastStatusAt=0,shownReportKey=null;
@@ -87,32 +87,51 @@
     window.TaekilCampaign?.activity('buy_newyear');
     if(!loggedIn()){openAuthModal();return;}
     const token=accountStore.snapshot();
-    const current=()=>active&&accountStore.current(token);
     const host=content.querySelector('.newyear-purchase-action');
     return checkout.run(async()=>{
-      try {
-        if(!current()||!host)return false;
-        const result=await request('prepare-purchase');
+      if(!active||!accountStore.current(token)||!host)return false;
+      clearTimeout(timer);
+      const attempt=++version;
+      purchaseVersion=attempt;
+      const current=()=>active&&version===attempt&&accountStore.current(token);
+      const notice=el('div',null,'newyear-checkout-notice');
+      notice.setAttribute('role','status');
+      content.querySelector('.newyear-checkout-notice')?.remove();
+      host.after(notice);
+      notice.textContent='기존 구매 내역을 확인하고 있어요.';
+      try{
+        let order=await request('prepare-purchase');
         if(!current())return false;
-        if(result.state==='owned'){await load();return false;}
-        if(result.state==='paused'){message('신규 결제를 잠시 중단했어요.');return false;}
-        if(result.state==='resume'){client.showResume(status,result,pendingKey);return false;}
-        if(result.state==='pending'){message(client.pendingMessage(result));return false;}
-        if(!await window.TaekilPrivacy.confirmAI(host)||!current())return false;
-        if(!await checkout.loadSdk()||!current())return false;
-        const order=await request('prepare-purchase',null,{checkout:true});
-        if(!current())return false;
-        if(order.state==='owned'){await load();return false;}
-        if(order.state==='paused'){message('신규 결제를 잠시 중단했어요.');return false;}
-        if(order.state==='resume'){client.showResume(status,order,pendingKey);return false;}
-        if(order.state==='pending'){message(client.pendingMessage(order));return false;}
-        const opened=client.pay(order,{price,name:productName,pendingKey,metricTopic:'newyear',
-          returnPath:'/?annualOrder='+encodeURIComponent(order.orderId)+'#newyear',memo:'2027 신년운세 · 계정에서 다시 읽기'});
-        if(!opened)message('결제창을 열지 못했어요. 이용권 상태를 다시 확인해 주세요.');
-        return opened;
-      }catch(error){
-        if(current())message(error.message);
+        if(order.state==='available'){
+          if(!await window.TaekilPrivacy.confirmAI(host)||!current()){notice.remove();return false;}
+          notice.textContent='결제창을 준비하고 있어요.';
+          order=await request('prepare-purchase',null,{checkout:true,hostedCheckout:true});
+          if(!current())return false;
+        }
+        if(order.state==='owned'){
+          trialOpen=false;purchaseVersion=null;await load();if(active&&accountStore.current(token))jumpToAccount();
+        }else if(order.state==='resume'){
+          client.showResume(notice,order,pendingKey,true);
+        }else if(order.state==='paused'){
+          notice.textContent='신규 결제를 잠시 중단했어요.';
+        }else if(order.state==='pending'){
+          notice.replaceChildren(el('p',client.pendingMessage(order)),
+            button('결제 상태 다시 확인',()=>{trialOpen=false;void load();jumpToAccount();}),
+            button('결제 문의하기',()=>goTo('support')));
+        }else if(order.state==='checkout'){
+          // Older servers return a newly reserved order for the existing SDK.
+          if(!await checkout.loadSdk()||!current())return false;
+          return client.pay(order,{price,name:productName,pendingKey,metricTopic:'newyear',
+            returnPath:'/?annualOrder='+encodeURIComponent(order.orderId)+'#newyear',memo:'2027 신년운세 · 계정에서 다시 읽기'});
+        }else{
+          notice.textContent='주문 상태를 확인하지 못했어요. 잠시 후 다시 눌러 주세요.';
+        }
         return false;
+      }catch(error){
+        if(current())notice.textContent=error.message;
+        return false;
+      }finally{
+        if(purchaseVersion===attempt)purchaseVersion=null;
       }
     });
   }
@@ -240,7 +259,19 @@
         el('p',`일주 ${r.pillars.day} · 월운 ${r.period.monthGanZhi} · ${r.evidence}`),
         el('p',`${r.period.from.slice(0,16)}부터 ${r.period.untilExclusive.slice(0,16)} 직전까지 (한국시간)`));
       result.append(basis);
-      content.replaceChildren(result,button('열두 달 전체 흐름 보기',()=>{trialOpen=false;++version;void load();},true));
+      const offer=el('section',null,'annual-trial-offer');
+      offer.append(el('h3','내 사주로 열두 달 이어 보기'),
+        el('p','2027년 1월부터 12월까지, 매달 눈여겨볼 일과 시기를 읽을 수 있어요.'),
+        purchaseButton('신년운세 전체 구매하기 · 6,900원',true),pausedNotice());
+      content.replaceChildren(result,offer);
+      const actor=accountStore.snapshot();
+      void request('status').then(saved=>{
+        if(!offer.isConnected||!accountStore.current(actor)||purchaseVersion===version)return;
+        const action=offer.querySelector('.newyear-purchase-action');
+        if(saved.access||saved.status==='ready'){
+          offer.replaceChildren(button('내 신년운세 전체 열기',()=>{trialOpen=false;void load();jumpToAccount();},true));
+        }else if(saved.paymentState==='pending')action.textContent='기존 주문 결제 이어하기';
+      }).catch(()=>{});
       return;
     }
     if(data.status==='pending'){
@@ -474,7 +505,7 @@
       stopProgress();
       message('신년운세 결제를 확인하고 있어요.');
       content.replaceChildren(el('p','승인되면 이곳에서 리포트를 작성할 수 있어요.','newyear-muted'),
-        button('결제 상태 다시 확인',load,true),purchaseButton('결제 이어하기'));
+        purchaseButton('결제 이어하기 · 결제수단 선택',true),button('결제 상태 다시 확인',load));
       if(paymentPolls++<12)timer=setTimeout(load,5000);
       return;
     }
@@ -533,7 +564,7 @@
   }
   async function load(keepPlace=false){
     keepPlace=keepPlace===true;
-    if(!active||loadingVersion===version||generatingVersion===version)return;
+    if(!active||purchaseVersion===version||loadingVersion===version||generatingVersion===version)return;
     if(trialOpen){
       if(keepPlace&&content.querySelector('#newyearTrialTopic,.annual-trial-reading'))return;
       return openTrial();
@@ -575,7 +606,7 @@
     account.focus({preventScroll:true});
     account.scrollIntoView({block:'start',behavior:'instant'});
   }
-  view.querySelector('[data-year-account-jump]').addEventListener('click',jumpToAccount);
+  view.querySelector('[data-year-account-jump]').addEventListener('click',()=>{if(trialOpen){trialOpen=false;++version;void load();}jumpToAccount();});
   document.querySelectorAll('[data-year-account-entry]').forEach(entry=>{
     entry.addEventListener('click',()=>{openYear();jumpToAccount();});
   });
@@ -597,7 +628,7 @@
   document.getElementById('consultationExit')?.addEventListener('click',()=>{window.__newyearChatContext=false;pendingChat=false;});
   window.addEventListener('taekilso:freeReportHandoff',()=>{window.__newyearChatContext=false;pendingChat=false;});
   window.addEventListener('focus',()=>{
-    if(!active)return;
+    if(!active||content.querySelector('.newyear-checkout-notice'))return;
     const settled=!!content.querySelector('#newyearProfile,.annual-report-cover,.annual-trial-reading');
     if(settled&&Date.now()-lastStatusAt<30000)return;
     void load(settled);
@@ -609,7 +640,13 @@
     const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();content.replaceChildren();if(active)load();}
   }
   window.addEventListener('taekilso:authChanged',syncAuth);
-  window.addEventListener('pageshow',syncAuth);
+  window.addEventListener('pageshow',event=>{
+    syncAuth();
+    if(event.persisted && active && content.querySelector('.newyear-checkout-notice')){
+      trialOpen=false;
+      void load();
+    }
+  });
   // Existing payment verification remains authoritative. Only refresh the return screen.
   let returnChecks=0;
   async function checkLegacyReturn(){

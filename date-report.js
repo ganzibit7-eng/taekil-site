@@ -205,7 +205,7 @@
         return false;
       }
       if(data.state==='resume') {
-        client.showResume(status,data,pendingKey);
+        client.showResume(status,data,pendingKey,purchase);
         return false;
       }
       return client.pay(data,{price:3900,name:'정밀 택일 1건권',pendingKey,
