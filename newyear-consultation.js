@@ -32,12 +32,13 @@
     progressClock=0;completionTimer=0;progressStarted=0;progressView=null;
     content.removeAttribute('aria-busy');view.classList.remove('is-generating');
   }
-  function reveal(target){
+  function reveal(target,focus=target){
     const token=accountStore.snapshot(),generation=version;
     requestAnimationFrame(()=>{
       if(!active||generation!==version||!accountStore.current(token)||!target?.isConnected)return;
-      target.tabIndex=-1;
-      focusReportHeading(target);
+      focus.tabIndex=-1;
+      focus.focus({preventScroll:true});
+      target.scrollIntoView({block:'start',behavior:'instant'});
     });
   }
   function setProgress(percent){
@@ -290,7 +291,7 @@
         el('p','2027년 1월부터 12월까지, 매달 눈여겨볼 일과 시기를 읽을 수 있어요.'),
         purchaseButton('신년운세 전체 구매하기 · 6,900원',true),pausedNotice());
       content.replaceChildren(result,offer);
-      reveal(result.querySelector('h2'));
+      reveal(result,result.querySelector('h2'));
       const actor=accountStore.snapshot();
       void request('status').then(saved=>{
         if(!offer.isConnected||!accountStore.current(actor)||purchaseVersion===version)return;
