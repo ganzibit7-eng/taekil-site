@@ -151,6 +151,7 @@ for(const file of detailFiles){
    continue;
  }
  let original=cp.execFileSync('git',['show',baselineRef+':'+file],{encoding:'utf8'}).replace(/\r\n/g,'\n');
+ original=original.replaceAll('© 2026 택일소. All rights reserved.','© 2026 TALEMORRA. All rights reserved.');
  if(file==='404.html')original=original.replace('href="/taekil-site/"','href="/"');
  if(['compatibility','wealth','moving-date','opening-date','wedding-date'].includes(file.split('/')[0])){
    original=original.replaceAll('href="/#view-home"','href="/consultation/yeonwoo/"');

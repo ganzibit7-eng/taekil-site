@@ -98,7 +98,7 @@
     });observer.observe(header);
   }
   function sync(){
-    section.hidden=view.classList.contains('has-report')||view.classList.contains('is-generating');
+    section.hidden=view.classList.contains('has-report')||view.classList.contains('is-generating')||view.classList.contains('is-trial');
     if(!('IntersectionObserver' in window)&&view.classList.contains('visible')&&!section.hidden)void load();
   }
   new MutationObserver(sync).observe(view,{attributes:true,attributeFilter:['class']});sync();

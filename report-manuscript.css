@@ -232,3 +232,5 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 #view-newyear .annual-example-pillars dt {color:#6b5144;font:550 14px/1.5 var(--sans)}
 #view-newyear .annual-example-pillars dd {margin:4px 0;color:#47332c;font:600 17px/1.55 var(--serif)}
 #view-newyear .annual-example-pillars small {display:block;color:#765e50;font:400 14px/1.45 var(--serif)}
+
+#view-newyear :is(.newyear-workspace,.newyear-progress,.annual-trial-reading h2,.newyear-status,.newyear-content>h2) {scroll-margin-top:calc(88px + env(safe-area-inset-top))}

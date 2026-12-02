@@ -32,6 +32,14 @@
     progressClock=0;completionTimer=0;progressStarted=0;progressView=null;
     content.removeAttribute('aria-busy');view.classList.remove('is-generating');
   }
+  function reveal(target){
+    const token=accountStore.snapshot(),generation=version;
+    requestAnimationFrame(()=>{
+      if(!active||generation!==version||!accountStore.current(token)||!target?.isConnected)return;
+      target.tabIndex=-1;
+      focusReportHeading(target);
+    });
+  }
   function setProgress(percent){
     progressView.bar.value=percent;
     progressView.number.textContent=percent+'%';
@@ -39,39 +47,42 @@
   function updateProgress(){
     if(!active||!progressView?.bar.isConnected)return;
     const elapsed=Math.max(0,Date.now()-progressStarted);
-    const estimate=window.TaekilWriteEstimate('newyear',elapsed);
+    const estimate=window.TaekilWriteEstimate(progressView.kind,elapsed);
     setProgress(Math.max(progressView.bar.value,estimate.percent));
     progressView.eta.textContent=estimate.text;
   }
-  function showProgress(startedAt){
-    const entering=!view.classList.contains('is-generating');view.classList.remove('has-report');view.classList.add('is-generating');if(entering)window.scrollTo({top:0,behavior:'instant'});
+  function showProgress(startedAt,trial=false){
+    const kind=trial?'newyearTrial':'newyear';
+    const entering=!view.classList.contains('is-generating');view.classList.remove('has-report');view.classList.add('is-generating');
     progressStarted=Math.min(Date.now(),Number(startedAt)||progressStarted||Date.now());
     content.setAttribute('aria-busy','true');
     if(!progressView?.bar.isConnected){
-      const box=el('section',null,'newyear-progress'),heading=el('h2','연우가 신년운세를 쓰고 있어요');
+      const box=el('section',null,'newyear-progress'),heading=el('h2',trial?'연우가 한 달 풀이를 쓰고 있어요':'연우가 신년운세를 쓰고 있어요');
       const meter=el('div',null,'sr-generation-meter'),row=el('div',null,'sr-generation-meter-label');
-      const label=el('span','진행률'),number=el('strong','0%'),bar=el('progress'),eta=el('p',window.TaekilWriteEstimate('newyear',0).text,'sr-generation-eta');
+      const label=el('span','진행률'),number=el('strong','0%'),bar=el('progress'),eta=el('p',window.TaekilWriteEstimate(kind,0).text,'sr-generation-eta');
       number.setAttribute('aria-hidden','true');bar.max=100;bar.value=0;bar.setAttribute('aria-label','신년운세 작성 진행률');
       row.append(label,number);meter.append(row,bar,eta);
       box.append(el('span','2027 신년운세','newyear-progress-kicker'),heading,
-        el('p','당신의 사주와 열두 달 흐름을 차례로 맞춰보고 있어요.','newyear-progress-description'),meter,
-        el('p','일·돈·관계·생활의 흐름 · 작성 후 내 기록에서 다시 열람','sr-generation-next'));
-      progressView={heading,label,number,bar,eta};
+        el('p',trial?'선택한 주제와 사주를 살펴보고, 눈여겨볼 한 달을 풀고 있어요.':'당신의 사주와 열두 달 흐름을 차례로 맞춰보고 있어요.','newyear-progress-description'),meter,
+        el('p',trial?'완성되면 이 자리에서 내 한 달 풀이가 열려요.':'일·돈·관계·생활의 흐름 · 작성 후 내 기록에서 다시 열람','sr-generation-next'));
+      progressView={kind,heading,label,number,bar,eta};
       content.replaceChildren(box);
+      if(entering)reveal(view.querySelector('.newyear-workspace'));
     }
     updateProgress();
     if(!progressClock)progressClock=setInterval(updateProgress,450);
   }
-  function finishProgress(data){
+  function finishProgress(data,trial=false){
     if(completionTimer)return;
     clearInterval(progressClock);progressClock=0;
-    progressView.heading.textContent='신년운세가 완성됐어요';
+    progressView.heading.textContent=trial?'한 달 풀이가 완성됐어요':'신년운세가 완성됐어요';
     progressView.label.textContent='작성 완료';
     progressView.eta.hidden=true;
     setProgress(100);
-    const token=accountStore.snapshot();
+    const token=accountStore.snapshot(),panel=progressView;
     completionTimer=setTimeout(()=>{
-      if(active&&accountStore.current(token))showReport(data);
+      if(!active||panel!==progressView||!accountStore.current(token))return;
+      if(trial)renderTrial(data,true);else showReport(data);
     },650);
   }
   function openYear(){goTo('newyear');}
@@ -116,7 +127,7 @@
           notice.textContent='신규 결제를 잠시 중단했어요.';
         }else if(order.state==='pending'){
           notice.replaceChildren(el('p',client.pendingMessage(order)),
-            button('결제 상태 다시 확인',()=>{trialOpen=false;void load();jumpToAccount();}),
+            button('결제 상태 다시 확인',openFullAccount),
             button('결제 문의하기',()=>goTo('support')));
         }else if(order.state==='checkout'){
           // Older servers return a newly reserved order for the existing SDK.
@@ -211,6 +222,7 @@
         if(!trial&&select.value==='new'){draft={...profile};draftOwner=actor;}select.disabled=true;check.disabled=true;topic.disabled=true;
         if(trial){
           message('연우가 내 사주와 2027년 월운을 비교하고 있어요.');
+          showProgress(Date.now(),true);
           const data=await request('generate',profile,{topic:topic.value},'newyear-trial');
           if(actor===owner()&&requestVersion===version&&active)renderTrial(data);
           return;
@@ -221,8 +233,8 @@
       }catch(e){
         if(actor!==owner()||requestVersion!==version||!active)return;
         if(trial){
-          message(e.message);
-          content.replaceChildren(trialRefresh(),exitTrial());
+          stopProgress();message(e.message);
+          content.replaceChildren(trialRefresh(),exitTrial());reveal(status);
           return;
         }
         // A slow client connection must not hide a report already saved by the server.
@@ -241,14 +253,27 @@
     else content.append(el('p','리포트 작성은 일반 질문 횟수에서 차감하지 않습니다. 작성 후에는 같은 계정에서 다시 읽을 수 있어요.','newyear-muted'));
   }
 
+  async function openFullAccount(){
+    const actor=accountStore.snapshot();
+    trialOpen=false;clearTimeout(timer);++version;
+    const pending=load();
+    const expected=version;
+    jumpToAccount();
+    await pending;
+    if(!active||version!==expected||!accountStore.current(actor))return;
+    const target=content.querySelector('.annual-report-cover h1,.newyear-progress,h2')||status;
+    reveal(target);
+  }
   function exitTrial(){
-    return button('신년운세 전체 보기',()=>{trialOpen=false;clearTimeout(timer);++version;void load();});
+    return button('신년운세 전체 보기',openFullAccount);
   }
   function trialRefresh(){return button('작성 상태 다시 확인',openTrial);}
-  function renderTrial(data){
+  function renderTrial(data,completed=false){
     lastStatusAt=Date.now();
     clearTimeout(timer);
     if(data.status==='ready'&&data.result){
+      if(!completed && progressView?.bar.isConnected){finishProgress(data,true);return;}
+      stopProgress();
       const r=data.result;
       message('나의 2027 신년운세 · 한 달 체험');
       const result=el('article',null,'annual-trial-reading');
@@ -265,51 +290,51 @@
         el('p','2027년 1월부터 12월까지, 매달 눈여겨볼 일과 시기를 읽을 수 있어요.'),
         purchaseButton('신년운세 전체 구매하기 · 6,900원',true),pausedNotice());
       content.replaceChildren(result,offer);
+      reveal(result.querySelector('h2'));
       const actor=accountStore.snapshot();
       void request('status').then(saved=>{
         if(!offer.isConnected||!accountStore.current(actor)||purchaseVersion===version)return;
         const action=offer.querySelector('.newyear-purchase-action');
         if(saved.access||saved.status==='ready'){
-          offer.replaceChildren(button('내 신년운세 전체 열기',()=>{trialOpen=false;void load();jumpToAccount();},true));
+          offer.replaceChildren(button('내 신년운세 전체 열기',openFullAccount,true));
         }else if(saved.paymentState==='pending')action.textContent='기존 주문 결제 이어하기';
       }).catch(()=>{});
       return;
     }
     if(data.status==='pending'){
       message('연우가 풀이를 작성하고 있어요.');
-      content.replaceChildren(trialRefresh(),exitTrial());
-      timer=setTimeout(()=>{if(active&&trialOpen)void openTrial();},6000);
+      showProgress(progressStarted||Date.now(),true);
+      timer=setTimeout(()=>{if(active&&trialOpen)void openTrial(true);},4000);
       return;
     }
+    stopProgress();
     if(data.status==='closed'){
       message('한 달 체험 접수가 마감됐어요.');
-      content.replaceChildren(exitTrial());
+      content.replaceChildren(exitTrial());reveal(status);
       return;
     }
     message('계정당 1회 무료 체험');
-    selectProfile(true);
+    selectProfile(true);reveal(content.querySelector('h2'));
   }
-  async function openTrial(){
+  async function openTrial(poll=false){
     if(!active||generatingVersion===version)return;
-    trialOpen=true;
+    trialOpen=true;view.classList.add('is-trial');
     clearTimeout(timer);
-    stopProgress();
-    view.classList.remove('has-report');
-    content.style.minHeight='';
-    content.replaceChildren();
-    jumpToAccount();
+    if(poll!==true){
+      stopProgress();view.classList.remove('has-report');content.style.minHeight='';content.replaceChildren();
+    }
     const token=++version;
     if(!loggedIn()){
       message('로그인하고 나의 한 달 풀이를 받아보세요.');
-      content.replaceChildren(button('로그인하기',openAuthModal,true),exitTrial());
+      content.replaceChildren(button('로그인하기',openAuthModal,true),exitTrial());reveal(status);
       return;
     }
-    message('한 달 체험 이용 상태를 확인하고 있어요.');
+    if(poll!==true){message('한 달 체험 이용 상태를 확인하고 있어요.');reveal(status);}
     try{
       const data=await request('status',null,{},'newyear-trial');
       if(active&&token===version)renderTrial(data);
     }catch(e){
-      if(active&&token===version){message(e.message);content.replaceChildren(trialRefresh(),exitTrial());}
+      if(active&&token===version){stopProgress();message(e.message);content.replaceChildren(trialRefresh(),exitTrial());reveal(status);}
     }
   }
 
@@ -567,8 +592,11 @@
   }
   async function load(keepPlace=false){
     keepPlace=keepPlace===true;
+    view.classList.toggle('is-trial',trialOpen);
     if(!active||purchaseVersion===version||loadingVersion===version||generatingVersion===version)return;
     if(trialOpen){
+      if(completionTimer)return;
+      if(progressView?.bar.isConnected)return openTrial(true);
       if(keepPlace&&content.querySelector('#newyearTrialTopic,.annual-trial-reading'))return;
       return openTrial();
     }
@@ -609,7 +637,7 @@
     account.focus({preventScroll:true});
     account.scrollIntoView({block:'start',behavior:'instant'});
   }
-  view.querySelector('[data-year-account-jump]').addEventListener('click',()=>{if(trialOpen){trialOpen=false;++version;void load();}jumpToAccount();});
+  view.querySelector('[data-year-account-jump]').addEventListener('click',openFullAccount);
   document.querySelectorAll('[data-year-account-entry]').forEach(entry=>{
     entry.addEventListener('click',()=>{openYear();jumpToAccount();});
   });
