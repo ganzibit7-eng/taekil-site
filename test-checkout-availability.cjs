@@ -145,3 +145,25 @@ test('pack and annual report share one lock through handoff, restoring on failur
   assert.equal(button.disabled, false);
   assert.equal(annualCalls,1);
 });
+
+test('a purchase tap opens the same PayApp order once, but reading history or a changed price needs a choice', () => {
+  const visits=[], links=[], saved=[];
+  const context=vm.createContext({
+    URL,Intl,
+    window:{TaekilCheckout:{requireOpen:()=>true},location:{assign:url=>visits.push(url)}},
+    accountStore:{snapshot:()=>({owner:'member'}),current:()=>true,setItem:(...pair)=>saved.push(pair)},
+    document:{createTextNode:value=>value,createElement:()=>({addEventListener(){}})}
+  });
+  vm.runInContext(fs.readFileSync('account-report-client.js','utf8'),context);
+  const open=context.window.TaekilAccountReport.showResume;
+  const status={replaceChildren:(note,link)=>links.push(link)};
+  const order={id:'fixture',resumeUrl:'https://payapp.kr/example'};
+  assert.equal(open(status,order,'pending',5900),true);
+  assert.deepEqual(visits,[order.resumeUrl]);
+  assert.deepEqual(saved,[['pending','fixture']]);
+  assert.equal(open(status,{...order,price:8900},'pending',5900),false);
+  assert.match(links.at(-1).textContent,/8,900원/);
+  assert.equal(open(status,order,'pending'),false);
+  assert.equal(visits.length,1);
+  assert.throws(()=>open(status,{...order,resumeUrl:'https://example.org/'},'pending',5900));
+});

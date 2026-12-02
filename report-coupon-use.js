@@ -22,9 +22,10 @@
     const register = element('button', '내 계정에 등록', 'btn');
     const apply = element('button', '이 리포트에 쿠폰 1장 사용', 'btn btn-primary');
     register.type = apply.type = 'button';
+    const usage = element('p', '결제창을 열었다가 닫으셨나요? 쿠폰 사용을 누르면 미결제 주문을 먼저 확인해요. 결제가 확인 중이면 쿠폰은 계정에 남아요.', 'report-coupon-status');
     const message = element('p', '', 'report-coupon-status');
     message.setAttribute('role', 'status');
-    body.append(entry, register, message, apply);
+    body.append(entry, register, message, usage, apply);
     panel.append(element('summary', '리포트 쿠폰 사용'), body);
     let pass = null;
     let busy = false;
@@ -32,7 +33,7 @@
     const current = () => panel.isConnected && accountStore.current(owner);
     function present(next) {
       pass = next;
-      apply.hidden = !pass;
+      usage.hidden = apply.hidden = !pass;
       entry.hidden = register.hidden = !!pass;
     }
     async function run(task) {

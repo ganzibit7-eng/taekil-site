@@ -346,10 +346,15 @@
     }
     gate.append(el('h3','전체 리포트와 '+reading.name+' 상담'),benefits);
     if(!adminPreview)gate.append(paymentNote);
-    gate.append(pay,status);
-    if(!adminPreview)gate.append(paused,checkout.statusNote());
+    const methods=el('section',null,'sr-access-methods');
+    methods.tabIndex=-1;
+    const methodTitle=adminPreview?'관리자 열람':'결제 또는 쿠폰 사용';
+    methods.setAttribute('aria-label',methodTitle);
+    methods.append(el('h4',methodTitle),pay,status);
+    gate.append(methods);
+    if(!adminPreview)methods.append(paused,checkout.statusNote());
     if(!adminPreview && accountStore.owner()){
-      gate.append(window.TaekilReportCouponUse.control('taekilso_'+reading.id+'_story_report',async(passId,owner)=>{
+      methods.append(window.TaekilReportCouponUse.control('taekilso_'+reading.id+'_story_report',async(passId,owner)=>{
         const samePreview=()=>active===data&&accountStore.current(owner)&&data.host.closest('.view')?.classList.contains('visible');
         if(!samePreview()||!dialog.open)return;
         dialog.close();
@@ -363,6 +368,8 @@
         if(!result.id||!['paid','generating','ready'].includes(result.state))throw Error('쿠폰으로 리포트를 열지 못했어요. 내 기록을 확인해 주세요.');
         await renderPurchased({...result,couponAccess:true},data.host,owner,true,reading);
       }));
+    }else if(!adminPreview){
+      methods.append(button('로그인하고 리포트 쿠폰 사용','sr-secondary',()=>signInForReport(data)));
     }
     const samples=el('section',null,'sr-samples');
     samples.setAttribute('aria-labelledby','sr-sample-title');
@@ -386,12 +393,11 @@
     const preview=freeSamples(data);
     contents.append(chart,chapter,...(preview?[preview]:[]),...(excerpts.length?[samples]:[]),window.TaekilPaidPageSample(reading.id),gate);
     const quick=el('div',null,'sr-wealth-quick');
-    const jump=button(adminPreview?client.adminLabel:'전체 리포트 구매하기 · '+won.format(reading.PRICE)+'원','sr-primary',()=>{
-      pay.focus({preventScroll:true});
-      pay.scrollIntoView({block:'center'});
-      pay.click();
+    const jump=button(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 결제 또는 쿠폰','sr-primary',()=>{
+      quick.hidden=true;
+      methods.focus({preventScroll:true});
+      methods.scrollIntoView({block:'center',behavior:'instant'});
     });
-    jump.dataset.checkoutAction='';
     quick.append(jump);
     layout.append(contents);
     const menu=toc(tocTopic?{...reading,chapters:tocTopic.chapters}:reading,first,true);
@@ -486,21 +492,21 @@
     }catch(error){if(current())setStatus(status,error.message);}
     finally{trigger.disabled=false;}
   }
+  function signInForReport(data){
+    try {sessionStorage.setItem(restoreKey,'1');} catch {}
+    waitingLogin=true; close();
+    if(!data.auth()){
+      waitingLogin=false;
+      try{sessionStorage.removeItem(restoreKey);}catch{}
+      active=data;drawPreview(data);showToast('출생 정보 임시 저장을 확인해 주세요.');
+    }
+  }
   async function buy(data,status) {
     const {reading}=data;
     if(!checkout.requireOpen())return;
     window.TaekilCampaign?.activity('buy_'+reading.topic);
     const owner=accountStore.snapshot();
-    if(!owner.owner){
-      try {sessionStorage.setItem(restoreKey,'1');} catch {}
-      waitingLogin=true; close();
-      if(!data.auth()){
-        waitingLogin=false;
-        try{sessionStorage.removeItem(restoreKey);}catch{}
-        active=data;drawPreview(data);showToast('출생 정보 임시 저장을 확인해 주세요.');
-      }
-      return;
-    }
+    if(!owner.owner){signInForReport(data);return;}
     await checkout.run(async()=>{
       const sameUser=()=>active===data&&accountStore.current(owner)&&data.host.closest('.view')?.classList.contains('visible');
       const current=()=>sameUser()&&dialog.open;
@@ -529,7 +535,7 @@
         const order=await request(reading,{operation:'prepare',comparison:{profile:data.profile,choice:data.choice},checkout:true,allowResume:true,expectedPrice:reading.PRICE},owner);
         if(!current())return false;
         if(order.id && ['paid','generating','ready'].includes(order.state)){await renderPurchased(order,data.host,owner,false,reading);return false;}
-        if(order.state==='resume'){client.showResume(status,order,pendingKey(reading),true);return false;}
+        if(order.state==='resume')return client.showResume(status,order,pendingKey(reading),reading.PRICE);
         if(order.state==='pending'){
           accountStore.setItem(pendingKey(reading),order.id);
           close();
@@ -1746,11 +1752,11 @@
     if(!dialog.open||!active?.owner.owner||!accountStore.current(active.owner))return;
     if(active.previewPending){active.focusCheckout=true;return;}
     const status=body.querySelector('.sr-gate .sr-status');
-    const pay=body.querySelector('.sr-gate button[data-checkout-action]');
-    if(!status||!pay?.getClientRects().length)return;
-    setStatus(status,'로그인됐어요. 결제창을 열어 이어서 진행해 주세요.');
-    pay.focus({preventScroll:true});
-    pay.scrollIntoView({block:'center',behavior:'instant'});
+    const methods=body.querySelector('.sr-access-methods');
+    if(!methods||!status)return;
+    setStatus(status,'로그인됐어요. 결제하거나 리포트 쿠폰을 사용할 수 있어요.');
+    methods.focus({preventScroll:true});
+    methods.scrollIntoView({block:'center',behavior:'instant'});
   }
   window.TaekilSeohwaReport={openPreview,session,setBalance,recordScope,restoreScope,showChatAccess,showRestoredBalance,shouldResume,focusCheckoutAfterLogin};
 })();
