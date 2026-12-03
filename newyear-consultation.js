@@ -48,6 +48,7 @@
     const target=content.querySelector('[data-annual-purchase-target]');
     if(target===dockTarget)return;
     dockObserver?.disconnect();dockTarget=target;dock.hidden=!target;
+    view.classList.toggle('has-purchase-dock', Boolean(target));
     if(target)dockObserver?.observe(target);
   }
   new MutationObserver(syncDock).observe(content,{childList:true,subtree:true,attributes:true,attributeFilter:['data-annual-purchase-target']});

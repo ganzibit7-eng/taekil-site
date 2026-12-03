@@ -274,22 +274,21 @@
 }
 .annual-trial-links [data-year-trial-entry]:hover { background: #f0dfc6; color: #302319; }
 
-/* The annual preview shares the narrow reading column with the service tabs. */
+/* The preview owns the bottom edge, including the phone's safe area. */
 #view-newyear .annual-purchase-dock {
   position:fixed;
-  inset:auto 0 var(--tabs-height, env(safe-area-inset-bottom, 0px));
+  inset:auto 0 0;
   z-index:63;
   display:flex;
   flex-direction:column;
   align-items:center;
   gap:3px;
-  width:min(100%,480px);
+  width:min(100%,var(--reader-width,480px));
   box-sizing:border-box;
   margin-inline:auto;
-  padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));
+  padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
   border-top:1px solid #64524a;
   background:#272123;
-  transition:bottom .18s ease-out;
 }
 #view-newyear .annual-purchase-dock button {
   width:100%;min-width:0;min-height:46px;margin:0;padding:10px 12px;
@@ -312,11 +311,13 @@
 body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden]),input:not([type=button],[type=checkbox],[type=radio]):focus,textarea:focus,select:focus) .annual-purchase-dock {display:none}
 #view-newyear .annual-purchase-choices {scroll-margin-top:calc(86px + env(safe-area-inset-top,0px))}
 #view-newyear .annual-purchase-choices > h2 {font:600 24px/1.5 var(--serif);margin:0 0 14px;color:#f1e4d8}
-#view-newyear:has([data-annual-purchase-target]) {padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
-body:has(#bottomTabbar[data-scrolling]:not(:has(:focus-visible))) #view-newyear .annual-purchase-dock {bottom:env(safe-area-inset-bottom,0px)}
-body:has(#view-newyear.visible .annual-purchase-dock:not([hidden])) #tmTop {bottom:calc(var(--tabs-height,0px) + 84px)}
-@media(prefers-reduced-motion:reduce) {
-  #view-newyear .annual-purchase-dock {transition:none}
+@media screen {
+  html:has(#view-newyear.visible.has-purchase-dock) {
+    --annual-dock-clearance:calc(104px + env(safe-area-inset-bottom,0px));
+    scroll-padding-bottom:var(--annual-dock-clearance);
+  }
+  #view-newyear.visible.has-purchase-dock {padding-bottom:var(--annual-dock-clearance)}
+  body:has(#view-newyear.visible .annual-purchase-dock:not([hidden])) #tmTop {bottom:var(--annual-dock-clearance)}
 }
 @media print {
   #view-newyear .annual-purchase-dock {display:none}
