@@ -20,8 +20,7 @@
     const count = counts[topic];
     note.hidden = !Number.isSafeInteger(count) || count < 1;
     if (!note.hidden) {
-      const label = topic === 'newyear' ? '무료 예시 열람 ' : '리포트 첫 장 열람 ';
-      note.replaceChildren(label, make('strong', count.toLocaleString('ko-KR') + '회'));
+      note.replaceChildren('리포트 첫 장 열람 ', make('strong', count.toLocaleString('ko-KR') + '회'));
     }
   }
 

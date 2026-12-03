@@ -978,6 +978,7 @@ function renderAdmin() {
           </div>
           <div style="font-size:9.5px;color:var(--muted-2);margin-top:6px;overflow-wrap:anywhere;">UID ${escapeHtml(doc.id)}</div>
           <details class="admin-member-orders" data-member-orders="${escapeHtml(doc.id)}"><summary>주문 내역 보기</summary><div role="status"></div></details>
+          <details class="admin-member-orders" data-grant-recipient="${escapeHtml(doc.id)}" data-grant-label="${escapeHtml(label)}"><summary>리포트 쿠폰 지급</summary><div data-member-coupon></div></details>
         </div>
 
         <div class="admin-member-actions">
@@ -1004,6 +1005,14 @@ function renderAdmin() {
 
     list.querySelectorAll('[data-member-orders]').forEach(details => {
       details.ontoggle = () => { if (details.open) loadMemberOrderHistory(details, adminCurrent); };
+    });
+    list.querySelectorAll('[data-grant-recipient]').forEach(details => {
+      details.ontoggle = () => {
+        const panel = details.querySelector('[data-member-coupon]');
+        if (details.open && !panel.childElementCount && adminCurrent()) {
+          window.TaekilReportCoupons.mountMemberGrant(panel, details.dataset.grantRecipient, details.dataset.grantLabel);
+        }
+      };
     });
     list.querySelectorAll('[data-force-delete-uid]').forEach(btn => {
       btn.addEventListener('click', (e) => {
