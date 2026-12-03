@@ -275,12 +275,15 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
 }
 .directory-character-copy {
   display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 4px;
-  padding: 11px 12px 14px;
+  grid-template-columns:minmax(0,1fr) max-content;
+  align-content:start;
+  align-items:baseline;
+  gap:5px;
+  padding:10px 1px 2px;
   min-width: 0;
 }
 .directory-character-copy > span {
+  white-space: nowrap;
   color: var(--directory-accent);
   font: 500 13px/1.45 var(--sans);
 }
@@ -290,6 +293,7 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
   word-break: keep-all;
 }
 .directory-character-copy small {
+  grid-column:1 / -1;
   color: #d1c9c0;
   font: 400 14px/1.55 var(--sans);
   word-break: keep-all;
@@ -458,6 +462,25 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
   margin-top: 22px;
   border-top: 1px solid var(--directory-line);
 }
+#homeDirectory .directory-characters {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px 14px;margin:0;padding:0;overflow:visible;
+}
+#homeDirectory .directory-characters::after {content:none}
+#homeDirectory .directory-character {background:transparent;border:0;border-radius:0;overflow:visible}
+#homeDirectory .directory-portrait {aspect-ratio:1.48;border-radius:5px;isolation:isolate}
+#homeDirectory .directory-portrait img {object-position:center top}
+#homeDirectory .directory-character:focus-visible {outline-offset:4px}
+#homeDirectory .directory-character:hover strong {color:#f2d6b4}
+#homeDirectory .directory-features {margin-top:30px;border-top:0}
+#homeDirectory .directory-features > .directory-feature-with-preview {
+  padding:8px clamp(14px,4vw,22px) 6px;background:#30282b;
+  border:0;border-radius:7px;margin-bottom:8px;
+}
+.directory-year-actions {display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;padding-top:3px;border-top:1px solid #52464a}
+.directory-year-actions .directory-year-preview {display:inline-flex;align-items:center;min-height:44px}
+.directory-year-actions .annual-directory-count:not([hidden]) {margin:0}
+#homeDirectory .directory-feature-year img {aspect-ratio:4/5;object-position:center top}
 #homeDirectory .directory-features > * {
   min-width: 0;
   margin: 0;

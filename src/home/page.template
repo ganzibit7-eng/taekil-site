@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
-<script src="/home-layout.js?v=reader-1126"></script>
-<link rel="stylesheet" href="/home-layout.css?v=directory-hierarchy-1">
+<script src="/home-layout.js?v=report-shelf-dec03"></script>
+<link rel="stylesheet" href="/home-layout.css?v=report-shelf-dec03">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
 <meta name="description" content="로그인 없이 내 오행과 기본 성향을 확인하세요. 연애·재물·재회·직업 리포트의 첫 장, 2027 신년운세와 고민별 상담사를 만나보세요.">
@@ -297,7 +297,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
 <script src="consultation-personas.js?v=20261118-chat-films"></script>
-<link rel="stylesheet" href="consultation-stories.css?v=first-page-counts-2">
+<link rel="stylesheet" href="consultation-stories.css?v=report-shelf-dec03">
 <script src="consultation-additional-stories.js?v=20261118-questions"></script>
 <!-- story-reading-templates -->
 <script src="seohwa-reading-core.js?v=4"></script>
