@@ -15,6 +15,33 @@
     return countRequest;
   }
 
+  async function showPreviewCount(note, topic) {
+    const counts = await firstPageCounts();
+    const count = counts[topic];
+    note.hidden = !Number.isSafeInteger(count) || count < 1;
+    if (!note.hidden) {
+      const label = topic === 'newyear' ? '무료 예시 열람 ' : '리포트 첫 장 열람 ';
+      note.replaceChildren(label, make('strong', count.toLocaleString('ko-KR') + '회'));
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const notes = document.querySelectorAll('[data-annual-preview-count]');
+    if (!('IntersectionObserver' in window)) {
+      notes.forEach(note => showPreviewCount(note, 'newyear'));
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          const note = entry.target.querySelector('[data-annual-preview-count]');
+          if (note) showPreviewCount(note, 'newyear');
+        }
+      }
+    });
+    notes.forEach(note => observer.observe(note.parentElement));
+  });
+
   const stories = {
     love: {
       tone: '#dca7b0',
@@ -753,7 +780,7 @@
   }
 
   document.querySelector('#homeIntroOverlay .home-conversion-bubble')?.after(makeShareControl('yeonwoo'));
-  document.querySelector('.newyear-heading [data-year-account-jump]')?.after(makeShareControl('newyear', '리포트 링크 복사'));
+
   const yeonwooStage = document.getElementById('homeIntroOverlay')?.closest('.ai-chat-stage');
   const yeonwooAnswer = document.getElementById('uiDemoTitle');
   if (yeonwooStage && yeonwooAnswer) {
@@ -854,11 +881,7 @@
     }
     const focusTitle = () => {
       if(countNote && route.classList.contains('visible')){
-        firstPageCounts().then(counts=>{
-          const count=counts[key];
-          countNote.hidden=!Number.isSafeInteger(count)||count<1;
-          if(!countNote.hidden)countNote.replaceChildren('리포트 미리보기 ',make('strong',count.toLocaleString('ko-KR')+'회'));
-        });
+        showPreviewCount(countNote, key);
       }
       if (route.classList.contains('visible') && !route.contains(document.activeElement)) {
         title.focus({preventScroll:true});

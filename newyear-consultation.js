@@ -26,6 +26,45 @@
     if(!response.ok){const error=new Error(data.message||'신년운세를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');error.code=data.error;throw error;}
     return data;
   }
+  const dock=el('div',null,'annual-purchase-dock');
+  const previewCount=el('small');
+  previewCount.dataset.annualPreviewCount='';previewCount.hidden=true;
+  const dockButton=button('전체 리포트 열기 · 결제 또는 쿠폰',()=>{
+    const target=content.querySelector('[data-annual-purchase-target]');
+    if(!active||!target)return;
+    const choices=target.matches('.annual-purchase-choices')?target:target.querySelector('.annual-purchase-choices');
+    if(choices.hidden)target.querySelector('[data-annual-open-choices]').click();
+    else reveal(choices,choices.querySelector('h2,h3'));
+  },true);
+  const dockContext=el('div',null,'annual-purchase-meta');
+  dockContext.append(el('span','연우 · 2027 신년운세'),previewCount);
+  dock.append(dockContext,dockButton);
+  dock.hidden=true;view.append(dock);
+  let dockTarget=null;
+  const dockObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.target===dockTarget)dock.hidden=entry.isIntersecting;
+  },{rootMargin:'-72px 0px -145px'}):null;
+  function syncDock(){
+    const target=content.querySelector('[data-annual-purchase-target]');
+    if(target===dockTarget)return;
+    dockObserver?.disconnect();dockTarget=target;dock.hidden=!target;
+    if(target)dockObserver?.observe(target);
+  }
+  new MutationObserver(syncDock).observe(content,{childList:true,subtree:true,attributes:true,attributeFilter:['data-annual-purchase-target']});
+
+  const loginReturnKey='taekilso_annual_checkout_login';
+  function signInForPurchase(){
+    try{sessionStorage.setItem(loginReturnKey,String(Date.now()));}catch{}
+    openAuthModal();
+  }
+  function takePurchaseReturn(){
+    if(!loggedIn())return false;
+    try{
+      const time=Number(sessionStorage.getItem(loginReturnKey));
+      sessionStorage.removeItem(loginReturnKey);
+      return time>0&&Date.now()-time<15*60*1000;
+    }catch{return false;}
+  }
   function message(text){status.textContent=text;status.setAttribute('role','status');}
   function stopProgress(){
     clearInterval(progressClock);clearTimeout(completionTimer);
@@ -97,7 +136,7 @@
     const checkout=window.TaekilCheckout, client=window.TaekilAccountReport;
     if(!checkout?.requireOpen())return;
     window.TaekilCampaign?.activity('buy_newyear');
-    if(!loggedIn()){openAuthModal();return;}
+    if(!loggedIn()){signInForPurchase();return;}
     const token=accountStore.snapshot();
     const host=content.querySelector('.newyear-purchase-action');
     return checkout.run(async()=>{
@@ -309,6 +348,8 @@
       const select=button('전체 리포트 열기 · 6,900원 또는 쿠폰',()=>{
         select.hidden=true;choices.hidden=false;reveal(choices,choiceTitle);
       },true);
+      select.dataset.annualOpenChoices='';
+      offer.hidden=true;
       offer.append(el('h3','내 사주로 열두 달 이어 보기'),
         el('p','2027년 1월부터 12월까지, 매달 눈여겨볼 일과 시기를 읽을 수 있어요.'),
         select,choices);
@@ -317,10 +358,14 @@
       const actor=accountStore.snapshot();
       void request('status').then(saved=>{
         if(!offer.isConnected||!accountStore.current(actor)||purchaseVersion===version)return;
-        if(saved.access||saved.status==='ready'){
-          offer.replaceChildren(button('내 신년운세 전체 열기',openFullAccount,true));
-        }
-      }).catch(()=>{});
+        if(saved.access||saved.status==='ready')offer.replaceChildren(button('내 신년운세 전체 열기',openFullAccount,true));
+        else if(saved.paymentCheckRequired||['pending','review'].includes(saved.paymentState))offer.replaceChildren(button('결제 상태 확인하기',openFullAccount));
+        else offer.dataset.annualPurchaseTarget='';
+        offer.hidden=false;
+      }).catch(()=>{
+        if(!offer.isConnected||!accountStore.current(actor))return;
+        offer.replaceChildren(button('내 리포트 확인하기',openFullAccount));offer.hidden=false;
+      });
       return;
     }
     if(data.status==='pending'){
@@ -551,6 +596,7 @@
   function render(data,keepPlace=false){
     lastStatusAt=Date.now();
     clearTimeout(timer);
+    const returnedToPurchase=takePurchaseReturn();
     if(data.paymentState==='pending'&&!data.access){
       stopProgress();
       message('아직 결제 완료가 확인되지 않았어요.');
@@ -581,17 +627,21 @@
       if(loggedIn()&&(data.paymentCheckRequired||(typeof isPremium==='function'&&isPremium()))){message('이용권 연결 상태를 확인해 주세요. 추가 결제부터 하실 필요는 없습니다.');content.replaceChildren(el('h2','구매하셨다면, 이용권을 다시 확인해 주세요.'),el('p','결제 직후에는 승인 기록이 계정에 연결되는 데 잠시 걸릴 수 있어요. 구매한 계정으로 로그인되어 있는지 확인해 주세요.','newyear-muted'),button('이용권 연결 다시 확인',load,true),button('문의하기',()=>goTo('support')));return;}
       message(data.paymentState==='cancelled'?'이 주문은 취소 또는 환불됐어요.'
         :data.paymentState==='expired'?window.TaekilAccountReport.expiryMessage:'내 2027 신년운세 리포트');
-      content.replaceChildren(
-        purchaseButton(loggedIn() ? '6,900원 · 신년운세 구매' : '로그인하고 신년운세 구매', true),
+      const choices=el('section',null,'annual-purchase-choices');
+      choices.dataset.annualPurchaseTarget='';
+      const heading=el('h2','결제 또는 쿠폰 사용');
+      choices.append(heading,
+        purchaseButton(loggedIn() ? '6,900원 · 신년운세 구매' : '6,900원 · 로그인하고 구매', true),
         pausedNotice(),
         el('p', window.TaekilAccountReport.retentionNotice+'할 수 있어요.', 'newyear-muted')
       );
       if (!loggedIn()) {
-        const signIn = button('로그인하고 쿠폰 사용 · 내 리포트 확인', openAuthModal);
-        content.append(signIn);
+        choices.append(button('로그인하고 쿠폰 사용 · 내 리포트 확인',signInForPurchase));
       } else {
-        content.append(annualCoupon());
+        choices.append(annualCoupon());
       }
+      content.replaceChildren(choices);
+      if(returnedToPurchase)reveal(choices,heading);
       return;
     }
     if(data.status==='pending'){
@@ -661,7 +711,7 @@
   function updateTrialEntry(){
     if(!trialEntry)return;
     trialEntry.hidden=Date.now()>=trialDeadline&&!loggedIn();
-    trialEntry.textContent=Date.now()<trialDeadline?'내 사주로 한 달 무료 체험':'내 한 달 체험 다시 보기';
+    trialEntry.textContent=Date.now()<trialDeadline?'한 달 무료 체험':'내 체험 다시 보기';
   }
   updateTrialEntry();
   const observe=new MutationObserver(()=>{const next=view.classList.contains('visible');if(next!==active){active=next;if(active)load();else{++version;clearTimeout(timer);stopProgress();}}});observe.observe(view,{attributes:true,attributeFilter:['class']});

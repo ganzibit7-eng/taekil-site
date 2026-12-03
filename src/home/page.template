@@ -303,7 +303,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="seohwa-reading-core.js?v=4"></script>
 <script src="wealth-interactions.js?v=wealth8"></script>
 <script src="featured-report-core.js?v=wealth-price-2"></script>
-<script src="consultation-stories.js?v=report-preview-counts-3"></script>
+<script src="consultation-stories.js?v=annual-preview-dec03"></script>
 <dialog id="seohwaReportDialog" class="seohwa-report-dialog" aria-label="서화의 연애 리포트">
   <div class="sr-toolbar">
     <span tabindex="-1" autofocus>서화의 연애 리포트</span>
@@ -338,11 +338,11 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="navigation-stability.js?v=20261111-2"></script>
 <link rel="stylesheet" href="report-pillar-guide.css?v=continuous-1126">
 <script src="report-pillar-guide.js?v=elements-1201"></script>
-<link rel="stylesheet" href="newyear-consultation.css?v=checkout-dec02">
+<link rel="stylesheet" href="newyear-consultation.css?v=annual-reader-dec03">
 <link rel="stylesheet" href="report-pages-preview.css?v=1">
 <script src="report-pages-preview.js?v=1"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
 <script src="annual-reading-layout.js?v=1"></script>
-<script src="newyear-consultation.js?v=reader-checkout-2"></script><script src="newyear-example.js?v=annual-edition-1"></script>
+<script src="newyear-consultation.js?v=annual-reader-dec03"></script><script src="newyear-example.js?v=annual-edition-1"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=continuous-1126"></script>
@@ -376,6 +376,6 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="topic-report-choices.js?v=1"></script>
 <script src="report-preview-stories.js?v=continuous-1126"></script>
 <script src="seohwa-report.js?v=wealth-terms-dec02"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=annual-edition-1">
+<link rel="stylesheet" href="report-manuscript.css?v=annual-reader-dec03">
 </body>
 </html>
