@@ -56,6 +56,7 @@
             <img src="assets/yeonwoo-moonlight.jpg" width="1122" height="1402" alt="" loading="lazy" decoding="async">
           </a>
           <a class="directory-text-link directory-year-preview" href="#newyear" data-newyear-preview aria-label="2027년 신년운세 한 달 미리보기">한 달 미리보기</a>
+          <small class="annual-directory-count" data-annual-preview-count hidden></small>
         </section>
         <section class="directory-section" aria-labelledby="directoryFeaturedTitle">
           <button type="button" class="directory-feature" data-open-basic-report>
