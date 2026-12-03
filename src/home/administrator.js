@@ -291,24 +291,24 @@ function openAdminPermissionModal(uid, label, mode){
   };
   const backdrop = document.getElementById('adminPermBackdrop');
   const member = document.getElementById('adminPermMember');
-  if (member) member.textContent = adminPermState.label + ' · ' + adminPermState.uid;
+  member.textContent = '대상 회원 · ' + adminPermState.label;
+  document.getElementById('adminPermCouponPanel').replaceChildren();
+  document.getElementById('adminPermSubmit').disabled = false;
   setAdminPermissionMode(adminPermState.mode);
   setAdminPermissionCount(1);
-  if (backdrop) backdrop.classList.add('show');
+  document.getElementById('view-admin').appendChild(backdrop);
+  if (!backdrop.open) backdrop.showModal();
 }
 
 function closeAdminPermissionModal(){
   const backdrop = document.getElementById('adminPermBackdrop');
-  if (backdrop) backdrop.classList.remove('show');
+  if (backdrop?.open) backdrop.close();
 }
 
 function setAdminPermissionMode(mode){
   adminPermState.mode = mode === 'revoke' ? 'revoke' : 'grant';
 
-  const grantTab = document.getElementById('adminPermGrantTab');
-  const revokeTab = document.getElementById('adminPermRevokeTab');
-  if (grantTab) grantTab.classList.toggle('active', adminPermState.mode === 'grant');
-  if (revokeTab) revokeTab.classList.toggle('active', adminPermState.mode === 'revoke');
+  document.getElementById('adminPermTitle').textContent = adminPermState.mode === 'grant' ? '혜택 지급' : '이용권 회수';
 
   const submit = document.getElementById('adminPermSubmit');
   if (submit) submit.textContent = adminPermState.mode === 'grant' ? '지급하기' : '회수하기';
@@ -317,7 +317,18 @@ function setAdminPermissionMode(mode){
 }
 
 function setAdminPermissionType(type){
-  adminPermState.type = type === 'premium' && adminPermState.mode === 'revoke' ? 'premium' : 'credits';
+  const grant = adminPermState.mode === 'grant';
+  adminPermState.type = (grant && type === 'coupon') || (!grant && type === 'premium') ? type : 'credits';
+  const coupon = adminPermState.type === 'coupon';
+  const couponOption = document.getElementById('adminPermCouponOption');
+  const panel = document.getElementById('adminPermCouponPanel');
+  couponOption.hidden = !grant;
+  panel.hidden = !coupon;
+  document.getElementById('adminPermNote').hidden = coupon;
+  document.getElementById('adminPermSubmit').parentElement.hidden = coupon;
+  if (coupon && !panel.childElementCount) {
+    window.TaekilReportCoupons.mountMemberGrant(panel, adminPermState.uid, adminPermState.label);
+  }
 
   const premiumOption = document.getElementById('adminPermPremiumOption');
   const creditOption = document.getElementById('adminPermCreditOption');
@@ -325,9 +336,11 @@ function setAdminPermissionType(type){
 
   if (premiumOption) {
     premiumOption.hidden = adminPermState.mode !== 'revoke';
-    premiumOption.classList.toggle('active', adminPermState.type === 'premium');
   }
-  if (creditOption) creditOption.classList.toggle('active', adminPermState.type === 'credits');
+  for (const [option, kind] of [[premiumOption,'premium'],[creditOption,'credits'],[couponOption,'coupon']]) {
+    option.classList.toggle('active', adminPermState.type === kind);
+    option.setAttribute('aria-pressed', String(adminPermState.type === kind));
+  }
   if (counts) counts.classList.toggle('show', adminPermState.type === 'credits');
 
   // 지급에서는 "전부"가 의미 없으므로 숨기고, 회수에서만 전부 회수 제공.
@@ -345,6 +358,7 @@ function setAdminPermissionCount(count){
     const isAll = count === 'all' && raw === 'all';
     const isNumber = count !== 'all' && Number(raw) === Number(count);
     btn.classList.toggle('active', isAll || isNumber);
+    btn.setAttribute('aria-pressed', String(isAll || isNumber));
   });
   updateAdminPermissionModalText();
 }
@@ -354,12 +368,10 @@ function updateAdminPermissionModalText(){
   const premium = adminPermState.type === 'premium';
 
   const premiumDesc = document.getElementById('adminPermPremiumDesc');
-  const creditDesc = document.getElementById('adminPermCreditDesc');
   const note = document.getElementById('adminPermNote');
   const allBtn = document.querySelector('[data-admin-count="all"]');
 
   if (premiumDesc) premiumDesc.textContent = '남은 이용 기간을 회수합니다.';
-  if (creditDesc) creditDesc.textContent = grant ? '선택한 개수만큼 질문권을 지급합니다.' : '선택한 개수만큼 질문권을 회수합니다.';
   if (allBtn) allBtn.style.display = adminPermState.mode === 'revoke' ? '' : 'none';
 
   if (!note) return;
@@ -374,8 +386,9 @@ function updateAdminPermissionModalText(){
 }
 
 async function submitAdminPermissionAction(){
+  const opening = adminPermState;
   const { uid, mode, type, count } = adminPermState;
-  if (!uid || (type === 'premium' && mode !== 'revoke')) return;
+  if (!uid || type === 'coupon' || document.getElementById('adminPermSubmit').disabled || (type === 'premium' && mode !== 'revoke')) return;
 
   try {
     const submit = document.getElementById('adminPermSubmit');
@@ -423,13 +436,13 @@ async function submitAdminPermissionAction(){
       );
     }
 
-    closeAdminPermissionModal();
+    if (opening === adminPermState && type === adminPermState.type) closeAdminPermissionModal();
   } catch (err) {
     console.error('회원 권한 관리 실패', err);
     showToast('처리 실패: ' + err.message);
   } finally {
     const submit = document.getElementById('adminPermSubmit');
-    if (submit) {
+    if (submit && opening === adminPermState) {
       submit.disabled = false;
       submit.textContent = adminPermState.mode === 'grant' ? '지급하기' : '회수하기';
     }
@@ -978,11 +991,10 @@ function renderAdmin() {
           </div>
           <div style="font-size:9.5px;color:var(--muted-2);margin-top:6px;overflow-wrap:anywhere;">UID ${escapeHtml(doc.id)}</div>
           <details class="admin-member-orders" data-member-orders="${escapeHtml(doc.id)}"><summary>주문 내역 보기</summary><div role="status"></div></details>
-          <details class="admin-member-orders" data-grant-recipient="${escapeHtml(doc.id)}" data-grant-label="${escapeHtml(label)}"><summary>리포트 쿠폰 지급</summary><div data-member-coupon></div></details>
         </div>
 
         <div class="admin-member-actions">
-          <button type="button" data-perm-grant-uid="${escapeHtml(doc.id)}" data-perm-label="${escapeHtml(label)}">질문권 지급</button>
+          <button type="button" data-perm-grant-uid="${escapeHtml(doc.id)}" data-perm-label="${escapeHtml(label)}">혜택 지급</button>
           <button type="button" data-perm-revoke-uid="${escapeHtml(doc.id)}" data-perm-label="${escapeHtml(label)}">이용권 회수</button>
           ${doc.id === adminToken.owner ? '' : `<button type="button" class="admin-withdraw" data-force-delete-uid="${escapeHtml(doc.id)}" data-force-delete-label="${escapeHtml(label)}">강제탈퇴</button>`}
         </div>
@@ -1005,14 +1017,6 @@ function renderAdmin() {
 
     list.querySelectorAll('[data-member-orders]').forEach(details => {
       details.ontoggle = () => { if (details.open) loadMemberOrderHistory(details, adminCurrent); };
-    });
-    list.querySelectorAll('[data-grant-recipient]').forEach(details => {
-      details.ontoggle = () => {
-        const panel = details.querySelector('[data-member-coupon]');
-        if (details.open && !panel.childElementCount && adminCurrent()) {
-          window.TaekilReportCoupons.mountMemberGrant(panel, details.dataset.grantRecipient, details.dataset.grantLabel);
-        }
-      };
     });
     list.querySelectorAll('[data-force-delete-uid]').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -1048,6 +1052,8 @@ function renderAdmin() {
 
   window.__cleanupLegacyAdminViews = () => {
     adminViewActive = false;
+    const benefitDialog = document.getElementById('adminPermBackdrop');
+    if (benefitDialog?.open) benefitDialog.close();
     window.__adminViewToken = null;
     clearTimeout(adminLoadingTimer);
     if (adminStatsUnsub) { adminStatsUnsub(); adminStatsUnsub=null; }

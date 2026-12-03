@@ -777,31 +777,27 @@
 </section>
 
 
-<div class="admin-perm-backdrop" id="adminPermBackdrop" onclick="if(event.target===this) closeAdminPermissionModal()">
-  <div class="admin-perm-modal" role="dialog" aria-modal="true" aria-labelledby="adminPermTitle">
+<dialog class="admin-benefit-dialog" id="adminPermBackdrop" aria-labelledby="adminPermTitle" aria-describedby="adminPermMember" onclick="if(event.target===this) closeAdminPermissionModal()">
+  <div class="admin-perm-modal">
     <div class="admin-perm-head">
       <div>
-        <h3 id="adminPermTitle">이용권 관리</h3>
+        <h3 id="adminPermTitle">혜택 지급</h3>
         <small id="adminPermMember">-</small>
       </div>
       <button class="admin-perm-close" type="button" onclick="closeAdminPermissionModal()" aria-label="닫기">×</button>
     </div>
 
-    <div class="admin-perm-tabs">
-      <button class="admin-perm-tab active" id="adminPermGrantTab" type="button" onclick="setAdminPermissionMode('grant')">지급</button>
-      <button class="admin-perm-tab" id="adminPermRevokeTab" type="button" onclick="setAdminPermissionMode('revoke')">회수</button>
-    </div>
-
-    <div class="admin-perm-options">
+    <div class="admin-perm-options" role="group" aria-label="이용권 종류">
       <button hidden class="admin-perm-option" id="adminPermPremiumOption" type="button" onclick="setAdminPermissionType('premium')">
         <b>기존 프리미엄</b>
         <small id="adminPermPremiumDesc">남은 이용 기간을 회수합니다.</small>
       </button>
       <button class="admin-perm-option" id="adminPermCreditOption" type="button" onclick="setAdminPermissionType('credits')">
-        <b>AI 질문권</b>
-        <small id="adminPermCreditDesc">질문권을 선택한 개수만큼 지급합니다.</small>
+        <b>상담 질문권</b>
       </button>
+      <button class="admin-perm-option" id="adminPermCouponOption" type="button" onclick="setAdminPermissionType('coupon')"><b>리포트 쿠폰</b></button>
     </div>
+    <div id="adminPermCouponPanel" data-member-coupon hidden></div>
 
     <div class="admin-perm-counts" id="adminPermCounts">
       <button class="admin-perm-count active" type="button" data-admin-count="1" onclick="setAdminPermissionCount(1)">1개</button>
@@ -813,11 +809,10 @@
     <p class="admin-perm-note" id="adminPermNote">지급할 질문권 수량을 선택해 주세요.</p>
 
     <div class="admin-perm-actions">
-      <button class="btn" type="button" onclick="closeAdminPermissionModal()">취소</button>
       <button class="btn btn-primary" id="adminPermSubmit" type="button" onclick="submitAdminPermissionAction()">지급하기</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- ============ LEGAL ============ -->
 <section id="view-legal" class="view">
