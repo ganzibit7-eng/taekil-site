@@ -94,6 +94,8 @@
     if (!response.ok || !data.ok) {
       const code = data.code || data.error;
       const messages = {
+        MEMBER_NOT_FOUND:'현재 가입된 회원을 찾을 수 없어요. 회원 목록을 새로 확인해 주세요.',
+        GRANT_CONFLICT:'다른 지급 요청과 겹쳤어요. 쿠폰 지급 내역을 확인해 주세요.',
         COUPON_UNAVAILABLE:'이미 등록됐거나 사용할 수 없는 쿠폰이에요. 번호와 등록 기한을 확인해 주세요.',
         COUPON_ALREADY_ISSUED:'이미 발급된 요청이에요. 목록에서 방금 발급을 요청한 쿠폰을 확인하고, 번호를 받지 못했다면 회수한 뒤 다시 발급해 주세요.',
         COUPON_NOT_REVOCABLE:'이 쿠폰은 이미 등록됐거나 기한이 끝나 회수할 수 없어요.'
@@ -137,7 +139,45 @@
     goTo('profile');
     byId('couponNumber').focus();
   }
-  window.TaekilReportCoupons = Object.freeze({available, redeem, invalidate, focusRedeem, enableGiftPaste, productName:key=>products[key]?.[0]});
+  function mountMemberGrant(panel, recipientUid, recipientLabel) {
+    const token = store.snapshot();
+    const select = node('select');
+    select.setAttribute('aria-label','지급할 리포트');
+    select.add(new Option('리포트를 선택하세요',''));
+    for (const [key,[name]] of Object.entries(products)) select.add(new Option(name,key));
+    const result = node('p');
+    result.setAttribute('role','status');
+    const send = action('쿠폰 1장 지급', async () => {
+      if (!store.current(token) || !isAdmin() || !select.value || send.disabled) return;
+      const product = select.value;
+      if (!window.confirm(recipientLabel+' 회원에게 '+products[product][0]+' 쿠폰 1장을 지급할까요?')) return;
+      select.disabled = send.disabled = true;
+      const intentKey = JSON.stringify(['couponGrant',token.owner,recipientUid,product]);
+      try {
+        let requestId = sessionStorage.getItem(intentKey);
+        if (!requestId) {
+          requestId = crypto.randomUUID();
+          sessionStorage.setItem(intentKey,requestId);
+        }
+        result.textContent = '지급하고 있어요.';
+        await request({action:'grant',recipientUid,product,requestId},token);
+        sessionStorage.removeItem(intentKey);
+        invalidate();
+        result.textContent = products[product][0]+' 쿠폰 1장이 회원 프로필에 등록됐어요.';
+        select.value = '';
+        if (adminCurrent(token)) void showAdminList(token);
+      } catch (error) {
+        if (store.current(token)) result.textContent = error.message;
+      } finally {
+        select.disabled = false;
+        send.disabled = !select.value;
+      }
+    });
+    send.disabled = true;
+    select.addEventListener('change', () => {send.disabled = !select.value;result.textContent = '';});
+    panel.append(node('p','지급하면 회원 프로필에 바로 등록되며, 지급일부터 1년간 사용할 수 있어요.'),select,send,result);
+  }
+  window.TaekilReportCoupons = Object.freeze({available, redeem, invalidate, focusRedeem, enableGiftPaste, mountMemberGrant, productName:key=>products[key]?.[0]});
 
   function node(tag, label, className) {
     const el = document.createElement(tag);
@@ -258,7 +298,7 @@
       for (const coupon of coupons) {
         const row = node('div', '', 'coupon-row');
         const item = node('div');
-        const detail = '끝번호 ' + coupon.hint + ' · ' + day.format(coupon.issuedAtMs) + ' 발급'
+        const detail = (coupon.directGrant ? '회원 직접 지급' : '끝번호 ' + coupon.hint) + ' · ' + day.format(coupon.issuedAtMs) + ' 발급'
           + (coupon.expiresAtMs ? ' · ' + day.format(coupon.expiresAtMs) + '까지 등록' : '');
         item.append(node('strong', products[coupon.product]?.[0] || '리포트 쿠폰'), node('small',detail));
         if (coupon.couponId === uncertainCouponId) item.append(node('small','방금 발급을 요청한 쿠폰'));
@@ -355,6 +395,7 @@
     const profile = byId('view-profile').classList.contains('visible') && !!token.owner;
     if (profile && (!profileOpen || changed)) {
       profileOpen = true;
+      invalidate();
       showWallet(token);
     } else profileOpen = profile;
     const admin = !!token.owner && typeof isAdmin === 'function' && isAdmin() &&

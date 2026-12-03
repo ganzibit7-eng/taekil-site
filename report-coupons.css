@@ -120,3 +120,7 @@ details.report-coupon-use > summary {
   .coupon-form .btn { width: 100%; }
   .report-coupon-use button { justify-self: stretch; }
 }
+.admin-member-orders [data-member-coupon] {display:grid;gap:8px;padding:10px 0;min-width:0}
+.admin-member-orders [data-member-coupon] select {width:100%;min-width:0;min-height:44px;font:inherit}
+.admin-member-orders [data-member-coupon] .coupon-action {justify-self:start;min-height:44px}
+.admin-member-orders [data-member-coupon] p {margin:0;line-height:1.6}
