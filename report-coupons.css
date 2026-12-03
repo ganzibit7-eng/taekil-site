@@ -120,7 +120,28 @@ details.report-coupon-use > summary {
   .coupon-form .btn { width: 100%; }
   .report-coupon-use button { justify-self: stretch; }
 }
-.admin-member-orders [data-member-coupon] {display:grid;gap:8px;padding:10px 0;min-width:0}
-.admin-member-orders [data-member-coupon] select {width:100%;min-width:0;min-height:44px;font:inherit}
-.admin-member-orders [data-member-coupon] .coupon-action {justify-self:start;min-height:44px}
-.admin-member-orders [data-member-coupon] p {margin:0;line-height:1.6}
+.admin-benefit-dialog {
+  width:min(420px,calc(100% - 32px)); max-height:calc(100dvh - 40px);
+  margin:auto; padding:0; border:1px solid #5c5049; border-radius:16px;
+  background:#292426; color:#f5ede5; box-shadow:0 20px 60px #100d0f66;
+}
+.admin-benefit-dialog::backdrop {background:#161215b8}
+.admin-benefit-dialog [hidden] {display:none!important}
+.admin-benefit-dialog .admin-perm-modal {width:100%;box-sizing:border-box;padding:clamp(18px,5vw,28px);border:0;background:transparent;box-shadow:none}
+.admin-benefit-dialog .admin-perm-head {align-items:center;padding-bottom:16px;border-bottom:1px solid #52474a}
+.admin-benefit-dialog .admin-perm-head h3 {color:#f7edde;font-size:25px}
+.admin-benefit-dialog .admin-perm-head small {color:#cfbfb5;font-size:14px}
+.admin-benefit-dialog .admin-perm-close {min-width:44px;min-height:44px}
+.admin-benefit-dialog .admin-perm-options {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#201c1e;border-radius:10px}
+.admin-benefit-dialog .admin-perm-option {min-height:44px;padding:8px 6px;border:0;border-radius:7px;background:transparent;text-align:center}
+.admin-benefit-dialog .admin-perm-option b {margin:0;color:#d2c7c1;font-size:15px}
+.admin-benefit-dialog .admin-perm-option.active {background:#483c3c;box-shadow:none}
+.admin-benefit-dialog .admin-perm-option.active b {color:#f8e1ba}
+.admin-benefit-dialog .admin-perm-count {flex:1;min-height:44px;font-size:14px}
+.admin-benefit-dialog .admin-perm-note,.admin-benefit-dialog [data-member-coupon] p {color:#d8cbc2;font-size:14px;line-height:1.65}
+.admin-benefit-dialog [data-member-coupon] {display:grid;gap:12px}
+.admin-benefit-dialog [data-member-coupon] p {margin:0}
+.admin-benefit-dialog [role=status]:empty {display:none}
+.admin-benefit-dialog select {width:100%;min-width:0;min-height:46px;border:1px solid #716065;border-radius:6px;padding:8px;background:#241f21;color:#f6ece4;font:inherit;font-size:16px}
+.admin-benefit-dialog :is(.admin-perm-actions .btn,.coupon-action) {width:100%;min-height:46px;justify-content:center;border:0;border-radius:7px;background:#e6cda8;color:#30241c;font-weight:700}
+.admin-benefit-dialog button:disabled {opacity:.55}

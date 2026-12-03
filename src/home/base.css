@@ -1368,7 +1368,6 @@ footer{padding-bottom:90px}
 .admin-withdraw-actions{justify-content:flex-end;margin-top:16px}
 .admin-withdraw-actions .btn{min-width:0;width:auto;white-space:normal}
 .admin-perm-option[hidden]{display:none}
-.admin-perm-options:has(.admin-perm-option[hidden]){grid-template-columns:1fr}
 .admin-inquiry-badge{
   display:inline-flex;
   align-items:center;
@@ -1396,12 +1395,6 @@ footer{padding-bottom:90px}
 }
 
 
-.admin-perm-backdrop{
-  position:fixed; inset:0; z-index:1200; display:none;
-  align-items:center; justify-content:center; padding:20px;
-  background:rgba(0,0,0,.68); backdrop-filter:blur(5px);
-}
-.admin-perm-backdrop.show{display:flex;}
 .admin-perm-modal{
   width:min(440px,100%); border:1px solid rgba(255,255,255,.10);
   border-radius:18px; background:#11100e; box-shadow:0 24px 70px rgba(0,0,0,.5);

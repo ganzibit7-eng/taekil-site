@@ -112,13 +112,15 @@ for(const href of ['/#legal','/?privacy=policy#legal']){
 }
 // Support remains in the profile. The duplicate footer link was retired.
 assert(current.includes('onclick="goTo(\'support\')">고객센터 · 1:1 문의'));
-const originalControls=baseline.replace(/<footer\b[\s\S]*?<\/footer>/,part=>part.replace('onclick="goTo(\'support\')"',''));
+const originalControls=baseline.replace(/<footer\b[\s\S]*?<\/footer>/,part=>part.replace('onclick="goTo(\'support\')"',''))
+  .replace(/<button[^>]* id="adminPerm(?:Grant|Revoke)Tab"[^>]*>[^<]*<\/button>/g,'')
+  .replace('<button class="btn" type="button" onclick="closeAdminPermissionModal()">취소</button>','');
 for(const hook of hooks(originalControls)){if(hook==='onclick="payPremium()"')continue;assert((hookCounts.get(hook)||0)>0,'Missing original action: '+hook);hookCounts.set(hook,hookCounts.get(hook)-1);}
 // Match actual id attributes, not data-id/data-reply-id in dynamic templates.
 const ids=html=>[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
 const currentIds=ids(current);
-const retiredPasswordInputs = new Set(['adminDeletePasswordInput','adminDeletePasswordError','adminDeletePasswordCancel','adminDeletePasswordOk']);
-for(const id of ids(baseline))if(!retiredPasswordInputs.has(id))assert(currentIds.includes(id),'Missing existing element: '+id);
+const retiredAdminControls = new Set(['adminDeletePasswordInput','adminDeletePasswordError','adminDeletePasswordCancel','adminDeletePasswordOk','adminPermGrantTab','adminPermRevokeTab','adminPermCreditDesc']);
+for(const id of ids(baseline))if(!retiredAdminControls.has(id))assert(currentIds.includes(id),'Missing existing element: '+id);
 assert(current.includes("dialog.id = 'adminWithdrawalDialog'") && current.includes('me.reauthenticateWithPopup(getGoogleProvider())'));
 const segment=(html,start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
 const stripBrand=html=>html.replace(/<svg\b(?=[^>]*\bdata-brand-symbol\b)[\s\S]*?<\/svg>/g,'');
