@@ -182,7 +182,7 @@
       new MutationObserver(refresh).observe(document.getElementById('view-home'), {attributes:true, attributeFilter:['class']});
       refresh();
     }
-    for (const rail of document.querySelectorAll('#homeDirectory :is(.directory-characters, .directory-cards)')) {
+    for (const rail of document.querySelectorAll('#homeDirectory .directory-cards')) {
       let frame = 0;
       let current = null;
       const controls = document.createElement('div');

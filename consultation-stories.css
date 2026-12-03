@@ -107,6 +107,16 @@
 .wealth-film-trigger {
   grid-column: 1 / -1;
 }
+.consultation-story-intro .consultation-story-actions {
+  max-width:none; gap:6px; margin-top:20px;
+}
+.consultation-story-actions .consultation-story-answer-link {
+  color:#f4dfc4;background:#392f2e;border-color:#68534b;
+}
+.consultation-story-actions .wealth-film-trigger {
+  justify-self:start;min-height:44px;padding-inline:0;
+  color:#e0c6a5;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;
+}
 .wealth-film-dialog {
   box-sizing: border-box;
   width: min(720px, calc(100% - 24px));
