@@ -117,6 +117,27 @@
   justify-self:start;min-height:44px;padding-inline:0;
   color:#e0c6a5;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;
 }
+.report-story-hero .consultation-story-actions {
+  display:flex;
+  gap:0 18px;
+  flex-wrap:wrap;
+  align-items:center;
+  border-top:1px solid #4c4040;
+  padding-top:5px;
+}
+.report-story-hero .consultation-story-actions button {
+  min-height:44px;
+  padding:4px 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#e6d4bc;
+  font-size:14px;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  text-decoration-color:#83766a;
+}
+.report-story-hero .consultation-story-actions button:hover {color:#fff2de}
 .wealth-film-dialog {
   box-sizing: border-box;
   width: min(720px, calc(100% - 24px));

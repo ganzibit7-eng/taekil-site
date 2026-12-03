@@ -30,9 +30,9 @@
         <h2 tabindex="-1">신년운세</h2>
         <ul></ul>
       </section>
-      <section class="topic-index-group" data-topic-group='[data-open-basic-report],.directory-paid-tool,[data-directory-chat-start]'>
+      <section class="topic-index-group" data-topic-group='[data-open-basic-report],.directory-paid-tool'>
         <h2 tabindex="-1">사주·택일 서비스</h2>
-        <ul></ul>
+        <ul><li><button type="button" data-topic-index-yeonwoo><strong>연우와 채팅 상담하기</strong></button></li></ul>
       </section>
     </div>
   </div>

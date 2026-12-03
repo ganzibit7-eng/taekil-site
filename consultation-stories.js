@@ -798,7 +798,9 @@
     view.style.setProperty('--story-tone', story.tone);
     view.dataset.storyFeature = key;
 
+    const report = featureReport(key);
     const hero = make('header', '', 'consultation-story-hero');
+    if (report) hero.classList.add('report-story-hero');
     const frame = make('figure', '', 'consultation-story-film yeonwoo-video-frame');
     const storyIntro = 'assets/consultant-' + feature.media + '-story';
     addFilm(frame, feature.storyIntro ? storyIntro + '.jpg' : advisor.portrait,
@@ -810,10 +812,12 @@
     title.tabIndex = -1;
     view.setAttribute('aria-labelledby', title.id);
     const intro = make('div', '', 'consultation-story-intro');
-    intro.append(make('p', advisor.name + ' · ' + advisor.specialty, 'consultation-story-label'), title, make('p', story.scene));
+    intro.append(make('p', report ? report.title : advisor.name + ' · ' + advisor.specialty, 'consultation-story-label'), title, make('p', story.scene));
     intro.append(make('small', 'AI 상담사 · AI로 제작한 장면'));
     const actions = make('div', '', 'consultation-story-actions');
-    intro.append(actions, makeShareControl(key));
+    intro.append(actions);
+    const share = makeShareControl(key, report ? '리포트 링크 복사' : '상담 링크 복사');
+    if (!report) intro.append(share);
     hero.append(frame, intro);
 
     const body = make('div', '', 'consultation-story-body');
@@ -842,8 +846,7 @@
     const context = make('span');
     dockContext.id = 'story-dock-context-' + key;
     dockContext.append(context);
-    const report=featureReport(key);
-    const start = make('button', report?'내 '+report.label+' 리포트 첫 장 보기':'내 사주로 상담 시작하기', 'btn btn-primary');
+    const start = make('button', report?'내 '+report.label+' 리포트 무료 첫 장 읽기':'내 사주로 상담 시작하기', 'btn btn-primary');
     start.type = 'button';
     start.dataset.storyStart = key;
     start.setAttribute('data-home-consultation', '');
@@ -868,6 +871,7 @@
       }
     }
     body.append(makeChapter(closing), entry);
+    if (report) entry.append(share);
     view.replaceChildren(hero, body, dock);
     if (readingObserver) {
       const readingText = body.querySelectorAll(

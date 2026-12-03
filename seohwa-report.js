@@ -11,6 +11,7 @@
   const toolbar=dialog.querySelector('.sr-toolbar');
   const tocControl=by('jumpSeohwaReportToc');
   let contentsMenu=null;
+  let checkoutVisibility=null;
   const writingVisual=by('seohwaWritingVisual');
   let writingFilm=writingVisual.querySelector('video');
   const progress=by('seohwaReportProgress');
@@ -165,17 +166,19 @@
     const birth=window.TaekilReportGuide.birthDate(profile);
     if(birth)title.append(birth);
     const navigation=el('div',null,'sr-cover-nav');
-    navigation.append(button(paidYear?(reading.id==='dogyeom'?'올해 총평 읽기':'본편 바로 읽기'):'내 풀이 바로 보기','sr-personal-jump',()=>jumpToChapter(paidYear?1:0)));
+    navigation.append(button(paidYear?(reading.id==='dogyeom'?'올해 총평 읽기':'본편 바로 읽기'):'무료 첫 장 읽기','sr-personal-jump',()=>jumpToChapter(paidYear?1:0)));
     navigation.append(button('목차 바로가기','sr-cover-toc',jumpToContents));
     title.append(navigation);
     head.append(title);
     return head;
   }
   function setContentsMenu(menu){
+    checkoutVisibility?.disconnect();
+    checkoutVisibility=null;
     contentsMenu?.remove();
     contentsMenu=menu;
     tocControl.hidden=!menu;
-    if(menu){
+    if(menu && !body.contains(menu)){
       body.querySelector('.sr-pages,.sr-reader-paid').prepend(menu);
     }
   }
@@ -255,7 +258,7 @@
     const heading=el('h3','리포트 목차');
     heading.tabIndex=-1;
     list.append(heading);
-    if(locked)list.append(el('p','첫 장과 3·6·8·11월의 풀이 예시는 무료예요. 자물쇠가 표시된 다섯 장은 구매 후 이어서 읽을 수 있어요.','sr-index-note'));
+    if(locked)list.append(el('p','첫 장에 이어, 전체 리포트에서는 다음 다섯 장을 읽을 수 있어요.','sr-index-note'));
     const rows=el('ol');
     for(const [index,title] of [first.title,...reading.chapters].entries()){
       const row=el('li');
@@ -279,34 +282,6 @@
     }
     return list;
   }
-  function freeSamples(data){
-    const {reading,context,choice}=data;
-    const cards=window.TaekilReportPreviewStories.build(reading,context,choice,window.Solar,window.LunarUtil);
-    if(!cards.length)return null;
-    const section=el('section',null,'sr-free-reading');
-    const title=el('h3','내 사주로 미리 읽는 '+reading.label);
-    title.id='sr-free-reading-title';
-    title.tabIndex=-1;
-    section.setAttribute('aria-labelledby',title.id);
-    section.append(title,el('p','내 사주에서 먼저 읽힌 성향을 따라 2027년 봄부터 늦가을까지 살펴봐요. 네 날짜는 계절의 차이를 보여 주는 예시이고, 각 날짜의 풀이는 내 일간을 기준으로 읽어요.','sr-free-intro'));
-    for(const [index,card] of cards.entries()){
-      const piece=el('article',null,'sr-free-piece');
-      if(index===2){
-        const scene=el('img',null,'sr-season-scene');
-        scene.src='/assets/consultant-'+reading.id+'-chapter-film.webp';
-        scene.alt='';
-        scene.loading='lazy';
-        scene.decoding='async';
-        piece.append(scene);
-      }
-      piece.append(el('span',card.label,'sr-free-label'),el('h4',card.title));
-      for(const paragraph of card.paragraphs)piece.append(el('p',paragraph));
-      section.append(piece);
-    }
-    const prompt=reportGuides[reading.id]?.prompts[context.readings[0]?.family];
-    if(prompt)section.lastElementChild.append(el('p',prompt,'sr-free-reflection'));
-    return section;
-  }
   function show(nodes,{preserve=false,menu=null}={}) {
     const scroll=preserve?dialog.scrollTop:0;
     body.replaceChildren(...nodes);
@@ -320,13 +295,13 @@
   }
 
   function drawPreview(data) {
-    const {first,context,choice,excerpts,reading}=data;
+    const {first,context,choice,reading}=data;
     displayTitle(reading);
     const layout=el('div',null,'sr-wealth-preview sr-reader'), contents=el('div',null,'sr-pages'), gate=el('section',null,'sr-gate');
     const status=el('p',null,'sr-status');
     status.setAttribute('role','status');
     const adminPreview=client.canPreviewAsAdmin();
-    const pay=button(adminPreview?client.adminLabel:won.format(reading.PRICE)+'원에 전체 리포트 열기','sr-primary',
+    const pay=button(adminPreview?client.adminLabel:won.format(reading.PRICE)+'원 결제하기','sr-primary',
       ()=>adminPreview?openAsAdmin(data,status,pay):buy(data,status));
     if(!adminPreview)pay.dataset.checkoutAction='';
     const paused=el('p','현재 전체 리포트 구매를 잠시 중단했어요.','sr-payment-note');
@@ -344,7 +319,7 @@
       benefit.append(el('strong',title),el('span',description));
       benefits.append(benefit);
     }
-    gate.append(el('h3','전체 리포트와 '+reading.name+' 상담'),benefits);
+    gate.append(el('h3','전체 리포트로 이어 읽기'),benefits);
     if(!adminPreview)gate.append(paymentNote);
     const methods=el('section',null,'sr-access-methods');
     methods.tabIndex=-1;
@@ -371,45 +346,30 @@
     }else if(!adminPreview){
       methods.append(button('로그인하고 리포트 쿠폰 사용','sr-secondary',()=>signInForReport(data)));
     }
-    const samples=el('section',null,'sr-samples');
-    samples.setAttribute('aria-labelledby','sr-sample-title');
-    const label=el('h3','이어지는 장 미리보기');
-    label.id='sr-sample-title';
-    samples.append(label);
-    for(const {index,text} of excerpts){
-      const sample=el('article',null,'sr-sample');
-      sample.append(el('p',(index+2)+'장 · 첫 문단','sr-excerpt-label'),
-        el('h4',reading.chapters[index]),el('p',text));
-      samples.append(sample);
-    }
     const cover=header(reading,choice,context.day,context.known);
     const chapter=paper(first,0,null,reading);
     const initialGuide=introGuide(reading,context,first);
     const chart=initialGuide.firstElementChild;
     const guide=el('details',null,'sr-evidence sr-wealth-origin');
-    guide.append(el('summary','이 주제를 사주로 읽는 법'),initialGuide.lastElementChild);
+    guide.append(el('summary','내 사주표와 풀이 근거 보기'),chart,initialGuide.lastElementChild);
     chapter.append(guide);
     const tocTopic=topicContent?.topics[reading.id];
-    const preview=freeSamples(data);
-    contents.append(chart,chapter,...(preview?[preview]:[]),...(excerpts.length?[samples]:[]),window.TaekilPaidPageSample(reading.id),gate);
+    const menu=toc(tocTopic?{...reading,chapters:tocTopic.chapters}:reading,first,true);
+    contents.append(chapter,menu,gate);
     const quick=el('div',null,'sr-wealth-quick');
     const jump=button(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 결제 또는 쿠폰','sr-primary',()=>{
-      quick.hidden=true;
       methods.focus({preventScroll:true});
       methods.scrollIntoView({block:'center',behavior:'instant'});
     });
     quick.append(jump);
     layout.append(contents);
-    const menu=toc(tocTopic?{...reading,chapters:tocTopic.chapters}:reading,first,true);
-    if(preview){
-      const jumpSamples=button('무료 풀이 예시 읽기','sr-jump',()=>{
-        const heading=preview.querySelector('h3');
-        heading.focus({preventScroll:true});
-        heading.scrollIntoView({block:'start'});
-      });
-      menu.querySelector('ol').before(jumpSamples);
-    }
     show([cover,layout,quick],{menu});
+    if(typeof IntersectionObserver==='function'){
+      checkoutVisibility=new IntersectionObserver(([entry])=>{
+        if(body.contains(quick))quick.hidden=entry.isIntersecting;
+      },{root:dialog,rootMargin:'0px 0px -70px'});
+      checkoutVisibility.observe(methods);
+    }
     // A background tab can finish the timer before the visitor sees the result.
     const recordVisiblePage=()=>{
       if(document.hidden||data.firstPageSeen||active!==data||!dialog.open||!body.contains(cover))return;
@@ -430,7 +390,7 @@
     if(day>cutoff.toISOString().slice(0,10))throw Error('만 14세 미만의 출생 정보는 사용할 수 없어요.');
     const context=reading.timeSlots(day,profile.hourValue,window.Solar,window.LunarUtil);
     const isTopic=topicContent?.topics[reading.id];
-    const data={reading,profile,choice,auth,context,first:isTopic?topicContent.first(reading,context,choice):reading.first(context,choice),excerpts:isTopic?[]:reading.excerpts(context,choice),host:by('aiChatSetup'),owner:accountStore.snapshot()};
+    const data={reading,profile,choice,auth,context,first:isTopic?topicContent.first(reading,context,choice):reading.first(context,choice),host:by('aiChatSetup'),owner:accountStore.snapshot()};
     active=data;
     window.TaekilCampaign?.activity('preview_'+reading.topic);
     preparePreview(data);
