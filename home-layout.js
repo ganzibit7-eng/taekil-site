@@ -23,6 +23,11 @@
     const home = document.getElementById('homeDirectory');
     const index = document.getElementById('view-topics');
     const shortcuts = index.querySelector('.topic-index-shortcuts');
+    index.querySelector('[data-topic-index-yeonwoo]')?.addEventListener('click', () => {
+      if (!window.TaekilPrivacy?.confirmAge()) return;
+      goTo('home');
+      document.getElementById('homeStartChatBtn').click();
+    });
     for (const group of groups) {
       const title = group.querySelector('h2');
       const shortcut = document.createElement('button');
@@ -53,13 +58,7 @@
           }
         } else {
           target.type = 'button';
-          target.addEventListener('click', () => {
-            if (card.hasAttribute('data-directory-chat-start')) {
-              if (!window.TaekilPrivacy?.confirmAge()) return;
-              goTo('home');
-            }
-            card.click();
-          });
+          target.addEventListener('click', () => card.click());
         }
         target.append(label);
         const description = copy?.querySelector('small');

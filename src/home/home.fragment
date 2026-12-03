@@ -83,7 +83,6 @@
         <div class="directory-mode-heading">
           <h2 id="directoryChatTitle" tabindex="-1">채팅 상담</h2>
         </div>
-        <button type="button" class="directory-chat-start" data-home-consultation data-directory-chat-start onclick="handleHomeChatStart(this)">연우와 채팅 상담하기</button>
       </header>
 
       <section class="directory-section" aria-labelledby="directoryRelationshipsTitle">
