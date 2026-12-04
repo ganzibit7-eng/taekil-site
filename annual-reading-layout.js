@@ -56,5 +56,12 @@
     section.append(ranges,list);
     return section;
   }
-  window.TaekilAnnualLayout={paragraphs,calendar};
+  function seasonPlate(){
+    const image=node('img',null,'annual-season-plate');
+    image.loading='lazy';image.decoding='async';image.width=1080;image.height=720;
+    image.alt='';
+    image.src='/assets/report-editorial-season.webp';
+    return image;
+  }
+  window.TaekilAnnualLayout={paragraphs,calendar,seasonPlate};
 })();

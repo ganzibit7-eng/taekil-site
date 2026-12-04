@@ -32,7 +32,7 @@
   const dock=el('div',null,'annual-purchase-dock');
   const previewCount=el('small');
   previewCount.dataset.annualPreviewCount='';previewCount.hidden=true;
-  const dockButton=button('전체 리포트 열기',openPurchaseEntry,true);
+  const dockButton=button('전체 리포트 열기 · 결제 또는 쿠폰',openPurchaseEntry,true);
   dockButton.dataset.yearOpenOffer='';
   const dockContext=el('div',null,'annual-purchase-meta');
   dockContext.append(el('span','연우 · 2027 신년운세'),previewCount);
@@ -384,7 +384,7 @@
   function loadTrialBook(){
     if(!trialBookLoad){
       // Browsers can cache a failed import for the life of the page.
-      const edition='?v=annual-trial-edition-1'+(trialBookAttempt?'&retry='+trialBookAttempt:'');
+      const edition='?v=annual-trial-cases-dec04'+(trialBookAttempt?'&retry='+trialBookAttempt:'');
       const context=window.TaekilAnnualTrialContext?Promise.resolve():import('/annual-trial-context.js'+edition);
       trialBookLoad=context.then(()=>import('/annual-trial-reader.js'+edition))
         .catch(()=>{trialBookLoad=null;trialBookAttempt++;});
@@ -473,17 +473,31 @@
         if(!next.length){retry.remove();note.textContent='이 기록에는 위의 한 달 풀이가 저장돼 있어요.';return;}
         retry.remove();note.remove();
         appendTrialChapters(book,next);
-        const index=article.querySelector('.annual-trial-index');reveal(index,index.querySelector('h3'));
+        const start=article.querySelector('.annual-trial-case,.annual-trial-index');reveal(start,start.querySelector('h3'));
       });
     }else if(chapters?.length)appendTrialChapters(book,chapters);
     appendTrialReflection(article,r.topic);
     return article;
   }
   function appendTrialChapters(article,chapters){
+    const scene=chapters.find(chapter=>chapter.type==='choice-case');
+    if(scene){
+      const page=el('section',null,'annual-trial-chapter annual-trial-case'),heading=el('h3',scene.title);
+      heading.id='annual-trial-case-title';heading.tabIndex=-1;page.setAttribute('aria-labelledby',heading.id);
+      page.append(el('p',scene.label,'annual-rubric'),heading);
+      appendReading(page,scene.paragraphs[0]);page.append(window.TaekilAnnualLayout.seasonPlate());
+      appendReading(page,scene.paragraphs[1]);
+      for(const choice of scene.choices){
+        const section=el('section',null,'annual-case-section');section.append(el('h4',choice.title));
+        for(const paragraph of choice.paragraphs)appendReading(section,paragraph);
+        page.append(section);
+      }
+      appendReading(page,scene.closing);article.append(page);
+    }
     const index=el('nav',null,'annual-trial-index');
     index.setAttribute('aria-label','한 달 풀이 목차');
     const list=el('ol');index.append(el('h3','이달의 목차'),list);article.append(index);
-    chapters.forEach((chapter,i)=>{
+    chapters.filter(chapter=>chapter!==scene).forEach((chapter,i)=>{
       const page=el('section',null,'annual-trial-chapter'),heading=el('h3',chapter.title);
       heading.id='annual-trial-chapter-'+(i+1);heading.tabIndex=-1;
       page.setAttribute('aria-labelledby',heading.id);

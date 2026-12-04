@@ -39,3 +39,22 @@ test('different day stems and branch contacts change the actual paragraphs; inco
   assert.deepEqual(build({...saved,topic:'다른 주제'}),[]);
   assert.deepEqual(build(null),[]);
 });
+
+test('each topic offers two choices, with the time and reading tied to the saved period', () => {
+  const topics=['연애·결혼','수입·자산','직업·사업','가족·건강관리'];
+  const cases=topics.map(topic=>build({...saved,topic}).find(chapter=>chapter.type==='choice-case'));
+  assert.equal(new Set(cases.map(scene=>scene.title)).size,4);
+  for(const scene of cases){
+    assert.match(scene.label,/가상/);
+    assert.match(scene.paragraphs[1],/일간\(병화·丙\)을 기준으로 소서 뒤 정미월의 윗글자.*겁재/);
+    assert.match(scene.closing,/소서 전 병오월.*비견/);
+    assert.equal(scene.choices.length,2);
+    assert.notEqual(scene.choices[0].title,scene.choices[1].title);
+  }
+  const early={...saved,period:{from:'2027-07-01 00:00:00 KST',untilExclusive:'2027-07-07 16:37:03 KST',yearGanZhi:'丁未',monthGanZhi:'丙午'}};
+  const scene=build(early).find(chapter=>chapter.type==='choice-case');
+  assert.match(scene.paragraphs[1],/소서 전 병오월의 윗글자.*비견/);
+  assert.match(scene.closing,/소서 뒤 정미월.*겁재/);
+  const qi=build({...saved,evidence:'상관'}).find(chapter=>chapter.type==='choice-case');
+  assert.match(qi.paragraphs[1],/아랫글자의 중심 기운.*상관/);
+});
