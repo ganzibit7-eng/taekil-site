@@ -76,7 +76,7 @@ html.site-menu-open{overflow:hidden!important;scrollbar-gutter:stable}
   display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:44px;padding:8px 9px;text-align:left;text-decoration:none;border:0;border-radius:5px;
   background:none;color:#ebe8de;font:400 16px/1.45 var(--sans);cursor:pointer;box-shadow:none;
 }
-.site-menu-group [aria-current=page]{
+.site-menu-group [aria-current=page]:not([data-menu-route="newyear"]){
   text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;
 }
 @media (hover:hover) and (pointer:fine){
