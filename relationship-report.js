@@ -52,13 +52,16 @@
     return section;
   }
 
-  function chapterGuide(report) {
+  function chapterGuide(report,headingList) {
     const section=el('section','','relationship-chapters');
     section.append(el('h4','상황별로 읽는 두 사람의 관계'),
-      el('p','두 사람이 태어난 날을 비교해 열두 장면에서 서로를 이해하는 법을 담았어요.'));
+      el('p','두 사람이 태어난 날을 비교해 '+report.chapters.length+'가지 장면에서 서로를 이해하는 법을 담았어요.'));
     for(const chapter of report.chapters){
       const panel=el('section','','relationship-chapter');
-      panel.append(el('h5',chapter.title),el('p',chapter.scene),el('p',chapter.reading));
+      const heading=el('h5',chapter.title);
+      heading.tabIndex=-1;
+      headingList.push(heading);
+      panel.append(heading,el('p',chapter.scene),el('p',chapter.reading));
       const dialogue=el('div','','relationship-dialogue');
       let opening;
       for (const [speaker,line] of [['본인',chapter.first],['상대방',chapter.second]]) {
@@ -110,14 +113,23 @@
   function pillarComparison(report) {
     const section=el('section','','relationship-pillar-comparison');
     section.append(el('h4','두 사람의 풀이 기준'));
-    const pair=el('div','','relationship-pillar-pair');
-    report.people.forEach((person,index)=>{
-      const profile=el('div');
-      profile.append(el('b',index===0?'본인':'상대방'),el('strong',person.day+'('+person.hanja+')'),
-        el('p','의견을 꺼내는 방식 · '+person.stem+' 기운'),
-        el('p','생활의 속도를 맞추는 방식 · '+person.branch+' 기운'));
-      pair.append(profile);
-    });
+    const pair=el('table','','relationship-pair-table');
+    pair.setAttribute('aria-label','두 사람의 일주와 오행');
+    const head=pair.createTHead().insertRow();
+    for(const label of ['비교 기준','본인','상대방']){
+      const th=el('th',label);th.scope='col';head.append(th);
+    }
+    const body=pair.createTBody();
+    const fields=[
+      ['태어난 날',person=>person.day+' ('+person.hanja+')'],
+      ['의견을 꺼낼 때',person=>person.stem+' 기운'],
+      ['일상에서 맞추는 속도',person=>person.branch+' 기운']
+    ];
+    for(const [label,value] of fields){
+      const row=body.insertRow(),th=el('th',label);
+      th.scope='row';row.append(th);
+      for(const person of report.people)row.append(el('td',value(person)));
+    }
     section.append(pair);
     const summary=el('ul');
     for(const basis of report.evidence)summary.append(el('li',basis.title+' · '+basis.relation));
@@ -125,9 +137,10 @@
     return section;
   }
 
-  function reportCard(report,expiresAtMs) {
+  function reportCard(report,expiresAtMs,example = false) {
     const card = el('article','','relationship-reading report-sheet report-reading-shell');
-    card.append(el('p','택일소 · 관계','report-folio'),el('h3','두 사람 관계 리포트'));
+    card.dataset.edition=example?'example':'personal';
+    card.append(el('p',example?'공개 예시 · 가상의 두 사람':'내 리포트 · 두 사람 관계','report-folio'),el('h3','두 사람 관계 리포트'));
     const expiry=client.expiryNote(expiresAtMs);
     if(expiry)card.append(expiry);
     card.append(el('p',report.summary,'relationship-summary'));
@@ -140,8 +153,32 @@
       practiceTitle.focus({preventScroll:true});
       practiceTitle.scrollIntoView({block:'start',behavior:'instant'});
     });
-    card.append(pillarComparison(report),jump,entries('잘 맞는 점',report.strengths),entries('자주 엇갈릴 수 있는 상황',report.friction));
-    if (report.chapters?.length) card.append(chapterGuide(report));
+    const comparison=pillarComparison(report);
+    card.append(comparison,jump,entries('잘 맞는 점',report.strengths),entries('자주 엇갈릴 수 있는 상황',report.friction));
+    let scenePicker=null;
+    if (report.chapters?.length) {
+      const headings=[];
+      card.append(chapterGuide(report,headings));
+      scenePicker=el('div','','relationship-scene-picker');
+      const label=el('label');
+      const select=el('select');
+      headings.forEach((heading,index)=>{
+        const option=el('option',heading.textContent);
+        option.value=index;
+        select.append(option);
+      });
+      label.append(el('span','지금 읽고 싶은 장면'),select);
+      const go=el('button','장면 읽기','relationship-copy');
+      go.type='button';
+      go.addEventListener('click',()=>{
+        const heading=headings[select.selectedIndex];
+        if(!heading)return;
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:'start'});
+      });
+      scenePicker.append(label,go);
+      comparison.after(scenePicker);
+    }
     practice.append(practiceTitle);
     report.conversations.forEach((conversation,index) => {
       const scene = el('div','','relationship-dialogue');
@@ -189,7 +226,7 @@
       '실제로 써볼 대화':'먼저 건넬 말과 그다음에 함께 정할 일을 읽어요.',
       '4주 동안 함께 해볼 일':'한 주씩 두 사람이 실천해 볼 일을 정리해요.'
     });
-    card.querySelector('.relationship-summary').after(index);
+    (scenePicker||comparison).after(index);
     return card;
   }
 
@@ -203,7 +240,7 @@
       if (!response.ok) throw new Error('예시를 불러오지 못했어요.');
       const data=await response.json();
       status.textContent='가상의 두 사람에게 같은 계산 방식을 적용한 예시예요.';
-      field('relationshipExampleBody').replaceChildren(reportCard(data));
+      field('relationshipExampleBody').replaceChildren(reportCard(data,undefined,true));
       example.dataset.loaded='yes';
     } catch (_) {
       status.textContent='예시를 불러오지 못했어요. 접었다가 다시 열어 주세요.';

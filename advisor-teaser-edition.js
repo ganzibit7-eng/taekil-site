@@ -211,32 +211,154 @@
     }
   };
   const slots = { 연:'year', 월:'month', 일:'day', 시:'hour' };
-  const stems = '甲乙丙丁戊己庚辛壬癸';
-  const branches = '子丑寅卯辰巳午未申酉戌亥';
-  function personalNote(topic, context) {
-    const basis = context && Array.isArray(context.readings) && context.readings[0];
-    if (!basis || familyOf[basis.term] !== basis.family || !Object.hasOwn(chartNotes[topic], basis.family)) return '';
+  const birthPart = {연:'태어난 해',월:'태어난 달',일:'태어난 날',시:'태어난 시간'};
+  const termMeaning = {
+    비견:'내 기준을 지키며 나와 비슷한 힘을 만나는 모습',
+    겁재:'다른 사람과 뜻이나 몫이 겹칠 때 내 자리를 정하는 모습',
+    식신:'손에 익은 것을 꾸준히 밖으로 표현하는 모습',
+    상관:'익숙한 틀에서 어긋난 부분을 찾아 자기 방식으로 표현하는 모습',
+    정재:'손에 잡히는 몫을 헤아리고 꾸준히 간직하는 모습',
+    편재:'익숙한 범위 밖에서 기회를 발견하고 자원을 움직이는 모습',
+    정관:'서로 정한 기준을 받아들이고 그 안에서 신뢰를 쌓는 모습',
+    편관:'부담이 따르는 상황에서 우선할 일을 가려내는 모습',
+    정인:'받은 도움과 익힌 것을 내 바탕으로 삼는 모습',
+    편인:'남이 지나친 단서를 찾아 자기 방식으로 이해하는 모습'
+  };
+  // Each index matches the concern the reader explicitly picked in the existing advisor catalog.
+  const concerns = {
+    love:[
+      {
+        peer:'답을 기다릴 때에는 내 하루를 어디까지 비워 두고 싶은지부터 읽어요. 먼저 연락했어도 내 저녁을 내가 정할 수 있다면 마음이 한결 가볍고, 한 줄 답이 와도 줄곧 기다려야 한다면 서운함이 남기 쉬운 결이에요.',
+        expression:'연락이 늦은 날에는 속으로 여러 번 고친 말보다 처음 전하고 싶었던 한마디가 중요해요. “오늘 보고 싶었어”를 말하고 나서 편안해진다면, 답장의 속도보다 마음을 전할 자리가 필요했던 쪽으로 읽어요.',
+        practical:'기다리던 답이 왔을 때 무엇이 실제로 달라지는지에 마음이 가요. “미안해”라는 말 뒤에 다음 시간을 먼저 내어 주면 마음이 풀리는지 보세요. 이 사주에서는 말이 생활 속 배려로 남는 순간을 살펴요.',
+        trust:'연락을 기다릴 때 마음에 걸리는 건 몇 분이 지났는지보다 둘이 약속을 같은 뜻으로 기억하는지예요. 늦어져도 미리 알리겠다는 말을 다음번에 실제로 지키는 순간이 안심할 단서로 읽혀요.',
+        support:'기다리던 답에서 짧은 안부만으로도 마음이 풀리는지 봐요. 약속 시간이 정해져도 허전하다면, 내가 왜 기다렸는지 먼저 알아주는 말이 필요한 쪽으로 읽어요. 뜻밖에도 “기다리느라 신경 쓰였지?”가 더 와닿을 수 있어요.'
+      },
+      {
+        peer:'다툰 뒤에는 누가 먼저 연락하느냐보다 내 입장을 접지 않고도 다시 말을 걸 수 있는지가 관건이에요. 서로 다르게 느꼈다는 말을 해도 사이가 이어질 때, 먼저 손을 내미는 부담이 가벼워지는 결이에요.',
+        expression:'다툰 뒤 첫마디에는 그날 들었던 말 하나만 담아 봐요. “그때 그 말이 이렇게 들렸어”처럼 한 장면을 가리키면, 긴 설명을 준비하지 않아도 내 마음을 드러내는 힘을 쓸 수 있어요.',
+        practical:'다툰 뒤에 긴 사과를 들어도 다음 만남이 막연하면 마음이 풀리지 않을 수 있어요. 다시 만날 자리를 서로 마련하는 행동에서 화해를 실감하는지 살펴볼 만해요.',
+        trust:'다툰 뒤 잠시 쉬기로 했다면 약속대로 다시 말을 거는 순간에 무게가 실려요. 완벽한 사과를 기다리기보다, 둘이 피하고 싶었던 대화에도 정한 때 돌아오는지가 마음을 움직이는 단서예요.',
+        support:'다툰 뒤에는 해결책부터 들으면 내 말이 아직 끝나지 않은 느낌이 들 수 있어요. “내가 왜 그 말에 걸렸는지 잠깐 들어줄래?”로 시작하면, 다시 나누고 싶은 이야기의 자리가 생기는 결이에요.'
+      },
+      {
+        peer:'서운함을 쌓아 왔다면 여러 번 양보했던 일 가운데 다음에는 내가 직접 고르고 싶은 것 하나를 골라 봐요. 무엇을 원했는지 입 밖에 내면 내 마음과 상대가 당연하게 여긴 부분이 갈라져 보여요.',
+        expression:'쌓인 서운함에서는 가장 큰 일보다 처음 웃어넘겼던 말이 실마리가 되기 쉬워요. 당시 꺼내지 못했던 말을 한 문장으로 옮기면, 지금 이야기해도 달라질 부분이 어디인지 읽혀요.',
+        practical:'사소한 서운함이 쌓일 때는 서로 챙긴 행동에 주목해요. 누가 더 많이 했는지 세기보다, 내가 바꿔 온 일정이나 수고를 상대가 한 번 알아봤다면 마음이 달라졌을지 떠올려 봐요.',
+        trust:'쌓인 마음을 풀 때에는 처음부터 서로 약속한 일과 내가 말없이 기대한 일을 나눠 봐요. 둘이 한 약속이 엇갈렸다면 그 한 번부터, 내 기대였다면 이번에 처음으로 부탁해 보는 쪽이 어울려요.',
+        support:'참아 둔 서운함을 꺼낼 때는 오늘의 결론보다 그 일이 왜 오래 남았는지 들어주는 태도가 중요하게 읽혀요. 듣고 싶은 말이 “다음에 잘할게”인지 “그동안 힘들었구나”인지 생각해 봐요.'
+      }
+    ],
+    wealth:[
+      {
+        peer:'수입을 늘릴 길을 볼 때는 내 판단이 실제 몫으로 이어지는 자리에 주목해요. 둘이 함께 발견한 기회라도 계속할지 멈출지를 내가 정할 수 있는지에 따라 같은 제안이 다르게 읽혀요.',
+        expression:'새 수입의 실마리는 내가 이미 내놓을 수 있는 결과에 있어요. 한 번 설명하거나 만들어 준 것을 누군가 다시 찾는다면, 그중 상대가 굳이 나를 찾은 대목이 무엇인지 봐요. 그 쓰임에 값이 붙는 그림이에요.',
+        practical:'수입을 넓힐 때는 제안받은 금액과 내가 다음번에도 활용할 수 있는 몫을 나란히 보세요. 한 번에 전부 넘겨야 하는 조건인지에 따라 큰 금액이 주는 매력도 다르게 읽혀요.',
+        trust:'수입의 기회가 맡아 달라는 말로 온다면 무엇을 믿고 맡기는지 짚어 봐요. 특정 판단까지 내게 의뢰한다면 이미 인정받는 가치가 있고, 막연히 부탁의 범위만 넓어진다면 부담도 함께 커져요.',
+        support:'수입을 늘리는 데에는 새로 배우는 일과 이미 익힌 것을 꺼내 쓰는 일의 차이가 보여요. 누군가 짧게 물었는데 경험 덕분에 쉽게 풀어 줄 수 있다면, 그동안 들인 시간이 지금 쓸모로 돌아오는 장면이에요.'
+      },
+      {
+        peer:'받을 돈이 늦어지는 상황에서는 상대의 일정에 맞추느라 내가 미뤄야 하는 일이 무엇인지가 먼저 보여요. 금액이 같아도 다음 선택의 때를 누가 정하느냐에 따라 내게 남는 여유가 달라져요.',
+        expression:'받을 몫이 늦어질 때는 먼저 보여 준 결과와 아직 더 해 줄 수 있는 일을 구분해 봐요. 성의를 보이려고 한 번 더 손본다면, 새로 보탠 가치까지 앞선 약속에 묻히기 쉬운 대목이에요.',
+        practical:'정산이 늦어지는 문제라면 받을 돈이 잡힌 날과 내가 다시 쓸 수 있는 날을 따로 읽어요. 두 날이 벌어질수록 기다리는 동안 내려놓는 선택이 생겨요. 금액만 보고 알기 어려운 내 부담이 거기에 있어요.',
+        trust:'받을 때가 늦어지면 사정을 이해하는 마음과 이미 지키기로 한 약속이 맞부딪힐 수 있어요. 무엇을 어디까지 마치기로 했는지 서로 같은 뜻으로 기억하는지가 다시 말을 꺼낼 실마리예요.',
+        support:'받을 돈을 기다릴 때는 상대가 했던 설명 중 지금도 확인되는 부분과 내가 헤아려 준 사정을 가려 봐요. 이유를 충분히 이해하는 일과 다시 기다릴 여유가 있는지는 서로 다른 문제예요.'
+      },
+      {
+        peer:'함께 쓰는 돈에서는 금액만큼 결정에 내 뜻이 들어갔는지가 중요하게 읽혀요. 같은 돈이라도 둘이 먼저 고른 지출과 정해진 뒤에 보태 달라는 지출이 다르게 느껴지는 이유예요.',
+        expression:'공동 지출에서는 비용을 줄이려고 내가 보탠 시간이나 솜씨도 살펴요. 누군가 물건값을 냈고 내가 고치거나 운반했다면, 영수증 금액만 나눌 때 드러나지 않는 몫이 생겨요.',
+        practical:'함께 산 물건이라면 처음에 얼마를 냈는지와 이후 누가 주로 쓰는지를 나누어 봐요. 같은 액수를 내도 쓰임이 계속 한쪽에 남는다면, 내 몫을 판단하는 기준은 달라질 수 있어요.',
+        trust:'함께 쓰는 돈에서는 미리 정한 범위와 나중에 추가된 지출을 가르는 것이 실마리예요. 처음에는 흔쾌히 보탰어도 다음번에도 같은 몫을 맡겠다는 뜻이었는지는 서로 다르게 기억할 수 있어요.',
+        support:'공동 지출을 볼 때는 가까운 사람의 사정을 알아서 먼저 보태고 싶은 마음에 주목해요. 이번 한 번 도울 수 있는 일과 앞으로도 같은 방식으로 나누고 싶은 일을 나누면 내 뜻을 전하기 쉬워요.'
+      }
+    ],
+    reunion:[
+      {
+        peer:'먼저 연락하고 싶다면 답이 왔을 때에도 내 뜻으로 정할 수 있는 게 무엇인지 봐요. 상대의 반응 하나에 다음 선택까지 맡기고 싶을 때와, 내 말을 건넨 것으로 충분한 때는 다른 출발점이에요.',
+        expression:'지금 연락하고 싶은 마음은 그때 끝맺지 못한 문장에 담겨 있을 수 있어요. 안부를 다 쓰고도 자꾸 한 줄을 덧붙인다면, 그 한 줄이 사과인지 질문인지 읽어 보세요. 내가 원한 대화의 모양이 거기에 보여요.',
+        practical:'연락을 생각할 때는 둘이 다시 할 수 있는 구체적인 일이 남았는지가 단서예요. 예전처럼 함께 가고 싶은 곳과 지금 상대와 새로 이야기하고 싶은 일이 다르다면 각각의 마음을 구별해 봐요.',
+        trust:'먼저 연락하고 싶은 이유가 마지막 약속 때문인지 짚어 봐요. 당시 지키지 못한 일을 내 입으로 인정하고 싶은 마음과 상대가 다시 약속해 주길 바라는 마음은 서로 다른 대답을 기다려요.',
+        support:'연락하고 싶은 순간에는 좋았던 기억의 어떤 부분이 돌아왔는지 봐요. 내 사정을 설명하지 않아도 알아주던 편안함이 그립다면, 지금도 그 사람에게 새로 묻고 싶은 일이 있는지부터 돌아보는 쪽이에요.'
+      },
+      {
+        peer:'더 기다리는 쪽이라면 상대가 먼저 행동하는지가 기다림의 전부가 되지 않도록 내 생활의 선택을 봐요. 하고 싶었던 일을 내 속도로 다시 해도 남는 말이라면 그리움의 뜻이 또렷해져요.',
+        expression:'기다리는 동안 써 놓았던 말이 조금씩 짧아지는지 봐요. 여러 번 설명하고 싶던 일이 한 문장으로 남는다면, 전하지 않은 시간에도 내 감정은 모양을 찾아가는 중으로 읽혀요.',
+        practical:'기다림이 나에게 맞는지는 생활에서 남아 있는 빈자리로 읽어 봐요. 같이 하던 일을 혼자 해 봤을 때도 그 사람에게 나누고 싶은 이야기가 생기는지, 익숙한 습관만 돌아오는지 살펴요.',
+        trust:'조금 더 기다리려는 마음에는 서로 지키기로 한 선도 담길 수 있어요. 상대가 시간을 원했다면 그 뜻을 존중하면서, 그사이 내 생활에서 다시 세우고 싶은 약속을 하나 먼저 챙기는 쪽이 어울려요.',
+        support:'기다리는 동안 상대가 왜 그랬을지 이해하는 마음만 자라지는 않는지 봐요. 그때의 나도 어떤 말을 듣고 싶었는지 함께 떠올리면, 지난 일을 이해하는 힘이 내 마음까지 돌보게 돼요.'
+      }
+    ],
+    career:[
+      {
+        peer:'일하는 방식을 고를 때는 길이 막히면 내가 순서를 바꿀 수 있는지에 주목해요. 같은 과제라도 방법을 고를 자리가 있는 쪽에서 판단을 시험하고 그 결과를 내 것으로 익히기 쉬워요.',
+        expression:'일하는 방식을 비교한다면 결과를 만든 뒤 다시 손볼 수 있는 자리인지 봐요. 처음부터 자유롭게 만드는 일과, 써 본 사람의 반응을 듣고 고치는 일 중 어느 과정까지 내 손이 닿는지가 단서예요.',
+        practical:'일하는 방식에서는 무엇을 마쳤는지 확인할 수 있는 환경에 눈길이 가요. 같은 시간을 들여도 끝맺은 결과가 보이는 일과 여러 요청을 오가다 중간에서 넘기는 일은 성취감이 다를 수 있어요.',
+        trust:'일하는 방식을 볼 때는 시작할 때 기준이 분명하고 그 안에서 판단할 여지가 있는지를 살펴요. 절차가 많아도 내가 지켜야 할 기준을 알고 움직일 수 있다면, 막연히 자유로운 자리와는 다른 편안함이 있어요.',
+        support:'일하는 방식을 고른다면 처음 마주친 문제를 어떻게 익힐 수 있는지 봐요. 먼저 비슷한 사례를 보고 나만의 방법으로 바꿔 볼 수 있는 자리는, 낯선 일도 기존 경험과 이어 보기 쉬워요.'
+      },
+      {
+        peer:'역할이 커지는 제안이라면 내 결정으로 바꿀 수 있는 일이 함께 늘어나는지를 보세요. 책임질 결과만 커진다면 바빠져도 판단할 여지는 그대로이고, 작은 결정이라도 직접 해 보면 역할의 무게가 달라져요.',
+        expression:'역할과 권한은 내가 낸 생각이 누구의 결정으로 결과가 되는지에서 읽어요. 방향을 제안하는 데 그치는 일과, 직접 시험하고 수정할 수 있는 일은 같은 역할 이름 아래서도 다른 재능을 써요.',
+        practical:'역할을 비교할 때는 목표와 함께 실제로 쓸 수 있는 시간과 수단을 봐요. 결과를 맡길 때 필요한 것을 정할 권한도 준다면, 막연했던 계획을 손에 잡히는 일로 바꾸는 힘을 쓰기 쉬워요.',
+        trust:'책임을 맡는다면 마지막 결정을 누가 하는지에 무게가 실려요. 내가 설명해야 할 결과를 내가 조정할 수도 있는 자리라면, 책임이 커지는 일이 내 판단을 인정받는 경험과 이어질 수 있어요.',
+        support:'새 역할에서 권한이 얼마나 큰지만큼, 판단할 때 참고할 기록과 배울 사람이 있는지가 단서예요. 먼저 익혀야 할 일과 처음부터 내 몫으로 정해도 되는 일을 구분해 주는 환경을 살펴요.'
+      },
+      {
+        peer:'평가가 고민이라면 여러 사람과 만든 결과 가운데 내 판단이 바꾼 지점이 보이는지 살펴요. 함께한 일을 혼자 한 것처럼 말할 필요 없이, 어느 갈림길에서 내가 무엇을 골랐는지 드러나는 기준이 잘 맞아요.',
+        expression:'평가 기준을 볼 때는 처음 내놓은 결과뿐 아니라 고친 뒤 달라진 점을 알아보는지 봐요. 눈에 띄는 아이디어를 냈을 때와 그 아이디어를 실제 쓰임으로 다듬었을 때 중 무엇을 성과로 남기는지가 중요해요.',
+        practical:'평가를 받는 자리에서는 끝낸 뒤 무엇이 남는지가 좋은 기준이에요. 단순히 바빴던 날의 건수와, 이후에도 다른 사람이 쓸 수 있게 정리해 놓은 결과 중 무엇을 인정해 주는지 비교해 봐요.',
+        trust:'평가 기준이라면 시작할 때 들은 기대와 나중에 설명해야 할 결과가 맞닿는지 봐요. 맡긴 기준 안에서 내 판단이 어떻게 기여했는지 확인할 수 있어야 책임을 다한 보람도 또렷해지는 결이에요.',
+        support:'평가를 생각할 때는 새로 배운 것을 다음 문제에 어떻게 적용했는지 보여 줄 자리가 중요해요. 결과 한 번만 보는 곳과 이전보다 나아진 판단까지 살피는 곳은 같은 일을 마쳐도 다르게 느껴질 수 있어요.'
+      }
+    ]
+  };
+  function sourceOf(context, guide, basis) {
+    if (!basis || !Object.hasOwn(familyOf,basis.term) || familyOf[basis.term] !== basis.family) return null;
     const location = /^([연월일시])(간|지 지장간 [甲乙丙丁戊己庚辛壬癸])$/u.exec(basis.location);
-    const pair = location && context.pillars?.[slots[location[1]]];
-    if (!pair || pair !== basis.natal || pair.length !== 2 || !stems.includes(pair[0]) || !branches.includes(pair[1])) return '';
-    if (location[1] === '시' && context.known !== true) return '';
-    const place = location[2] === '간' ? location[1] + '간' : location[1] + '지 안의 ' + location[2].slice(-1);
-    return '내 사주에서는 ' + pair + ' 기둥의 ' + place + '에 담긴 ‘' + basis.term + '’에 주목해요. ' + chartNotes[topic][basis.family];
+    if (!location || (location[1] === '시' && context.known !== true)) return null;
+    if (context.pillars?.[slots[location[1]]] !== basis.natal) return null;
+    const pillar = guide.readGanZhi(basis.natal);
+    return pillar ? {pillar, location, place:birthPart[location[1]]+'에 적힌 '+pillar.name+'('+pillar.hanja+')'} : null;
+  }
+  function personalNote(topic, context, guide) {
+    if (!guide?.readGanZhi || !Array.isArray(context?.readings) || context.day !== context.pillars?.day) return null;
+    const [basis,second] = context.readings;
+    const source = sourceOf(context,guide,basis);
+    const day = guide.readGanZhi(context.day);
+    if (!source || !day) return null;
+    const {pillar,location,place}=source;
+    const concern = Number.isInteger(context.choice) ? concerns[topic][context.choice]?.[basis.family] : '';
+    const dayName = day.stem + day.stemElement + ('목금'.includes(day.stemElement)?'이에요.':'예요.');
+    let grounding;
+    if (location[2] !== '간' && guide.basisLine) {
+      grounding = guide.basisLine(basis) + ' 여기서 기준이 되는 내 글자는 ' + dayName;
+    } else {
+      const source = location[2] === '간' ? '윗글자 ' + pillar.stem + pillar.stemElement +
+        ('목금'.includes(pillar.stemElement)?'을':'를') : '아랫글자에 담긴 기운을';
+      grounding = '나를 나타내는 글자는 ' + dayName + ' ' + place + '의 ' + source +
+        ' 이 글자와 견주면 ‘' + basis.term + '’에 해당해요.';
+    }
+    let chapter = chartNotes[topic][basis.family];
+    const other = second?.family !== basis.family && sourceOf(context,guide,second);
+    if (other) {
+      const part = other.location[2] === '간' ? '윗글자' : '아랫글자';
+      chapter = other.place+'에서는 '+part+'에 담긴 ‘'+second.term+'’도 읽혀요. '+chartNotes[topic][second.family];
+    }
+    return {text:grounding+' 명리에서 이 관계는 '+termMeaning[basis.term]+'으로 읽어요.',focus:concern,chapter};
   }
 
-  function build(topic, context) {
+  function build(topic, context, guide = globalThis.TaekilReportGuide) {
     if (!Object.hasOwn(editions, topic)) return null;
     const item = editions[topic];
     const choice = context?.choice;
     const focus = Number.isInteger(choice) && choice >= 0 ? item.choice[choice] : '';
+    const note = personalNote(topic, context, guide);
     return {
       headline:item.headline, lead:item.lead, closing:item.closing,
-      personalReading: personalNote(topic, context),
-      chapters:item.chapters.map(({label,title,paragraphs}, index) => ({
-        label, title, paragraphs:[
-          ...paragraphs,
-          ...(index === 0 && focus ? [focus] : [])
-        ]
+      focus:note?.focus || focus || '',
+      personalReading: note?.text || '',
+      chapters:item.chapters.map(({label,title,paragraphs},index) => ({
+        label, title, paragraphs:index === 2 && note ? [paragraphs[0],note.chapter] : [...paragraphs]
       }))
     };
   }

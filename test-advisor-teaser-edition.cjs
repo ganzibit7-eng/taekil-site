@@ -1,6 +1,12 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
 const edition = require('./advisor-teaser-edition');
+const guideContext = {window:{}, renderTodayGanji() {}};
+const calendar = fs.readFileSync(require.resolve('./src/home/saju-calendar'),'utf8').split('function scoreDate')[0];
+vm.runInNewContext(calendar+'\n'+fs.readFileSync(require.resolve('./report-pillar-guide'),'utf8'), guideContext);
+const build = (topic,context) => edition.build(topic,context,guideContext.window.TaekilReportGuide);
 
 const topics = ['love', 'wealth', 'reunion', 'career'];
 const topicChoices = {love:3, wealth:3, reunion:2, career:3};
@@ -12,14 +18,14 @@ function fixture([natal, term, family], choice = 0) {
   return { day:'甲子', known:false, pillars:{day:'甲子', month:natal},
     readings:[{location:'월간', natal, term, family}], choice };
 }
-function contents({headline, lead, chapters, closing, personalReading}) {
-  return [headline, lead, ...chapters.flatMap(c => [c.title, ...c.paragraphs]), personalReading, closing];
+function contents({headline, lead, chapters, closing, personalReading,focus}) {
+  return [headline, lead, focus, ...chapters.flatMap(c => [c.title, ...c.paragraphs]), personalReading, closing];
 }
 
 test('all four previews form substantial independent four-chapter readings even before a chart is present', () => {
   const published = new Set();
   for (const topic of topics) {
-    const preview = edition.build(topic);
+    const preview = build(topic);
     const passages = contents(preview);
     assert.equal(preview.chapters.length, 4);
     assert.ok(passages.join(' ').length >= 1500);
@@ -37,46 +43,66 @@ test('all four previews form substantial independent four-chapter readings even 
   assert.equal(edition.build('toString'), null);
 });
 
-test('existing calendar evidence and selected concern change separate parts of the editorial reading', () => {
+test('each concern and chart family selects an original, non-repeated opening', () => {
+  const openingReadings = new Set();
   for (const topic of topics) {
-    const firstChapters = new Set();
-    const chartPassages = new Set();
     for (let choice = 0; choice < topicChoices[topic]; choice++) {
-      const result = edition.build(topic, fixture(fiveReadings[0], choice));
-      firstChapters.add(result.chapters[0].paragraphs.at(-1));
+      for (const reading of fiveReadings) {
+        const context = fixture(reading,choice);
+        const result = build(topic,context);
+        assert.ok(result.personalReading.includes(reading[0]) && result.personalReading.includes(reading[1]));
+        assert.match(result.personalReading,/갑목/);
+        assert.ok(result.focus.length >= 60 && !openingReadings.has(result.focus));
+        openingReadings.add(result.focus);
+        assert.equal(contents(result).filter(p => p === result.focus).length,1);
+        assert.deepEqual(build(topic,context),result);
+      }
     }
-    assert.equal(firstChapters.size, topicChoices[topic]);
-    for (const reading of fiveReadings) {
-      const context = fixture(reading);
-      const result = edition.build(topic, context);
-      const explanation = result.personalReading;
-      assert.ok(explanation.includes(reading[0]) && explanation.includes(reading[1]));
-      assert.equal(contents(result).filter(p => p === explanation).length, 1);
-      chartPassages.add(explanation.split('주목해요. ')[1]);
-      assert.deepEqual(edition.build(topic, context), result);
-    }
-    assert.equal(chartPassages.size, fiveReadings.length);
-    assert.ok(!chartPassages.has(undefined));
   }
+  assert.equal(openingReadings.size,55);
 });
 
 test('incomplete or inconsistent context reveals no invented chart details or mislabeled excerpts', () => {
   const reading = fiveReadings[1];
   const original = fixture(reading);
-  const general = edition.build('reunion');
+  const general = build('reunion');
   for (const [location,natal,family] of [
     ['시지 지장간 丙','丙寅','expression'], ['월간','丙寅','trust'],
     ['월간','庚午','expression'], ['이름','丙寅','expression']
   ]) {
     const candidate = { ...original, pillars:{...original.pillars, hour:'丙寅'},
       readings:[{term:'식신',natal,family,location}], choice:99 };
-    assert.deepEqual(edition.build('reunion', candidate), general);
+    assert.deepEqual(build('reunion', candidate), general);
   }
-  const inferred = edition.build('love', {...original,readings:[
+  const inferred = build('love', {...original,readings:[
     {...original.readings[0],location:'월지 지장간 丙'}
   ]});
-  assert.match(inferred.personalReading, /월지 안의 丙에 담긴 ‘식신’/);
-  const onlyChoice = edition.build('love', {choice:1});
-  assert.equal(onlyChoice.chapters[0].paragraphs.length, 3);
+  assert.match(inferred.personalReading,/태어난 달.*병인\(丙寅\).*아랫글자에 담긴 병\(丙\).*식신/);
+  const onlyChoice = build('love', {choice:1});
+  assert.match(onlyChoice.focus,/다툰 뒤/);
+  assert.equal(onlyChoice.chapters[0].paragraphs.length,2);
   assert.equal(onlyChoice.chapters[2].paragraphs.length, 2);
+});
+
+test('three real calculated unknown-hour profiles differ at the opening or at a second verified natal anchor', () => {
+  // Snapshots of TaekilSeohwaReading.timeSlots using the same lunar-javascript calendar as the site.
+  const cases=[
+    ['1990-01-01','丙寅','丙子','비견','peer','癸','정관','trust','병화','병자'],
+    ['1992-04-18','甲子','甲辰','비견','peer','戊','편재','practical','갑목','갑진'],
+    ['2004-09-24','丙午','癸酉','정관','trust','辛','정재','practical','병화','계유']
+  ];
+  for(const topic of topics) {
+    const rendered=cases.map(([,day,month,term,family,hidden,secondTerm,secondFamily,hangulDay,hangulMonth])=>{
+      const readings=[{natal:month,location:'월간',term,family},
+        {natal:month,location:'월지 지장간 '+hidden,term:secondTerm,family:secondFamily}];
+      const r=build(topic,{known:false,day,pillars:{day,month},choice:0,readings});
+      assert.ok(r.personalReading.includes(hangulDay) && r.personalReading.includes(hangulMonth+'('+month+')'));
+      assert.ok(r.chapters[2].paragraphs[1].includes('아랫글자에 담긴 ‘'+secondTerm+'’'));
+      assert.doesNotMatch(contents(r).join(' '),/태어난 시간|시주|시지/);
+      return r;
+    });
+    assert.notEqual(rendered[1].focus,rendered[2].focus);
+    assert.equal(rendered[0].focus,rendered[1].focus); // Both share 比肩 for their primary anchor.
+    assert.notEqual(rendered[0].chapters[2].paragraphs[1],rendered[1].chapters[2].paragraphs[1]);
+  }
 });

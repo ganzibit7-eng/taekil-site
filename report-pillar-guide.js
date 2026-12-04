@@ -38,6 +38,19 @@
     return stem&&branch?{name:stem+branch,stem,branch,hanja:value,
       stemElement:stemElements[stemIndex],branchElement:branchElements[branchIndex]}:null;
   }
+  function basisLine(basis){
+    if(!basis||typeof basis!=='object')return '';
+    const pair=readGanZhi(basis.natal);
+    const place=/^([연월일시])(간|지 지장간 ([甲乙丙丁戊己庚辛壬癸]))$/u.exec(basis.location);
+    if(!pair||!place||!basis.term){
+      return [pair?pair.name+'('+pair.hanja+')':basis.natal,basis.location,basis.term]
+        .filter(value=>typeof value==='string'&&value.trim()).join(' · ');
+    }
+    const slot={연:'태어난 해',월:'태어난 달',일:'태어난 날',시:'태어난 시간'}[place[1]];
+    const hidden=place[3];
+    const source=hidden?'아랫글자에 담긴 '+CHEONGAN[CHEONGAN_HANJA.indexOf(hidden)]+'('+hidden+')':'윗글자 '+pair.stem+'('+pair.hanja[0]+')';
+    return slot+'의 두 글자 '+pair.name+'('+pair.hanja+')에서 '+source+'에 주목해요. 이 글자를 나를 나타내는 일간과 비교한 결과가 ‘'+basis.term+'’입니다.';
+  }
   function explainer(text){
     return el('p',text,'report-guide-explainer');
   }
@@ -177,5 +190,5 @@
     });
     observer.observe(details);
   }
-  window.TaekilReportGuide={chart,chapter,comparison,explainer,readGanZhi,birthDate,dailyMotif,documentIndex,openExampleWhenVisible};
+  window.TaekilReportGuide={chart,chapter,comparison,explainer,readGanZhi,basisLine,birthDate,dailyMotif,documentIndex,openExampleWhenVisible};
 })();

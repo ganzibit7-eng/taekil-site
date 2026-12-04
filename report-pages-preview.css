@@ -43,6 +43,14 @@
 .paid-page-edition .paid-edition-passage p {margin:.65rem 0 0;color:#42392f;}
 .paid-page-edition .paid-edition-end {margin:1.45rem 0 0;border-block-start:1px solid #d9cdbd;padding-block-start:1rem;color:#57483b;font-size:.93rem;}
 .paid-edition-jump-target {scroll-margin-block-start:calc(var(--header-height,72px) + 14px);}
-@media (max-width:380px) {
+.paid-page-sample.paid-page-edition:is([data-sample="date"],[data-sample="relationship"]) {
+  background:var(--folio-paper,#f8f6f3);color:var(--folio-ink,#322e33);border-block-color:var(--folio-rule,#dcd5d1);
+  padding-inline:clamp(12px,3.5%,26px);
+}
+.paid-page-edition:is([data-sample="date"],[data-sample="relationship"]) .paid-edition-passage p,
+.paid-page-edition:is([data-sample="date"],[data-sample="relationship"]) .paid-edition-lead {color:var(--folio-ink,#322e33);}
+.paid-page-edition:is([data-sample="date"],[data-sample="relationship"]) .paid-edition-comparison > div {border-color:var(--folio-rule,#dcd5d1);}
+.paid-page-edition[data-sample="relationship"] :is(.paid-page-caption,.paid-edition-comparison strong) {color:#79565e;}
+@media (max-width:480px) {
   .paid-page-edition[data-sample="relationship"] .paid-edition-comparison > div {grid-template-columns:minmax(0,1fr);}
 }

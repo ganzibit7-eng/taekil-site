@@ -33,3 +33,13 @@ test('All twelve branches have a defined chart element, including 戌 and 亥', 
   const elements = Array.from('子丑寅卯辰巳午未申酉戌亥', branch => readPillar('甲'+branch).branchElement);
   assert.equal(elements.join(''), '수토목목토화화토금금토수');
 });
+
+test('paid chapter evidence reads saved stem and hidden stem positions in Korean', () => {
+  const context = {window:{},renderTodayGanji() {}};
+  vm.runInNewContext(calendar + '\n' + read('report-pillar-guide.js'),context);
+  const {basisLine} = context.window.TaekilReportGuide;
+  assert.match(basisLine({natal:'丙辰',location:'월간',term:'편관'}), /태어난 달.*병진\(丙辰\).*윗글자 병\(丙\).*편관/);
+  assert.match(basisLine({natal:'丙辰',location:'월지 지장간 戊',term:'편인'}), /아랫글자에 담긴 무\(戊\).*편인/);
+  assert.equal(basisLine({location:'이전 기록의 근거'}),'이전 기록의 근거');
+  assert.equal(basisLine(null),'');
+});
