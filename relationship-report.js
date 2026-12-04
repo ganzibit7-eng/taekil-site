@@ -14,7 +14,8 @@
   const formError = field('relationshipFormError');
   const purchaseStatus = field('relationshipPurchaseStatus');
   const example = field('relationshipExample');
-  example.before(window.TaekilPaidPageSample('relationship'));
+  const samplePage = window.TaekilPaidPageSample('relationship');
+  example.before(samplePage);
   const library = field('relationshipLibraryList');
   const libraryStatus = field('relationshipLibraryStatus');
   const libraryButton = field('relationshipLoadLibrary');
@@ -211,10 +212,20 @@
   });
 
   window.TaekilReportGuide.openExampleWhenVisible(example);
+  const sampleTitle=samplePage.querySelector('h3');
+  sampleTitle.tabIndex=-1;
+  sampleTitle.classList.add('paid-edition-jump-target');
+  const sampleJump=el('button','가상 두 사람의 리포트 예시 읽기','relationship-copy');
+  sampleJump.type='button';
+  sampleJump.addEventListener('click',()=>{
+    sampleTitle.focus({preventScroll:true});
+    sampleTitle.scrollIntoView({block:'start'});
+  });
+  field('relationshipPillars').after(sampleJump);
   const formJump=el('button','두 사람 생년월일 입력하기','relationship-copy');
   formJump.type='button';
   formJump.addEventListener('click',()=>{
-    const heading=form.querySelector('h2');
+    const heading=comparison?field('relationshipReviewTitle'):form.querySelector('h2');
     heading.tabIndex=-1;
     heading.focus({preventScroll:true});
     heading.scrollIntoView({block:'start'});
@@ -223,6 +234,7 @@
 
   function resetPreview() {
     comparison=null;
+    formJump.textContent='두 사람 생년월일 입력하기';
     review.querySelector('.report-coupon-use')?.remove();
     review.hidden=true;
     adminButton.remove();
@@ -259,6 +271,7 @@
       return;
     }
     comparison={first,second};
+    formJump.textContent='입력한 두 사람의 리포트 구매로 돌아가기';
     window.TaekilCampaign?.activity('preview_relationship');
     field('relationshipPillars').textContent=`본인 ${ganjiFull(first)} · 상대방 ${ganjiFull(second)}`;
     const adminPreview=client.canPreviewAsAdmin();

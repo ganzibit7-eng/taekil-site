@@ -109,6 +109,14 @@ test('the public annual edition offers three different months from the same exam
     assert.ok(report.months.some(item => item.month === excerpt.month));
   }
   assert.equal(new Set(excerpts.map(excerpt => excerpt.reading)).size, 3);
+  const comparison = report.seasonComparison;
+  assert.deepEqual(comparison.rows.map(row => row.month), excerpts.map(excerpt => excerpt.month));
+  comparison.rows.forEach((row, index) => {
+    const source = excerpts[index].basis || excerpts[index].calculationNote;
+    assert.ok(source.includes(row.month + '월 ' + row.day + '일'));
+    assert.ok(source.includes(row.term));
+    assert.ok(row.before && row.after && row.before !== row.after);
+  });
 });
 
 test('the annual reader offers four separate report destinations after the annual account section', () => {

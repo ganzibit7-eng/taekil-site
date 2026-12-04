@@ -799,3 +799,36 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 .sr-wealth-glossary dl {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.7rem 1rem;margin:.35rem 0 1rem}
 .sr-wealth-glossary dt {font-weight:700}
 .sr-wealth-glossary dd {margin:0;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+
+#seohwaReportBody .sr-wealth-preview :is(.sr-preview-chart,.sr-edition) {
+  padding:clamp(1.6rem,5vw,2.8rem) var(--folio-gutter);border-top:1px solid var(--folio-rule);
+}
+#seohwaReportBody .sr-wealth-preview .sr-preview-chart .report-sheet {
+  padding:1rem 0 0;border:0;border-radius:0;box-shadow:none;background:transparent;
+}
+#seohwaReportBody .sr-preview-chart .report-sheet::before {display:none}
+#seohwaReportBody .sr-preview-chart .sr-chart-note {
+  margin:1.3rem 0;padding:.15rem 0 .15rem 1rem;border-inline-start:2px solid var(--report-accent,#774655);
+}
+#seohwaReportBody .sr-chart-note h4 {margin:0 0 .4rem;color:var(--report-accent,#774655);font:650 .92rem/1.6 var(--sans)}
+#seohwaReportBody .sr-chart-note p {margin:0;color:var(--folio-ink)}
+#seohwaReportBody .sr-wealth-preview .sr-edition[hidden] {display:none}
+#seohwaReportBody .sr-edition {
+  --edition-accent:var(--report-accent,#774655);
+  color:var(--folio-ink);font:400 clamp(16px,3vw,18px)/1.85 var(--sans);
+}
+#seohwaReportBody .sr-edition p {margin:.6rem 0 0}
+#seohwaReportBody .sr-edition :is(h3,h4) {color:var(--folio-ink);font-family:var(--serif);text-wrap:pretty}
+#seohwaReportBody .sr-edition h3 {margin:0;font-size:clamp(25px,5vw,37px);font-weight:600;line-height:1.42;letter-spacing:-.035em}
+#seohwaReportBody .sr-edition h4 {margin:.2rem 0 .65rem;font-size:clamp(20px,4vw,27px);font-weight:600;line-height:1.5;letter-spacing:-.025em}
+#seohwaReportBody .sr-edition-lead img {display:block;width:100%;height:auto;margin:0 0 clamp(1.1rem,4vw,1.8rem)}
+#seohwaReportBody .sr-edition .sr-edition-label {
+  margin:0;color:var(--edition-accent);font:650 .84rem/1.6 var(--sans);letter-spacing:.015em;
+}
+#seohwaReportBody .sr-edition-passage {margin:clamp(1.7rem,5vw,2.8rem) 0 0}
+#seohwaReportBody .sr-edition .sr-edition-closing {margin:1.5rem 0 0;padding-inline-start:1rem;border-inline-start:2px solid var(--edition-accent);color:var(--folio-muted)}
+#seohwaReportBody .sr-edition-months {margin:clamp(2rem,5vw,3.3rem) 0 0;padding-block-start:clamp(1.5rem,4vw,2rem);border-top:1px solid var(--folio-rule)}
+#seohwaReportBody .sr-edition-months>p,.sr-wealth-preview .sr-sample-scale {color:var(--folio-muted);font-size:.94rem}
+#seohwaReportBody .sr-edition-month {margin:1.5rem 0 0}
+#seohwaReportBody .sr-wealth-preview .paid-page-sample {border-radius:0;box-shadow:none}
+#seohwaReportBody .sr-wealth-preview .paid-page-track i {background:var(--report-accent,#774655)}
