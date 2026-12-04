@@ -537,7 +537,7 @@
         if(!offer.isConnected||!accountStore.current(actor)||purchaseVersion===version)return;
         if(saved.access||saved.status==='ready')offer.replaceChildren(button('내 신년운세 전체 열기',openFullAccount,true));
         else if(saved.paymentCheckRequired||['pending','review'].includes(saved.paymentState))offer.replaceChildren(button('결제 상태 확인하기',openFullAccount));
-        else offer.append(purchaseChoices('h3'));
+        else offer.append(window.TaekilPaidPageSample.lockedSpread('newyear'),purchaseChoices('h3'));
         offer.hidden=false;
       }).catch(()=>{
         if(!offer.isConnected||!accountStore.current(actor))return;

@@ -23,7 +23,7 @@
         "대화의 계기를 찾을 때"
       ]
     ],
-    "rest": "내게 편한 관계와 마음이 움직이는 시기"
+    "visibleLabel": "관계의 온도가 달라지는 세 달"
   },
   "ijun": {
     "title": "월별 재회·인연운",
@@ -46,7 +46,7 @@
         "다시 이어질 여지"
       ]
     ],
-    "rest": "먼저 연락할 때와 기다릴 때의 차이"
+    "visibleLabel": "재회를 생각할 때 살펴볼 세 달"
   },
   "mujin": {
     "title": "2027년 월별 직업운",
@@ -69,7 +69,7 @@
         "개선한 결과 보여주기"
       ]
     ],
-    "rest": "이직·승진·직무 전환의 시기"
+    "visibleLabel": "일의 기준이 달라지는 세 달"
   },
   "dogyeom": {
     "title": "열두 달의 재물 흐름",
@@ -96,7 +96,7 @@
         49
       ]
     ],
-    "rest": "나머지 달의 재물 흐름과 기회·지출의 근거"
+    "visibleLabel": "월별 재물 흐름 · 1월부터 4월"
   },
   "newyear": {
     "title": "7월 · 각자 고를 범위와 함께 부담할 몫",
@@ -115,7 +115,7 @@
         "함께 만드는 물건과 완성 기준"
       ]
     ],
-    "rest": "열두 달의 풀이와 올해 눈여겨볼 변화"
+    "visibleLabel": "여름 세 달의 흐름"
   }
 };
   // Figures and chart relationships are from the two published content/*-report-example.json fixtures.
@@ -172,6 +172,36 @@
     if (text) node.textContent = text;
     return node;
   }
+  // Only public chapter topics belong here. The masked values are decorative shapes.
+  const continuations = {
+    seohwa: ['마음이 열리는 달, 먼저 다가가도 될까요?', ['인연이 들어오는 달','가까워지는 계기','속도를 늦출 때']],
+    ijun: ['다시 연락할 때와 더 기다릴 때는 어떻게 다를까요?', ['재회의 실마리','연락을 건넬 시기','새 인연과의 차이']],
+    mujin: ['지금 자리를 넓힐 때일까요, 자리를 옮길 때일까요?', ['변화를 꺼낼 달','역할이 달라질 때','결정을 미룰 때']],
+    dogyeom: ['돈이 들어오는 달과 내 손에 남는 달은 같을까요?', ['재물 기회가 큰 달','지출을 살펴볼 달','두 흐름이 갈리는 이유']],
+    newyear: ['한 해의 흐름이 바뀌는 달, 무엇을 먼저 알아차릴까요?', ['일에서 오는 변화','돈이 움직이는 시기','관계에서 보이는 신호']],
+    relationship: ['같은 말을 듣고도 두 사람의 마음은 어디서 갈릴까요?', ['연락을 기다릴 때','위로가 필요할 때','함께 결정할 때']],
+    date: ['점수가 가까운 두 날, 마지막 선택은 어디에서 갈릴까요?', ['나와 후보일의 관계','상대와 후보일의 관계','행사에 맞는 조건']]
+  };
+  function lockedSpread(type) {
+    const [question, topics] = continuations[type];
+    const figure = element('figure','paid-page-mask');
+    const caption = element('figcaption','paid-mask-heading');
+    const label = element('span','paid-mask-label');
+    const lock = element('i','paid-mask-lock');
+    lock.setAttribute('aria-hidden','true');
+    label.append(lock,'전체 리포트에서 공개');
+    caption.append(label,element('strong','paid-mask-question',question));
+    const rows = element('ul','paid-mask-rows');
+    for (const topic of topics) {
+      const row = element('li');
+      const hiddenValue = element('span','paid-mask-value');
+      hiddenValue.setAttribute('aria-hidden','true');
+      row.append(element('span','',topic),hiddenValue);
+      rows.append(row);
+    }
+    figure.append(caption,rows);
+    return figure;
+  }
   function page(type) {
     if(type === 'relationship' || type === 'date') return publicEdition(type);
     const sample = samples[type];
@@ -195,19 +225,14 @@
       row.append(detail);
       list.append(row);
     }
-    article.append(list);
+    article.append(element('h4','paid-page-legend',sample.visibleLabel),list);
     if(sample.excerpt){
       const passage=element('section','paid-page-passage');
       passage.append(element('p','paid-page-caption','가상 인물 · 병인 일주 · 제4장 발췌'),
         element('h4','',sample.excerpt.title),element('p','',sample.excerpt.text));
       article.append(passage);
     }
-    const ending = element('div','paid-page-mask');
-    const lines = element('div','paid-page-unread');
-    lines.setAttribute('aria-hidden','true');
-    lines.append(element('i'),element('i'),element('i'));
-    ending.append(lines,element('p','','전체 리포트에서 이어 읽기'),element('strong','',sample.rest));
-    article.append(ending);
+    article.append(lockedSpread(type));
     return article;
   }
   function publicEdition(type) {
@@ -232,8 +257,9 @@
       for (const paragraph of paragraphs) part.append(element('p','',paragraph));
       article.append(part);
     }
-    article.append(element('p','paid-edition-end',sample.end));
+    article.append(element('p','paid-edition-end',sample.end),lockedSpread(type));
     return article;
   }
   window.TaekilPaidPageSample = page;
+  window.TaekilPaidPageSample.lockedSpread = lockedSpread;
 })();
