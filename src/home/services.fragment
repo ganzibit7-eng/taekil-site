@@ -183,29 +183,8 @@
   <div class="annual-cover-scene annual-intake-scene">
     <div class="annual-cover-text">
       <span class="newyear-kicker">연우의 2027 신년운세</span>
-      <form class="annual-birth-entry" data-annual-birth-entry novalidate>
-        <span class="annual-step-count">1 / 4</span>
-        <h1 tabindex="-1" data-annual-step-title>누구의 한 해를 살펴볼까요?</h1>
-        <div data-annual-step>
-          <label for="annualName">이름 또는 호칭 (선택)</label>
-          <input id="annualName" type="text" maxlength="20" autocomplete="off" placeholder="예: 나">
-          <fieldset class="annual-gender"><legend>성별</legend>
-            <label><input type="radio" name="annualGender" value="female"><span>여성</span></label>
-            <label><input type="radio" name="annualGender" value="male"><span>남성</span></label>
-            <label><input type="radio" name="annualGender" value="unknown" checked><span>선택 안 함</span></label>
-          </fieldset>
-          <small>만 14세 이상인 분의 정보를 입력해 주세요.</small>
-        </div>
-        <div data-annual-step hidden>
-          <label for="annualBirth">생년월일 8자리</label>
-          <div class="annual-birth-line"><select id="annualCalendar" aria-label="양력 또는 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><input id="annualBirth" type="text" inputmode="numeric" placeholder="예: 19940318" maxlength="10" autocomplete="off" aria-describedby="annualBirthError"></div>
-          <label class="annual-entry-leap" hidden><input type="checkbox" id="annualLeap"> 음력 윤달에 태어났어요</label>
-        </div>
-        <div data-annual-step hidden><label for="annualHour">태어난 시간</label><select id="annualHour"></select><small>정확한 시간을 모르시면 ‘시간 모름’으로 진행하세요.</small></div>
-        <div data-annual-step hidden><dl class="annual-intake-review"></dl></div>
-        <p id="annualBirthError" role="alert"></p>
-        <div class="annual-step-actions"><button type="button" data-step-back hidden>이전</button><button type="submit">다음</button></div>
-      </form>
+      <h1 tabindex="-1" data-annual-step-title>연우의 신년운세</h1>
+      <button type="button" class="btn btn-primary" data-annual-guided-start>출생 정보 입력</button>
       <button type="button" class="annual-reader-shortcut" data-intake-account>구매한 리포트 보기</button>
     </div>
   </div>

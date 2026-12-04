@@ -1051,8 +1051,8 @@ async function handleHomeChatStart(btn) {
    "시작하기"를 눌렀을 때도, 로그인하러 갔다가 돌아왔을 때도 공통으로 씁니다.
    여기서 다시 한번 날짜 선택 목록을 채워서, 페이지 로드 타이밍 문제로
    비어있는 채로 남는 경우가 없게 합니다(이미 채워져 있으면 그냥 넘어갑니다). */
-function showAiChatSetupStep() {
-  if (!window.TaekilPrivacy?.confirmAge()) return;
+function showAiChatSetupStep(options) {
+  if (!options?.deferAgeConfirmation && !window.TaekilPrivacy?.confirmAge()) return;
   fillAiChatDateSelects();
   refreshAiProfileSelectors();
   const intro = document.getElementById('homeIntroOverlay');

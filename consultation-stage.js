@@ -259,6 +259,7 @@
     const choice = document.createElement('button'); choice.type = 'button';
     choice.textContent = option.textContent; choice.dataset.value = option.value;
     choice.addEventListener('click', () => {
+      if(selectedTopic==='newyear'&&!window.TaekilPrivacy?.confirmAge())return;
       field('Gender').value = option.value;
       field('Gender').dispatchEvent(new Event('change',{bubbles:true}));
       syncChoices();
@@ -416,6 +417,7 @@
   let step = 0;
   const back = button('이전', 'entry-back', () => render(step - 1, true));
   const next = button('다음', 'entry-next', () => {
+    if (step===0&&selectedTopic==='newyear'&&!window.TaekilPrivacy?.confirmAge())return;
     if (step === 1 && !validateDate()) return;
     render(step + 1, true);
   });
@@ -441,15 +443,17 @@
   }
   let selectedTopic = '', reportChoice = 0, reportMode=false;
   const reportCatalog=window.TaekilFeaturedReports;
-  const currentReport=()=>reportMode?reportCatalog.forTopic(selectedTopic):null;
-  const draftReport=draft=>(draft.reportMode??draft.topic==='love')?reportCatalog.forTopic(draft.topic):null;
+  const annualReport={title:'연우의 2027 신년운세',stories:[]};
+  const entryReport=topic=>topic==='newyear'?annualReport:reportCatalog.forTopic(topic);
+  const currentReport=()=>reportMode?entryReport(selectedTopic):null;
+  const draftReport=draft=>(draft.reportMode??draft.topic==='love')?entryReport(draft.topic):null;
   let previousQuestion = '';
   const topics = new Map();
   function showTopic(topic) {
     selectedTopic = core.normalizeTopic(topic);
     const card = topics.get(selectedTopic);
     entryTitle.textContent = currentReport()?.title||card?.title||'연우와의 첫 대화';
-    if (card) {
+    if (card || selectedTopic==='newyear') {
       setup.dataset.entryTopic = selectedTopic;
     } else {
       delete setup.dataset.entryTopic;
@@ -599,6 +603,10 @@
     if (!requestedEntry) return;
     const { topic, storyQuestion, report } = requestedEntry;
     requestedEntry = null;
+    if((topic==='newyear')!==(selectedTopic==='newyear')){
+      step=0;saved.value='';loadAiSavedProfile('');birthFromFields();
+      previousQuestion='';question.value='';awaitingAuth=false;
+    }
     reportMode=Boolean(report);
     if(reportMode)reportChoice=Math.max(0,[...document.querySelectorAll('input[name="story-choice-'+topic+'"]')].findIndex(option=>option.dataset.storyQuestion===storyQuestion));
     const questionText = storyQuestion || topics.get(topic)?.question || '';
@@ -666,6 +674,16 @@
       return draft;
     } catch (_) { return null; }
   }
+  window.TaekilGuidedAnnual={
+    start(){
+      requestedEntry={topic:'newyear',report:true};
+      if(document.getElementById('aiChatPanel').style.display==='flex')document.getElementById('consultationExit').click();
+      goTo('home',undefined,{skipHistory:true});
+      showAiChatSetupStep({deferAgeConfirmation:true});
+      if(visible&&setup.style.display==='block')applyRequestedEntry();
+    }
+  };
+
   function refreshResumeCard() {
     clearTimeout(resumeTimer);
     const draft = firebaseReady && !firebaseAuthReady ? null : read();
@@ -687,6 +705,18 @@
       });
     }
   }
+  let annualNavigating=false;
+  function leaveAnnualStage(){
+    annualNavigating=true;
+    try{document.getElementById('consultationExit').click();}
+    finally{annualNavigating=false;}
+  }
+  document.getElementById('consultationExit').addEventListener('click',()=>{
+    if(!annualNavigating&&selectedTopic==='newyear'&&document.getElementById('view-home').classList.contains('visible'))goTo('home');
+  });
+  window.addEventListener('popstate',()=>{
+    if(selectedTopic==='newyear'&&setup.style.display==='block'&&routeAtLocation()!=='newyear')leaveAnnualStage();
+  });
   pause.addEventListener('click', () => {
     if (!persist(true)) {
       error.textContent = '이 탭에 입력을 보관할 수 없어요. 브라우저 저장 공간 설정을 확인해 주세요.';
@@ -756,9 +786,19 @@
     // Capture the existing inline action so no guest can save/start before sign-in.
     event.preventDefault(); event.stopImmediatePropagation();
     if (!validateDate()) { render(1, true); validateDate(); return; }
-    if(currentReport()&&window.TaekilSeohwaReport){
+    if(currentReport()&&(selectedTopic==='newyear'||window.TaekilSeohwaReport)){
       const profile={y:+field('Year').value,m:+field('Month').value,d:+field('Day').value,calType:field('CalType').value,
         isLeap:field('CalType').value==='lunar'&&field('Leap').checked,hourValue:field('Hour').value,gender:field('Gender').value};
+      if(selectedTopic==='newyear'){
+        try{
+          profile.name=field('ProfileName').value.trim()||'나';
+          window.TaekilAnnualReader.checkBirth(profile);
+          try{sessionStorage.removeItem(key);}catch{}
+          leaveAnnualStage();
+          window.TaekilAnnualReader.open(profile);
+        }catch(e){error.textContent=e.message||'신년운세를 열지 못했어요.';}
+        return;
+      }
       try{window.TaekilSeohwaReport.openPreview({profile,topic:selectedTopic,choice:reportChoice,
         auth:authForHandoff});}
       catch(e){error.textContent=e.message||'리포트를 열지 못했어요. 잠시 뒤 다시 시도해 주세요.';}

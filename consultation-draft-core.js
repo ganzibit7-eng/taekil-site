@@ -10,7 +10,7 @@
     'career-start', 'side-job', 'saving', 'career-growth',
     'study-routine', 'exam-planning', 'major-choice', 'new-learning',
     'first-home', 'family-boundaries', 'work-rest', 'friendships',
-    'move-planning', 'opening-plan', 'contract-prep']);
+    'move-planning', 'opening-plan', 'contract-prep','newyear']);
   const normalizeTopic = value => topics.has(value) ? value : '';
   function birth(raw) {
     const digits = String(raw || '').replace(/\D/g,'').slice(0,8);
