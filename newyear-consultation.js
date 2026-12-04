@@ -312,7 +312,7 @@
           message('연우가 내 사주와 2027년 월운을 비교하고 있어요.');
           showProgress(Date.now(),true);
           const data=await request('generate',profile,{topic:topic.value},'newyear-trial');
-          if(actor===owner()&&requestVersion===version&&active)renderTrial(data);
+          if(actor===owner()&&requestVersion===version&&active)await renderTrial(data);
           return;
         }
         message('선택한 사주로 신년 리포트를 작성하고 있습니다.');showProgress(Date.now());
@@ -380,30 +380,145 @@
     return button('신년운세 전체 보기',openFullAccount);
   }
   function trialRefresh(){return button('작성 상태 다시 확인',openTrial);}
-  function renderTrial(data,completed=false){
+  let trialBookLoad,trialBookAttempt=0;
+  function loadTrialBook(){
+    if(!trialBookLoad){
+      // Browsers can cache a failed import for the life of the page.
+      const edition='?v=annual-trial-edition-1'+(trialBookAttempt?'&retry='+trialBookAttempt:'');
+      const context=window.TaekilAnnualTrialContext?Promise.resolve():import('/annual-trial-context.js'+edition);
+      trialBookLoad=context.then(()=>import('/annual-trial-reader.js'+edition))
+        .catch(()=>{trialBookLoad=null;trialBookAttempt++;});
+    }
+    return trialBookLoad;
+  }
+  async function trialChapters(r){
+    let timeout;
+    try{
+      // Keep the saved reading and its purchase choices available on slow connections.
+      await Promise.race([loadTrialBook(),new Promise(resolve=>{timeout=setTimeout(resolve,4500);})]);
+      return window.TaekilAnnualTrialReader?.build(r)??null;
+    }catch{return null;}
+    finally{clearTimeout(timeout);}
+  }
+  function appendTrialReflection(article,topic){
+    const prompts={
+      '연애·결혼':[
+        ['어떤 순간에 상대와 한결 가까워졌다고 느끼나요?',
+          '오래 이야기를 나눈 저녁과 말없이 나란히 걸었던 오후를 떠올려 보세요. 어느 쪽에서 내 모습을 더 편하게 보여줄 수 있었나요?'],
+        ['다음 만남에서 먼저 알려주고 싶은 내 취향은 무엇인가요?',
+          '장소를 고른다면 “어디든 좋아요” 대신 “이번엔 천천히 이야기할 수 있는 곳이 좋아요”라고 말해볼 수 있어요. 내 마음에 맞는 표현 하나면 충분해요.']
+      ],
+      '수입·자산':[
+        ['같은 10만 원이라면, 한 번 더 받는 것과 매달 나갈 돈을 줄이는 것 중 지금 더 반가운 쪽은 어디인가요?',
+          '당장 마련하고 싶은 돈이 있다면 한 번 들어올 금액을, 매달 여유를 남기고 싶다면 다음 달에도 줄어들 비용을 기준으로 생각해 보세요.'],
+        ['다시 내 돈을 써도 아깝지 않을 한 가지는 무엇인가요?',
+          '최근 산 물건이나 다녀온 곳 중 하나를 골라 보세요. 자주 써서 좋았는지, 단 한 번이어도 오래 기억에 남아서 좋았는지에 따라 내게 가치 있는 지출의 기준이 달라져요.']
+      ],
+      '직업·사업':[
+        ['다음 일에서도 기꺼이 한 번 더 맡고 싶은 과정은 무엇인가요?',
+          '아이디어를 냈을 때, 엉킨 문제를 풀었을 때, 완성한 것을 누군가에게 설명했을 때를 나란히 떠올려 보세요. 성과가 크지 않았어도 다시 해보고 싶은 일이 실마리가 돼요.'],
+        ['새 역할을 고를 수 있다면, 그 일을 하는 사람에게 무엇부터 묻고 싶나요?',
+          '맡을 범위가 궁금하다면 “어디까지 직접 결정하세요?”가, 일하는 속도가 중요하다면 “보통 하루는 어떻게 흘러가요?”가 더 잘 맞는 질문이에요.']
+      ],
+      '가족·건강관리':[
+        ['가까운 사람을 챙길 때 내가 편하게 이어갈 수 있는 방식은 무엇인가요?',
+          '한 번 긴 시간을 내서 함께하는 일과 정해둔 요일에 짧게 안부를 나누는 일을 떠올려 보세요. 어느 쪽이 상대와 나 모두에게 편할까요?'],
+        ['하루를 편안하게 마쳤던 날, 저녁의 마지막 한 시간은 어땠나요?',
+          '혼자 조용히 지낼 때 마음이 놓였는지, 반가운 사람과 하루 이야기를 나눌 때 편해졌는지 떠올려 보세요. 편했던 장면 하나를 다음 주 저녁에도 남겨둘 수 있어요.']
+      ]
+    };
+    if(!Object.hasOwn(prompts,topic))return;
+    const section=el('section',null,'annual-trial-reflection');
+    const title=el('h3','내 상황에 대입해 보기'),list=el('dl');
+    title.id='annual-trial-reflection-title';section.setAttribute('aria-labelledby',title.id);
+    for(const [question,guide] of prompts[topic])list.append(el('dt',question),el('dd',guide));
+    section.append(title,list);article.append(section);
+  }
+  function trialArticle(r,chapters){
+    const article=el('article',null,'annual-trial-reading');
+    const header=el('header'),title=el('h2',r.title||'나의 한 달 풀이');
+    title.id='annual-trial-title';article.setAttribute('aria-labelledby',title.id);
+    header.append(el('p',['나의 한 달 풀이',r.topic].filter(Boolean).join(' · '),'annual-rubric'));
+    if(r.month)header.append(el('p',r.month+'월','annual-trial-month'));
+    header.append(title);article.append(header);
+
+    const intro=el('div',null,'annual-trial-intro');
+    if(r.reading)appendReading(intro,r.reading);
+    article.append(intro);
+    if(r.action){
+      const practice=el('aside',null,'annual-practice');
+      practice.append(el('strong','이달에 해볼 일'),el('p',r.action));article.append(practice);
+    }
+    const period=r.period||{};
+    const facts=[r.pillars?.day&&'일주 '+r.pillars.day,period.monthGanZhi&&'월운 '+period.monthGanZhi,r.evidence].filter(Boolean);
+    if(facts.length){
+      const basis=el('details',null,'annual-trial-basis');
+      basis.append(el('summary','이 달을 고른 사주 근거'),el('p',facts.join(' · ')));
+      if(period.from&&period.untilExclusive){
+        const stamp=t=>t.slice(0,19).replace('T',' ');
+        basis.append(el('p',stamp(period.from)+'부터 '+stamp(period.untilExclusive)+' 직전까지 (한국시간)'));
+      }
+      article.append(basis);
+    }
+    const book=el('div');article.append(book);
+    if(chapters===null&&r.pillars?.day&&period.monthGanZhi){
+      const retry=el('button','상세 풀이 불러오기','annual-trial-retry');retry.type='button';
+      const note=el('p','상세 풀이를 아직 불러오지 못했어요.','annual-trial-retry-note');
+      note.setAttribute('role','status');book.append(note,retry);
+      retry.addEventListener('click',async()=>{
+        retry.disabled=true;note.textContent='상세 풀이를 펼치고 있어요.';
+        const actor=accountStore.snapshot(),expected=version,next=await trialChapters(r);
+        if(!article.isConnected||!active||!trialOpen||expected!==version||!accountStore.current(actor))return;
+        if(next===null){retry.disabled=false;note.textContent='연결을 확인한 뒤 다시 눌러 주세요.';return;}
+        if(!next.length){retry.remove();note.textContent='이 기록에는 위의 한 달 풀이가 저장돼 있어요.';return;}
+        retry.remove();note.remove();
+        appendTrialChapters(book,next);
+        const index=article.querySelector('.annual-trial-index');reveal(index,index.querySelector('h3'));
+      });
+    }else if(chapters?.length)appendTrialChapters(book,chapters);
+    appendTrialReflection(article,r.topic);
+    return article;
+  }
+  function appendTrialChapters(article,chapters){
+    const index=el('nav',null,'annual-trial-index');
+    index.setAttribute('aria-label','한 달 풀이 목차');
+    const list=el('ol');index.append(el('h3','이달의 목차'),list);article.append(index);
+    chapters.forEach((chapter,i)=>{
+      const page=el('section',null,'annual-trial-chapter'),heading=el('h3',chapter.title);
+      heading.id='annual-trial-chapter-'+(i+1);heading.tabIndex=-1;
+      page.setAttribute('aria-labelledby',heading.id);
+      if(chapter.label)page.append(el('p',chapter.label,'annual-rubric'));
+      page.append(heading);
+      for(const paragraph of chapter.paragraphs)appendReading(page,paragraph);
+      if(chapter.basis){
+        const note=el('details',null,'annual-trial-basis');
+        note.append(el('summary','이렇게 읽은 근거'),el('p',chapter.basis));page.append(note);
+      }
+      const jump=el('button',chapter.title);
+      jump.type='button';jump.setAttribute('aria-controls',heading.id);
+      jump.addEventListener('click',()=>reveal(page,heading));
+      const item=el('li');item.append(jump);list.append(item);
+      article.append(page);
+    });
+  }
+  async function renderTrial(data,completed=false){
     lastStatusAt=Date.now();
     clearTimeout(timer);
     if(data.status==='ready'&&data.result){
       if(!completed && progressView?.bar.isConnected){finishProgress(data,true);return;}
-      stopProgress();
+      const actor=accountStore.snapshot(),expected=version;
       const r=data.result;
+      const chapters=await trialChapters(r);
+      if(!active||!trialOpen||expected!==version||!accountStore.current(actor))return;
+      stopProgress();
       message('나의 2027 신년운세 · 한 달 체험');
-      const result=el('article',null,'annual-trial-reading');
-      result.append(el('p','나의 한 달 체험 · '+r.topic,'annual-rubric'),el('p',r.month+'월','annual-trial-month'),el('h2',r.title));
-      const reading=el('div');appendReading(reading,r.reading);result.append(reading);
-      const practice=el('aside',null,'annual-practice');
-      practice.append(el('strong','이달에 해볼 일'),el('p',r.action));result.append(practice);
-      const basis=el('details');basis.append(el('summary','사주 풀이 근거'),
-        el('p',`일주 ${r.pillars.day} · 월운 ${r.period.monthGanZhi} · ${r.evidence}`),
-        el('p',`${r.period.from.slice(0,16)}부터 ${r.period.untilExclusive.slice(0,16)} 직전까지 (한국시간)`));
-      result.append(basis);
+      const result=trialArticle(r,chapters);
       const offer=el('section',null,'annual-trial-offer');
       offer.hidden=true;
       offer.append(el('h3','내 사주로 열두 달 이어 보기'),
         el('p','2027년 1월부터 12월까지, 매달 눈여겨볼 일과 시기를 읽을 수 있어요.'));
       content.replaceChildren(result,offer);
       reveal(result,result.querySelector('h2'));
-      const actor=accountStore.snapshot();
       void request('status').then(saved=>{
         if(!offer.isConnected||!accountStore.current(actor)||purchaseVersion===version)return;
         if(saved.access||saved.status==='ready')offer.replaceChildren(button('내 신년운세 전체 열기',openFullAccount,true));
@@ -445,10 +560,11 @@
       content.replaceChildren(button('로그인하고 한 달 체험하기',()=>signInFrom(trialLoginKey),true),exitTrial());reveal(status);
       return;
     }
+    void loadTrialBook();
     if(poll!==true){message('한 달 체험 이용 상태를 확인하고 있어요.');reveal(status);}
     try{
       const data=await request('status',null,{},'newyear-trial');
-      if(active&&token===version)renderTrial(data);
+      if(active&&token===version)await renderTrial(data);
     }catch(e){
       if(active&&token===version){stopProgress();message(e.message);content.replaceChildren(trialRefresh(),exitTrial());reveal(status);}
     }
