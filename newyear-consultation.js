@@ -48,7 +48,7 @@
     const target=content.querySelector('[data-annual-purchase-target]');
     const guestEntrance=!trialOpen&&!loggedIn()&&!content.firstElementChild&&
       !view.matches('.has-report,.is-generating')&&!new URLSearchParams(location.search).has('annualOrder');
-    const eligible=active&&(!!target||guestEntrance);
+    const eligible=active&&!view.classList.contains('annual-intake')&&(!!target||guestEntrance);
     view.classList.toggle('has-purchase-dock',eligible);
     if(dockTarget!==target){
       dockObserver?.disconnect();dockTarget=target;
@@ -69,9 +69,30 @@
   const entryNext=entryReading.querySelector('[data-entry-next]');
   const entryKey='taekilso_annual_birth_entry_v1';
   let enteredProfile=null,enteredBy=null;
+  const panes=Array.from(birthForm.querySelectorAll('[data-annual-step]'));
+  const stepTitles=['누구의 한 해를 살펴볼까요?','생일이 언제인가요?','몇 시에 태어나셨나요?','입력한 정보가 맞나요?'];
+  const stepTitle=birthForm.querySelector('[data-annual-step-title]');
+  const back=birthForm.querySelector('[data-step-back]');
+  const next=birthForm.querySelector('[type="submit"]');
+  let step=0;
+  function intakeMode(on){
+    view.classList.toggle('annual-intake',on);
+    syncDock();
+  }
+  function setStep(index,focus=true){
+    step=index;
+    panes.forEach((pane,i)=>{pane.hidden=i!==step;});
+    stepTitle.textContent=stepTitles[step];
+    birthForm.querySelector('.annual-step-count').textContent=(step+1)+' / '+panes.length;
+    birthForm.querySelector('[role="alert"]').textContent='';
+    back.hidden=step===0;
+    next.textContent=step===panes.length-1?'무료 첫 장 읽기':'다음';
+    if(focus)stepTitle.focus({preventScroll:true});
+  }
+  back.addEventListener('click',()=>setStep(Math.max(0,step-1)));
   function clearEntry(){
     enteredProfile=null;enteredBy=null;birthForm.reset();
-    birthForm.hidden=false;entryReading.hidden=true;
+    entryReading.hidden=true;setStep(0,false);
     entryReading.querySelector('h2').textContent='';entryReading.querySelector('p').textContent='';
     birthForm.querySelector('.annual-entry-leap').hidden=true;
     birthForm.querySelector('[role="alert"]').textContent='';
@@ -114,13 +135,27 @@
   });
   birthForm.addEventListener('submit',event=>{
     event.preventDefault();
+    if(step===0){setStep(1);return;}
     const date=birthForm.querySelector('#annualBirth');
     const parts=/^(\d{4})[-.]?(\d{2})[-.]?(\d{2})$/.exec(date.value.trim());
     const calendar=birthForm.querySelector('#annualCalendar').value;
-    const profile=parts&&{name:'나',y:Number(parts[1]),m:Number(parts[2]),d:Number(parts[3]),calType:calendar,isLeap:calendar==='lunar'&&birthForm.querySelector('#annualLeap').checked,hourValue:birthForm.querySelector('#annualHour').value,gender:birthForm.querySelector('#annualGender').value};
+    const hour=birthForm.querySelector('#annualHour');
+    const gender=birthForm.querySelector('input[name="annualGender"]:checked');
+    const profile=parts&&{name:birthForm.querySelector('#annualName').value.trim()||'나',y:Number(parts[1]),m:Number(parts[2]),d:Number(parts[3]),calType:calendar,isLeap:calendar==='lunar'&&birthForm.querySelector('#annualLeap').checked,hourValue:hour.value,gender:gender.value};
     const error=birthForm.querySelector('[role="alert"]');
     let birth;
-    try{birth=checkedBirth(profile);}catch(e){error.textContent=e.message;date.focus();return;}
+    try{birth=checkedBirth(profile);}catch(e){setStep(1,false);error.textContent=e.message;date.focus();return;}
+    if(step===1){setStep(2);return;}
+    if(step===2){
+      const review=birthForm.querySelector('.annual-intake-review');
+      review.replaceChildren();
+      for(const [label,value] of [
+        ['이름·호칭',profile.name],['성별',gender.nextElementSibling.textContent],
+        ['생년월일',`${calendar==='lunar'?'음력':'양력'}${profile.isLeap?' 윤달':''} ${profile.y}년 ${profile.m}월 ${profile.d}일`],
+        ['태어난 시간',hour.selectedOptions[0].textContent]
+      ])review.append(el('dt',label),el('dd',value));
+      setStep(3);return;
+    }
     error.textContent='';enteredProfile=profile;enteredBy=loggedIn()?owner():null;
     if(enteredBy)rememberEntry();
     const day=dayGanjiIndex(birth),element=ohaengOf(day);
@@ -134,10 +169,12 @@
     entryReading.querySelector('h2').textContent=ganjiFull(day)+' 일주의 새해';
     entryReading.querySelector('p').textContent=annualReading[element];
     entryNext.textContent=Date.now()<trialDeadline?'내 사주 한 달 무료 풀이':'전체 리포트 열기 · 결제 또는 쿠폰';
-    birthForm.hidden=true;entryReading.hidden=false;entryReading.focus({preventScroll:true});
+    entryReading.hidden=false;intakeMode(false);
+    const title=view.querySelector('#annual-example-title');
+    if(title){title.focus({preventScroll:true});title.scrollIntoView({block:'start',behavior:'instant'});}
   });
   entryReading.querySelector('[data-entry-edit]').addEventListener('click',()=>{
-    birthForm.hidden=false;entryReading.hidden=true;birthForm.querySelector('#annualBirth').focus();
+    intakeMode(true);setStep(0);stepTitle.scrollIntoView({block:'center',behavior:'instant'});
   });
   entryNext.addEventListener('click',()=>{
     if(content.querySelector('#newyearProfile')&&!trialOpen){selectProfile();jumpToAccount();return;}
@@ -423,6 +460,7 @@
   }
 
   async function openFullAccount(){
+    intakeMode(false);
     const actor=accountStore.snapshot();
     trialOpen=false;clearTimeout(timer);++version;
     const pending=load();
@@ -597,6 +635,7 @@
     });
   }
   async function renderTrial(data,completed=false){
+    if(data.access||data.paymentCheckRequired||['pending','review'].includes(data.paymentState))intakeMode(false);
     lastStatusAt=Date.now();
     clearTimeout(timer);
     if(data.status==='ready'&&data.result){
@@ -642,6 +681,7 @@
     selectProfile(true);reveal(content.querySelector('h2'));
   }
   async function openTrial(poll=false){
+    intakeMode(false);
     if(!active||generatingVersion===version)return;
     revealPurchaseWhenReady=false;
     trialOpen=true;view.classList.add('is-trial');
@@ -938,6 +978,7 @@
   }
   async function load(keepPlace=false){
     keepPlace=keepPlace===true;
+    if(new URLSearchParams(location.search).has('annualOrder'))intakeMode(false);
     if(active&&takeLoginReturn(trialLoginKey))trialOpen=true;
     view.classList.toggle('is-trial',trialOpen);
     if(!active||purchaseVersion===version||loadingVersion===version||generatingVersion===version)return;
@@ -965,7 +1006,7 @@
         if(data.paymentState==='missing')data=await request('status');
       }
       if(token===version&&active){
-        if(takeLoginReturn(loginReturnKey))revealPurchaseWhenReady=true;
+        if(takeLoginReturn(loginReturnKey)){intakeMode(false);revealPurchaseWhenReady=true;}
         render(data,keepPlace);
       }
     }
@@ -999,14 +1040,15 @@
     if(target)reveal(target,target);
   });
   view.querySelector('[data-year-account-jump]').addEventListener('click',openFullAccount);
+  view.querySelector('[data-intake-account]').addEventListener('click',openFullAccount);
   purchaseEntry?.addEventListener('click',openPurchaseEntry);
   document.querySelectorAll('[data-year-account-entry]').forEach(entry=>{
-    entry.addEventListener('click',()=>{openYear();jumpToAccount();});
+    entry.addEventListener('click',()=>{openYear();intakeMode(false);jumpToAccount();});
   });
   document.querySelectorAll('[data-open-newyear]').forEach(b=>b.addEventListener('click',openYear));
   trialEntry?.addEventListener('click',()=>{
     if(enteredProfile||Date.now()>=trialDeadline){void openTrial();return;}
-    birthForm.scrollIntoView({block:'center'});birthForm.querySelector('#annualBirth').focus({preventScroll:true});
+    intakeMode(true);setStep(0);stepTitle.scrollIntoView({block:'center'});
   });
   function updateTrialEntry(){
     if(!trialEntry)return;
@@ -1033,7 +1075,7 @@
   function syncAuth(){
     updateTrialEntry();
     const current=loggedIn();
-    const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){if(wasLoggedIn)clearEntry();wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();view.classList.remove('has-report');if(purchaseEntry)purchaseEntry.textContent=offerLabel;content.replaceChildren();if(active)load();}
+    const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){if(wasLoggedIn){clearEntry();intakeMode(true);}wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();view.classList.remove('has-report');if(purchaseEntry)purchaseEntry.textContent=offerLabel;content.replaceChildren();if(active)load();}
   }
   window.addEventListener('taekilso:authChanged',syncAuth);
   window.addEventListener('pageshow',event=>{

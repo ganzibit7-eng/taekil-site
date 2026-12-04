@@ -268,6 +268,10 @@
     if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();if(!view.classList.contains('visible'))goTo('newyear');
     requestAnimationFrame(()=>{
+      if(view.classList.contains('annual-intake')){
+        const inputHeading=view.querySelector('[data-annual-step-title]');
+        inputHeading.focus({preventScroll:true});inputHeading.scrollIntoView({block:'center',behavior:'instant'});return;
+      }
       const target=section.hidden?view.querySelector('.newyear-account'):title;
       if(!section.hidden)void load();
       target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});

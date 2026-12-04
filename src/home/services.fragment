@@ -178,28 +178,44 @@
     </div>
   </section>
 <section class="seo-service-hub" aria-labelledby="seo-service-hub-title"><div class="seo-service-hub-inner"><p class="seo-eyebrow">택일소 사주 가이드</p><h2 id="seo-service-hub-title">사주 원국부터 궁합·이직운·택일까지 한곳에서</h2><p>택일소는 생년월일시를 바탕으로 사주 흐름을 살펴보고, 궁금한 내용을 AI 연우에게 직접 질문하는 방식의 사주 상담 서비스입니다. 사주는 전통 명리 해석을 참고하는 콘텐츠이며 중요한 의료·법률·투자 판단을 대신하지 않습니다.</p><nav class="seo-service-links" aria-label="사주 핵심 서비스"><a href="/compatibility/">사주 궁합</a><a href="/wedding-date/">결혼 택일</a><a href="/moving-date/">이사 택일</a><a href="/opening-date/">개업 택일</a><a href="/wealth/">재물운</a><a href="/saju-guide/">사주 가이드</a></nav><div class="seo-topic-copy"><h3>2027년 신년운세와 이직운은 어떻게 볼까?</h3><p>신년운세나 이직운처럼 시기에 따라 달라지는 질문은 한 문장으로 단정하기보다 사주 원국과 현재 고민을 함께 놓고 살펴보는 것이 좋습니다. 저장한 사주를 바탕으로 연애, 직장, 재물, 인간관계 등 구체적인 질문을 이어갈 수 있습니다.</p></div></div></section></section>
-<section id="view-newyear" class="view"><div class="newyear-shell">
+<section id="view-newyear" class="view annual-intake"><div class="newyear-shell">
 <header class="newyear-heading">
-  <div class="annual-cover-scene">
+  <div class="annual-cover-scene annual-intake-scene">
     <div class="annual-cover-text">
       <span class="newyear-kicker">연우의 2027 신년운세</span>
-      <h1>내게 중요한 달은<br>언제일까요?</h1>
-      <form class="annual-birth-entry" data-annual-birth-entry>
-        <label for="annualBirth">생년월일</label>
-        <div class="annual-birth-line"><select id="annualCalendar" aria-label="양력 또는 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><input id="annualBirth" type="text" inputmode="numeric" required placeholder="예: 19940318" maxlength="10" autocomplete="off" aria-describedby="annualBirthError"></div>
-        <label class="annual-entry-leap" hidden><input type="checkbox" id="annualLeap"> 음력 윤달에 태어났어요</label>
-        <div class="annual-birth-extras"><label>태어난 시간<select id="annualHour"></select></label><label>성별<select id="annualGender"><option value="unknown">선택 안 함</option><option value="female">여성</option><option value="male">남성</option></select></label></div>
-        <small>만 14세 이상인 분의 정보를 입력해 주세요.</small>
+      <form class="annual-birth-entry" data-annual-birth-entry novalidate>
+        <span class="annual-step-count">1 / 4</span>
+        <h1 tabindex="-1" data-annual-step-title>누구의 한 해를 살펴볼까요?</h1>
+        <div data-annual-step>
+          <label for="annualName">이름 또는 호칭 (선택)</label>
+          <input id="annualName" type="text" maxlength="20" autocomplete="off" placeholder="예: 나">
+          <fieldset class="annual-gender"><legend>성별</legend>
+            <label><input type="radio" name="annualGender" value="female"><span>여성</span></label>
+            <label><input type="radio" name="annualGender" value="male"><span>남성</span></label>
+            <label><input type="radio" name="annualGender" value="unknown" checked><span>선택 안 함</span></label>
+          </fieldset>
+          <small>만 14세 이상인 분의 정보를 입력해 주세요.</small>
+        </div>
+        <div data-annual-step hidden>
+          <label for="annualBirth">생년월일 8자리</label>
+          <div class="annual-birth-line"><select id="annualCalendar" aria-label="양력 또는 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><input id="annualBirth" type="text" inputmode="numeric" placeholder="예: 19940318" maxlength="10" autocomplete="off" aria-describedby="annualBirthError"></div>
+          <label class="annual-entry-leap" hidden><input type="checkbox" id="annualLeap"> 음력 윤달에 태어났어요</label>
+        </div>
+        <div data-annual-step hidden><label for="annualHour">태어난 시간</label><select id="annualHour"></select><small>정확한 시간을 모르시면 ‘시간 모름’으로 진행하세요.</small></div>
+        <div data-annual-step hidden><dl class="annual-intake-review"></dl></div>
         <p id="annualBirthError" role="alert"></p>
-        <button type="submit">이 사주로 신년운세 보기</button>
+        <div class="annual-step-actions"><button type="button" data-step-back hidden>이전</button><button type="submit">다음</button></div>
       </form>
+      <button type="button" class="annual-reader-shortcut" data-intake-account>구매한 리포트 보기</button>
+    </div>
+  </div>
+  <div class="annual-reader-intro">
       <section class="annual-entry-reading" data-annual-entry-reading tabindex="-1" hidden aria-labelledby="annualEntryResult">
         <span class="newyear-kicker">태어난 날짜와 2027년 입춘 이후의 흐름</span>
         <h2 id="annualEntryResult"></h2><p data-entry-reading-copy></p>
         <button type="button" data-entry-next>내 사주 한 달 무료 풀이</button>
         <button type="button" data-entry-edit>출생 정보 수정</button>
       </section>
-    </div>
   </div>
   <div class="annual-cover-offer">
     <p class="annual-cover-includes">일·재물·관계·생활과 12개월 풀이</p>
