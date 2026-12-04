@@ -95,3 +95,30 @@ test('the annual landing delivers the public reading with its price before check
   const decoded = sample.replace(/&(quot|amp|lt|gt|#39);/g,(_,key)=>({quot:'"',amp:'&',lt:'<',gt:'>','#39':"'"}[key]));
   assert.deepEqual(JSON.parse(decoded),require('./content/newyear-example-1990.json'));
 });
+
+test('the public annual edition offers three different months from the same example', () => {
+  const {pillars, report} = require('./content/newyear-example-1990.json');
+  assert.equal(pillars.day, '丙寅');
+  assert.ok(!pillars.hour);
+  assert.equal(report.areas.length, 4);
+  assert.equal(new Set(report.areas.map(area => area.title)).size, 4);
+  const excerpts = [report.featured, ...report.seasons].sort((a, b) => a.month - b.month);
+  assert.deepEqual(excerpts.map(excerpt => excerpt.month), [3, 7, 11]);
+  for (const excerpt of excerpts) {
+    assert.ok(excerpt.reading && excerpt.action && (excerpt.basis || excerpt.calculationNote));
+    assert.ok(report.months.some(item => item.month === excerpt.month));
+  }
+  assert.equal(new Set(excerpts.map(excerpt => excerpt.reading)).size, 3);
+});
+
+test('the annual reader offers four separate report destinations after the annual account section', () => {
+  const annual = home.slice(home.indexOf('<section id="view-newyear"'), home.indexOf('<section id="view-plans"'));
+  const related = annual.match(/<nav class="annual-related-reports"[\s\S]*?<\/nav>/)[0];
+  assert.ok(annual.indexOf(related) > annual.indexOf('data-year-content'));
+  const links = [...related.matchAll(/href="\/consultation\/([a-z]+)\/"/g)].map(match => match[1]);
+  assert.deepEqual(links, ['wealth','career','love','reunion']);
+  for (const topic of links) {
+    assert.ok(related.includes(pages[topic].image));
+    assert.ok(renderSharePage(home,topic).includes('data-share-route="topic-' + topic + '"'));
+  }
+});
