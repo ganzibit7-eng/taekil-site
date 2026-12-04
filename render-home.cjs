@@ -8,6 +8,23 @@ const escapeText = text => String(text).replace(/[&<>"']/g, char => ({
 const content = file => JSON.parse(fs.readFileSync(path.join(__dirname, 'content', file), 'utf8'));
 const profile = '1990년 4월 2일 양력 · 출생시간·성별 미상';
 
+function annualRelatedReports() {
+  const catalog = content('consultation-share-pages.json');
+  const questions = [
+    ['wealth', '내가 번 돈이 손에 남기 쉬운 달은 언제일까요?'],
+    ['career', '지금 자리를 지킬 때와 옮길 때, 어떻게 다를까요?'],
+    ['love', '새 인연과 가까워질 때 나는 어떤 신호를 보낼까요?'],
+    ['reunion', '먼저 연락할 때와 조금 더 기다릴 때는 언제일까요?'],
+  ];
+  return questions.map(([topic, question]) => {
+    const report = catalog[topic];
+    const title = report.title.replace(/\s*\|\s*택일소$/, '');
+    return '<li><a href="/consultation/' + topic + '/"><img src="/' + escapeText(report.image) +
+      '" width="52" height="64" loading="lazy" decoding="async" alt=""><span><strong>' + escapeText(title) +
+      '</strong><small>' + escapeText(question) + '</small></span></a></li>';
+  }).join('\n');
+}
+
 const bannerTopics = new Map([
   ['wedding', { name: '정밀 택일', href: '#wedding' }],
   ['reunion', { name: '재회운', href: '#directoryPreviewTitle' }],
@@ -73,6 +90,7 @@ function renderHome() {
     read(name).replace(/\n$/, ''))
     .replace('<!-- directory-reading-banner -->', () => readingBanner(reviews))
     .replace('<!-- annual-public-example -->', () => escapeText(JSON.stringify(content('newyear-example-1990.json'))))
+    .replace('<!-- annual-related-reports -->', annualRelatedReports)
     .replace(/<!-- reading-sample ([\w-]+) -->/g, (_, topic) =>
       sampleFigure(samples.find(sample => sample.topic === topic)))
     .replace('<!-- story-reading-templates -->', samples.filter(sample => !['career','reunion','saving'].includes(sample.topic))
