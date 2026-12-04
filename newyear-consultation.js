@@ -64,7 +64,6 @@
 
   const loginReturnKey='taekilso_annual_checkout_login';
   const trialLoginKey='taekilso_annual_trial_login';
-  const guidedStart=view.querySelector('[data-annual-guided-start]');
   const entryReading=view.querySelector('[data-annual-entry-reading]');
   const entryNext=entryReading.querySelector('[data-entry-next]');
   const entryKey='taekilso_annual_birth_entry_v1';
@@ -75,7 +74,6 @@
   function startAnnualEntry(){
     window.TaekilGuidedAnnual?.start();
   }
-  guidedStart.addEventListener('click',startAnnualEntry);
   function clearEntry(){
     enteredProfile=null;enteredBy=null;entryReading.hidden=true;
     entryReading.querySelector('h2').textContent='';entryReading.querySelector('p').textContent='';
@@ -131,8 +129,9 @@
       trialOpen=false;view.classList.remove('is-trial');entryReading.hidden=false;intakeMode(false);
       openYear();
       requestAnimationFrame(()=>{
-        const title=view.querySelector('#annual-example-title');
-        if(title&&view.classList.contains('visible')){title.focus({preventScroll:true});title.scrollIntoView({block:'start',behavior:'instant'});}
+        if(!view.classList.contains('visible')||entryReading.hidden)return;
+        entryReading.focus({preventScroll:true});
+        window.scrollTo({top:0,left:0,behavior:'instant'});
       });
     }
   };
@@ -933,7 +932,6 @@
       message(data.paymentState==='cancelled'?'이 주문은 취소 또는 환불됐어요.'
         :data.paymentState==='expired'?window.TaekilAccountReport.expiryMessage:'내 2027 신년운세 리포트');
       content.replaceChildren(purchaseChoices('h2'));
-      if(view.classList.contains('annual-intake')&&!revealPurchaseWhenReady&&active&&!awaitingAnnualReturn())startAnnualEntry();
       return;
     }
     if(data.status==='pending'){
@@ -1011,10 +1009,9 @@
     if(target)reveal(target,target);
   });
   view.querySelector('[data-year-account-jump]').addEventListener('click',openFullAccount);
-  view.querySelector('[data-intake-account]').addEventListener('click',openFullAccount);
   purchaseEntry?.addEventListener('click',openPurchaseEntry);
   document.querySelectorAll('[data-year-account-entry]').forEach(entry=>{
-    entry.addEventListener('click',()=>{openYear();intakeMode(false);jumpToAccount();});
+    entry.addEventListener('click',()=>{intakeMode(false);openYear();jumpToAccount();});
   });
   document.querySelectorAll('[data-open-newyear]').forEach(b=>b.addEventListener('click',openYear));
   trialEntry?.addEventListener('click',()=>{
@@ -1027,11 +1024,19 @@
     trialEntry.textContent=Date.now()<trialDeadline?'내 사주 한 달 무료 풀이':'내 체험 다시 보기';
   }
   updateTrialEntry();
+  function enterAnnualView(){
+    if(view.classList.contains('annual-intake')&&!awaitingAnnualReturn()){
+      startAnnualEntry();
+      return;
+    }
+    intakeMode(false);
+    void load();
+  }
   const observe=new MutationObserver(()=>{
     const next=view.classList.contains('visible');
     if(next===active)return;
     active=next;syncDock();
-    if(active){load();return;}
+    if(active){enterAnnualView();return;}
     ++version;revealPurchaseWhenReady=false;clearTimeout(timer);stopProgress();intakeMode(true);
   });
   observe.observe(view,{attributes:true,attributeFilter:['class']});
@@ -1053,7 +1058,7 @@
   function syncAuth(){
     updateTrialEntry();
     const current=loggedIn();
-    const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){if(wasLoggedIn){clearEntry();intakeMode(true);}wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();view.classList.remove('has-report');if(purchaseEntry)purchaseEntry.textContent=offerLabel;content.replaceChildren();if(active)load();}
+    const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){if(wasLoggedIn){clearEntry();intakeMode(true);}wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();view.classList.remove('has-report');if(purchaseEntry)purchaseEntry.textContent=offerLabel;content.replaceChildren();if(active)enterAnnualView();}
   }
   window.addEventListener('taekilso:authChanged',syncAuth);
   window.addEventListener('pageshow',event=>{
@@ -1072,7 +1077,7 @@
       if(loggedIn()&&generatingVersion!==version){
         returnChecks++;
         const data=await request('status');
-        if(data.access){sessionStorage.removeItem('taekilso_newyear_return');openYear();render(data);return;}
+        if(data.access){sessionStorage.removeItem('taekilso_newyear_return');intakeMode(false);openYear();render(data);return;}
       }
     }catch(_){}
     setTimeout(checkLegacyReturn,5000);
