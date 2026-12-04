@@ -607,6 +607,60 @@
     return scene;
   }
 
+  // Two fictitious profiles from our report examples. These passages use only
+  // their known year, month and day pillars, so no birth hour is assumed.
+  const comparativeReadings = {
+    love: {
+      question: '“다음에 또 볼까요?” 마음이 놓이는 순간은 왜 다를까요?',
+      entries: [
+        ['내가 고른 약속일 때', '병인 일주의 가람에게 태어난 달의 병화는 비견이에요. 나란히 선 불처럼 각자의 뜻을 갖는 관계로 읽어요. 달의 아랫글자 자수에는 약속과 기준을 뜻하는 정관도 들어 있어요. 그래서 누군가 일정을 전부 잡아 주는 것보다, 내가 고른 시간이 둘의 약속으로 지켜질 때 마음을 더 놓는 쪽이에요.'],
+        ['지난 이야기가 다음 만남으로 이어질 때', '임신 일주의 다온에게 태어난 달의 경금은 편인이에요. 상대가 무심코 건넨 말의 뜻을 곱씹는 쪽으로 읽어요. 지난번 좋아한다고 했던 음악을 기억하고 “같이 들으러 갈래요?”라고 묻는다면, 약속을 얼마나 일찍 잡았는지보다 그 제안에 담긴 기억이 더 깊이 닿을 수 있어요.']
+      ],
+      takeaway: '가람에게는 내가 낸 의견이 약속에 남았는지가, 다온에게는 지난 대화가 다음 만남에 남았는지가 단서예요.'
+    },
+    wealth: {
+      question: '누군가 다시 나를 찾았다면, 어디에서 돈이 될까요?',
+      entries: [
+        ['한 번 익힌 솜씨의 다른 쓰임', '병인 일주의 가람에게 경금은 새로운 재물 기회를 뜻하는 편재예요. 이 글자는 태어난 해의 아랫글자 사화 속에 숨어 있어요. 눈앞에 제시된 값보다 평소 쓰던 재주가 뜻밖의 쓰임을 만나는 순간을 눈여겨봐요. 남는 재료로 만들어 준 물건을 보고 “그걸 따로 구할 수 있어요?”라고 묻는 장면처럼요.'],
+        ['여러 번 되풀이되는 필요', '임신 일주의 다온에게 정화는 꾸준히 다루는 재물을 뜻하는 정재예요. 이 예시에서는 태어난 달의 아랫글자 오화에 들어 있어요. 비슷한 부탁이 다시 왔을 때 무엇 때문에 이 일을 계속 찾는지 짚어 보는 쪽이에요. 한 번 크게 호응한 사람보다 작아도 같은 이유로 돌아오는 사람이 실마리가 돼요.']
+      ],
+      takeaway: '두 사람에게 똑같이 두 번째 부탁이 와도, 가람은 처음 발견한 쓰임을, 다온은 되풀이되는 쓰임을 먼저 살펴요.'
+    },
+    reunion: {
+      question: '문득 생각난 사람, 다시 만나고 싶은 걸까요?',
+      entries: [
+        ['마음에 걸리는 약속이 있을 때', '가람의 사주에서 태어난 날과 달의 윗글자는 똑같은 병화예요. 이 관계를 비견이라고 해요. 내 뜻을 세우는 힘으로 읽는 비견 곁에, 달의 아랫글자에는 약속과 기준을 뜻하는 정관도 있어요. 가람이 헤어진 뒤 어떤 약속을 떠올린다면, 다시 만나고 싶은 건지 그때 전하지 못한 내 입장을 말하고 싶은 건지 먼저 짚어 봐요.'],
+        ['지난 기억의 뜻이 새로워질 때', '임신 일주의 다온은 태어난 달에 편인이 드러나요. 예전에는 흘려들었던 한마디를 지금의 경험으로 다시 이해하는 쪽이에요. 상대가 그립다고 느낀 날, 함께 가던 길 자체가 그리웠는지 이제야 이해한 말을 들려주고 싶었는지를 가려보면 내가 기다리는 대화가 선명해져요.']
+      ],
+      takeaway: '같은 그리움 속에서도 풀리지 않은 약속과 새로 이해한 기억은 달라요. 내 사주로 읽는 첫 장은 내가 다시 연락하고 싶은 이유에서 출발해요.'
+    },
+    career: {
+      question: '같은 일을 제안받아도, 무엇을 물어야 내가 보일까요?',
+      entries: [
+        ['내가 정할 수 있는 일의 범위', '병인 일주의 가람은 태어난 달에 자기 판단을 상징하는 비견이 드러나고, 같은 기둥 안에 역할의 기준을 뜻하는 정관이 있어요. “이 일을 맡으시겠어요?”라는 제안 앞에서 중요한 건 직함 하나가 아니에요. 결과를 내가 책임진다면 어떤 부분을 내 판단으로 바꿀 수 있는지를 물을 때, 그 자리가 내게 맞는지 보이기 시작해요.'],
+        ['배운 것을 다시 써 볼 자리', '임신 일주의 다온에게는 배우고 새로 해석하는 힘인 편인이 태어난 달의 윗글자에 드러나요. 같은 제안 앞에서도 남들이 답을 내지 못한 문제를 자기 방식으로 풀어 볼 여지가 있는지가 눈에 들어와요. 앞선 사람이 남긴 기록을 읽고 직접 시험한 뒤 더 나은 방법을 제안할 수 있다면 그 일에서 배울 것이 생겨요.']
+      ],
+      takeaway: '가람이 먼저 묻는 건 “여기까지 제가 결정해도 될까요?”, 다온이 먼저 묻는 건 “더 나은 방법을 찾아서 시험해도 될까요?”예요.'
+    }
+  };
+
+  function compareReportProfiles(key) {
+    const reading = comparativeReadings[key];
+    const section = make('section', '', 'consultation-report-comparison');
+    const heading = make('h2', reading.question);
+    heading.id = 'report-comparison-' + key;
+    section.setAttribute('aria-labelledby', heading.id);
+    section.append(make('p', '두 가지 사주로 읽는 예시', 'consultation-story-label'), heading);
+    for (const [index, [title, interpretation]] of reading.entries.entries()) {
+      const profile = make('section', '', 'consultation-report-person');
+      const identity = index === 0 ? '가상 인물 가람 · 병인(丙寅) 일주' : '가상 인물 다온 · 임신(壬申) 일주';
+      profile.append(make('p', identity, 'consultation-report-identity'), make('h3', title), make('p', interpretation));
+      section.append(profile);
+    }
+    section.append(make('p', reading.takeaway, 'consultation-report-conclusion'));
+    return section;
+  }
+
   function makeChapter(chapter, feature, chapterMotion) {
     const section = make('section', '', 'consultation-story-chapter');
     section.append(make('p', chapter.label, 'consultation-story-label'), make('h2', chapter.title));
@@ -822,7 +876,9 @@
 
     const body = make('div', '', 'consultation-story-body');
     const [opening, reading, closing] = feature.chapters;
-    body.append(makeScene(feature), makeChapter(opening), makeChapter(reading, feature, advisor.motion?.chapter));
+    body.append(makeScene(feature));
+    if (report && comparativeReadings[key]) body.append(compareReportProfiles(key));
+    body.append(makeChapter(opening), makeChapter(reading, feature, advisor.motion?.chapter));
 
     const sample = document.querySelector('#homeDirectory [data-preview-panel="' + key + '"] figure') ||
       document.getElementById('story-reading-' + key)?.content.querySelector('figure');

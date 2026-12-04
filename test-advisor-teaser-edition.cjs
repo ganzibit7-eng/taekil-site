@@ -22,13 +22,13 @@ function contents({headline, lead, chapters, closing, personalReading,focus}) {
   return [headline, lead, focus, ...chapters.flatMap(c => [c.title, ...c.paragraphs]), personalReading, closing];
 }
 
-test('all four previews form substantial independent four-chapter readings even before a chart is present', () => {
+test('all four previews contain seven substantial independent chapters even before a chart is present', () => {
   const published = new Set();
   for (const topic of topics) {
     const preview = build(topic);
     const passages = contents(preview);
-    assert.equal(preview.chapters.length, 4);
-    assert.ok(passages.join(' ').length >= 1500);
+    assert.equal(preview.chapters.length, 7);
+    assert.ok(passages.join(' ').length >= 2750);
     for (const chapter of preview.chapters) {
       assert.ok(chapter.label && chapter.paragraphs.length >= 2);
       for (const paragraph of chapter.paragraphs) {
@@ -41,6 +41,34 @@ test('all four previews form substantial independent four-chapter readings even 
   }
   assert.equal(edition.build('other'), null);
   assert.equal(edition.build('toString'), null);
+});
+
+test('fictional scenes, chosen dilemmas and verified signs occupy distinct sections in reading order', () => {
+  for (const topic of topics) {
+    const general = build(topic);
+    const [scene, dilemma, signs] = general.chapters.slice(3,6);
+    assert.deepEqual([scene.label,dilemma.label,signs.label],['가상 사례','고민의 갈림길','눈여겨볼 신호']);
+    assert.equal(scene.paragraphs.length,3);
+    assert.equal(general.chapters[6].paragraphs.some(p => p.includes('본편')),true);
+    assert.deepEqual(build(topic,{choice:99}).chapters,general.chapters);
+    const variants = new Set();
+    for (let choice = 0; choice < topicChoices[topic]; choice++) {
+      const withChoice = build(topic,{choice});
+      const filled = build(topic,fixture(fiveReadings[1],choice));
+      assert.deepEqual(filled.chapters[3],scene);
+      assert.equal(filled.chapters[4].paragraphs.length,3);
+      assert.deepEqual(withChoice.chapters[4],filled.chapters[4]);
+      assert.deepEqual(withChoice.chapters[5],signs);
+      assert.ok(filled.chapters[5].paragraphs[0].includes('병인(丙寅)에서 확인한 ‘식신’'));
+      assert.ok(contents(filled).join(' ').length > 3000);
+      for(const p of filled.chapters[4].paragraphs.slice(1)) {
+        assert.ok(!variants.has(p),'A chosen concern needs a different response');
+        variants.add(p);
+      }
+    }
+    const signals = fiveReadings.map(r=>build(topic,fixture(r)).chapters[5].paragraphs[0]);
+    assert.equal(new Set(signals.map(s=>s.split('관점에서는 ')[1])).size,5);
+  }
 });
 
 test('each concern and chart family selects an original, non-repeated opening', () => {
@@ -98,6 +126,7 @@ test('three real calculated unknown-hour profiles differ at the opening or at a 
       const r=build(topic,{known:false,day,pillars:{day,month},choice:0,readings});
       assert.ok(r.personalReading.includes(hangulDay) && r.personalReading.includes(hangulMonth+'('+month+')'));
       assert.ok(r.chapters[2].paragraphs[1].includes('아랫글자에 담긴 ‘'+secondTerm+'’'));
+      assert.ok(r.chapters[5].paragraphs[0].includes(hangulMonth+'('+month+')에서 확인한 ‘'+secondTerm+'’'));
       assert.doesNotMatch(contents(r).join(' '),/태어난 시간|시주|시지/);
       return r;
     });

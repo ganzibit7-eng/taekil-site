@@ -249,13 +249,76 @@
     const contrast='같은 달의 다른 쪽인 '+other.name+'월에는 ‘'+topic.scenes[other.relation][0]+'’에 먼저 눈길을 줬어요. 시기가 다르면 같은 고민에서도 먼저 살필 부분이 달라져요.';
     return {label:'이달의 선택',title:'내가 움직일 때 알아볼 신호',paragraphs:[opening+why+' '+topic.choice[group],signals[c.topic][group],contrast+' '+topic.close]};
   }
+  const choiceExamples={
+    '연애·결혼':{
+      title:'다시 만나고 싶은데, 누구의 속도로 걸을까요?',
+      opening:'토요일 오후를 비워 뒀는데 반가운 사람이 “다음 주에도 보자”고 말하는 장면을 떠올려 보세요. 답은 금세 “좋아”라고 나왔지만, 돌아오는 길에는 오래 나눈 대화보다 집 앞을 잠깐 걸었던 십 분이 더 기억에 남아요. 이럴 때 다음 약속을 잡는 방법은 두 가지예요.',
+      first:'한 번 더 만나 보고 싶다면',
+      firstText:'“저번에 걷던 길 끝에 작은 책방이 있던데, 거기까지 가 볼래요?”라고 물어보세요. 상대가 좋아할 만한 일정을 내가 전부 준비할 필요는 없어요. 둘 사이에서 실제로 좋았던 순간 하나를 꺼냈을 때, 상대도 그날의 장면을 보태는지 들어보는 거예요.',
+      firstResult:'날짜를 당장 못 잡더라도 “그때 네가 한 말이 기억나”라는 답이 온다면, 다음 이야기를 시작할 자리가 있어요. 반대로 약속은 금세 정해졌는데 하고 싶은 말을 또 삼켰다면, 다음 만남에서는 더 긴 하루보다 서로 끼어들 틈이 있는 짧은 산책이 편할 수 있어요.',
+      second:'이번 주는 혼자 보내고 싶다면',
+      secondText:'반가운 마음까지 거두지 않고도 시간을 남겨둘 수 있어요. “이번 주말은 쉬고 싶어. 다음 주 퇴근길에 잠깐 걸을까?”라고 말해 보세요. 내가 쉬고 싶은 사정이 존중되는지, 상대도 자기에게 편한 시간을 자연스럽게 말하는지 살펴요.',
+      secondResult:'다시 만났을 때 대화가 편하게 이어지면 매주 시간을 비우지 않아도 되는 관계일 수 있어요. 기다리는 동안 서운함이 남았다면 누가 마음이 더 큰지 헤아리기보다, 연락을 기다리게 된 바로 그 저녁에 어떤 말을 듣고 싶었는지 들려주세요.'
+    },
+    '수입·자산':{
+      title:'한 번 크게 받을까, 작게 이어 갈까?',
+      opening:'오래 좋아하던 일을 부탁받았다고 해볼게요. 이번 주말에 한꺼번에 맡으면 더 준다는 사람과, 한 번 양을 정해 보고 매달 부탁하고 싶다는 사람이 있어요. 적힌 금액부터 비교하기 쉽지만 두 제안이 가져가는 것은 서로 달라요. 하나는 당장의 토요일이고 하나는 앞으로 비워 둬야 할 여러 날이에요.',
+      first:'이번 한 번을 맡는다면',
+      firstText:'지난번 비슷한 일을 끝낸 날을 떠올려 보세요. 손을 움직인 시간 외에 재료를 찾으러 다녀온 길, 마지막에 한 번 고쳐 달라는 연락을 기다린 저녁도 있었나요? 이번에는 어디까지 포함해 주말 안에 마칠 수 있는지 먼저 짚어 보세요. 일요일 저녁에 끝난다는 약속이 지켜질 때 비로소 내 손에 남을 몫을 가늠할 수 있어요.',
+      firstResult:'받는 돈이 같아도 이미 해 본 내용만 다시 보내는 경우와 처음부터 새로 만드는 경우는 다르겠지요. 그 밖에 얻고 싶은 게 있다면 따로 이름을 붙여 보세요. 새 손님과 한 번 만나 보는 기회가 큰 날도 있고, 그날만큼은 일을 일찍 끝내는 편이 더 귀할 때도 있어요.',
+      second:'매달 조금씩 이어 간다면',
+      secondText:'지난달 달력에서 일이 겹쳐 있던 주를 펼쳐 보세요. 그 주에도 무리 없이 건넬 수 있는 분량을 첫 약속으로 삼으면, 상대가 원하던 양과 내 생활에 들어올 양이 같은지 알 수 있어요. 주문이 적은 달에도 미리 준비해야 하는 것이 있는지도 물어보세요.',
+      secondResult:'첫 달을 마치고 다음 달 이야기가 나올 때 지난번과 그대로 해도 괜찮은 조건 하나, 바꾸고 싶은 조건 하나를 말해 보세요. 그 대화가 편하면 작은 일이 오래 이어질 자리가 있고, 보이지 않게 늘어난 몫이 크면 다음에는 횟수나 범위부터 다시 고를 수 있어요.'
+    },
+    '직업·사업':{
+      title:'새 일을 맡아 달라는 말에 답장을 쓰기 전에',
+      opening:'회의가 끝난 뒤 누군가 “이번엔 그 일, 직접 맡아 볼래요?” 하고 묻습니다. 오래 해 보고 싶던 일이라 반갑지만, 지난번 맡은 일의 마감도 같은 주에 있어요. 바로 손을 들 때와 작은 부분부터 시험할 때, 어느 쪽이 나를 더 잘 보여줄까요? 두 답장을 각각 써 본다는 마음으로 읽어 보세요.',
+      first:'처음부터 맡아 보고 싶다면',
+      firstText:'“해 볼게요” 다음에 이번 주에 내가 직접 정하고 싶은 한 가지를 붙여 보세요. 예를 들어 안내문을 맡았다면 첫 문장을 누가 정하는지, 어떤 상태가 되면 완성이라고 볼지 먼저 물을 수 있어요. 막연히 잘해야겠다는 부담이 내가 실제로 손댈 수 있는 일로 작아져요.',
+      firstResult:'상대가 결과만 부탁하고 방법은 맡긴다면 처음 생각한 순서대로 해볼 여지가 있어요. 여러 사람의 확인이 꼭 필요하다면 초안 한 쪽이 나왔을 때 중간 약속을 잡아 보세요. 일을 다 해 놓고 방향이 다르다는 말을 듣는 수고를 줄일 수 있어요.',
+      second:'작은 몫부터 해 보고 싶다면',
+      secondText:'완성본 전체를 맡지 않고 첫 회의에서 시안을 설명하거나, 한 번만 손님 반응을 듣는 일을 골라 보세요. 중요한 건 작은 일을 고른 까닭이에요. 스스로 판단해 볼 기회를 얻으려는지, 계속하고 싶은지 아직 궁금한지에 따라 첫날에 물어볼 말이 달라지거든요.',
+      secondResult:'하루가 끝났을 때 남에게 칭찬받은 장면과 아무도 보지 않아도 한 번 더 해보고 싶던 장면을 따로 떠올려 보세요. 둘이 겹치면 다음 몫까지 제안해 볼 이유가 생겨요. 다르면 잘했다는 말은 기쁘게 받고, 다음에는 유독 마음이 갔던 과정만 맡아보겠다고 해도 좋아요.'
+    },
+    '가족·건강관리':{
+      title:'이번 주 한 번 함께할까, 매주 안부를 나눌까?',
+      opening:'가까운 사람이 요즘 저녁을 혼자 먹는 날이 많다고 말해요. 당장 주말에 반찬을 들고 찾아가고 싶기도 하고, 차라리 자주 전화를 걸어야 하나 싶기도 해요. 이 사례에서는 누가 무엇이 필요하다고 미리 정하지 말고, 마지막 저녁에 어떤 순간이 아쉬웠는지부터 들어보세요.',
+      first:'이번 주에 직접 찾아간다면',
+      firstText:'장을 봐서 냉장고를 채워 주는 일과 밥을 먹은 뒤 둘이 잠시 앉아 있는 일 가운데 어느 쪽이 반가운지 물어보세요. 가기 전에는 손에 든 물건이 마음의 크기처럼 느껴져도, 정작 듣고 싶은 말은 함께 식탁에 앉은 뒤에 나올 수 있어요. 언제 돌아갈지도 미리 이야기하면 마지막까지 서로 편해요.',
+      firstResult:'헤어진 뒤 “오늘 뭐가 제일 좋았어?” 하고 짧게 물어봐요. 같이 걷던 귀갓길이 유난히 좋았다면 다음번에는 많은 준비 없이 그 길만 걸어도 돼요. 내가 지쳐서 쉬고 싶은 저녁이 얼마나 남는지도 살펴야, 반가운 시간을 다음에도 기꺼이 낼 수 있어요.',
+      second:'안부를 조금씩 이어 간다면',
+      secondText:'무조건 매일 통화하기로 정하기 전에 일주일 가운데 둘 다 손이 비는 때부터 찾아요. 설거지가 끝난 뒤 잠깐 목소리를 듣는 게 좋은지, 각자 먹은 저녁 사진에 한 줄을 보태는 게 편한지 물어보세요. 한쪽에 편한 방식이 다른 쪽에는 매번 지켜야 하는 숙제일 수도 있거든요.',
+      secondResult:'한 주쯤 지나 둘 다 기다리게 된 시간이 있었는지 이야기해 보세요. 일정이 어긋난 날 서운했다면 횟수를 늘리기 전에 “오늘은 어렵지만 내일 이야기하자”는 한마디가 있었으면 어땠을지 들어요. 함께 지키고 싶은 약속은 그렇게 서로의 하루를 알고 나서도 정할 수 있어요.'
+    }
+  };
+  const caseQuestions={
+    peer:'이 제안에서 나와 상대가 각자 직접 고를 수 있는 몫은 어디까지일까요?',
+    voice:'설명을 충분히 하기 전에 한번 보여 주거나 작게 해 볼 만한 일은 무엇일까요?',
+    value:'좋다는 첫 느낌이 지나간 뒤, 내 시간과 수고에 견주어도 기꺼이 다시 고를 만할까요?',
+    role:'기대받는 일 가운데 내가 정할 수 있는 부분과 먼저 합의해야 할 부분은 무엇일까요?',
+    support:'결정하기 전에 누구에게 어떤 경험을 물어보면 내 생각이 조금 더 또렷해질까요?'
+  };
+  function choiceCase(c){
+    const story=choiceExamples[c.topic],picked=c.periods[c.selectedIndex],other=c.periods[1-c.selectedIndex];
+    const term=c.periods[1].term,when=term+(c.selectedIndex?' 뒤':' 전');
+    const role=c.evidence||picked.relation;
+    const source=c.evidenceSource==='월지 본기'?'아랫글자의 중심 기운':'윗글자';
+    const anchor='내 일간('+c.dayStemName+c.dayElement+'·'+c.dayStem+')을 기준으로 '+when+' '+picked.name+'월의 '+source+'를 읽으면 '+role+'의 관계가 나와요. 연우가 두 선택을 읽으며 이 구간에 남겨 두고 싶은 물음은 이거예요. '+caseQuestions[roles[role].group];
+    const otherWhen=term+(c.selectedIndex?' 전':' 뒤');
+    const otherGroup=roles[other.relation].group;
+    const closing=otherWhen+' '+other.name+'월에는 윗글자에서 '+other.relation+'의 관계를 읽어요. '+(otherGroup===roles[role].group
+      ?'두 시기를 건너도 앞의 물음을 다시 꺼내 볼 만해요. 첫 선택을 해 본 뒤의 내 대답은 처음과 같은가요?'
+      :'같은 상황에 이때의 물음을 더해 볼게요. '+caseQuestions[otherGroup]);
+    return {type:'choice-case',label:'내 관심 주제로 읽는 가상 장면',title:story.title,paragraphs:[story.opening,anchor],closing,
+      choices:[{title:story.first,paragraphs:[story.firstText,story.firstResult]},{title:story.second,paragraphs:[story.secondText,story.secondResult]}]};
+  }
   function build(result){
     const contextAPI=typeof module==='object' && module.exports?require('./annual-trial-context.js'):globalThis.TaekilAnnualTrialContext;
     const c=contextAPI?.build(result);
     if(!c||!Object.hasOwn(topics,c.topic))return [];
     const topic=topics[c.topic];
     const contact=contactReading(c,c.topic);
-    return [natalReading(c,topic),monthlyReading(c,topic,0),monthlyReading(c,topic,1),innerReading(c),contact,choiceReading(c,topic)].filter(Boolean);
+    return [natalReading(c,topic),monthlyReading(c,topic,0),monthlyReading(c,topic,1),choiceCase(c),innerReading(c),contact,choiceReading(c,topic)].filter(Boolean);
   }
   const api={build};
   if(typeof module==='object'&&module.exports)module.exports=api;

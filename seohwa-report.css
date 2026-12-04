@@ -147,6 +147,20 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 .sr-toc li strong {font-size:14px;font-weight:650}
 .sr-toc li small {display:block;color:#ceb6be;font-size:12px;margin-top:3px}
 .sr-locked-row {display:grid;grid-template-columns:17px minmax(0,1fr);gap:7px}
+#seohwaReportBody .sr-wealth-preview .sr-toc h3 {scroll-margin-block-start:8px}
+#seohwaReportBody .sr-cover .sr-free-questions {display:grid;justify-items:start;gap:0;max-width:100%}
+#seohwaReportBody .sr-free-questions a {
+  display:flex;align-items:center;min-height:44px;max-width:100%;padding:.3rem 0;
+  color:#fff2df;font:600 .96rem/1.55 var(--sans);text-decoration:underline;
+  text-decoration-thickness:1px;text-decoration-color:#bfab94;text-underline-offset:.28em;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+#seohwaReportBody .sr-free-questions a:focus-visible {outline:2px solid #ffe5be;outline-offset:2px}
+#seohwaReportBody #sr-free-opening-heading {scroll-margin-block-start:8px}
+#seohwaReportBody .sr-wealth-preview .sr-preview-questions {list-style:disc;margin:.45rem 0 0;padding:0 0 0 1.05rem;color:var(--folio-muted)}
+#seohwaReportBody .sr-wealth-preview .sr-preview-questions>li {display:list-item;margin:0;padding:0;min-height:0;border:0;font:400 .94rem/1.65 var(--sans);overflow-wrap:anywhere}
+#seohwaReportBody .sr-wealth-preview .sr-preview-questions>li+li {margin-top:.19rem}
+#seohwaReportBody .sr-wealth-preview .sr-preview-questions>li::marker {font-size:.72em;color:var(--report-accent,#774655)}
 .sr-lock {width:15px;height:15px;margin-top:3px;color:#edc88f;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
 .sr-jump {width:100%;text-align:left;padding:1px 0;color:var(--sr-cream);font-size:14px}
 .sr-jump:hover {text-decoration:underline;text-underline-offset:4px}
@@ -829,7 +843,20 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 #seohwaReportBody .sr-edition .sr-edition-closing {margin:1.5rem 0 0;padding-inline-start:1rem;border-inline-start:2px solid var(--edition-accent);color:var(--folio-muted)}
 #seohwaReportBody .sr-edition-months {margin:clamp(2rem,5vw,3.3rem) 0 0;padding-block-start:clamp(1.5rem,4vw,2rem);border-top:1px solid var(--folio-rule)}
 #seohwaReportBody .sr-edition-months>p,.sr-wealth-preview .sr-sample-scale {color:var(--folio-muted);font-size:.94rem}
-#seohwaReportBody .sr-edition-month {margin:1.5rem 0 0;scroll-margin-block-start:5rem}
+#seohwaReportBody .sr-edition-month {margin:1.5rem 0 0;scroll-margin-block-start:8px}
+#seohwaReportBody .sr-edition-month+.sr-edition-month {margin-top:clamp(2rem,6vw,3.5rem);border-top:1px solid var(--folio-rule);padding-top:1.5rem}
+#seohwaReportBody .sr-edition .sr-month-evidence {color:var(--folio-muted)}
+#seohwaReportBody .sr-month-concern {margin-top:1.15rem;padding-inline-start:1rem;border-inline-start:2px solid var(--report-accent,#774655)}
+#seohwaReportBody .sr-month-concern strong {font:650 .85rem/1.6 var(--sans);color:var(--report-accent,#774655)}
+#seohwaReportBody .sr-month-concern p {margin:.25rem 0 0}
+#seohwaReportBody .sr-editorial-index {margin:1.35rem 0 1.8rem;padding:1rem 0;border-block:1px solid var(--folio-rule)}
+#seohwaReportBody .sr-editorial-index h4 {margin:0 0 .42rem;font:650 .94rem/1.5 var(--sans)}
+#seohwaReportBody .sr-editorial-index ul {margin:0;padding:0;list-style:none}
+#seohwaReportBody .sr-editorial-index a {display:flex;align-items:center;min-height:44px;width:fit-content;max-width:100%;color:var(--folio-ink);font:500 .97rem/1.5 var(--sans);text-decoration:underline;text-underline-offset:.24em;text-decoration-color:var(--folio-rule)}
+#seohwaReportBody .sr-edition-passage {scroll-margin-block-start:5rem}
+#seohwaReportBody .sr-edition-example {border-inline-start:2px solid var(--folio-rule);padding-inline-start:clamp(.9rem,3vw,1.4rem)}
+#seohwaReportBody .sr-edition-example .sr-edition-label {color:var(--folio-muted)}
+#seohwaReportBody .sr-edition-plate {display:block;width:100%;height:auto;max-height:25rem;object-fit:cover;aspect-ratio:3/2;margin:clamp(2rem,6vw,3rem) 0}
 #seohwaReportBody .sr-preview-opening .sr-preview-source {
   color:var(--folio-muted);font-size:.95rem;line-height:1.8;
 }

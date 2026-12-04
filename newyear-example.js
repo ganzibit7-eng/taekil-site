@@ -69,6 +69,10 @@
   }
   function seasonComparison(comparison,headings,intro){
     const block=spread('세 달의 절기',comparison.title);
+    if(comparison.opening){
+      addText(block,comparison.opening);
+      block.append(window.TaekilAnnualLayout.seasonPlate());
+    }
     const table=make('table',null,'annual-season-table');
     table.append(make('caption','절기를 지나며 달라지는 질문'));
     const labels=table.createTHead().insertRow();
@@ -105,6 +109,12 @@
       block.append(voice);
     }
     addText(block,comparison.reading);
+    for(const scene of comparison.scenes||[]){
+      const part=make('section',null,'annual-case-section');
+      part.append(make('h4',scene.title));
+      addText(part,scene.reading);
+      block.append(part);
+    }
     return block;
   }
   function focusMonth(heading){
@@ -187,7 +197,7 @@
       if(embedded){
         example=JSON.parse(embedded);
       }else{
-        const response=await fetch('/content/newyear-example-1990.json?v=season-comparison-dec04',{signal});
+        const response=await fetch('/content/newyear-example-1990.json?v=season-cases-dec04',{signal});
         if(!response.ok)throw Error();
         example=await response.json();
       }
