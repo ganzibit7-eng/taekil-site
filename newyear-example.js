@@ -11,7 +11,7 @@
   }
   const dawn=document.getElementById('newyearExampleDawn');
   if(dawn){
-    view.querySelector('.annual-cover-scene').prepend(dawn);
+    (view.querySelector('.annual-cover-scene') || view.querySelector('.newyear-heading')).prepend(dawn);
     dawn.hidden=false;
   }
   const section=make('section',null,'newyear-example annual-public-reading');
@@ -25,7 +25,7 @@
   section.append(header,body);
   view.querySelector('.newyear-account').before(section);
   const trialEntry=view.querySelector('[data-year-trial-entry]');
-  const purchaseEntry=view.querySelector('[data-year-purchase-entry]');
+  const purchaseEntry=view.querySelector('[data-year-purchase-entry]') || view.querySelector('[data-year-account-jump]');
   function addText(parent,text){
     for(const p of window.TaekilAnnualLayout.paragraphs(text))parent.append(make('p',p,'annual-reading-paragraph'));
   }
