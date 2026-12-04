@@ -67,7 +67,7 @@
     return true;
   }
 
-  function showResume(status,data,pendingKey,purchasePrice){
+  function showResume(status,data,pendingKey,purchasePrice,metricTopic){
     const url=new URL(data.resumeUrl);
     if(url.protocol!=='https:' || !['payapp.kr','www.payapp.kr','lite.payapp.kr'].includes(url.hostname) ||
         url.username || url.password || url.port) throw new Error('결제 주소를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.');
@@ -78,7 +78,13 @@
       if(!accountStore.current(owner)||!checkout.requireOpen())return false;
       accountStore.setItem(pendingKey,data.id);
       status.textContent='';
-      window.location.assign(url.href);
+      try{
+        window.location.assign(url.href);
+      }catch(error){
+        if(metricTopic)window.TaekilCampaign?.activity('openError_'+metricTopic);
+        throw error;
+      }
+      if(metricTopic)window.TaekilCampaign?.activity('checkout_'+metricTopic);
       return true;
     }
     const link=document.createElement('a');
@@ -90,6 +96,7 @@
     link.addEventListener('click',event=>{
       if(!accountStore.current(owner) || !checkout.requireOpen()){event.preventDefault();return;}
       accountStore.setItem(pendingKey,data.id);
+      if(metricTopic)window.TaekilCampaign?.activity('checkout_'+metricTopic);
     });
     const note=purchasePrice ? '앞서 신청한 주문의 금액이 달라요. 금액을 확인해 주세요. ' : '';
     status.replaceChildren(document.createTextNode(note),link);

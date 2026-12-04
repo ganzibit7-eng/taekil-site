@@ -44,7 +44,6 @@
  document.addEventListener('click',event=>{
    const card=event.target.closest?.('#homeDirectory [data-story-topic]');
    if(card)activity('card_'+card.dataset.storyTopic);
-   if(event.target.closest?.('#homeDirectory .directory-feature-year'))activity('card_newyear');
    if(event.target.closest?.('#authOverlay button[data-provider]:not(:disabled)'))activity('loginStart');
  },true);
  async function activity(field){
@@ -57,6 +56,18 @@
   }
  }
  window.TaekilCampaign={analytics:()=>enabled()?{seoSlug:typeof getSeoAttribution==='function'?getSeoAttribution()?.slug||'':''}:{disabled:true},emit,activity};
+ // A shared or advertised link can open the annual report without a home card click.
+ const annualView=document.getElementById('view-newyear');
+ if(annualView){
+   let entered=false;
+   function observeAnnualEntry(){
+     const visible=annualView.classList.contains('visible');
+     if(visible&&!entered&&!new URL(location.href).searchParams.has('annualOrder'))activity('card_newyear');
+     entered=visible;
+   }
+   new MutationObserver(observeAnnualEntry).observe(annualView,{attributes:true,attributeFilter:['class']});
+   observeAnnualEntry();
+ }
  recordVisit=()=>emit({kind:'visit',channel:detectTrafficSource().channel,...(campaign?{campaign}:{})});
  recordTrafficSource=()=>{}; // Included atomically with the visit; never count twice.
  bumpStat=field=>{if(field==='visits')recordVisit();else if(field==='signups')emit({kind:'funnel',field});};

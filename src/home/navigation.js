@@ -159,7 +159,9 @@ function goTo(route, presetEvent, navigationOptions) {
     const {sharePath, shareRoute} = document.documentElement.dataset;
     const sameShare = sharePath && route === shareRoute;
     if (sharePath) u.pathname = sameShare ? sharePath : '/';
-    u.hash = sameShare || route === 'home' ? '' : route;
+    // An explicit home destination must survive refresh on a product-specific ad link.
+    const homeIsDefault = !document.documentElement.dataset.landingRoute;
+    u.hash = sameShare || (route === 'home' && homeIsDefault) ? '' : route;
     const nextUrl = u.pathname + u.search + u.hash;
     if (!navigationOptions?.skipHistory && nextUrl !== location.pathname + location.search + location.hash) history.pushState(null, '', nextUrl);
   }
@@ -186,7 +188,8 @@ function safeRoute(route) {
 function routeAtLocation() {
   const { sharePath, shareRoute } = document.documentElement.dataset;
   const onSharePage = sharePath && (location.pathname === sharePath || location.pathname + '/' === sharePath);
-  return safeRoute(location.hash.slice(1) || (onSharePage ? shareRoute : 'home'));
+  const landing = location.pathname === '/' && document.documentElement.dataset.landingRoute;
+  return safeRoute(location.hash.slice(1) || (onSharePage ? shareRoute : landing || 'home'));
 }
 // Direct links may need view handlers declared later in the document.
 document.addEventListener('DOMContentLoaded', () => {

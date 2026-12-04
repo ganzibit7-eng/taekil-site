@@ -14,3 +14,30 @@ test('orders and client rules accept no campaign fields',()=>{
 test('browser telemetry cannot write confirmed payment or first-answer events and contains no direct database mutations',()=>{
  const source=fs.readFileSync('campaign-attribution.js','utf8');assert(!/\.collection\(/.test(source));assert(source.includes("['purchases','firstAiAnswers','freeLimitExhausted']"));assert(source.includes('await firebaseAuthSettled'));assert(source.includes('canRecordVisitorAnalytics()'));assert(!source.includes('sajuProfile'));
 });
+
+test('annual report counts direct and in-app entries once, skips order returns and respects opt-out',async()=>{
+ const vm=require('node:vm'),{webcrypto}=require('node:crypto');
+ const events=[],clicks=new Map();
+ let visible=true,enabled=true,change;
+ const location=new URL('https://taekilso.com/?utm_campaign=newyear#newyear');
+ const view={classList:{contains:()=>visible}};
+ const context={location,URL,crypto:webcrypto,localStorage:{removeItem(){}},sessionStorage:new Map(),
+   window:{TaekilCampaignCore:C,TaekilMetricsPreference:{enabled:()=>enabled}},
+   canRecordVisitorAnalytics:()=>true,firebaseAuthSettled:Promise.resolve(),firebase:{auth:()=>({currentUser:null})},
+   getSeoAttribution:()=>null,detectTrafficSource:()=>({channel:'direct'}),getKstDateKey:()=>'2026-12-04',
+   recordVisit:null,recordTrafficSource:null,bumpStat:null,bumpDailyFunnel:null,bumpDailySeoLanding:null,AI_CHAT_URL:'https://fixture.invalid/api/ai-chat',
+   fetch:async(_,options)=>{events.push(JSON.parse(options.body));return {ok:true,status:200};},
+   document:{getElementById:()=>view,addEventListener:(type,cb)=>clicks.set(type,cb)},
+   MutationObserver:class{constructor(cb){change=cb;}observe(){}}
+ };
+ vm.runInNewContext(fs.readFileSync('campaign-attribution.js','utf8'),context);
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ const entries=()=>events.filter(e=>e.field==='card_newyear').length;
+ await flush();assert.equal(entries(),1);
+ change();await flush();assert.equal(entries(),1);
+ visible=false;change();
+ clicks.get('click')({target:{closest:s=>s.includes('directory-feature-year')?{}:null}});
+ visible=true;change();await flush();assert.equal(entries(),2);
+ visible=false;change();location.search='?annualOrder=test';visible=true;change();await flush();assert.equal(entries(),2);
+ visible=false;change();enabled=false;location.search='';visible=true;change();await flush();assert.equal(entries(),2);
+});
