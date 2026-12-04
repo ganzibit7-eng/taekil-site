@@ -8,10 +8,18 @@ function mountInquiryQueue({wrap, pendingCount, db, current, toast}) {
   let selected = 'pending';
   let visible = 20;
   let revision = 0;
-  wrap.innerHTML = '<div class="inquiry-toolbar"><div class="inquiry-switch" role="group" aria-label="문의 상태"></div><button class="inquiry-refresh" type="button">새로고침</button></div><p class="inquiry-summary" role="status"></p><div class="inquiry-rows"></div>';
+  wrap.innerHTML = `
+    <div class="inquiry-toolbar"><div class="inquiry-switch" role="group" aria-label="문의 상태"></div><button class="inquiry-refresh" type="button">새로고침</button></div>
+    <div class="inquiry-filters">
+      <label>문의 검색<input class="inquiry-search" type="search" placeholder="회원명, 제목, 내용 또는 답변" autocomplete="off"></label>
+      <label>접수 순서<select class="inquiry-order"><option value="newest">최근 문의부터</option><option value="oldest">오래된 문의부터</option></select></label>
+    </div>
+    <p class="inquiry-summary" role="status"></p><div class="inquiry-rows"></div>`;
   const group = wrap.querySelector('.inquiry-switch');
   const rows = wrap.querySelector('.inquiry-rows');
   const summary = wrap.querySelector('.inquiry-summary');
+  const search = wrap.querySelector('.inquiry-search');
+  const order = wrap.querySelector('.inquiry-order');
   const active = () => current() && rows.parentNode === wrap;
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -90,6 +98,32 @@ function mountInquiryQueue({wrap, pendingCount, db, current, toast}) {
     card.append(editorBox);
     return card;
   }
+  const submittedAt = doc => doc.data().createdAt?.toMillis?.() || doc.data().createdAtMs || 0;
+  function renderList() {
+    const docs = cache.get(selected);
+    if (!active() || !docs) return;
+    const term = (search.value || '').trim().toLowerCase();
+    const matches = docs.filter(doc => {
+      if (!term) return true;
+      const q = doc.data();
+      return [q.name,q.title,q.message,q.reply].some(text => String(text || '').toLowerCase().includes(term));
+    });
+    if (order.value === 'oldest') {
+      matches.sort((a,b) => (submittedAt(a) || Infinity) - (submittedAt(b) || Infinity) || a.id.localeCompare(b.id));
+    }
+    rows.replaceChildren();
+    if (selected === 'pending' && pendingCount) pendingCount.textContent = String(docs.length);
+    summary.textContent = term ? labels[selected] + ' ' + docs.length + '건 중 검색 결과 ' + matches.length + '건'
+      : docs.length ? labels[selected] + ' ' + docs.length + '건'
+      : selected === 'pending' ? '답변을 기다리는 문의가 없어요.' : '아직 답변을 완료한 문의가 없어요.';
+    matches.slice(0,visible).forEach(doc => rows.append(createCard(doc)));
+    if (visible < matches.length) {
+      const more = element('button','문의 더 보기','btn');
+      more.onclick = () => { visible += 20; renderList(); };
+      rows.append(more);
+    }
+  }
+  search.oninput = order.onchange = () => { visible = 20; renderList(); };
   async function load(force = false) {
     if (!active()) return;
     const seq = ++revision;
@@ -102,18 +136,9 @@ function mountInquiryQueue({wrap, pendingCount, db, current, toast}) {
         summary.textContent = '문의를 불러오고 있어요…';
         const snap = await db.collection('inquiries').where('status', '==', statuses[key]).get({source: 'server'});
         if (!active() || seq !== revision) return;
-        const ms = doc => doc.data().createdAt?.toMillis?.() || doc.data().createdAtMs || 0;
-        cache.set(key, snap.docs.slice().sort((a,b) => ms(b) - ms(a) || a.id.localeCompare(b.id)));
+        cache.set(key, snap.docs.slice().sort((a,b) => submittedAt(b) - submittedAt(a) || a.id.localeCompare(b.id)));
       }
-      const docs = cache.get(key);
-      if (key === 'pending' && pendingCount) pendingCount.textContent = String(docs.length);
-      summary.textContent = docs.length ? labels[key] + ' ' + docs.length + '건' : (key === 'pending' ? '답변을 기다리는 문의가 없어요.' : '아직 답변을 완료한 문의가 없어요.');
-      docs.slice(0, visible).forEach(doc => rows.append(createCard(doc)));
-      if (visible < docs.length) {
-        const more = element('button', '문의 더 보기', 'btn');
-        more.onclick = () => { visible += 20; load(); };
-        rows.append(more);
-      }
+      renderList();
     } catch {
       if (!active() || seq !== revision) return;
       if (key === 'pending' && pendingCount) pendingCount.textContent = '–';
@@ -123,6 +148,7 @@ function mountInquiryQueue({wrap, pendingCount, db, current, toast}) {
   wrap.querySelector('.inquiry-refresh').onclick = () => load(true);
   wrap.openPendingInquiries = () => {
     selected = 'pending';
+    search.value = '';
     visible = 20;
     return load(true);
   };

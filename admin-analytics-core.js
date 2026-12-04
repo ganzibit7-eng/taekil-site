@@ -20,6 +20,16 @@
     return millis(o.createdAtMs)||millis(o.createdAt);
   }
   function keys(end,days){const t=Date.parse(end+'T00:00:00+09:00');return Array.from({length:days},(_,i)=>dateKey(t-(days-1-i)*86400000));}
+  function reportPeriod(start,end,today){
+    const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+    if(!valid(start)||!valid(end))return {error:'시작일과 종료일을 모두 입력해 주세요.'};
+    if(start>end)return {error:'종료일은 시작일과 같거나 더 늦어야 해요.'};
+    if(end>today)return {error:'오늘까지의 날짜를 선택해 주세요.'};
+    const length=(Date.parse(end)-Date.parse(start))/86400000+1;
+    if(length>180)return {error:'한 번에 최대 180일까지 조회할 수 있어요.'};
+    const priorEnd=keys(start,2)[0];
+    return {start,end,length,priorEnd,priorStart:keys(priorEnd,length)[0]};
+  }
   function mergeOrderSnapshots(snapshots,limit){
     const documents=new Map();
     for(const {docs} of snapshots){
@@ -83,5 +93,5 @@
   }
   function change(current,previous){return previous>0?Math.round((current-previous)/previous*1000)/10:null;}
   function baseline(counters){const count=number(counters.purchases),revenue=number(counters.revenue);return count>=13&&revenue>=33200?{count:count-13,revenue:revenue-33200}:null;}
-  return {products,number,settledPaid,dateKey,millis,orderTime,keys,aggregate,change,baseline,mergeOrderSnapshots,trafficBreakdown};
+  return {products,number,settledPaid,dateKey,millis,orderTime,keys,reportPeriod,aggregate,change,baseline,mergeOrderSnapshots,trafficBreakdown};
 });

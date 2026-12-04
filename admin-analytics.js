@@ -5,11 +5,18 @@
   const fmt=n=>n==null?'—':Number(n).toLocaleString('ko-KR');
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const approvalTime=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'});
-  let data=null,busy=false,request=0,active=false,days=30,metric='visits',asOf=0;
+  let data=null,busy=false,request=0,active=false,days=1,metric='visits',asOf=0;
   let reloadAfterRequest=false;
-  let activeRead=null;
+  let activeRead=null,pendingWindow=null,baselineData=null,customPeriod=null;
+  const today=()=>A.dateKey(Date.now());
+  function period(){
+    if(customPeriod)return customPeriod;
+    const end=today();
+    return A.reportPeriod(A.keys(end,days)[0],end,end);
+  }
+  const covers=(snapshot,range)=>snapshot && snapshot.first<=range.priorStart && snapshot.end>=range.end;
   function syncPaymentTotals(){
-    const paid=data?.ok.orders?data.orders.filter(A.settledPaid):null;
+    const paid=baselineData?.ok.orders?baselineData.orders.filter(A.settledPaid):null;
     const values={statPurchases:paid?fmt(paid.length):'—',statRevenue:paid?fmt(paid.reduce((n,o)=>n+A.number(o.amount),0))+'원':'—',statPurchasesPremium:paid?fmt(paid.filter(o=>o.product==='taekilso_premium_30days').length):'—',statPurchasesNewyear:paid?fmt(paid.filter(o=>o.product==='taekilso_newyear_2027_report').length):'—',statPurchasesQuestionPacks:paid?fmt(paid.filter(o=>/^ai_question_pack_/.test(o.product)).length):'—'};
     values.funnelPurchase=paid?fmt(paid.filter(o=>A.dateKey(A.orderTime(o))===A.dateKey(Date.now())).length):'—';values.funnelPurchaseRate='주문 기준';
     if(A.dateKey(Date.now())<='2026-11-11'){values.seoPurchases=paid?.length===0?'0':'—';values.seoPurchaseRate='초기화 당일 구분 불가';}
@@ -47,16 +54,54 @@
     details.style.display=open?'block':'none';
   };
   const delta=(n,p)=>{const v=A.change(n,p);return v==null?(p===0&&n>0?'이전 기간 기록 0':'비교 기준 없음'):(v>0?'+':'')+v+'% · 이전 동기간 대비';};
-  root.innerHTML=`<div class="aa-heading"><div><span class="aa-eyebrow">택일소 운영 분석</span><h2>흐름을 읽는 운영 현황</h2><p>방문부터 상담, 결제까지. 같은 기간의 기록을 함께 살펴보세요.</p></div><button type="button" class="aa-btn" data-aa-refresh>새로고침</button></div><div class="aa-toolbar"><div class="aa-period" role="group" aria-label="통계 기간">${[[1,'오늘'],[7,'최근 7일'],[30,'최근 30일'],[90,'최근 90일']].map(([v,t])=>`<button type="button" data-aa-days="${v}" aria-pressed="${v===30}">${t}</button>`).join('')}</div><button type="button" class="aa-btn" data-aa-export disabled>일별 CSV 내보내기</button></div><p class="aa-status" role="status" aria-live="polite" id="aaStatus">관리자 인증 후 통계를 불러옵니다.</p><div id="aaReport"></div>`;
+  root.innerHTML=`<div class="aa-heading"><div><span class="aa-eyebrow">택일소 운영 분석</span><h2>흐름을 읽는 운영 현황</h2><p>방문부터 상담, 결제까지. 같은 기간의 기록을 함께 살펴보세요.</p></div><button type="button" class="aa-btn" data-aa-refresh>새로고침</button></div><div class="aa-toolbar"><div class="aa-period" role="group" aria-label="통계 기간">${[[1,'오늘'],[7,'최근 7일'],[30,'최근 30일']].map(([v,t])=>`<button type="button" data-aa-days="${v}" aria-pressed="${v===1}">${t}</button>`).join('')}<button type="button" data-aa-custom aria-controls="aaDateRange" aria-pressed="false" aria-expanded="false">날짜 지정</button></div><button type="button" class="aa-btn" data-aa-export disabled>일별 CSV 내보내기</button></div><form id="aaDateRange" class="aa-date-range" hidden novalidate><label><span>시작일</span><input type="date" name="start" required></label><label><span>종료일</span><input type="date" name="end" required></label><button type="submit" class="aa-btn">기간 적용</button><p class="aa-date-error" role="alert"></p></form><p class="aa-status" role="status" aria-live="polite" id="aaStatus">관리자 인증 후 통계를 불러옵니다.</p><div id="aaReport"></div>`;
   function status(text){root.querySelector('#aaStatus').textContent=text;}
   const ratio=(n,d)=>d>0?(100*n/d).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%':'—';
   function bars(rows){const max=Math.max(...rows.map(r=>r.value),1);return rows.map(r=>`<div class="aa-bar-row"><span>${esc(r.name)}</span><strong>${fmt(r.value)}</strong><div class="aa-track"><i style="width:${Math.min(100,r.value/max*100)}%"></i></div></div>`).join('');}
   function table(headers,rows,empty){return `<div class="aa-table-wrap"><table><thead><tr>${headers.map(t=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${row.map((x,i)=>i===0?`<th scope="row">${esc(x)}</th>`:`<td>${esc(x)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}" class="aa-empty">${esc(empty)}</td></tr>`}</tbody></table></div>`;}
   function paymentDetails(rows,available){
-    const items=rows.slice(0,50).map(row=>[row.product,approvalTime.format(row.time),row.status,fmt(row.amount)+'원']);
+    const products=[...new Set(rows.map(row=>row.product))].sort((a,b)=>a.localeCompare(b,'ko'));
     return `<section class="aa-panel" id="aaPaymentDetails" aria-labelledby="aaPaymentTitle"><h3 id="aaPaymentTitle" tabindex="-1">결제 상세</h3>
-      <p>승인 시각은 한국시간이에요. 취소·환불·테스트 주문은 집계에서 제외해요.${rows.length>items.length?' 승인 시각이 최근인 50건을 표시해요.':''}</p>
-      ${available?table(['상품','승인 시각','상태','결제 금액'],items,'선택한 기간에 승인된 결제가 없어요.'):'<p class="aa-empty">결제 상세를 불러오지 못했어요. 새로고침으로 다시 확인해 주세요.</p>'}</section>`;
+      <p>선택한 기간의 승인 내역이에요. 취소·환불·테스트 주문은 제외해요.</p>
+      ${!available?'<p class="aa-empty">결제 상세를 불러오지 못했어요. 새로고침으로 다시 확인해 주세요.</p>':!rows.length?'<p class="aa-empty">선택한 기간에 승인된 결제가 없어요.</p>':`
+        <div class="aa-payment-filters">
+          <label class="aa-payment-product"><span>상품</span><select data-aa-product><option value="">전체 상품</option>${products.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('')}</select></label>
+          <label class="aa-payment-review"><input type="checkbox" data-aa-review><span>지급 확인 필요만 보기</span></label>
+        </div>
+        <p class="aa-payment-summary" role="status"></p><div data-aa-order-table></div>
+        <nav class="aa-payment-pages" aria-label="승인 내역 페이지" hidden><button type="button" class="aa-btn" data-aa-previous>이전</button><span></span><button type="button" class="aa-btn" data-aa-next>다음</button></nav>`}</section>`;
+  }
+  function bindPaymentDetails(rows,previous){
+    const panel=root.querySelector('#aaPaymentDetails');
+    const product=panel.querySelector('[data-aa-product]');
+    if(!product)return;
+    const review=panel.querySelector('[data-aa-review]');
+    const pages=panel.querySelector('.aa-payment-pages');
+    const back=pages.querySelector('[data-aa-previous]'),next=pages.querySelector('[data-aa-next]');
+    const pageSize=25;
+    let page=Number(previous?.dataset.page)||0;
+    product.value=previous?.querySelector('[data-aa-product]')?.value||'';
+    if(product.selectedIndex<0)product.selectedIndex=0;
+    review.checked=previous?.querySelector('[data-aa-review]')?.checked||false;
+    function update(){
+      const matches=rows.filter(row=>(!product.value||row.product===product.value)&&(!review.checked||row.status==='승인 · 지급 확인 필요'));
+      const pageCount=Math.ceil(matches.length/pageSize);
+      page=Math.max(0,Math.min(page,pageCount-1));
+      panel.dataset.page=String(page);
+      const amount=matches.reduce((sum,row)=>sum+row.amount,0);
+      panel.querySelector('.aa-payment-summary').textContent=`승인 ${fmt(matches.length)}건 · 주문 금액 ${fmt(amount)}원${data?.capped?' · 조회된 기록 기준':''}`;
+      const start=page*pageSize;
+      const items=matches.slice(start,start+pageSize).map(row=>[row.product,approvalTime.format(row.time),row.status,fmt(row.amount)+'원']);
+      panel.querySelector('[data-aa-order-table]').innerHTML=table(['상품','승인 시각 (한국시간)','상태','결제 금액'],items,'선택한 조건에 맞는 승인 내역이 없어요.');
+      pages.hidden=pageCount<=1;
+      pages.querySelector('span').textContent=`${page+1} / ${pageCount}쪽`;
+      back.disabled=page===0;
+      next.disabled=page+1>=pageCount;
+    }
+    panel.querySelector('.aa-payment-filters').addEventListener('change',()=>{page=0;update();});
+    back.addEventListener('click',()=>{page--;update();});
+    next.addEventListener('click',()=>{page++;update();});
+    update();
   }
   function dailyActivities(rows,available){
     return `<section class="aa-panel" aria-labelledby="aaActivityTitle"><h3 id="aaActivityTitle">미리보기·상담·가입 일별 건수</h3>
@@ -70,16 +115,18 @@
   }
   function render(){
     if(!data||!allowed())return;
+    if(!covers(data,period())){applyPeriod();return;}
     syncPaymentTotals();
-    const end=A.dateKey(Date.now()),range=A.keys(end,days),start=range[0],prior=A.keys(A.dateKey(Date.parse(start+'T00:00:00+09:00')-86400000),days),r=A.aggregate(data,start,end),p=A.aggregate(data,prior[0],prior.at(-1));
+    const {start,end,priorStart,priorEnd}=period(),r=A.aggregate(data,start,end),p=A.aggregate(data,priorStart,priorEnd);
+    const previous=root.querySelector('#aaPaymentDetails');
     const paidOK=data.ok.orders,visitsOK=data.ok.visits,funnelOK=data.ok.funnel;
     r.events=r.events.filter(x=>x.name!=='결제 완료 이벤트');r.events.push({name:'테스트 제외 완료 주문',value:r.paid});
     if(start<='2026-11-11')r.seo.forEach(row=>{row.purchases=null;});
     const partial=data.capped?' · 주문 조회 한도에 도달해 일부만 집계됐어요':'';
     status(`${start} — ${end} · 한국시간(KST) · 조회 ${new Date(asOf).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'})}${partial}${data.errors.length?' · 조회 실패: '+data.errors.join(', ')+' (새로고침으로 재시도)':''}`);
     const kpi=(label,value,note)=>`<article class="aa-kpi"><h3>${label}</h3><strong>${value}</strong><p>${esc(note)}</p></article>`;
-    const b=data.ok.orders?{revenue:data.orders.filter(A.settledPaid).reduce((n,o)=>n+A.number(o.amount),0),count:data.orders.filter(A.settledPaid).length}:null;
-    const correction=b?`테스트 주문 제외 후 조회된 누적 결제 <b>${fmt(b.revenue)}원 · ${fmt(b.count)}건</b>`:'주문 기록을 불러오지 못했습니다.';
+    const b=baselineData?.ok.orders?{revenue:baselineData.orders.filter(A.settledPaid).reduce((n,o)=>n+A.number(o.amount),0),count:baselineData.orders.filter(A.settledPaid).length}:null;
+    const correction=b?`테스트 주문 제외 후 조회된 누적 결제 <b>${fmt(b.revenue)}원 · ${fmt(b.count)}건</b>`:baselineData?'주문 기록을 불러오지 못했습니다.':'최근 주문 집계는 오늘 보기에서 확인할 수 있어요.';
     root.querySelector('#aaReport').innerHTML=`<div class="aa-kpis">${kpi('방문 기록',visitsOK?fmt(r.visits):'—',visitsOK?delta(r.visits,p.visits)+' · 방문 집계 기준':'방문 기록 조회 실패')}${kpi('신규 가입 이벤트',funnelOK?fmt(r.signups):'—',funnelOK?delta(r.signups,p.signups):'행동 기록 조회 실패')}${kpi('완료 주문 저장 금액',paidOK?fmt(r.revenue)+'원':'—',paidOK?'주문에 저장된 금액 · 테스트 제외 · 실제 매출 대조 필요'+(data.capped?' · 부분 집계':''):'주문 원장 조회 실패')}${kpi('완료 주문 / 평균 주문금액',paidOK?fmt(r.paid)+'건':'—',paidOK?'완료 주문당 '+(r.aov==null?'계산할 주문 없음':fmt(r.aov)+'원'):'주문 원장 조회 실패')}</div>
     ${paymentDetails(r.transactions,paidOK)}
     <aside class="aa-baseline"><span class="aa-eyebrow">테스트 매출 구분</span><p>${correction}</p><small>운영자가 테스트로 확인한 2026년 11월 11일 01:36:26 이전 생성 주문을 제외했습니다.</small></aside>
@@ -95,8 +142,11 @@
     <details><summary>상담사별 카드 선택</summary>${funnelOK&&r.cards.length?bars(r.cards):'표시할 기록이 없어요.'}</details></section>
     <section class="aa-panel"><h3>상담과 구매로 이어지는 주요 행동</h3><p>각 항목은 기간 내 독립적인 이벤트 건수입니다. 같은 이용자의 순서나 이동을 추적한 전환율이 아니며, 항목 간 차이를 이탈률로 해석하지 않습니다.</p>${funnelOK?bars(r.events):'<p class="aa-empty">행동 기록을 불러오지 못했습니다.</p>'}</section>
     <section class="aa-panel"><h3>무료 기본 리포트에서 연우로</h3><p>이 경로에서 발생한 단계별 기록입니다. 같은 브라우저의 결과 흐름당 각 단계는 한 번만 기록합니다. 가입은 신규 계정만, 첫 상담은 해당 흐름에서 실제 답변을 받은 첫 질문만 셉니다. 기기 간 이용자 추적이나 동일 기간 코호트 전환율은 아닙니다.</p>${!funnelOK?'<p class="aa-empty">행동 기록을 불러오지 못했습니다.</p>':r.reportInstrumented?bars(r.reportEvents):'<p class="aa-empty">선택 기간에 무료 리포트 전환 기록이 없습니다. 신규 집계 필드 수집은 관련 화면과 Firestore 규칙을 함께 적용한 뒤 시작됩니다.</p>'}</section>
-    <section class="aa-panel"><h3>검색 가이드 성과</h3><p>가이드에서 상담으로 이어진 기록 · 결제 이벤트, 주문 원장과 집계 기준이 다를 수 있습니다.</p>${data.ok.seo?table(['가이드','상담 유입','가입','첫 답변','결제 이벤트'],r.seo.slice(0,20).map(x=>['/'+x.name+'/',fmt(x.visits),fmt(x.signups),fmt(x.answers),fmt(x.purchases)]),'선택한 기간에 검색 가이드 유입 기록이 없습니다.'):'<p class="aa-empty">검색 가이드 기록을 불러오지 못했습니다.</p>'}${data.seoCapped?'<p>검색 가이드 기록은 최대 2,000개 문서 범위의 부분 집계입니다.</p>':''}</section>
-    <details class="aa-definitions"><summary>집계 기준과 데이터 범위</summary><p>기록이 없는 날짜는 조회가 성공하면 0으로 표시해요. 비교는 직전 동일 일수 기준이며 오늘 집계는 한국시간 자정에 바뀌어요.</p><p>결제는 승인 기록을 기준으로 집계해요. 과거 주문에 승인 시각이 없으면 저장된 결제일이나 주문 생성일을 사용해요. 부분환불도 주문 금액 합계에서 제외하며 수수료는 반영되지 않아요.</p><p>주문 생성일 형식 2종과 승인 시각 기준으로 각각 최대 1,000건을 읽고 중복을 제거해요. 가이드 기록은 최대 2,000건이에요. CSV에는 선택 기간의 일별 합계를 담아요.</p></details>`;
+    <section class="aa-panel"><h3>검색 가이드 성과</h3><p>가이드에서 상담으로 이어진 기록 · 결제 이벤트, 주문 원장과 집계 기준이 다를 수 있습니다.</p>${data.ok.seo?table(['가이드','상담 유입','가입','첫 답변','결제 이벤트'],r.seo.slice(0,20).map(x=>['/'+x.name+'/',fmt(x.visits),fmt(x.signups),fmt(x.answers),fmt(x.purchases)]),'선택한 기간에 검색 가이드 유입 기록이 없습니다.'):'<p class="aa-empty">검색 가이드 기록을 불러오지 못했습니다.</p>'}${data.seoCapped?'<p>검색 가이드 조회 한도(요청당 2,000건)에 도달해 일부 기록만 집계했어요.</p>':''}</section>
+    <details class="aa-definitions"><summary>집계 기준과 데이터 범위</summary><p>기록이 없는 날짜는 조회가 성공하면 0으로 표시해요. 비교 기간은 ${priorStart} ~ ${priorEnd}예요. 날짜는 한국시간 자정을 기준으로 나눠요.</p><p>결제는 승인 기록을 기준으로 집계해요. 과거 주문에 승인 시각이 없으면 저장된 결제일이나 주문 생성일을 사용해요. 부분환불도 주문 금액 합계에서 제외하며 수수료는 반영되지 않아요.</p><p>주문은 생성일과 승인일 등 조회 기준별로 최대 1,000건을 읽고 중복을 제거해요. 검색 가이드는 요청당 최대 2,000건까지 집계해요. CSV에는 선택 기간의 일별 합계를 담아요.</p></details>`;
+    const paymentPanel=root.querySelector('#aaPaymentDetails');
+    paymentPanel.dataset.period=start+'/'+end;
+    bindPaymentDetails(r.transactions,previous?.dataset.period===paymentPanel.dataset.period?previous:null);
     root.querySelector('[data-aa-export]').disabled=!(visitsOK||paidOK);
   }
   window.addEventListener('taekilso:paymentSummaryChanged',()=>{
@@ -116,20 +166,29 @@
     target.focus({preventScroll:true});
   });
   async function load(){
-    if(!allowed()||busy)return;busy=true;const token=++request;const button=root.querySelector('[data-aa-refresh]');button.disabled=true;status('기록을 불러오는 중입니다…');
-    const end=A.dateKey(Date.now()),first=A.keys(end,180)[0];
+    if(!allowed()||busy)return;busy=true;const token=++request;const button=root.querySelector('[data-aa-refresh]');button.disabled=true;
+    const range=period(),currentDay=today(),recentFirst=A.keys(currentDay,180)[0];
+    status(range.start+' — '+range.end+' · 기록을 불러오는 중입니다…');
+    const historical=range.priorStart<recentFirst;
+    const first=historical?range.priorStart:recentFirst,end=historical?range.end:currentDay;
+    pendingWindow={first,end};
     const controller=new AbortController();
     activeRead=controller;
     const reads=window.TaekilStatReads.create(firebaseConfig.projectId,firebaseAuthUser,controller.signal);
     const daily=name=>reads.daily(name,first,end);
-    const seoReport=async()=>{
-      const token=await firebaseAuthUser.getIdToken();
-      const response=await fetch('https://taekilso-api-jhqz3vlila-du.a.run.app/api/admin-report?start='+first+'&end='+A.dateKey(Date.now()),{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal});
+    async function seoWindow(from,to,token){
+      const response=await fetch('https://taekilso-api-jhqz3vlila-du.a.run.app/api/admin-report?start='+from+'&end='+to,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal});
       if(!response.ok)throw Object.assign(new Error('REPORT_UNAVAILABLE'),{code:response.status===401||response.status===403?'permission-denied':'unavailable'});
       const body=await response.json();if(!Array.isArray(body.rows)||body.rows.length>2000)throw new Error('INVALID_REPORT');
       return {docs:body.rows.map(row=>({id:row.date+'__'+row.slug,data:()=>row})),capped:!!body.capped};
     };
-    const jobs=[['visits','방문',()=>daily('dailyVisits')],['funnel','행동',()=>daily('dailyFunnel')],['traffic','유입',()=>daily('dailyTrafficSources')],['campaignVisits','광고 캠페인',()=>daily('dailyCampaignVisits')],['seo','검색 가이드',seoReport],['orders','주문',()=>reads.orders(first)]];
+    async function seoReport(){
+      const token=await firebaseAuthUser.getIdToken();
+      if(!historical || range.length<=90)return seoWindow(first,end,token);
+      const parts=await Promise.all([seoWindow(first,range.priorEnd,token),seoWindow(range.start,end,token)]);
+      return {docs:parts.flatMap(part=>part.docs),capped:parts.some(part=>part.capped)};
+    }
+    const jobs=[['visits','방문',()=>daily('dailyVisits')],['funnel','행동',()=>daily('dailyFunnel')],['traffic','유입',()=>daily('dailyTrafficSources')],['campaignVisits','광고 캠페인',()=>daily('dailyCampaignVisits')],['seo','검색 가이드',seoReport],['orders','주문',()=>historical?reads.periodOrders(first,end):reads.orders(first)]];
     try{
       let completed=0;
       const results=await Promise.allSettled(jobs.map(([, ,run])=>new Promise((resolve,reject)=>{
@@ -137,30 +196,75 @@
         Promise.resolve().then(run).then(resolve,reject).finally(()=>clearTimeout(timer));
       }).finally(()=>{
         completed++;
-        if(token===request&&allowed()&&completed<jobs.length)status('통계를 확인하고 있어요. '+completed+' / '+jobs.length);
+        if(token===request&&allowed()&&completed<jobs.length)status(period().start+' — '+period().end+' · 통계를 확인하고 있어요. '+completed+' / '+jobs.length);
       })));
       if(token!==request||!allowed())return;
-      const next={ok:{},errors:[],orders:[],visits:[],funnel:[],traffic:[],campaignVisits:[],seo:[]};
+      const next={first,end,ok:{},errors:[],orders:[],visits:[],funnel:[],traffic:[],campaignVisits:[],seo:[]};
       results.forEach((result,i)=>{const [key,label]=jobs[i];next.ok[key]=result.status==='fulfilled';if(result.status==='rejected'){const reason={'permission-denied':'조회 권한 확인 필요','failed-precondition':'조회 인덱스 확인 필요','unavailable':'연결 상태 확인 필요'}[result.reason?.code]||'조회 오류';next.errors.push(label+' · '+reason);return;}const snap=result.value;next[key]=snap.docs.map(doc=>({...doc.data(),id:doc.id}));if(key==='seo')next.seoCapped=!!snap.capped;if(key==='orders')next.capped=!!snap.capped;});
-      next.orders=next.orders.filter(window.TaekilPaymentBaseline.isProductionOrder);data=next;asOf=Date.now();render();
+      next.orders=next.orders.filter(window.TaekilPaymentBaseline.isProductionOrder);next.asOf=Date.now();if(!historical)baselineData=next;data=next;asOf=next.asOf;render();
     }catch(e){if(token===request&&allowed())status('통계를 불러오지 못했습니다. 새로고침으로 다시 시도해 주세요.');}
     finally{
       controller.abort();
       if(token===request){
-        activeRead=null;busy=false;button.disabled=false;
+        activeRead=null;pendingWindow=null;busy=false;button.disabled=false;
         if(reloadAfterRequest){reloadAfterRequest=false;load();}
       }
     }
   }
+  const dateForm=root.querySelector('#aaDateRange');
+  const customButton=root.querySelector('[data-aa-custom]');
+  function setDateForm(open){
+    dateForm.hidden=!open;
+    customButton.setAttribute('aria-expanded',String(open));
+    dateForm.querySelector('[role=alert]').textContent='';
+    if(open){
+      const {start,end}=period();
+      dateForm.elements.start.value=start;
+      dateForm.elements.end.value=end;
+      dateForm.elements.start.max=dateForm.elements.end.max=today();
+      dateForm.elements.start.focus({preventScroll:true});
+    }
+  }
+  function syncPeriodControls(){
+    setDateForm(false);
+    customButton.setAttribute('aria-pressed',String(!!customPeriod));
+    root.querySelectorAll('[data-aa-days]').forEach(b=>b.setAttribute('aria-pressed',String(!customPeriod&&Number(b.dataset.aaDays)===days)));
+  }
+  function resetPeriod(){
+    days=1;customPeriod=null;syncPeriodControls();
+  }
+  function applyPeriod(){
+    syncPeriodControls();
+    const range=period();
+    if(busy&&!covers(pendingWindow,range)){
+      activeRead?.abort();++request;activeRead=null;pendingWindow=null;busy=false;reloadAfterRequest=false;
+      root.querySelector('[data-aa-refresh]').disabled=false;
+    }
+    const cached=[data,baselineData].find(candidate=>covers(candidate,range));
+    if(cached){data=cached;asOf=cached.asOf;render();return;}
+    data=null;
+    root.querySelector('#aaReport').replaceChildren();
+    root.querySelector('[data-aa-export]').disabled=true;
+    load();
+  }
+  dateForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!allowed())return;
+    const selected=A.reportPeriod(dateForm.elements.start.value,dateForm.elements.end.value,today());
+    if(selected.error){dateForm.querySelector('[role=alert]').textContent=selected.error;return;}
+    customPeriod=selected;applyPeriod();customButton.focus({preventScroll:true});
+  });
   root.addEventListener('click',event=>{
     const btn=event.target.closest('button');if(!btn||!allowed())return;
     if(btn.hasAttribute('data-aa-refresh'))load();
-    if(btn.dataset.aaDays){days=Number(btn.dataset.aaDays);root.querySelectorAll('[data-aa-days]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));render();}
+    if(btn===customButton)setDateForm(dateForm.hidden);
+    if(btn.dataset.aaDays){days=Number(btn.dataset.aaDays);customPeriod=null;applyPeriod();}
     if(btn.dataset.aaMetric){metric=btn.dataset.aaMetric;render();}
     if(btn.hasAttribute('data-aa-export')&&data){
-      const end=A.dateKey(Date.now()),r=A.aggregate(data,A.keys(end,days)[0],end),safe=v=>`"${String(v).replace(/"/g,'""')}"`;
+      if(!covers(data,period())){applyPeriod();return;}
+      const {start,end}=period(),r=A.aggregate(data,start,end),safe=v=>`"${String(v).replace(/"/g,'""')}"`;
       const csv='\uFEFF'+[['날짜(KST)','방문 기록','완료 주문(테스트 제외)','주문 저장 금액(실제 매출 대조 필요)'],...r.series.map(x=>[x.date,data.ok.visits?x.visits:'조회 실패',data.ok.orders?x.orders:'조회 실패',data.ok.orders?x.revenue:'조회 실패'])].map(row=>row.map(safe).join(',')).join('\r\n');
-      const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=`taekilso-analytics-${end}-${days}days${data.capped?'-partial':''}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=`taekilso-analytics-${start}-${end}${data.capped?'-partial':''}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
   });
   const entryMessage=document.getElementById('adminEntryMessage');
@@ -189,17 +293,17 @@
     if(visible&&(content.style.display==='none'||!window.accountStore.current(window.__adminViewToken))&&typeof renderAdmin==='function')renderAdmin();
     if(adminVisible&&content.style.display!=='none'&&typeof isAdmin==='function'&&!isAdmin()&&typeof renderAdmin==='function')renderAdmin();
     updateEntry(adminVisible);
-    root.hidden=!visible;if(visible&&!active){active=true;load();}if(!visible&&active){activeRead?.abort();activeRead=null;active=false;busy=false;reloadAfterRequest=false;++request;data=null;root.querySelector('#aaReport').replaceChildren();root.querySelector('[data-aa-export]').disabled=true;}
+    root.hidden=!visible;if(visible&&!active){active=true;resetPeriod();load();}if(!visible&&active){activeRead?.abort();activeRead=null;active=false;busy=false;reloadAfterRequest=false;++request;pendingWindow=null;baselineData=null;data=null;root.querySelector('#aaReport').replaceChildren();root.querySelector('[data-aa-export]').disabled=true;}
   }
   new MutationObserver(sync).observe(document.getElementById('view-admin'),{attributes:true,attributeFilter:['class','style']});
   new MutationObserver(sync).observe(document.getElementById('adminContent'),{attributes:true,attributeFilter:['style']});
   const nav=document.getElementById('authNavBtn');if(nav)new MutationObserver(sync).observe(nav,{childList:true,subtree:true});
   let analyticsOwner=window.accountStore?.owner();
-  window.addEventListener('taekilso:authChanged',event=>{if(analyticsOwner!==event.detail?.owner){analyticsOwner=event.detail?.owner;activeRead?.abort();activeRead=null;active=false;busy=false;reloadAfterRequest=false;++request;data=null;root.querySelector('#aaReport').replaceChildren();}sync();});
+  window.addEventListener('taekilso:authChanged',event=>{if(analyticsOwner!==event.detail?.owner){analyticsOwner=event.detail?.owner;activeRead?.abort();activeRead=null;active=false;busy=false;reloadAfterRequest=false;++request;pendingWindow=null;baselineData=null;data=null;root.querySelector('#aaReport').replaceChildren();}sync();});
   function resume(){
     const alreadyActive=active;
     sync();
-    if(alreadyActive&&allowed()&&(data?.errors.length||Date.now()-asOf>300000))load();
+    if(alreadyActive&&allowed()&&(!covers(data,period())||data?.errors.length||Date.now()-asOf>300000))load();
   }
   window.addEventListener('pageshow',resume);
   window.addEventListener('online',resume);
