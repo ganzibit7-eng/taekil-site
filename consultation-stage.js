@@ -824,7 +824,15 @@
     if (!window.resumeGuidedConsultation()) {
       read();
       if (changed) {
-        question.value = ''; previousQuestion = ''; birthInput.value = ''; awaitingAuth = false; reportMode=false; showTopic('');
+        const annualEntryOpen=selectedTopic==='newyear'&&setup.style.display==='block';
+        question.value = ''; previousQuestion = ''; birthInput.value = ''; awaitingAuth = false;
+        reportMode=annualEntryOpen;
+        showTopic(annualEntryOpen?'newyear':'');
+        if(annualEntryOpen){
+          refreshAiProfileSelectors();
+          saved.value='';loadAiSavedProfile('');birthFromFields();
+          render(0);
+        }
         syncPreviousQuestion();
       }
       updateHandoff();

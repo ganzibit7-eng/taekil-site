@@ -9,11 +9,6 @@
     if(cls)element.className=cls;
     return element;
   }
-  const dawn=document.getElementById('newyearExampleDawn');
-  if(dawn){
-    (view.querySelector('.annual-cover-scene') || view.querySelector('.newyear-heading')).prepend(dawn);
-    dawn.hidden=false;
-  }
   const section=make('section',null,'newyear-example annual-public-reading');
   const header=make('header',null,'annual-paper-heading');
   const title=make('h2','한 사람의 2027년을 읽어볼까요');
@@ -268,10 +263,7 @@
     if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();if(!view.classList.contains('visible'))goTo('newyear');
     requestAnimationFrame(()=>{
-      if(view.classList.contains('annual-intake')){
-        const inputHeading=view.querySelector('[data-annual-step-title]');
-        inputHeading.focus({preventScroll:true});inputHeading.scrollIntoView({block:'center',behavior:'instant'});return;
-      }
+      if(!view.classList.contains('visible')||view.classList.contains('annual-intake'))return;
       const target=section.hidden?view.querySelector('.newyear-account'):title;
       if(!section.hidden)void load();
       target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});
