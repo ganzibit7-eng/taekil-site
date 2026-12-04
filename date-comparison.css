@@ -168,10 +168,25 @@
 .paid-report-topics span { color:#cfc4b8; font-size:14px; line-height:1.65; word-break:keep-all; }
 @media(max-width:520px) { .paid-report-topics {grid-template-columns:minmax(0,1fr);} }
 .date-report-result.report-reading-shell :is(h3,h4) {color:#624630}
-.date-report-result.report-reading-shell :is(p,strong,ul,summary) {color:#41352f}
+.date-report-result.report-reading-shell :is(p,strong,ul,summary) {color:var(--folio-ink,#322e33)}
 .date-report-result.report-reading-shell :is(.report-folio,.report-expiry-note,.date-report-score) {color:#775333}
-.date-report-result.report-reading-shell :is(.date-report-decision,.date-report-cues li) {background:#f2e7d9;border-color:#ccb398}
+.date-report-result.report-reading-shell .date-report-decision {margin:1.4rem 0 1.8rem;padding:1rem 0 0;border:0;border-top:1px solid var(--folio-rule,#dcd5d1);background:transparent}
+.date-report-result.report-reading-shell .date-report-cues {gap:.2rem .65rem}
+.date-report-result.report-reading-shell .date-report-cues li {background:transparent;color:#6c533c;border:0;padding:0}
+.date-report-result.report-reading-shell .date-report-cues li + li::before {content:'·';margin-right:.6rem;color:#977652}
 .date-report-result.report-reading-shell .date-report-ranked>li {border-color:#d4c0ad}
-.date-report-result.report-reading-shell .date-report-compare-control {color:#574335}
-.date-report-result.report-reading-shell .date-report-compare-control select {background:#fcf7f0;color:#41352f;border-color:#987e66;color-scheme:light}
+.date-report-result.report-reading-shell .date-report-compare-control {color:#574335;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.date-report-result.report-reading-shell .date-report-compare-control select {flex:1 1 10.5rem;min-width:0;max-width:22rem;min-height:44px;padding:5px 0;border:0;border-bottom:1px solid #9c846f;border-radius:0;background:transparent;color:#41352f;color-scheme:light;font-size:1rem}
+.date-report-result.report-reading-shell .date-report-decision > h4 {font:600 clamp(1.16rem,3.5vw,1.4rem)/1.5 var(--serif);margin:0 0 .55rem}
+.date-report-result.report-reading-shell .date-report-decision > p {margin:0;line-height:1.75;word-break:keep-all;text-wrap:pretty}
 .date-report-result.report-reading-shell .report-personal-motif {margin-top:16px}
+.date-report-result.report-reading-shell .date-report-day-head h5 {margin:0;font:650 1.05rem/1.5 var(--serif);color:#493526;scroll-margin-block-start:100px;}
+.date-report-pair {width:100%;margin:14px 0;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;}
+.date-report-pair :is(th,td) {padding:9px 4px;border-block-end:1px solid var(--folio-rule,#dcd5d1);text-align:center;font-size:.93rem;line-height:1.5;color:var(--folio-ink,#322e33);word-break:keep-all;overflow-wrap:anywhere;}
+.date-report-pair th:first-child {width:38%;text-align:start;}
+.date-report-pair tbody th {font-weight:500;}
+.date-report-pair tbody tr:first-child td {font-weight:700;color:#664323;}
+.date-report-day-jumps {display:flex;flex-wrap:wrap;gap:0 16px;}
+.date-report-result.report-reading-shell .date-report-day-jumps button {color:#6a4625;white-space:normal;text-align:start;}
+.date-report-result.report-sheet.report-reading-shell {--report-paper:var(--folio-paper,#f8f6f3);border:0;border-radius:0;box-shadow:none;background:var(--report-paper);padding:clamp(18px,3.2vw,30px) clamp(12px,3vw,28px);}
+.date-report-result.report-sheet.report-reading-shell::before {display:none;}

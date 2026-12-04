@@ -8,15 +8,19 @@
   };
   const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ko',{granularity:'sentence'}):null;
   function paragraphs(text){
-    return text.trim().split(/\n{2,}/).flatMap(part=>{
+    return text.trim().split(/(?:\r?\n[ \t]*){2,}/).flatMap(part=>{
       if(part.length<180||!segmenter)return [part];
       const groups=[];
-      let pending='';
-      for(const {segment} of segmenter.segment(part)){
-        pending+=segment;
-        if(pending.trim().length>=96){groups.push(pending.trim());pending='';}
+      let start=0;
+      for(const {index,segment} of segmenter.segment(part)){
+        const end=index+segment.length;
+        // Keep quoted speech with its Korean suffix and leave enough text for the last paragraph.
+        if(end-start>=96 && part.length-end>=40 && /\s$/u.test(segment)){
+          groups.push(part.slice(start,end).trim());
+          start=end;
+        }
       }
-      if(pending.trim())groups.push(pending.trim());
+      groups.push(part.slice(start).trim());
       return groups;
     });
   }

@@ -157,12 +157,26 @@
 .relationship-pillar-comparison ul {padding-inline-start:18px;color:#e7dbca;word-break:keep-all}
 @media(max-width:370px){.relationship-pillar-pair{grid-template-columns:minmax(0,1fr)}}
 .relationship-reading.report-reading-shell :is(h3,h4,h5) {color:#553745}
-.relationship-reading.report-reading-shell :is(p,dd,ul) {color:#423537}
+.relationship-reading.report-reading-shell :is(p,dd,ul) {color:var(--folio-ink,#322e33)}
 .relationship-reading.report-reading-shell :is(dt,summary,blockquote b,.relationship-copy,.relationship-copy-status) {color:#704c44}
 .relationship-reading.report-reading-shell :is(section,.relationship-chapter,.relationship-agreement) {border-color:#d7c2b5}
-.relationship-reading.report-reading-shell :is(.relationship-dialogue,.relationship-pillar-pair>div) {background:#f3e8df;border-color:#d1bbaa}
+.relationship-reading.report-reading-shell .relationship-dialogue {padding:0;border:none;background:transparent}
+.relationship-reading.report-reading-shell .relationship-dialogue blockquote {margin:1rem 0;padding:0 0 0 .75rem;border:0;border-inline-start:1px solid #cdafa3}
 .relationship-reading.report-reading-shell :is(.relationship-pillar-pair b,.relationship-pillar-pair strong,.relationship-next-step strong,.relationship-agreement strong) {color:#654c46}
-.relationship-reading.report-reading-shell .relationship-summary {padding:12px 14px;border-left:3px solid #9b6a66;background:#f4e7e5;margin:12px 0}
+.relationship-reading.report-reading-shell p.relationship-summary {padding:0;border:0;background:transparent;margin:1rem 0 1.4rem;color:#553c43;font:600 clamp(1.13rem,3.5vw,1.38rem)/1.65 var(--serif);word-break:keep-all;text-wrap:pretty}
+.relationship-reading.report-sheet.report-reading-shell {--report-paper:var(--folio-paper,#f8f6f3);border:0;border-radius:0;box-shadow:none;background:var(--report-paper);padding:clamp(18px,3.2vw,30px) clamp(12px,3vw,28px);}
+.relationship-reading.report-sheet.report-reading-shell::before {display:none;}
 .relationship-reading.report-reading-shell .report-document-index {margin-top:12px}
 .relationship-reading.report-reading-shell .report-document-index summary {padding-block:10px}
 .relationship-reading.report-reading-shell .report-personal-motif .report-folio {color:#71504d}
+.relationship-pair-table {width:100%;margin:12px 0;border-collapse:collapse;table-layout:fixed;}
+.relationship-pair-table :is(th,td) {padding:9px 4px;border-block-end:1px solid var(--folio-rule,#dcd5d1);text-align:center;font-size:.93rem;line-height:1.5;color:var(--folio-ink,#322e33);word-break:keep-all;overflow-wrap:anywhere;}
+.relationship-pair-table th:first-child {width:36%;text-align:start;}
+.relationship-pair-table tbody th {font-weight:500;}
+.relationship-scene-picker {display:flex;align-items:flex-end;flex-wrap:wrap;gap:5px 12px;margin:20px 0;}
+.relationship-scene-picker label {display:grid;min-width:0;flex:1 1 13em;gap:5px;font-weight:650;color:#513b38;}
+.relationship-scene-picker select {width:100%;min-height:44px;box-sizing:border-box;padding:6px 0;border:0;border-bottom:1px solid #9a8377;border-radius:0;background:transparent;color:#443430;font:inherit;font-size:1rem;color-scheme:light;}
+.relationship-scene-picker button {white-space:nowrap;}
+.relationship-chapter h5[tabindex="-1"] {scroll-margin-block-start:100px;}
+.relationship-reading.report-reading-shell .relationship-pillar-comparison ul {list-style:none;padding:0;margin:.75rem 0;font-size:.92rem;line-height:1.6;}
+.relationship-reading.report-reading-shell .relationship-pillar-comparison li + li {margin-top:.3rem;}

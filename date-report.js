@@ -33,13 +33,16 @@
 
   const request = (payload, token) => client.request(endpoint, payload, token);
 
-  function reportCard({report,expiresAtMs}) {
+  function reportCard({report,expiresAtMs}, example = false) {
     const box = node('article','','date-report-result report-sheet report-reading-shell');
     const title = node('h3',report.event + ' 후보일 정밀 비교');
-    box.append(node('p','택일소 · 정밀 택일','report-folio'),title);
+    box.append(node('p',example?'공개 예시 · 가상의 예식 후보':'내 리포트 · 정밀 택일','report-folio'),title);
+    box.dataset.edition=example?'example':'personal';
     const expiry=client.expiryNote(expiresAtMs);
     if(expiry)box.append(expiry);
-    box.append(decisionCard(report));
+    const dayHeadings=new Map();
+    const compare=decisionCard(report,dayHeadings);
+    box.append(compare);
     const dates = node('ol','','date-report-ranked');
     let rank = 0;
     let previous;
@@ -49,8 +52,10 @@
       const analysis=decision.dateReading(report.event,candidate);
       const row = node('li');
       const head=node('div','','date-report-day-head');
-      head.append(node('strong',rank + '위 · ' + dayLabel(candidate.day)),
-        node('span',candidate.points + '점','date-report-score'));
+      const dayHeading=node('h5',rank + '위 · ' + dayLabel(candidate.day));
+      dayHeading.tabIndex=-1;
+      dayHeadings.set(candidate.day,dayHeading);
+      head.append(dayHeading,node('span',candidate.points + '점','date-report-score'));
       const cues=node('ul','','date-report-cues');
       for(const person of analysis.people) cues.append(node('li',person.label+' '+person.relation));
       if(candidate.eventWeight) cues.append(node('li','일정 유형 가점'));
@@ -84,11 +89,11 @@
       '후보일별 풀이':'날짜마다 누구에게 어떤 점이 유리한지 순위와 함께 살펴봐요.',
       '날짜를 확정하기 전에':'가장 높은 점수를 받은 날과 실제 일정이 맞는지 확인해요.'
     });
-    title.after(index);
+    compare.after(index);
     return box;
   }
 
-  function decisionCard(report) {
+  function decisionCard(report,dayHeadings) {
     const box = node('section','','date-report-decision');
     const [first,second]=report.candidates;
     if (!second) {
@@ -96,7 +101,8 @@
       return box;
     }
 
-    box.append(node('h4','가장 높은 후보와 비교하기'),node('p',report.summary));
+    const summary=node('p',report.summary);
+    box.append(node('h4','가장 높은 후보와 비교하기'),summary);
     const controls=node('label','','date-report-compare-control');
     const select=node('select');
     for(const candidate of report.candidates.slice(1)){
@@ -113,13 +119,56 @@
     function update() {
       const alternative=report.candidates.find(candidate=>candidate.day===select.value) || second;
       const {factors,baseDifference,difference}=decision.dateComparison([first,alternative]);
-      const score=node('p',`${dayLabel(first.day)} ${first.points}점 · ${dayLabel(alternative.day)} ${alternative.points}점`);
+      const pair=[first,alternative];
+      const sameYear=first.day.slice(0,4)===alternative.day.slice(0,4);
+      function shortDate(candidate) {
+        const [year,month,day]=candidate.day.split('-').map(Number);
+        return (sameYear?'':year+'년 ')+month+'월 '+day+'일';
+      }
+      summary.textContent=alternative===second?report.summary:
+        dayLabel(first.day)+'을 기준으로 선택한 '+shortDate(alternative)+'의 결과를 함께 살펴봐요.';
+      const table=node('table','','date-report-pair');
+      table.setAttribute('aria-label','선택한 두 후보의 점수와 오행 비교');
+      const header=table.createTHead().insertRow();
+      const label=node('th','후보일');
+      label.scope='col';
+      header.append(label);
+      for(const candidate of pair){
+        const column=node('th');
+        column.scope='col';
+        column.textContent=shortDate(candidate);
+        header.append(column);
+      }
+      const body=table.createTBody();
+      function addRow(label,values) {
+        const row=body.insertRow(), heading=node('th',label);
+        heading.scope='row';
+        row.append(heading);
+        for(const value of values)row.append(node('td',value??'기록 없음'));
+      }
+      addRow('비교 점수',pair.map(candidate=>candidate.points+'점'));
+      for(const person of first.people){
+        addRow(person.label+' 오행',pair.map(candidate=>candidate.people.find(item=>item.label===person.label)?.relation));
+      }
+      addRow('행사 가점',pair.map(candidate=>candidate.eventWeight>0?'반영':'없음'));
+      addRow('손없는 날 가점',pair.map(candidate=>candidate.folkWeight>0?'반영':'없음'));
+      const jumps=node('div','','date-report-day-jumps');
+      for(const candidate of pair){
+        const jump=action(shortDate(candidate)+' 풀이',()=>{
+          const heading=dayHeadings.get(candidate.day);
+          if(!heading)return;
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:'start'});
+        },'date-report-text-button');
+        jump.setAttribute('aria-label',dayLabel(candidate.day)+' 풀이로 이동');
+        jumps.append(jump);
+      }
       const reason=node('p',difference===0
         ? '두 후보의 표시 점수가 같아요. 날짜를 확정하기 전에 실제 일정을 비교해 보세요.'
         : !factors.length
           ? `표시 점수 ${difference}점 차이예요. 오행·행사·손없는 날 반영값은 같고, 작은 순위 보정과 반올림에서 차이가 났어요.`
           : `표시 점수 ${difference}점 차이예요. 두 날짜에 다르게 반영된 기준을 아래에서 확인해 보세요.`);
-      results.replaceChildren(score,reason);
+      results.replaceChildren(table,reason,jumps);
       if(!factors.length)return;
       const list=node('ul','','date-report-factor-list');
       const weight=value=>value>0?'+'+value:String(value);
@@ -147,7 +196,7 @@
       try {
         const res=await fetch('/content/date-report-example.json');
         if (!res.ok) throw new Error('EXAMPLE_UNAVAILABLE');
-        content.replaceChildren(reportCard({report:await res.json()}));
+        content.replaceChildren(reportCard({report:await res.json()},true));
         status.textContent='가상의 두 사람과 예식 후보일에 운영 계산식을 적용한 예시예요.';
         detail.dataset.loaded='yes';
       } catch (_) {

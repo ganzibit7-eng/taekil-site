@@ -2,10 +2,10 @@
 #seohwaReportBody:has(> .sr-reader),
 #view-newyear.has-report .newyear-content,
 .report-reading-shell.report-sheet {
-  --folio-paper:#fcf8f0;
-  --folio-ink:#322c27;
-  --folio-muted:#6a5a4a;
-  --folio-rule:#ded3c3;
+  --folio-paper:#f8f6f3;
+  --folio-ink:#322e33;
+  --folio-muted:#655d60;
+  --folio-rule:#dcd5d1;
   --folio-gutter:clamp(20px,5vw,54px);
   width:100%; max-width:46rem; box-sizing:border-box; margin-inline:auto;
   background:var(--folio-paper); color:var(--folio-ink);
@@ -32,8 +32,62 @@
 #seohwaReportBody .sr-sample :is(h4,p) {color:var(--folio-ink);}
 #seohwaReportBody .sr-sample .sr-excerpt-label {color:var(--folio-muted);}
 #seohwaReportBody .sr-reader .paid-page-sample {padding-block:2rem;border-top:1px solid var(--folio-rule);}
+#seohwaReportBody .paid-page-passage {margin:1.6rem 0 0;}
+#seohwaReportBody .paid-page-passage h4 {margin:.35rem 0 .7rem;color:var(--folio-ink);font:600 1.22rem/1.45 var(--serif);text-wrap:balance;}
+#seohwaReportBody .paid-page-passage p:not(.paid-page-caption) {margin:0;color:var(--folio-ink);font-size:1rem;line-height:1.85;}
 #seohwaReportBody .sr-reader :is(.sr-free-piece,.sr-book > .sr-paper) {padding-block:clamp(25px,5vw,48px);}
 #seohwaReportBody .sr-book .sr-paper h3 {letter-spacing:-.025em;line-height:1.4;}
+/* Reading controls sit in the text column; the checkout keeps its own treatment. */
+#seohwaReportBody .sr-cover-nav {
+  margin-top:15px;align-items:center;gap:0 20px;
+}
+#seohwaReportBody .sr-cover {background:#242126;}
+#seohwaReportBody .sr-cover::after {
+  background:linear-gradient(90deg,#242126 29%,#242126f5 41%,#242126b8 59%,#24212617 91%);
+}
+#seohwaReportBody .sr-reader .sr-edition,#seohwaReportBody .sr-reader .sr-preview-chart {background:var(--folio-paper);}
+#seohwaReportBody .sr-cover-nav button {
+  min-height:44px;margin:0;padding:7px 0;background:transparent;border:0;border-radius:0;
+  box-shadow:none;color:#fff2e1;font:600 .94rem/1.5 var(--sans);
+  text-decoration:underline;text-decoration-color:#bea991;text-underline-offset:.34em;
+}
+#seohwaReportBody .sr-cover-nav .sr-cover-toc {color:#eaded2;font-weight:450;}
+#seohwaReportBody .sr-cover-nav button:focus-visible {outline:2px solid #ffe5be;outline-offset:3px;}
+#seohwaReportBody .sr-reader .sr-toc .sr-jump {
+  display:block;min-height:44px;height:auto;padding:8px 0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;color:var(--folio-ink);font-size:1rem;line-height:1.6;
+  white-space:normal;word-break:keep-all;text-align:start;
+}
+#seohwaReportBody .sr-reader .sr-toc li:has(.sr-jump) {padding-block:2px;}
+#seohwaReportBody .sr-reader .sr-paper .sr-ask,
+#seohwaReportBody .sr-reader .sr-choice-month-link {
+  min-height:44px;max-width:100%;padding:8px 0;border:0;border-radius:0;background:transparent;
+  box-shadow:none;color:var(--wealth-gold,#744c33);font:600 .94rem/1.6 var(--sans);
+  text-align:start;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.33em;
+}
+#seohwaReportBody .sr-reader-paid .sr-ranked-month {
+  min-width:44px;min-height:44px;padding:5px 4px;border:0;border-radius:0;background:none;
+  color:var(--folio-ink);text-decoration:underline;text-underline-offset:.3em;text-decoration-color:#a49380;
+  font-variant-numeric:tabular-nums;
+}
+#seohwaReportBody .sr-reader-paid .sr-choice-cards {grid-template-columns:minmax(0,1fr);gap:0;}
+#seohwaReportBody .sr-reader-paid .sr-choice-card {
+  padding:clamp(18px,4vw,28px) 0;border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+#seohwaReportBody .sr-reader-paid .sr-choice-card+.sr-choice-card {border-top:1px solid var(--folio-rule);}
+#seohwaReportBody .sr-reader-paid .sr-choice-lead {padding:0;background:transparent;border:0;}
+#seohwaReportBody .sr-reader-paid .sr-paper :is(.sr-wealth-ranking,.sr-choice-panel,.sr-asset-reading) {
+  margin-inline:0;padding-inline:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+#seohwaReportBody .sr-reader-paid .sr-paper :is(.sr-choice-panel,.sr-asset-reading)::before {content:none;}
+#seohwaReportBody .sr-reader-paid .sr-topic-periods {
+  padding:12px 0 0;border-top:1px solid var(--folio-rule);border-radius:0;background:transparent;
+}
+#seohwaReportBody .sr-reader-paid .sr-asset-reading dl>div {padding:12px 0;border:0;border-top:1px solid var(--folio-rule);border-radius:0;}
+#seohwaReportBody .sr-reader :is(.sr-toc h3,.sr-paper h3,.sr-edition-lead h3,.sr-edition-passage h4) {text-wrap:balance;}
+#seohwaReportBody .sr-reader-paid :is(.sr-toc h3,.sr-paper h3,.sr-period-entry h4,.sr-period-entry h6,.sr-year-selected h5,.sr-year-selected h6) {
+  scroll-margin-block-start:8px;
+}
 #seohwaReportBody .sr-book .sr-paper p:not(.report-folio),
 .report-reading-shell.report-sheet p,
 #view-newyear.has-report .annual-manuscript .newyear-report-section p:not(.report-folio) {line-height:1.85;}
@@ -47,24 +101,24 @@
 #view-newyear.has-report .annual-manuscript .reading-report-ask {
   display:inline-flex;
   align-items:center;
-  justify-content:center;
+  justify-content:flex-start;
   max-width:100%;
   min-height:44px;
   box-sizing:border-box;
   margin:14px 0 0;
-  padding:10px 16px;
-  border:1px solid #b7a18b;
-  border-radius:6px;
-  background:#f3e9db;
-  color:#4b352c;
+  padding:6px 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--annual-plum);
   font:600 15px/1.5 var(--sans);
   text-align:start;
   white-space:normal;
   cursor:pointer;
 }
 #view-newyear.has-report .annual-manuscript .reading-report-ask:is(:hover,:active) {
-  background:#eadac6;
-  border-color:#916e52;
+  background:transparent;
+  text-decoration-color:currentColor;
 }
 #view-newyear.has-report .annual-manuscript .reading-report-ask:focus-visible {
   outline:2px solid #704e38;
@@ -135,15 +189,15 @@
 #view-newyear.has-report .newyear-content > .annual-report-follow-up,
 #view-newyear.has-report .newyear-content .reading-report-note button,
 #view-newyear.has-report .newyear-report-contents button {
-  background:#f4eadb;
-  border:1px solid #bcaa91;
+  background:transparent;
+  border:0;
   box-shadow:none;
-  color:#513d30;
+  color:var(--annual-plum);
 }
 #view-newyear.has-report .newyear-content > .annual-report-follow-up:hover,
 #view-newyear.has-report .newyear-content .reading-report-note button:hover,
 #view-newyear.has-report .newyear-report-contents button:hover,
-#view-newyear.has-report .newyear-report-contents .annual-report-resume {background:#ecdfcb;color:#513d30;}
+#view-newyear.has-report .newyear-report-contents .annual-report-resume {background:transparent;color:var(--annual-plum);}
 #view-newyear.has-report .reading-report-note[open] {padding-bottom:12px;}
 #view-newyear.has-report .reading-report-note :is(label,.reading-muted) {color:var(--folio-muted);}
 #view-newyear.has-report .reading-report-note textarea {
@@ -190,7 +244,7 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
   border:0;border-radius:0;background:#fcf8f0;color:#322c27;
 }
 #view-newyear .newyear-example :is(h2,h3,dt,summary,.newyear-example-index strong) {color:#523e31;}
-#view-newyear .newyear-example :is(p,dd,.newyear-example-intro,.newyear-example-index span) {color:#52463d;}
+#view-newyear .newyear-example :is(p,dd,.newyear-example-intro,.newyear-example-index span) {color:var(--annual-ink);}
 #view-newyear .newyear-example .newyear-action {color:#513d30!important;border-color:#9b7451;}
 #view-newyear .newyear-example :is(.newyear-preview-scope dd,.newyear-example-index li) {border-color:#ded3c3;}
 #view-newyear .newyear-example .newyear-report-section {
@@ -202,14 +256,14 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 #view-newyear:not(.has-report):not(.is-generating) .newyear-heading {
   display:block;margin:0;padding:0;text-align:start;background:#272022;border:0;
 }
-#view-newyear .annual-cover-scene {position:relative;isolation:isolate;overflow:hidden;background:#312923}
+#view-newyear .annual-cover-scene {position:relative;isolation:isolate;overflow:hidden;background:#242126}
 #view-newyear .annual-cover-scene .newyear-example-dawn {
   position:absolute;inset:0;z-index:-2;width:100%;height:100%;aspect-ratio:auto;margin:0;border:0;border-radius:0;pointer-events:none;
 }
 #view-newyear .annual-cover-scene .newyear-example-dawn :is(img,video) {object-fit:cover;object-position:63% 50%}
 #view-newyear .annual-cover-scene::before {
   content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(85deg,rgba(32,24,24,.93),rgba(34,25,24,.75) 45%,rgba(34,25,24,.19)),linear-gradient(0deg,rgba(38,29,29,.62),transparent 65%);
+  background:linear-gradient(85deg,#242126f0,#242126bb 45%,#24212636),linear-gradient(0deg,#24212688,transparent 65%);
 }
 #view-newyear .annual-cover-text {padding:clamp(30px,8vw,62px) var(--folio-gutter,clamp(18px,5vw,36px));word-break:keep-all;overflow-wrap:anywhere}
 #view-newyear .newyear-kicker {color:#f2d5ae;font:600 13px/1.5 var(--sans);letter-spacing:.035em}
@@ -236,14 +290,14 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
   display:inline-block;margin-inline-start:8px;color:#d3c0ad;
   font:400 13px/1.5 var(--sans);white-space:nowrap;
 }
-#view-newyear .annual-public-reading {margin:0;padding:0;background:#fbf6ed;border:0;border-radius:0;overflow:hidden;color:#352c29}
+#view-newyear .annual-public-reading {margin:0;padding:0;background:var(--annual-paper);border:0;border-radius:0;overflow:hidden;color:var(--annual-ink)}
 #view-newyear .annual-public-reading .annual-paper-heading {padding:clamp(32px,7vw,48px) var(--folio-gutter,clamp(18px,5vw,36px)) 0;border-bottom:0}
 #view-newyear .annual-public-reading .newyear-example-body {padding:0}
 #view-newyear .annual-public-reading .annual-sample-spread {padding:clamp(24px,6vw,38px) var(--folio-gutter,clamp(18px,5vw,36px))}
-#view-newyear .annual-public-reading .annual-sample-spread+.annual-sample-spread {border-top:1px solid #ded2c2}
-#view-newyear .annual-public-reading .annual-sample-spread>h3,#view-newyear .annual-paper-heading h2 {font:600 clamp(25px,5.6vw,34px)/1.4 var(--serif);letter-spacing:-.035em;margin:5px 0 15px;color:#372924}
-#view-newyear :is(.annual-public-reading,.annual-trial-reading) .annual-rubric {font:650 14px/1.6 var(--sans);letter-spacing:.025em;color:#76493c;margin:0}
-#view-newyear .annual-public-reading .annual-example-profile {margin:10px 0;color:#654f44;font-size:14px;font-weight:550}
+#view-newyear .annual-public-reading .annual-sample-spread+.annual-sample-spread {border-top:1px solid var(--annual-rule)}
+#view-newyear .annual-public-reading .annual-sample-spread>h3,#view-newyear .annual-paper-heading h2 {font:600 clamp(25px,5.6vw,34px)/1.4 var(--serif);letter-spacing:-.035em;margin:5px 0 15px;color:var(--annual-ink)}
+#view-newyear :is(.annual-public-reading,.annual-trial-reading) .annual-rubric {font:650 14px/1.6 var(--sans);letter-spacing:.025em;color:var(--annual-plum);margin:0}
+#view-newyear .annual-public-reading .annual-example-profile {margin:10px 0;color:var(--annual-muted);font-size:14px;font-weight:550}
 #view-newyear .annual-public-reading p {word-break:keep-all;overflow-wrap:anywhere;line-height:1.85}
 #view-newyear .annual-public-reading .annual-sample-intro {margin-top:22px}
 #view-newyear .annual-public-reading .annual-sample-intro p {margin:0 0 10px;color:#493a32;font:500 clamp(17px,4vw,20px)/1.75 var(--serif)}
@@ -251,10 +305,10 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 #view-newyear .annual-public-reading .annual-reading-paragraph:last-child {margin-bottom:0}
 #view-newyear .annual-sample-area,#view-newyear .annual-sample-month {margin-top:clamp(24px,6vw,38px)}
 #view-newyear .annual-public-reading h4 {
-  margin:3px 0 12px;color:#46352e;font:600 clamp(20px,4.6vw,25px)/1.48 var(--serif);
+  margin:3px 0 12px;color:var(--annual-ink);font:600 clamp(20px,4.6vw,25px)/1.48 var(--serif);
   letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;
 }
-#view-newyear .annual-public-reading .annual-month-label {margin:0;color:#8a4938;font:550 22px/1.55 var(--serif)}
+#view-newyear .annual-public-reading .annual-month-label {margin:0;color:var(--annual-plum);font:550 22px/1.55 var(--serif)}
 #view-newyear .annual-public-reading .annual-sample-index {margin:18px 0 0;padding:0;list-style:none}
 #view-newyear .annual-sample-index li {margin:0;padding:0}
 #view-newyear .annual-sample-index li:nth-child(3n+1):not(:first-child) {border-top:1px solid #ddd0bf;margin-top:8px;padding-top:8px}
@@ -273,28 +327,28 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 #view-newyear .annual-public-reading .directory-preview-action {background:transparent;border:0;text-decoration:underline;text-underline-offset:4px}
 #view-newyear .annual-public-reading summary {min-height:44px;align-content:center;cursor:pointer}
 #view-newyear .annual-public-reading .newyear-calculation-note p {font-size:15px}
-#view-newyear .annual-practice {margin:20px 0 12px;padding:12px 0 12px 15px;border-left:3px solid #986953;color:#45362e}
+#view-newyear .annual-practice {margin:20px 0 12px;padding:6px 0;color:var(--annual-ink)}
 #view-newyear .annual-practice strong {color:#744c3c;font-size:14px}
 #view-newyear .annual-practice p {margin:4px 0 0}
 #view-newyear .annual-trial-reading {
   margin:0 auto;padding:clamp(26px,7vw,48px) var(--folio-gutter,clamp(18px,5vw,36px));
-  border:0;border-radius:0;color:#3d312a;background:#fbf6ed;
+  border:0;border-radius:0;color:var(--annual-ink);background:var(--annual-paper);
   font:400 clamp(16px,3.8vw,18px)/1.85 var(--sans);word-break:keep-all;overflow-wrap:anywhere
 }
-#view-newyear .annual-trial-month {font:500 clamp(28px,6vw,36px)/1.3 var(--serif);color:#854e41;margin:18px 0 5px}
+#view-newyear .annual-trial-month {font:500 clamp(28px,6vw,36px)/1.3 var(--serif);color:var(--annual-plum);margin:18px 0 5px}
 #view-newyear .annual-trial-reading h2 {
-  margin:0 0 20px;color:#372924;font:600 clamp(26px,6vw,36px)/1.4 var(--serif);letter-spacing:-.035em
+  margin:0 0 20px;color:var(--annual-ink);font:600 clamp(26px,6vw,36px)/1.4 var(--serif);letter-spacing:-.035em
 }
 #view-newyear .annual-trial-intro>p,#view-newyear .annual-trial-chapter>p:not(.annual-rubric) {margin:0 0 .9em}
 #view-newyear .annual-trial-index {
-  margin:26px 0 0;padding:18px 0 12px;border-block:1px solid #d7c9b9
+  margin:26px 0 0;padding:18px 0 12px;border-block:1px solid var(--annual-rule)
 }
-#view-newyear .annual-trial-index h3 {margin:0 0 4px;font:600 19px/1.5 var(--serif);color:#4c3a2f}
+#view-newyear .annual-trial-index h3 {margin:0 0 4px;font:600 19px/1.5 var(--serif);color:var(--annual-ink)}
 #view-newyear .annual-trial-index ol {margin:0;padding-inline-start:1.55em}
 #view-newyear .annual-trial-index li::marker {color:#826956;font:500 14px/1 var(--serif)}
 #view-newyear .annual-trial-index button {
   display:block;width:100%;min-height:44px;height:auto;padding:7px 0 7px 2px;
-  color:#694535;background:none;border:0;border-radius:0;
+  color:var(--annual-plum);background:none;border:0;border-radius:0;
   text-align:start;font:500 16px/1.5 var(--sans);word-break:keep-all;white-space:normal;overflow-wrap:anywhere;cursor:pointer
 }
 #view-newyear .annual-trial-index button:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
@@ -306,7 +360,7 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 #view-newyear .annual-trial-reading :is(button,summary):focus-visible {outline:2px solid #835b40;outline-offset:2px}
 #view-newyear .annual-trial-chapter {margin:clamp(30px,7vw,48px) 0 0;scroll-margin-top:calc(88px + env(safe-area-inset-top,0px))}
 #view-newyear :is(.annual-trial-chapter,.annual-trial-reflection) h3 {
-  margin:4px 0 12px;color:#46352e;font:600 clamp(21px,4.6vw,28px)/1.5 var(--serif);letter-spacing:-.025em
+  margin:4px 0 12px;color:var(--annual-ink);font:600 clamp(21px,4.6vw,28px)/1.5 var(--serif);letter-spacing:-.025em
 }
 #view-newyear .annual-trial-reading .annual-trial-basis {
   margin:10px 0 0;padding:0;border:0;color:#665346;font-size:15px
@@ -316,22 +370,22 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 #view-newyear .annual-trial-reflection {margin:clamp(32px,7vw,48px) 0 0;padding:clamp(18px,5vw,30px) 0 0;border-top:1px solid #d7c9b9}
 #view-newyear .annual-trial-reflection dl {margin:0}
 #view-newyear .annual-trial-reflection dt {margin:18px 0 4px;color:#563e32;font-weight:650;line-height:1.6}
-#view-newyear .annual-trial-reflection dd {margin:0;color:#514136}
+#view-newyear .annual-trial-reflection dd {margin:0;color:var(--annual-ink)}
 @media print {#view-newyear .annual-trial-index {display:none}}
-#view-newyear .annual-trial-offer {padding:20px 0;border-top:1px solid #6e564c}
+#view-newyear .annual-trial-offer {border-color:var(--annual-rule)}
 #view-newyear .annual-calendar {width:100%;min-width:0}
 #view-newyear .annual-calendar-ranges {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #cec0b3}
 #view-newyear .annual-calendar-ranges button {height:auto;min-height:44px;padding:6px 1px;font:600 15px/1.45 var(--sans);color:#6a584c;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;cursor:pointer}
-#view-newyear .annual-calendar-ranges button[aria-pressed="true"] {color:#663d43;background:#f2e7de;border-bottom-color:#78474c}
+#view-newyear .annual-calendar-ranges button[aria-pressed="true"] {color:var(--annual-plum);background:transparent;border-bottom-color:var(--annual-plum)}
 #view-newyear .annual-calendar-list {list-style:none;padding:0;margin:0}
 #view-newyear .annual-calendar-list li>* {width:100%;display:grid;grid-template-columns:37px 1fr;align-items:baseline;gap:8px;text-align:left;padding:12px 0;min-height:44px;box-sizing:border-box;border:0;border-bottom:1px solid #ded3c5;background:transparent;color:#43352d;font:400 16px/1.55 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
 #view-newyear .annual-calendar-list span {color:#794c44;font-weight:600}
 #view-newyear .annual-calendar-list strong {font-weight:550}
 #view-newyear .annual-calendar-list button {cursor:pointer}
 #view-newyear.has-report .newyear-month-index {display:block;scroll-margin-top:100px}
-#view-newyear.has-report .annual-manuscript>.report-document-index {margin:0;padding:24px var(--folio-gutter);background:#f5ede1;color:#48392f}
+#view-newyear.has-report .annual-manuscript>.report-document-index {margin:0;padding:24px var(--folio-gutter);background:var(--annual-paper);color:var(--annual-ink)}
 #view-newyear.has-report .newyear-report-contents button {border:0;border-radius:0;background:transparent;color:#68453e;padding:8px 4px;text-decoration:underline;text-underline-offset:4px}
-#view-newyear.has-report .newyear-report-contents button.annual-report-resume {background:#50373c;color:#fff4e6;border-radius:4px;padding-inline:12px}
+#view-newyear.has-report .newyear-report-contents button.annual-report-resume {background:transparent;color:var(--annual-plum);padding-inline:0}
 #view-newyear.has-report .annual-manuscript .annual-report-overview {padding-block:32px}
 #view-newyear.has-report .annual-report-overview>h2+p {background:none;border:0;padding:0;color:#49342e;font:600 clamp(18px,4vw,22px)/1.75 var(--serif)}
 #view-newyear.has-report .annual-report-month>.btn {display:inline-block;width:auto;min-height:44px;padding:6px 0;border:0;background:none;color:#714740;text-decoration:underline;text-underline-offset:4px}
@@ -340,7 +394,7 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 #view-newyear .annual-public-reading [tabindex="-1"] {scroll-margin-top:92px}
 @media (prefers-reduced-motion:reduce) {#view-newyear .newyear-heading video {display:none}}
 
-#view-newyear .annual-example-pillars {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px clamp(18px,5vw,36px) 0;padding:12px 0;background:#f1e9dd;border-block:1px solid #d9c9b6;text-align:center}
+#view-newyear .annual-example-pillars {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px clamp(18px,5vw,36px) 0;padding:12px 0;background:transparent;border-block:1px solid var(--annual-rule);text-align:center}
 #view-newyear .annual-public-reading .annual-example-pillars {margin:18px 0 22px}
 #view-newyear .annual-example-pillars>div+div {border-inline-start:1px solid #d9c9b6}
 #view-newyear .annual-example-pillars dt {color:#6b5144;font:550 14px/1.5 var(--sans)}

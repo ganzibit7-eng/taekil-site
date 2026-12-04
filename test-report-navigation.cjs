@@ -6,6 +6,22 @@ const vm = require('node:vm');
 const source = fs.readFileSync(require.resolve('./seohwa-report.js'), 'utf8');
 const reopen = source.match(/  async function reopen\(id,owner,status,reading\) \{[\s\S]*?\n  }/)[0];
 
+test('saved Korean prose preserves dates, quotes, paragraph boundaries and a readable final block', () => {
+  const layout = fs.readFileSync(require.resolve('./annual-reading-layout.js'),'utf8');
+  const original = ('7월 15일의 3.5점 차이를 어떻게 읽을까요? 상대가 “다음 주에 다시 볼까요?”라고 말한 장면을 떠올려 보세요. ').repeat(5) + '이 말도 함께 읽어요.';
+  for (const intl of [Intl, {}]) {
+    const window = {};
+    vm.runInNewContext(layout,{window,Intl:intl});
+    const parts = Array.from(window.TaekilAnnualLayout.paragraphs(original+'\r\n\r\n다음 장의 첫 문단.'));
+    assert.equal(parts.pop(),'다음 장의 첫 문단.');
+    assert.equal(parts.join(' '),original);
+    if (intl.Segmenter) {
+      assert.ok(parts.length > 1);
+      assert.ok(parts.at(-1).length >= 40);
+    }
+  }
+});
+
 function reportLibrary() {
   const owner = {owner:'fixture'}, status = {}, requests = [], displayed = [];
   const context = {
