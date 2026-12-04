@@ -173,7 +173,8 @@
     const year=spread('열두 달 목차','올해의 흐름을 한 달씩');
     year.append(monthIndex(report.months,headings));
     sections.push(year,details);
-    if(!report.seasons?.length)sections.push(window.TaekilPaidPageSample('newyear'));
+    if(report.seasons?.length)details.append(window.TaekilPaidPageSample.lockedSpread('newyear'));
+    else sections.push(window.TaekilPaidPageSample('newyear'));
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
     access.append(make('p','내 사주에서는 어느 달에 비슷한 질문이 생길까요? 무료 체험에서는 내 생년월일과 관심 주제로 고른 한 달을 먼저 읽어요. 전체 리포트에는 올해의 총평과 일·재물·관계·생활 네 분야, 1월부터 12월까지의 풀이가 담겨요.'));
     if(trialEntry){

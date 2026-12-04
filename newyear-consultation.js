@@ -64,7 +64,88 @@
 
   const loginReturnKey='taekilso_annual_checkout_login';
   const trialLoginKey='taekilso_annual_trial_login';
+  const birthForm=view.querySelector('[data-annual-birth-entry]');
+  const entryReading=view.querySelector('[data-annual-entry-reading]');
+  const entryNext=entryReading.querySelector('[data-entry-next]');
+  const entryKey='taekilso_annual_birth_entry_v1';
+  let enteredProfile=null,enteredBy=null;
+  function clearEntry(){
+    enteredProfile=null;enteredBy=null;birthForm.reset();
+    birthForm.hidden=false;entryReading.hidden=true;
+    entryReading.querySelector('h2').textContent='';entryReading.querySelector('p').textContent='';
+    birthForm.querySelector('.annual-entry-leap').hidden=true;
+    birthForm.querySelector('[role="alert"]').textContent='';
+    try{sessionStorage.removeItem(entryKey);}catch{}
+  }
+  function rememberEntry(loginKey=null){
+    if(!enteredProfile)return;
+    try{sessionStorage.setItem(entryKey,JSON.stringify({profile:enteredProfile,by:enteredBy,loginKey,at:Date.now()}));}catch{}
+  }
+  function restoreEntry(loginKey=null){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(entryKey)||'null');
+      if(!saved)return;
+      if(Date.now()-saved.at>=900000||Date.now()<saved.at){clearEntry();return;}
+      if(saved.by && saved.by===owner() && loggedIn() || loginKey && loginKey===saved.loginKey && !saved.by && loggedIn()){
+        enteredProfile=saved.profile;enteredBy=owner();rememberEntry();
+      }
+    }catch{}
+  }
+  function checkedBirth(profile){
+    const p=profile;
+    if(!p||!p.y||!p.m||!p.d||p.y<1900||p.y>new Date().getFullYear())throw Error('생년월일을 연도부터 여덟 자리로 입력해 주세요.');
+    const birth=resolveBirthDate(`${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`,p.calType||'solar',!!p.isLeap);
+    if(!birth||Number.isNaN(birth.getTime()))throw Error('달력 기준과 생년월일을 다시 확인해 주세요.');
+    if(p.calType==='lunar'){
+      try{
+        const signed=p.isLeap?-Number(p.m):Number(p.m);
+        const back=Lunar.fromYmd(Number(p.y),signed,Number(p.d)).getSolar().getLunar();
+        if(back.getYear()!==Number(p.y)||back.getMonth()!==signed||back.getDay()!==Number(p.d))throw Error();
+      }catch{throw Error('음력 날짜와 윤달 여부를 확인해 주세요.');}
+    }else if(birth.getFullYear()!==Number(p.y)||birth.getMonth()+1!==Number(p.m)||birth.getDate()!==Number(p.d)){
+      throw Error('존재하지 않는 날짜예요. 생년월일을 다시 확인해 주세요.');
+    }
+    return birth;
+  }
+  window.TaekilBirthTime.addOptions(birthForm.querySelector('#annualHour'));
+  birthForm.querySelector('#annualCalendar').addEventListener('change',event=>{
+    birthForm.querySelector('.annual-entry-leap').hidden=event.target.value!=='lunar';
+    birthForm.querySelector('#annualLeap').checked=false;
+  });
+  birthForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const date=birthForm.querySelector('#annualBirth');
+    const parts=/^(\d{4})[-.]?(\d{2})[-.]?(\d{2})$/.exec(date.value.trim());
+    const calendar=birthForm.querySelector('#annualCalendar').value;
+    const profile=parts&&{name:'나',y:Number(parts[1]),m:Number(parts[2]),d:Number(parts[3]),calType:calendar,isLeap:calendar==='lunar'&&birthForm.querySelector('#annualLeap').checked,hourValue:birthForm.querySelector('#annualHour').value,gender:birthForm.querySelector('#annualGender').value};
+    const error=birthForm.querySelector('[role="alert"]');
+    let birth;
+    try{birth=checkedBirth(profile);}catch(e){error.textContent=e.message;date.focus();return;}
+    error.textContent='';enteredProfile=profile;enteredBy=loggedIn()?owner():null;
+    if(enteredBy)rememberEntry();
+    const day=dayGanjiIndex(birth),element=ohaengOf(day);
+    const annualReading={
+      '목':'나무가 불을 살리듯, 목 일간에게 2027년의 불은 안에 있던 생각을 겉으로 꺼내는 기운이에요. 어떤 달에 말과 표현이 힘을 얻는지 읽어보세요.',
+      '화':'화 일간은 2027년의 불과 같은 기운을 만나요. 내 뜻에 힘이 실릴 때와, 비슷한 뜻을 가진 사람과 보조를 맞출 때를 나눠 살펴보세요.',
+      '토':'불이 흙을 돋우듯, 토 일간에게 2027년의 불은 배움과 뒷받침을 뜻해요. 준비가 깊어지는 달과 그 준비를 밖에서 써 볼 달을 눈여겨보세요.',
+      '금':'금 일간에게 2027년의 불은 금속을 벼리는 힘이에요. 새 역할을 맡아 실력을 드러낼 때와, 책임이 무겁게 느껴지는 때를 함께 읽어보세요.',
+      '수':'수 일간에게 2027년의 불은 내가 다루는 재물과 결실을 뜻해요. 기회가 눈에 들어오는 달과 실제로 내 몫을 챙기기 편한 달을 구분해 보세요.'
+    };
+    entryReading.querySelector('h2').textContent=ganjiFull(day)+' 일주의 새해';
+    entryReading.querySelector('p').textContent=annualReading[element];
+    entryNext.textContent=Date.now()<trialDeadline?'내 사주 한 달 무료 풀이':'전체 리포트 열기 · 결제 또는 쿠폰';
+    birthForm.hidden=true;entryReading.hidden=false;entryReading.focus({preventScroll:true});
+  });
+  entryReading.querySelector('[data-entry-edit]').addEventListener('click',()=>{
+    birthForm.hidden=false;entryReading.hidden=true;birthForm.querySelector('#annualBirth').focus();
+  });
+  entryNext.addEventListener('click',()=>{
+    if(content.querySelector('#newyearProfile')&&!trialOpen){selectProfile();jumpToAccount();return;}
+    if(Date.now()<trialDeadline){if(loggedIn())void openTrial();else signInFrom(trialLoginKey);}
+    else openPurchaseEntry();
+  });
   function signInFrom(key){
+    if(enteredProfile&&!enteredBy)rememberEntry(key);
     try{
       sessionStorage.removeItem(key===loginReturnKey?trialLoginKey:loginReturnKey);
       sessionStorage.setItem(key,String(Date.now()));
@@ -78,7 +159,9 @@
       const time=Number(sessionStorage.getItem(key));
       sessionStorage.removeItem(key);
       const age=Date.now()-time;
-      return time>0&&age>=0&&age<15*60*1000;
+      const valid=time>0&&age>=0&&age<15*60*1000;
+      if(valid)restoreEntry(key);
+      return valid;
     }catch{return false;}
   }
   function message(text){status.textContent=text;status.setAttribute('role','status');}
@@ -262,11 +345,13 @@
       const suggested=window.TaekilReportHandoff?.pending(raw,Date.now(),owner());
       if(suggested?.destination==='newyear')profiles=[{...suggested.profile,_fromFreeReport:true},...profiles];
     }catch(_){}
+    restoreEntry();
+    if(enteredProfile&&enteredBy===owner())profiles=[{...enteredProfile,_annualEntry:true},...profiles];
     content.append(el('h2',trial?'2027년, 내 사주에서 눈여겨볼 한 달':'어느 분의 한 해를 살펴볼까요?'),
       el('p',trial?'보고 싶은 주제를 고르면 연우가 내 사주를 바탕으로 한 달을 짚어줘요. 12월 9일까지 계정당 한 번 작성할 수 있어요.':'저장된 사주를 선택하거나 여기에서 생년월일을 직접 입력해 주세요. 계정당 한 분의 리포트로 보관되므로 작성 전에 정보를 확인해 주세요.','newyear-muted'));
     const label=el('label','상담할 사주');label.htmlFor='newyearProfile';const select=el('select');select.id='newyearProfile';
     const fresh=el('option','+ 생년월일 직접 입력');fresh.value='new';select.append(fresh);
-    profiles.forEach((p,i)=>{const o=el('option',`${p._fromFreeReport?'무료 리포트에서 가져온 사주':p.name||'상담자'} · ${p.y}.${p.m}.${p.d} · ${p.calType==='lunar'?'음력':'양력'}${p.isLeap?' 윤달':''}`);o.value=String(i);select.append(o);});
+    profiles.forEach((p,i)=>{const o=el('option',`${p._annualEntry?'방금 입력한 사주':p._fromFreeReport?'무료 리포트에서 가져온 사주':p.name||'상담자'} · ${p.y}.${p.m}.${p.d} · ${p.calType==='lunar'?'음력':'양력'}${p.isLeap?' 윤달':''}`);o.value=String(i);select.append(o);});
     select.value=profiles.length?'0':'new';
     const form=el('div',null,'newyear-profile-form');
     const childPrivacy=el('p','만 14세 미만 아동 정보는 입력하지 마세요.','privacy-input-note');
@@ -283,7 +368,7 @@
     const extra=el('div',null,'newyear-extra-fields');extra.append(field('출생시간 (선택)',hour),field('성별 (선택)',gender));
     form.append(field('이름·호칭',name),field('달력 기준',calendar),dateGroup,leapLabel,extra,el('p','시간을 몰라도 리포트를 만들 수 있어요. 확인되지 않은 시주나 대운 시작 시점은 임의로 채우지 않습니다.','newyear-muted'));
     window.TaekilDateEntry?.mountParts(dateGroup,year,month,day,'신년 리포트 생년월일');
-    if(draft&&draftOwner===owner()){select.value='new';name.value=draft.name||'';calendar.value=draft.calType||'solar';year.value=String(draft.y);month.value=String(draft.m);day.value=String(draft.d);leap.checked=!!draft.isLeap;hour.value=draft.hourValue||'unknown';gender.value=draft.gender||'unknown';}
+    if(!profiles[0]?._annualEntry&&draft&&draftOwner===owner()){select.value='new';name.value=draft.name||'';calendar.value=draft.calType||'solar';year.value=String(draft.y);month.value=String(draft.m);day.value=String(draft.d);leap.checked=!!draft.isLeap;hour.value=draft.hourValue||'unknown';gender.value=draft.gender||'unknown';}
     const topic=el('select');topic.id='newyearTrialTopic';
     for(const value of ['직업·사업','수입·자산','연애·결혼','가족·건강관리']){const option=el('option',value);option.value=value;topic.append(option);}
     const confirmation=el('label',null,'newyear-confirm'),check=el('input'),confirmText=document.createTextNode(trial?'선택한 생년월일을 확인했어요.':'선택한 생년월일을 확인했습니다. 이 사주로 나만의 신년 리포트를 작성합니다.');check.type='checkbox';confirmation.append(check,confirmText);
@@ -293,11 +378,7 @@
       let profile;
       try{
         profile=select.value==='new'?{name:name.value.trim()||'나',y:Number(year.value),m:Number(month.value),d:Number(day.value),calType:calendar.value,isLeap:calendar.value==='lunar'&&leap.checked,hourValue:hour.value,gender:gender.value}:profiles[Number(select.value)];
-        if(!profile||!profile.y||!profile.m||!profile.d)throw Error('생년월일을 모두 선택해 주세요.');
-        const p=profile,birth=resolveBirthDate(`${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`,p.calType||'solar',!!p.isLeap);
-        if(!birth)throw Error('달력 기준과 생년월일을 다시 확인해 주세요.');
-        if((p.calType||'solar')==='solar'&&(birth.getFullYear()!==Number(p.y)||birth.getMonth()+1!==Number(p.m)||birth.getDate()!==Number(p.d)))throw Error('존재하지 않는 날짜예요. 생년월일을 다시 확인해 주세요.');
-        if(p.calType==='lunar'){const back=Lunar.fromYmd(Number(p.y),p.isLeap?-Number(p.m):Number(p.m),Number(p.d)).getSolar().getLunar();if(back.getYear()!==Number(p.y)||back.getMonth()!==(p.isLeap?-Number(p.m):Number(p.m))||back.getDay()!==Number(p.d))throw Error('음력 날짜와 윤달 여부를 다시 확인해 주세요.');}
+        checkedBirth(profile);
       }catch(e){error.textContent=e.message;check.checked=false;generate.disabled=true;return;}
       const actor=owner(),accountToken=window.accountStore.snapshot(),requestVersion=++version;
       generatingVersion=requestVersion;generate.disabled=true;
@@ -537,7 +618,7 @@
         if(!offer.isConnected||!accountStore.current(actor)||purchaseVersion===version)return;
         if(saved.access||saved.status==='ready')offer.replaceChildren(button('내 신년운세 전체 열기',openFullAccount,true));
         else if(saved.paymentCheckRequired||['pending','review'].includes(saved.paymentState))offer.replaceChildren(button('결제 상태 확인하기',openFullAccount));
-        else offer.append(purchaseChoices('h3'));
+        else offer.append(window.TaekilPaidPageSample.lockedSpread('newyear'),purchaseChoices('h3'));
         offer.hidden=false;
       }).catch(()=>{
         if(!offer.isConnected||!accountStore.current(actor))return;
@@ -913,13 +994,20 @@
     account.focus({preventScroll:true});
     account.scrollIntoView({block:'start',behavior:'instant'});
   }
+  view.querySelector('[data-year-example-jump]').addEventListener('click',()=>{
+    const target=view.querySelector('#annual-example-title');
+    if(target)reveal(target,target);
+  });
   view.querySelector('[data-year-account-jump]').addEventListener('click',openFullAccount);
   purchaseEntry?.addEventListener('click',openPurchaseEntry);
   document.querySelectorAll('[data-year-account-entry]').forEach(entry=>{
     entry.addEventListener('click',()=>{openYear();jumpToAccount();});
   });
   document.querySelectorAll('[data-open-newyear]').forEach(b=>b.addEventListener('click',openYear));
-  trialEntry?.addEventListener('click',openTrial);
+  trialEntry?.addEventListener('click',()=>{
+    if(enteredProfile||Date.now()>=trialDeadline){void openTrial();return;}
+    birthForm.scrollIntoView({block:'center'});birthForm.querySelector('#annualBirth').focus({preventScroll:true});
+  });
   function updateTrialEntry(){
     if(!trialEntry)return;
     trialEntry.hidden=Date.now()>=trialDeadline&&!loggedIn();
@@ -945,7 +1033,7 @@
   function syncAuth(){
     updateTrialEntry();
     const current=loggedIn();
-    const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();view.classList.remove('has-report');if(purchaseEntry)purchaseEntry.textContent=offerLabel;content.replaceChildren();if(active)load();}
+    const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){if(wasLoggedIn)clearEntry();wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();view.classList.remove('has-report');if(purchaseEntry)purchaseEntry.textContent=offerLabel;content.replaceChildren();if(active)load();}
   }
   window.addEventListener('taekilso:authChanged',syncAuth);
   window.addEventListener('pageshow',event=>{
