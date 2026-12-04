@@ -328,9 +328,9 @@ const ADMIN_EMAIL = "green092432@gmail.com";
   <img src="/assets/annual-birth-moonlight.webp" width="720" height="1280" loading="lazy" decoding="async" alt="">
   <video class="yeonwoo-story-video" data-year-entry-video data-video-src="/assets/annual-birth-moonlight.mp4" poster="/assets/annual-birth-moonlight.webp" aria-hidden="true" muted loop playsinline preload="none"></video>
 </figure>
-<link rel="stylesheet" href="yeonwoo-video.css?v=home-play-only-1"><script src="yeonwoo-video.js?v=annual-entry-film"></script><script src="premium-motion.js" defer></script>
-<script src="consultation-draft-core.js?v=featured-report-1"></script>
-<script src="consultation-stage.js?v=basic-entry-1129"></script>
+<link rel="stylesheet" href="yeonwoo-video.css?v=home-play-only-1"><script src="yeonwoo-video.js?v=shared-annual-entry-dec04"></script><script src="premium-motion.js" defer></script>
+<script src="consultation-draft-core.js?v=shared-annual-entry-dec04"></script>
+<script src="consultation-stage.js?v=shared-annual-entry-dec04"></script>
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
@@ -344,7 +344,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="report-pages-preview.js?v=locked-folio-dec04"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=annual-entry-film"></script><script src="newyear-example.js?v=locked-folio-dec04"></script>
+<script src="newyear-consultation.js?v=shared-annual-entry-dec04"></script><script src="newyear-example.js?v=shared-annual-entry-dec04"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=continuous-1126"></script>
@@ -377,6 +377,6 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
 <script src="seohwa-report.js?v=extended-preview-dec04"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=annual-entry-film">
+<link rel="stylesheet" href="report-manuscript.css?v=shared-annual-entry-dec04">
 </body>
 </html>

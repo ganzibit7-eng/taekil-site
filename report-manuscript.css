@@ -272,22 +272,12 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 }
 #view-newyear .annual-cover-text p {margin:0;color:#f3e8dd;font:500 clamp(15px,3.6vw,17px)/1.65 var(--sans)}
 #view-newyear .annual-cover-offer {padding:18px var(--folio-gutter,clamp(18px,5vw,36px)) 8px;text-align:center}
-#view-newyear .annual-birth-entry {display:grid;gap:8px;max-width:26rem;margin:24px 0 0;color:#fff7ee;font:500 15px/1.45 var(--sans)}
-.annual-birth-line,.annual-birth-extras {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.annual-birth-line {grid-template-columns:5.6rem minmax(0,1fr)}
-.annual-birth-extras label {display:grid;gap:7px;margin-top:5px;min-width:0}
-#view-newyear .annual-birth-entry :is(select,input:not([type=checkbox])) {box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:8px 10px;border:1px solid #847678;border-radius:5px;background:#27232c;color:#fff8f2;font:inherit;font-size:16px;color-scheme:dark}
-.annual-birth-entry input::placeholder {color:#c4b8bb}
-#view-newyear .annual-cover-offer [data-year-trial-entry] {display:none}
-.annual-birth-entry small {color:#dfd5d5;line-height:1.5;margin:4px 0}
-#view-newyear .annual-birth-entry[hidden],#view-newyear .annual-entry-reading[hidden]{display:none}
+#view-newyear .annual-cover-offer [data-year-trial-entry],#view-newyear .annual-entry-reading[hidden] {display:none}
 .annual-entry-reading {max-width:27rem;margin-top:24px}
 .annual-entry-reading h2 {color:#ffe8cc;font:600 clamp(23px,5vw,30px)/1.35 var(--serif);margin:0 0 12px}
 .annual-entry-reading button {min-height:44px;padding:9px 13px;margin:14px 6px 0 0;background:#f3dbb7;border:0;border-radius:5px;color:#31241b;font:600 15px/1.5 var(--sans);cursor:pointer}
 .annual-entry-reading [data-entry-edit] {color:#fff5e8;background:#302831}
-#view-newyear .annual-birth-entry button {min-height:48px;border:0;border-radius:5px;background:#f3dbb7;color:#31241b;font:650 16px/1.4 var(--sans);cursor:pointer}
-#view-newyear #annualBirthError {color:#ffd1bf;font:500 14px/1.5 var(--sans)}
-#annualBirthError:empty,.annual-entry-leap[hidden] {display:none}
+
 
 #view-newyear .annual-cover-includes {margin:0 0 4px;color:#eee1d2;font:550 15px/1.5 var(--sans);word-break:keep-all}
 #view-newyear .annual-cover-term {
@@ -410,6 +400,16 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 #view-newyear .annual-calendar :is(button:focus-visible) {outline:2px solid #80534c;outline-offset:-2px}
 #view-newyear .annual-public-reading [tabindex="-1"] {scroll-margin-top:92px}
 @media (prefers-reduced-motion:reduce) {#view-newyear .newyear-heading video {display:none}}
+#view-newyear.annual-intake .newyear-shell > :not(.newyear-heading),
+#view-newyear.annual-intake :is(.annual-cover-offer,.annual-reader-intro,.annual-purchase-dock),
+#view-newyear:not(.annual-intake) .annual-intake-scene {display:none}
+body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
+#view-newyear.annual-intake .annual-intake-scene {min-height:calc(100svh - 100px)}
+#view-newyear .annual-intake-scene .annual-cover-text {padding-block:clamp(35px,8vh,80px) 28px}
+
+.annual-reader-shortcut {min-height:44px;margin-top:14px;background:transparent;border:0;color:#f1e6d7;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#view-newyear .annual-entry-reading {padding:24px var(--folio-gutter,24px) 6px;margin:auto;color:#f5e7d8}
+#annual-example-title {scroll-margin-top:85px}
 
 #view-newyear .annual-example-pillars {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px clamp(18px,5vw,36px) 0;padding:12px 0;background:transparent;border-block:1px solid var(--annual-rule);text-align:center}
 #view-newyear .annual-public-reading .annual-example-pillars {margin:18px 0 22px}

@@ -48,7 +48,7 @@
     const target=content.querySelector('[data-annual-purchase-target]');
     const guestEntrance=!trialOpen&&!loggedIn()&&!content.firstElementChild&&
       !view.matches('.has-report,.is-generating')&&!new URLSearchParams(location.search).has('annualOrder');
-    const eligible=active&&(!!target||guestEntrance);
+    const eligible=active&&!view.classList.contains('annual-intake')&&(!!target||guestEntrance);
     view.classList.toggle('has-purchase-dock',eligible);
     if(dockTarget!==target){
       dockObserver?.disconnect();dockTarget=target;
@@ -64,17 +64,21 @@
 
   const loginReturnKey='taekilso_annual_checkout_login';
   const trialLoginKey='taekilso_annual_trial_login';
-  const birthForm=view.querySelector('[data-annual-birth-entry]');
+  const guidedStart=view.querySelector('[data-annual-guided-start]');
   const entryReading=view.querySelector('[data-annual-entry-reading]');
   const entryNext=entryReading.querySelector('[data-entry-next]');
   const entryKey='taekilso_annual_birth_entry_v1';
   let enteredProfile=null,enteredBy=null;
+  function intakeMode(on){
+    view.classList.toggle('annual-intake',on);syncDock();
+  }
+  function startAnnualEntry(){
+    window.TaekilGuidedAnnual?.start();
+  }
+  guidedStart.addEventListener('click',startAnnualEntry);
   function clearEntry(){
-    enteredProfile=null;enteredBy=null;birthForm.reset();
-    birthForm.hidden=false;entryReading.hidden=true;
+    enteredProfile=null;enteredBy=null;entryReading.hidden=true;
     entryReading.querySelector('h2').textContent='';entryReading.querySelector('p').textContent='';
-    birthForm.querySelector('.annual-entry-leap').hidden=true;
-    birthForm.querySelector('[role="alert"]').textContent='';
     try{sessionStorage.removeItem(entryKey);}catch{}
   }
   function rememberEntry(loginKey=null){
@@ -107,38 +111,32 @@
     }
     return birth;
   }
-  window.TaekilBirthTime.addOptions(birthForm.querySelector('#annualHour'));
-  birthForm.querySelector('#annualCalendar').addEventListener('change',event=>{
-    birthForm.querySelector('.annual-entry-leap').hidden=event.target.value!=='lunar';
-    birthForm.querySelector('#annualLeap').checked=false;
-  });
-  birthForm.addEventListener('submit',event=>{
-    event.preventDefault();
-    const date=birthForm.querySelector('#annualBirth');
-    const parts=/^(\d{4})[-.]?(\d{2})[-.]?(\d{2})$/.exec(date.value.trim());
-    const calendar=birthForm.querySelector('#annualCalendar').value;
-    const profile=parts&&{name:'나',y:Number(parts[1]),m:Number(parts[2]),d:Number(parts[3]),calType:calendar,isLeap:calendar==='lunar'&&birthForm.querySelector('#annualLeap').checked,hourValue:birthForm.querySelector('#annualHour').value,gender:birthForm.querySelector('#annualGender').value};
-    const error=birthForm.querySelector('[role="alert"]');
-    let birth;
-    try{birth=checkedBirth(profile);}catch(e){error.textContent=e.message;date.focus();return;}
-    error.textContent='';enteredProfile=profile;enteredBy=loggedIn()?owner():null;
-    if(enteredBy)rememberEntry();
-    const day=dayGanjiIndex(birth),element=ohaengOf(day);
-    const annualReading={
-      '목':'나무가 불을 살리듯, 목 일간에게 2027년의 불은 안에 있던 생각을 겉으로 꺼내는 기운이에요. 어떤 달에 말과 표현이 힘을 얻는지 읽어보세요.',
-      '화':'화 일간은 2027년의 불과 같은 기운을 만나요. 내 뜻에 힘이 실릴 때와, 비슷한 뜻을 가진 사람과 보조를 맞출 때를 나눠 살펴보세요.',
-      '토':'불이 흙을 돋우듯, 토 일간에게 2027년의 불은 배움과 뒷받침을 뜻해요. 준비가 깊어지는 달과 그 준비를 밖에서 써 볼 달을 눈여겨보세요.',
-      '금':'금 일간에게 2027년의 불은 금속을 벼리는 힘이에요. 새 역할을 맡아 실력을 드러낼 때와, 책임이 무겁게 느껴지는 때를 함께 읽어보세요.',
-      '수':'수 일간에게 2027년의 불은 내가 다루는 재물과 결실을 뜻해요. 기회가 눈에 들어오는 달과 실제로 내 몫을 챙기기 편한 달을 구분해 보세요.'
-    };
-    entryReading.querySelector('h2').textContent=ganjiFull(day)+' 일주의 새해';
-    entryReading.querySelector('p').textContent=annualReading[element];
-    entryNext.textContent=Date.now()<trialDeadline?'내 사주 한 달 무료 풀이':'전체 리포트 열기 · 결제 또는 쿠폰';
-    birthForm.hidden=true;entryReading.hidden=false;entryReading.focus({preventScroll:true});
-  });
-  entryReading.querySelector('[data-entry-edit]').addEventListener('click',()=>{
-    birthForm.hidden=false;entryReading.hidden=true;birthForm.querySelector('#annualBirth').focus();
-  });
+  window.TaekilAnnualReader={
+    checkBirth:checkedBirth,
+    open(profile){
+      const birth=checkedBirth(profile);
+      enteredProfile=profile;enteredBy=loggedIn()?owner():null;
+      if(enteredBy)rememberEntry();
+      const day=dayGanjiIndex(birth),element=ohaengOf(day);
+      const annualReading={
+        '목':'나무가 불을 살리듯, 목 일간에게 2027년의 불은 안에 있던 생각을 겉으로 꺼내는 기운이에요. 어떤 달에 말과 표현이 힘을 얻는지 읽어보세요.',
+        '화':'화 일간은 2027년의 불과 같은 기운을 만나요. 내 뜻에 힘이 실릴 때와, 비슷한 뜻을 가진 사람과 보조를 맞출 때를 나눠 살펴보세요.',
+        '토':'불이 흙을 돋우듯, 토 일간에게 2027년의 불은 배움과 뒷받침을 뜻해요. 준비가 깊어지는 달과 그 준비를 밖에서 써 볼 달을 눈여겨보세요.',
+        '금':'금 일간에게 2027년의 불은 금속을 벼리는 힘이에요. 새 역할을 맡아 실력을 드러낼 때와, 책임이 무겁게 느껴지는 때를 함께 읽어보세요.',
+        '수':'수 일간에게 2027년의 불은 내가 다루는 재물과 결실을 뜻해요. 기회가 눈에 들어오는 달과 실제로 내 몫을 챙기기 편한 달을 구분해 보세요.'
+      };
+      entryReading.querySelector('h2').textContent=ganjiFull(day)+' 일주의 새해';
+      entryReading.querySelector('p').textContent=annualReading[element];
+      entryNext.textContent=Date.now()<trialDeadline?'내 사주 한 달 무료 풀이':'전체 리포트 열기 · 결제 또는 쿠폰';
+      trialOpen=false;view.classList.remove('is-trial');entryReading.hidden=false;intakeMode(false);
+      openYear();
+      requestAnimationFrame(()=>{
+        const title=view.querySelector('#annual-example-title');
+        if(title&&view.classList.contains('visible')){title.focus({preventScroll:true});title.scrollIntoView({block:'start',behavior:'instant'});}
+      });
+    }
+  };
+  entryReading.querySelector('[data-entry-edit]').addEventListener('click',startAnnualEntry);
   entryNext.addEventListener('click',()=>{
     if(content.querySelector('#newyearProfile')&&!trialOpen){selectProfile();jumpToAccount();return;}
     if(Date.now()<trialDeadline){if(loggedIn())void openTrial();else signInFrom(trialLoginKey);}
@@ -153,6 +151,15 @@
     openAuthModal();
   }
   function signInForPurchase(){signInFrom(loginReturnKey);}
+  function awaitingAnnualReturn(){
+    if(new URLSearchParams(location.search).has('annualOrder'))return true;
+    try{
+      return [loginReturnKey,trialLoginKey].some(key=>{
+        const time=Number(sessionStorage.getItem(key)),age=Date.now()-time;
+        return time>0&&age>=0&&age<15*60*1000;
+      });
+    }catch{return false;}
+  }
   function takeLoginReturn(key){
     if(!loggedIn())return false;
     try{
@@ -423,6 +430,7 @@
   }
 
   async function openFullAccount(){
+    intakeMode(false);
     const actor=accountStore.snapshot();
     trialOpen=false;clearTimeout(timer);++version;
     const pending=load();
@@ -597,6 +605,7 @@
     });
   }
   async function renderTrial(data,completed=false){
+    if(data.access||data.paymentCheckRequired||['pending','review'].includes(data.paymentState))intakeMode(false);
     lastStatusAt=Date.now();
     clearTimeout(timer);
     if(data.status==='ready'&&data.result){
@@ -642,6 +651,7 @@
     selectProfile(true);reveal(content.querySelector('h2'));
   }
   async function openTrial(poll=false){
+    intakeMode(false);
     if(!active||generatingVersion===version)return;
     revealPurchaseWhenReady=false;
     trialOpen=true;view.classList.add('is-trial');
@@ -923,6 +933,7 @@
       message(data.paymentState==='cancelled'?'이 주문은 취소 또는 환불됐어요.'
         :data.paymentState==='expired'?window.TaekilAccountReport.expiryMessage:'내 2027 신년운세 리포트');
       content.replaceChildren(purchaseChoices('h2'));
+      if(view.classList.contains('annual-intake')&&!revealPurchaseWhenReady&&active&&!awaitingAnnualReturn())startAnnualEntry();
       return;
     }
     if(data.status==='pending'){
@@ -938,6 +949,7 @@
   }
   async function load(keepPlace=false){
     keepPlace=keepPlace===true;
+    if(new URLSearchParams(location.search).has('annualOrder'))intakeMode(false);
     if(active&&takeLoginReturn(trialLoginKey))trialOpen=true;
     view.classList.toggle('is-trial',trialOpen);
     if(!active||purchaseVersion===version||loadingVersion===version||generatingVersion===version)return;
@@ -965,7 +977,7 @@
         if(data.paymentState==='missing')data=await request('status');
       }
       if(token===version&&active){
-        if(takeLoginReturn(loginReturnKey))revealPurchaseWhenReady=true;
+        if(takeLoginReturn(loginReturnKey)){intakeMode(false);revealPurchaseWhenReady=true;}
         render(data,keepPlace);
       }
     }
@@ -999,14 +1011,15 @@
     if(target)reveal(target,target);
   });
   view.querySelector('[data-year-account-jump]').addEventListener('click',openFullAccount);
+  view.querySelector('[data-intake-account]').addEventListener('click',openFullAccount);
   purchaseEntry?.addEventListener('click',openPurchaseEntry);
   document.querySelectorAll('[data-year-account-entry]').forEach(entry=>{
-    entry.addEventListener('click',()=>{openYear();jumpToAccount();});
+    entry.addEventListener('click',()=>{openYear();intakeMode(false);jumpToAccount();});
   });
   document.querySelectorAll('[data-open-newyear]').forEach(b=>b.addEventListener('click',openYear));
   trialEntry?.addEventListener('click',()=>{
     if(enteredProfile||Date.now()>=trialDeadline){void openTrial();return;}
-    birthForm.scrollIntoView({block:'center'});birthForm.querySelector('#annualBirth').focus({preventScroll:true});
+    startAnnualEntry();
   });
   function updateTrialEntry(){
     if(!trialEntry)return;
@@ -1014,7 +1027,14 @@
     trialEntry.textContent=Date.now()<trialDeadline?'내 사주 한 달 무료 풀이':'내 체험 다시 보기';
   }
   updateTrialEntry();
-  const observe=new MutationObserver(()=>{const next=view.classList.contains('visible');if(next!==active){active=next;syncDock();if(active)load();else{++version;revealPurchaseWhenReady=false;clearTimeout(timer);stopProgress();}}});observe.observe(view,{attributes:true,attributeFilter:['class']});
+  const observe=new MutationObserver(()=>{
+    const next=view.classList.contains('visible');
+    if(next===active)return;
+    active=next;syncDock();
+    if(active){load();return;}
+    ++version;revealPurchaseWhenReady=false;clearTimeout(timer);stopProgress();intakeMode(true);
+  });
+  observe.observe(view,{attributes:true,attributeFilter:['class']});
   const panel=document.getElementById('aiChatPanel'),intro=document.getElementById('homeIntroOverlay');
   const chatViewObserver=new MutationObserver(()=>{
     if(panel.style.display==='flex'&&pendingChat){window.__newyearChatContext=true;pendingChat=false;window.prepareAiQuestion?.(pendingQuestion);pendingQuestion='';}
@@ -1033,7 +1053,7 @@
   function syncAuth(){
     updateTrialEntry();
     const current=loggedIn();
-    const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){if(wasLoggedIn)clearEntry();wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();view.classList.remove('has-report');if(purchaseEntry)purchaseEntry.textContent=offerLabel;content.replaceChildren();if(active)load();}
+    const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){if(wasLoggedIn){clearEntry();intakeMode(true);}wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();view.classList.remove('has-report');if(purchaseEntry)purchaseEntry.textContent=offerLabel;content.replaceChildren();if(active)load();}
   }
   window.addEventListener('taekilso:authChanged',syncAuth);
   window.addEventListener('pageshow',event=>{

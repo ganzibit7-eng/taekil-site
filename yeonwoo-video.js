@@ -43,8 +43,9 @@
   for(const {video,image,phase,portrait,defaultSource} of stageMedia){
    const persona=phase==='entry' ? personas.forTopic(setup?.style.display==='block'?setup.dataset.entryTopic:undefined) : personas.get(stageContainer?.dataset.chatConsultant);
    const isYeonwoo=persona.id==='yeonwoo';
-   const poster=isYeonwoo ? portrait : persona.portrait;
-   const source=isYeonwoo ? defaultSource : persona.motion?.[phase] || '';
+   const annual=phase==='entry'&&setup?.dataset.entryTopic==='newyear';
+   const poster=annual?'assets/annual-birth-moonlight.webp':isYeonwoo ? portrait : persona.portrait;
+   const source=annual?'assets/annual-birth-moonlight.mp4':isYeonwoo ? defaultSource : persona.motion?.[phase] || '';
    if(image.getAttribute('src')!==poster)image.src=poster;
    if(video.getAttribute('poster')!==poster)video.poster=poster;
    if(video.dataset.videoSrc===source)continue;
