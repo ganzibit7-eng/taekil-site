@@ -276,9 +276,48 @@ body:has(#view-newyear.visible.has-report) #tmTop {display:none;}
 #view-newyear .annual-practice {margin:20px 0 12px;padding:12px 0 12px 15px;border-left:3px solid #986953;color:#45362e}
 #view-newyear .annual-practice strong {color:#744c3c;font-size:14px}
 #view-newyear .annual-practice p {margin:4px 0 0}
-#view-newyear .annual-trial-reading {border-radius:2px;border-top:3px solid #987656;background:#fbf6ed}
-#view-newyear .annual-trial-month {font:500 36px/1.2 var(--serif);color:#854e41;margin:20px 0 6px}
-#view-newyear .annual-trial-reading h2 {margin:0 0 20px;line-height:1.4}
+#view-newyear .annual-trial-reading {
+  margin:0 auto;padding:clamp(26px,7vw,48px) var(--folio-gutter,clamp(18px,5vw,36px));
+  border:0;border-radius:0;color:#3d312a;background:#fbf6ed;
+  font:400 clamp(16px,3.8vw,18px)/1.85 var(--sans);word-break:keep-all;overflow-wrap:anywhere
+}
+#view-newyear .annual-trial-month {font:500 clamp(28px,6vw,36px)/1.3 var(--serif);color:#854e41;margin:18px 0 5px}
+#view-newyear .annual-trial-reading h2 {
+  margin:0 0 20px;color:#372924;font:600 clamp(26px,6vw,36px)/1.4 var(--serif);letter-spacing:-.035em
+}
+#view-newyear .annual-trial-intro>p,#view-newyear .annual-trial-chapter>p:not(.annual-rubric) {margin:0 0 .9em}
+#view-newyear .annual-trial-index {
+  margin:26px 0 0;padding:18px 0 12px;border-block:1px solid #d7c9b9
+}
+#view-newyear .annual-trial-index h3 {margin:0 0 4px;font:600 19px/1.5 var(--serif);color:#4c3a2f}
+#view-newyear .annual-trial-index ol {margin:0;padding-inline-start:1.55em}
+#view-newyear .annual-trial-index li::marker {color:#826956;font:500 14px/1 var(--serif)}
+#view-newyear .annual-trial-index button {
+  display:block;width:100%;min-height:44px;height:auto;padding:7px 0 7px 2px;
+  color:#694535;background:none;border:0;border-radius:0;
+  text-align:start;font:500 16px/1.5 var(--sans);word-break:keep-all;white-space:normal;overflow-wrap:anywhere;cursor:pointer
+}
+#view-newyear .annual-trial-index button:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+#view-newyear .annual-trial-retry-note {margin:20px 0 0;color:#665346;font-size:15px}
+#view-newyear .annual-trial-retry {
+  min-height:44px;padding:6px 0;border:0;background:transparent;color:#714535;
+  font:600 16px/1.5 var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer
+}
+#view-newyear .annual-trial-reading :is(button,summary):focus-visible {outline:2px solid #835b40;outline-offset:2px}
+#view-newyear .annual-trial-chapter {margin:clamp(30px,7vw,48px) 0 0;scroll-margin-top:calc(88px + env(safe-area-inset-top,0px))}
+#view-newyear :is(.annual-trial-chapter,.annual-trial-reflection) h3 {
+  margin:4px 0 12px;color:#46352e;font:600 clamp(21px,4.6vw,28px)/1.5 var(--serif);letter-spacing:-.025em
+}
+#view-newyear .annual-trial-reading .annual-trial-basis {
+  margin:10px 0 0;padding:0;border:0;color:#665346;font-size:15px
+}
+#view-newyear .annual-trial-basis summary {padding:8px 0;min-height:44px;box-sizing:border-box;color:#72513d;font-weight:600;cursor:pointer}
+#view-newyear .annual-trial-basis>p {margin:0 0 .6em}
+#view-newyear .annual-trial-reflection {margin:clamp(32px,7vw,48px) 0 0;padding:clamp(18px,5vw,30px) 0 0;border-top:1px solid #d7c9b9}
+#view-newyear .annual-trial-reflection dl {margin:0}
+#view-newyear .annual-trial-reflection dt {margin:18px 0 4px;color:#563e32;font-weight:650;line-height:1.6}
+#view-newyear .annual-trial-reflection dd {margin:0;color:#514136}
+@media print {#view-newyear .annual-trial-index {display:none}}
 #view-newyear .annual-trial-offer {padding:20px 0;border-top:1px solid #6e564c}
 #view-newyear .annual-calendar {width:100%;min-width:0}
 #view-newyear .annual-calendar-ranges {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #cec0b3}

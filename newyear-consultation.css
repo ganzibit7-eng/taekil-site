@@ -342,7 +342,8 @@ body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden])
 
 .annual-related-reports {display:none}
 @media screen {
-  #view-newyear.has-purchase-dock:not(.is-trial,.has-report,.is-generating) .annual-related-reports {display:block}
+  #view-newyear.has-purchase-dock:not(.is-trial,.has-report,.is-generating) .annual-related-reports,
+  #view-newyear.is-trial:not(.has-report,.is-generating):has(.annual-trial-reading) .annual-related-reports {display:block}
 }
 .annual-related-reports {
   padding:clamp(24px,6vw,36px) var(--folio-gutter,clamp(18px,5vw,36px));
