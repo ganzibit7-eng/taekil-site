@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
-<script src="/home-layout.js?v=reading-first-dec03"></script>
+<script src="/home-layout.js?v=newyear-entry-dec04"></script>
 <link rel="stylesheet" href="/home-layout.css?v=report-shelf-dec03">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
@@ -293,7 +293,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <!-- include experience.fragment -->
 <script src="admin-payment-baseline.js?v=payment-traffic-1"></script><script src="admin-analytics-core.js?v=admin-desk-dec04"></script>
 <script src="admin-stat-reads.js?v=admin-desk-dec04"></script>
-<script src="admin-analytics.js?v=admin-desk-dec04"></script>
+<script src="admin-analytics.js?v=newyear-entry-dec04"></script>
 <script src="admin-shortcuts.js?v=admin-desk-dec04"></script>
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
@@ -343,7 +343,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="report-pages-preview.css?v=1">
 <script src="report-pages-preview.js?v=1"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
 <script src="annual-reading-layout.js?v=1"></script>
-<script src="newyear-consultation.js?v=annual-dock-dec03"></script><script src="newyear-example.js?v=annual-edition-1"></script>
+<script src="newyear-consultation.js?v=newyear-entry-dec04"></script><script src="newyear-example.js?v=newyear-entry-dec04"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=continuous-1126"></script>
@@ -359,10 +359,10 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="report-coupons.css?v=member-benefits-dec03">
 <script src="report-coupons.js?v=member-grant-dec03"></script>
 <script src="report-coupon-use.js?v=reader-checkout-2"></script>
-<script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=first-page-counts-1"></script>
+<script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=newyear-entry-dec04"></script>
 <script src="preview-funnel.js?v=20261119-daily"></script>
 <link rel="stylesheet" href="date-comparison.css?v=date-purpose-2">
-<script src="account-report-client.js?v=reader-checkout-2"></script>
+<script src="account-report-client.js?v=newyear-entry-dec04"></script>
 <script src="report-decision-core.js?v=paid-guide-1"></script>
 <script src="date-report.js?v=reader-checkout-2"></script>
 <script src="date-comparison.js?v=date-purpose-2"></script>
@@ -376,6 +376,6 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
 <script src="seohwa-report.js?v=reading-first-dec03"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=annual-reader-dec03">
+<link rel="stylesheet" href="report-manuscript.css?v=newyear-entry-dec04">
 </body>
 </html>

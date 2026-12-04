@@ -59,3 +59,29 @@ test('a saved share address restores its story and explicit legacy hashes still 
     assert.equal(context.routeAtLocation(),expected,path);
   }
 });
+
+test('a new-year keyword ad opens the annual report and keeps explicit destinations and attribution', () => {
+  const layout = fs.readFileSync('home-layout.js','utf8');
+  const nav = fs.readFileSync('src/home/navigation.js','utf8');
+  const router = nav.slice(nav.indexOf('function safeRoute'),nav.indexOf('// Direct links may need'));
+  const ad = '/?utm_source=naver&utm_medium=cpc&utm_term=2027%20신년운세';
+  for (const [path,expected] of [
+    [ad,'newyear'], [ad+'#home','home'], [ad+'#profile','profile'],
+    [ad+'&landing=yeonwoo','home'], [ad+'&seo_landing=career','home'],
+    [ad+'&code=oauth','home'], [ad+'&premium=1','home'],
+    ['/?n_media=1&n_ad=example&n_keyword=신년운세','newyear'], ['/?landing=newyear','newyear'],
+    ['/?utm_source=naver&utm_medium=cpc&utm_term=무료사주','home'],
+    ['/?n_media=1&n_ad=example&n_query=신년운세','home'],
+    ['/consultation/reunion/'+ad.slice(1),'topic-reunion']
+  ]) {
+    const location = new URL(path,origin);
+    const original = location.href;
+    const dataset = path.startsWith('/consultation') ? {sharePath:'/consultation/reunion/',shareRoute:'topic-reunion'} : {};
+    const document = {documentElement:{dataset},addEventListener(){},getElementById:id=>['view-newyear','view-home','view-profile','view-topic-reunion'].includes(id)};
+    const context = {URLSearchParams,document,location};
+    vm.runInNewContext(layout,context);
+    vm.runInNewContext(router,context);
+    assert.equal(context.routeAtLocation(),expected,path);
+    assert.equal(location.href,original);
+  }
+});

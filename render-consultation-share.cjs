@@ -22,6 +22,10 @@ function renderSharePage(home, topic) {
     .replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<base href="/">')
     .replace(/<title>[^<]*<\/title>/, () => '<title>' + escapeHtml(page.title) + '</title>')
     .replace('<link rel="canonical" href="' + origin + '/">', '<link rel="canonical" href="' + url + '">');
+  if (topic === 'newyear') {
+    html = html.replace('<link rel="preload" as="style"', '<link rel="preload" as="image" href="/assets/newyear-hanok-dawn.webp" fetchpriority="high">\n<link rel="preload" as="style"')
+      .replace(/(<img src="assets\/almanac-lantern\.webp"[^>]*?)fetchpriority="high"/, '$1loading="lazy"');
+  }
   const metadata = [
     ['name', 'description', page.description],
     ['property', 'og:title', page.title],

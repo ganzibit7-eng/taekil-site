@@ -11,23 +11,23 @@
   }
   const dawn=document.getElementById('newyearExampleDawn');
   if(dawn){
-    view.querySelector('.newyear-heading').prepend(dawn);
+    view.querySelector('.annual-cover-scene').prepend(dawn);
     dawn.hidden=false;
   }
   const section=make('section',null,'newyear-example annual-public-reading');
   const header=make('header',null,'annual-paper-heading');
-  const title=make('h2','한 달 먼저 읽기');
+  const title=make('h2','함께 쓰는 돈, 누가 결정할까요?');
+  title.id='annual-example-title';
   title.tabIndex=-1;
-  header.append(make('p','2027 신년운세 · 무료 예시','annual-rubric'),title,
-    make('p','양력 1990년 1월 1일생 · 출생시간 미상','annual-example-profile'),
-    make('p','가상 인물 한 명의 실제 리포트에서 올해의 총평과 7월 풀이를 골랐어요.'));
+  header.append(make('p','7월 풀이 발췌 · 무료 예시','annual-rubric'),title,
+    make('p','가상 인물 · 양력 1990년 1월 1일생 · 출생시간 미상','annual-example-profile'));
   const body=make('div',null,'newyear-example-body');
   section.append(header,body);
   view.querySelector('.newyear-account').before(section);
   const trialEntry=view.querySelector('[data-year-trial-entry]');
-  const accountJump=view.querySelector('[data-year-account-jump]');
+  const purchaseEntry=view.querySelector('[data-year-purchase-entry]');
   function addText(parent,text){
-    for(const p of window.TaekilAnnualLayout.paragraphs(text))parent.append(make('p',p));
+    for(const p of window.TaekilAnnualLayout.paragraphs(text))parent.append(make('p',p,'annual-reading-paragraph'));
   }
   function spread(label,title){
     const block=make('section',null,'annual-sample-spread');
@@ -47,7 +47,8 @@
     const overview=spread('한 해의 총평','올해 내 선택의 기준');
     addText(overview,report.overview);
     const m=report.featured;
-    const featured=spread('월별 풀이 · '+m.month+'월',m.theme);
+    const featured=make('section',null,'annual-sample-spread annual-featured-reading');
+    featured.setAttribute('aria-labelledby',title.id);
     addText(featured,m.reading);
     const action=make('aside',null,'annual-practice');
     action.append(make('strong','이달에 해볼 일'),make('p',m.action));
@@ -57,7 +58,7 @@
     const year=spread('열두 달 목차','다른 달에는 무엇이 달라질까요?');
     year.append(window.TaekilAnnualLayout.calendar(report.months,null,m.month));
     const full=make('button','내 신년운세 전체 보기 · 6,900원','btn btn-primary');
-    full.type='button';full.addEventListener('click',()=>accountJump.click());
+    full.type='button';full.addEventListener('click',()=>purchaseEntry.click());
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
     access.append(make('p','내 생년월일로 풀이한 한 해의 총평, 일·재물·관계·생활 네 분야와 1월부터 12월까지의 풀이를 한 권에 담아요.'),
       make('p','결제 승인일부터 1년간 내 기록에서 다시 읽을 수 있어요.','annual-example-profile'),full);
@@ -70,9 +71,10 @@
     ask.type='button';ask.setAttribute('data-home-consultation','');
     ask.dataset.openExampleQuestion='함께 여행이나 모임을 준비할 때 돈과 시간을 나누는 게 고민이에요. 제 사주를 바탕으로 어떤 기준으로 상의하면 좋을까요?';
     featured.append(ask);
-    body.replaceChildren(chart,overview,featured,year,window.TaekilPaidPageSample('newyear'),access);
+    observeReading(overview.querySelector('.annual-reading-paragraph'),featured.querySelector('.annual-reading-paragraph'));
+    body.replaceChildren(featured,chart,overview,year,window.TaekilPaidPageSample('newyear'),access);
   }
-  let loaded=false,loading=false,seen=false;
+  let loaded=false,loading=false;
   async function load(){
     if(loaded||loading)return;
     loading=true;body.setAttribute('aria-busy','true');
@@ -81,20 +83,39 @@
       const response=await fetch('/content/newyear-example-1990.json?v=annual-edition-1');
       if(!response.ok)throw Error();
       const {report,pillars}=await response.json();paint(report,pillars);loaded=true;
-      if(seen&&view.classList.contains('visible')&&!section.hidden)record();
     }catch{
       const retry=make('button','예시 다시 불러오기','newyear-account-link');
       retry.type='button';retry.addEventListener('click',load);
       body.replaceChildren(make('p','예시를 불러오지 못했어요.'),retry);
     }finally{loading=false;body.removeAttribute('aria-busy');}
   }
-  let recorded=false;
-  function record(){if(!recorded){recorded=true;window.TaekilCampaign?.activity('preview_newyear');}}
+  function observeReading(...paragraphs){
+    if(!('IntersectionObserver' in window))return;
+    const visible=new Set();
+    let dwell;
+    function onScreen(){return visible.size>0&&!document.hidden&&!section.hidden&&view.classList.contains('visible');}
+    function schedule(){
+      clearTimeout(dwell);
+      if(!onScreen())return;
+      dwell=setTimeout(()=>{
+        if(!onScreen()||!window.TaekilMetricsPreference?.enabled())return;
+        window.TaekilCampaign?.activity('preview_newyear');
+        observer.disconnect();
+        document.removeEventListener('visibilitychange',schedule);
+      },1000);
+    }
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(entry.isIntersecting&&entry.intersectionRatio>=0.5)visible.add(entry.target);else visible.delete(entry.target);
+      }
+      schedule();
+    },{threshold:0.5});
+    for(const p of paragraphs)if(p)observer.observe(p);
+    document.addEventListener('visibilitychange',schedule);
+  }
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>{
-      seen=entries.some(entry=>entry.isIntersecting);
-      if(!seen||section.hidden)return;
-      if(loaded)record();else void load();
+      if(!loaded&&!section.hidden&&entries.some(entry=>entry.isIntersecting))void load();
     });observer.observe(header);
   }
   function sync(){

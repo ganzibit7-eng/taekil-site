@@ -2,6 +2,14 @@
   const params = new URLSearchParams(location.search);
   const naverAd = params.get('nclid') || (params.get('n_media') && params.get('n_ad')) ||
     (params.get('utm_source')?.toLowerCase() === 'naver' && params.get('utm_medium')?.toLowerCase() === 'cpc');
+  const landing = params.get('landing');
+  const adKeyword = (params.get('n_keyword') || params.get('utm_term') || '').replace(/\s+/g,'');
+  const annualKeyword = /^(?:2027(?:년)?)?(?:신년운세|새해운세)$/.test(adKeyword);
+  const isReturn = ['premium','annualOrder','code','state','error'].some(key => params.has(key));
+  if (location.pathname === '/' && !isReturn && !params.has('seo_landing') &&
+      (landing === 'newyear' || (!landing && naverAd && annualKeyword))) {
+    document.documentElement.dataset.landingRoute = 'newyear';
+  }
   const consultationLanding = document.documentElement.dataset.shareRoute === 'home' ||
     params.get('landing') === 'yeonwoo' ||
     params.has('seo_landing') || location.hash === '#ai-chat' || naverAd;

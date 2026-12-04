@@ -136,10 +136,11 @@
     ${dailyActivities(r.dailyActivities,funnelOK)}
     <section class="aa-panel"><h3>무료 사주와 상품 이용</h3><p>11월 22일 적용 이후의 독립 건수예요. 로그인 시도에는 기존 회원도 포함돼요. 주문은 승인 후 취소·환불되지 않은 건만 셉니다. 결제창 연결 오류는 카드 승인 거절과 구분합니다.</p>
     ${funnelOK?bars([{name:'무료 사주 시작',value:r.basic.start},{name:'무료 결과 열람',value:r.basic.result},{name:'로그인·가입 시도',value:r.basic.login}]):'행동 집계를 불러오지 못했어요.'}
-    ${funnelOK?table(['상품','카드','미리보기','구매 선택','결제창 연결','연결 오류','완료 주문','본문 열람'],r.productActivity.map(x=>[x.name,x.cards,x.previews,x.buy,x.checkout,x.openError,paidOK?x.orders:'—',x.read]),'아직 기록이 없어요.') : ''}
+    ${funnelOK?table(['상품','카드·진입','미리보기','구매 선택','결제창 연결','연결 오류','완료 주문','본문 열람'],r.productActivity.map(x=>[x.name,x.cards,x.previews,x.buy,x.checkout,x.openError,paidOK?x.orders:'—',x.read]),'아직 기록이 없어요.') : ''}
+    <details><summary>신년운세 집계 기준</summary><p>12월 4일 변경 이후에는 광고·공유 링크를 포함해 신년운세 화면을 연 횟수를 집계해요. 앞선 기록은 홈 카드 선택 횟수예요. 무료 예시는 본문 문단이 절반 이상 1초간 보일 때, 구매 선택은 로그인 후 결제 버튼을 눌러 주문 확인을 시작할 때 세요. 결제창 연결에는 페이앱 주소로 이동한 건도 포함해요. 각 단계는 전체 유입 기준이며 광고별 구매자는 구분할 수 없어요.</p></details>
     <details><summary>기간 내 건수 비율</summary><p>분모가 0이면 —로 표시해요. 같은 사람을 추적하지 않아 기간 경계와 재열람에 따라 100%를 넘을 수 있어요.</p>
     ${funnelOK?table(['상품','구매 선택 / 미리보기','완료 주문 / 결제창 연결'],r.productActivity.map(x=>[x.name,ratio(x.buy,x.previews),paidOK?ratio(x.orders,x.checkout):'—']),'기록이 없어요.'):''}</details>
-    <details><summary>상담사별 카드 선택</summary>${funnelOK&&r.cards.length?bars(r.cards):'표시할 기록이 없어요.'}</details></section>
+    <details><summary>상담사별 카드 선택과 신년운세 진입</summary>${funnelOK&&r.cards.length?bars(r.cards):'표시할 기록이 없어요.'}</details></section>
     <section class="aa-panel"><h3>상담과 구매로 이어지는 주요 행동</h3><p>각 항목은 기간 내 독립적인 이벤트 건수입니다. 같은 이용자의 순서나 이동을 추적한 전환율이 아니며, 항목 간 차이를 이탈률로 해석하지 않습니다.</p>${funnelOK?bars(r.events):'<p class="aa-empty">행동 기록을 불러오지 못했습니다.</p>'}</section>
     <section class="aa-panel"><h3>무료 기본 리포트에서 연우로</h3><p>이 경로에서 발생한 단계별 기록입니다. 같은 브라우저의 결과 흐름당 각 단계는 한 번만 기록합니다. 가입은 신규 계정만, 첫 상담은 해당 흐름에서 실제 답변을 받은 첫 질문만 셉니다. 기기 간 이용자 추적이나 동일 기간 코호트 전환율은 아닙니다.</p>${!funnelOK?'<p class="aa-empty">행동 기록을 불러오지 못했습니다.</p>':r.reportInstrumented?bars(r.reportEvents):'<p class="aa-empty">선택 기간에 무료 리포트 전환 기록이 없습니다. 신규 집계 필드 수집은 관련 화면과 Firestore 규칙을 함께 적용한 뒤 시작됩니다.</p>'}</section>
     <section class="aa-panel"><h3>검색 가이드 성과</h3><p>가이드에서 상담으로 이어진 기록 · 결제 이벤트, 주문 원장과 집계 기준이 다를 수 있습니다.</p>${data.ok.seo?table(['가이드','상담 유입','가입','첫 답변','결제 이벤트'],r.seo.slice(0,20).map(x=>['/'+x.name+'/',fmt(x.visits),fmt(x.signups),fmt(x.answers),fmt(x.purchases)]),'선택한 기간에 검색 가이드 유입 기록이 없습니다.'):'<p class="aa-empty">검색 가이드 기록을 불러오지 못했습니다.</p>'}${data.seoCapped?'<p>검색 가이드 조회 한도(요청당 2,000건)에 도달해 일부 기록만 집계했어요.</p>':''}</section>

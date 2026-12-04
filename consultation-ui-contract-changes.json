@@ -1,5 +1,13 @@
 [
   [
+    "    // An explicit home destination must survive refresh on a product-specific ad link.\n    const homeIsDefault = !document.documentElement.dataset.landingRoute;\n    u.hash = sameShare || (route === 'home' && homeIsDefault) ? '' : route;",
+    "    u.hash = sameShare || route === 'home' ? '' : route;"
+  ],
+  [
+    "  const landing = location.pathname === '/' && document.documentElement.dataset.landingRoute;\n  return safeRoute(location.hash.slice(1) || (onSharePage ? shareRoute : landing || 'home'));",
+    "  return safeRoute(location.hash.slice(1) || (onSharePage ? shareRoute : 'home'));"
+  ],
+  [
     "  let receivedAnswer = false;\n  const controller = new AbortController();\n  let requestTimer;\n  try {\n    const deadline = new Promise((_, reject) => {\n      requestTimer = setTimeout(() => {\n        controller.abort();\n        reject(new Error('상담 연결 시간이 초과됐어요.'));\n      }, 170000);\n    });\n    const headers = await Promise.race([getAiRequestHeaders(), deadline]);\n    if (!sameConversation()) return;\n    const res = await fetch(AI_CHAT_URL, {\n      method: 'POST',\n      headers,\n      signal: controller.signal,\n",
     "  let receivedAnswer = false;\n  try {\n    const res = await fetch(AI_CHAT_URL, {\n      method: 'POST',\n      headers: await (async () => { const headers = await getAiRequestHeaders(); if (!sameConversation()) throw new Error('ACCOUNT_CHANGED'); return headers; })(),\n"
   ],

@@ -6,6 +6,9 @@
   const status=view.querySelector('[data-year-status]'),content=view.querySelector('[data-year-content]');
   const account=view.querySelector('.newyear-account'),refresh=view.querySelector('[data-year-refresh]');
   const trialEntry=view.querySelector('[data-year-trial-entry]');
+  const purchaseEntry=view.querySelector('[data-year-purchase-entry]');
+  const offerLabel=purchaseEntry?.textContent;
+  let revealPurchaseWhenReady=false;
   const trialDeadline=Date.parse('2026-12-10T00:00:00+09:00');
   let trialOpen=false,purchaseVersion=null;
   let active=false,timer=0,version=0,pendingChat=false,pendingQuestion='',profiles=[],progressClock=0,progressStarted=0,progressView=null,completionTimer=0,draft=null,draftOwner=null,paymentPolls=0;
@@ -40,30 +43,41 @@
   dockContext.append(el('span','연우 · 2027 신년운세'),previewCount);
   dock.append(dockContext,dockButton);
   dock.hidden=true;view.append(dock);
-  let dockTarget=null;
+  let dockTarget=null,coverInView=false,choicesInView=false;
   const dockObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
-    for(const entry of entries)if(entry.target===dockTarget)dock.hidden=entry.isIntersecting;
+    for(const entry of entries){
+      if(entry.target===purchaseEntry)coverInView=entry.isIntersecting;
+      if(entry.target===dockTarget)choicesInView=entry.isIntersecting;
+    }
+    dock.hidden=!dockTarget||coverInView||choicesInView;
   },{rootMargin:'-72px 0px -145px'}):null;
   function syncDock(){
     const target=content.querySelector('[data-annual-purchase-target]');
     if(target===dockTarget)return;
-    dockObserver?.disconnect();dockTarget=target;dock.hidden=!target;
+    dockObserver?.disconnect();dockTarget=target;coverInView=choicesInView=false;
+    dock.hidden=!target||!!(dockObserver&&purchaseEntry);
     view.classList.toggle('has-purchase-dock', Boolean(target));
-    if(target)dockObserver?.observe(target);
+    if(target){dockObserver?.observe(target);if(purchaseEntry)dockObserver?.observe(purchaseEntry);}
   }
   new MutationObserver(syncDock).observe(content,{childList:true,subtree:true,attributes:true,attributeFilter:['data-annual-purchase-target']});
 
   const loginReturnKey='taekilso_annual_checkout_login';
-  function signInForPurchase(){
-    try{sessionStorage.setItem(loginReturnKey,String(Date.now()));}catch{}
+  const trialLoginKey='taekilso_annual_trial_login';
+  function signInFrom(key){
+    try{
+      sessionStorage.removeItem(key===loginReturnKey?trialLoginKey:loginReturnKey);
+      sessionStorage.setItem(key,String(Date.now()));
+    }catch{}
     openAuthModal();
   }
-  function takePurchaseReturn(){
+  function signInForPurchase(){signInFrom(loginReturnKey);}
+  function takeLoginReturn(key){
     if(!loggedIn())return false;
     try{
-      const time=Number(sessionStorage.getItem(loginReturnKey));
-      sessionStorage.removeItem(loginReturnKey);
-      return time>0&&Date.now()-time<15*60*1000;
+      const time=Number(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      const age=Date.now()-time;
+      return time>0&&age>=0&&age<15*60*1000;
     }catch{return false;}
   }
   function message(text){status.textContent=text;status.setAttribute('role','status');}
@@ -136,12 +150,12 @@
   async function purchase(){
     const checkout=window.TaekilCheckout, client=window.TaekilAccountReport;
     if(!checkout?.requireOpen())return;
-    window.TaekilCampaign?.activity('buy_newyear');
     if(!loggedIn()){signInForPurchase();return;}
     const token=accountStore.snapshot();
     const host=content.querySelector('.newyear-purchase-action');
     return checkout.run(async()=>{
       if(!active||!accountStore.current(token)||!host)return false;
+      window.TaekilCampaign?.activity('buy_newyear');
       clearTimeout(timer);
       const attempt=++version;
       purchaseVersion=attempt;
@@ -163,7 +177,7 @@
         if(order.state==='owned'){
           trialOpen=false;purchaseVersion=null;await load();if(active&&accountStore.current(token))jumpToAccount();
         }else if(order.state==='resume'){
-          return client.showResume(notice,order,pendingKey,price);
+          return client.showResume(notice,order,pendingKey,price,'newyear');
         }else if(order.state==='paused'){
           notice.textContent='신규 결제를 잠시 중단했어요.';
         }else if(order.state==='pending'){
@@ -172,7 +186,11 @@
             button('결제 문의하기',()=>goTo('support')));
         }else if(order.state==='checkout'){
           // Older servers return a newly reserved order for the existing SDK.
-          if(!await checkout.loadSdk()||!current())return false;
+          if(!await checkout.loadSdk()){
+            if(current())window.TaekilCampaign?.activity('openError_newyear');
+            return false;
+          }
+          if(!current())return false;
           return client.pay(order,{price,name:productName,pendingKey,metricTopic:'newyear',
             returnPath:'/?annualOrder='+encodeURIComponent(order.orderId)+'#newyear',memo:'2027 신년운세 · 계정에서 다시 읽기'});
         }else{
@@ -320,6 +338,23 @@
     const target=content.querySelector('.annual-report-cover h1,.newyear-progress,h2')||status;
     reveal(target);
   }
+  function revealPurchaseDestination(){
+    const choices=content.querySelector('[data-annual-purchase-target]');
+    const target=choices||content.querySelector('.annual-report-cover,.annual-pending-methods,.newyear-progress')||account;
+    reveal(target,target.querySelector('h1,h2,h3')||status);
+  }
+  function openPurchaseEntry(){
+    if(!active)return;
+    if(trialOpen){void openFullAccount();return;}
+    if(loadingVersion===version||!content.firstElementChild){
+      revealPurchaseWhenReady=true;
+      if(!content.firstElementChild)message('리포트 이용 상태를 확인하고 있어요.');
+      jumpToAccount();
+      if(loadingVersion!==version)void load();
+      return;
+    }
+    revealPurchaseDestination();
+  }
   function exitTrial(){
     return button('신년운세 전체 보기',openFullAccount);
   }
@@ -386,6 +421,7 @@
   }
   async function openTrial(poll=false){
     if(!active||generatingVersion===version)return;
+    revealPurchaseWhenReady=false;
     trialOpen=true;view.classList.add('is-trial');
     clearTimeout(timer);
     if(poll!==true){
@@ -394,7 +430,7 @@
     const token=++version;
     if(!loggedIn()){
       message('로그인하고 나의 한 달 풀이를 받아보세요.');
-      content.replaceChildren(button('로그인하기',openAuthModal,true),exitTrial());reveal(status);
+      content.replaceChildren(button('로그인하고 한 달 체험하기',()=>signInFrom(trialLoginKey),true),exitTrial());reveal(status);
       return;
     }
     if(poll!==true){message('한 달 체험 이용 상태를 확인하고 있어요.');reveal(status);}
@@ -465,8 +501,9 @@
     return {focus,decade};
   }
   function showReport(data){
-    shownReportKey=reportKey(data);
-    window.TaekilCampaign?.activity('read_newyear');
+    const key=reportKey(data);
+    if(!data.adminPreview&&(!content.querySelector('.annual-report-cover')||shownReportKey!==key))window.TaekilCampaign?.activity('read_newyear');
+    shownReportKey=key;
     const wasGenerating=view.classList.contains('is-generating');stopProgress();view.classList.add('has-report');content.style.minHeight='';
     content.replaceChildren();const r=data.report;
     const cover=el('header',null,'annual-report-cover');
@@ -597,7 +634,13 @@
   function render(data,keepPlace=false){
     lastStatusAt=Date.now();
     clearTimeout(timer);
-    const returnedToPurchase=takePurchaseReturn();
+    if(purchaseEntry){
+      let label=offerLabel;
+      if(data.status==='ready'&&data.report)label='내 신년운세 읽기';
+      else if(data.access)label=data.status==='pending'?'리포트 작성 상태 보기':'내 신년운세 작성하기';
+      else if(data.paymentCheckRequired||['pending','review'].includes(data.paymentState)||(loggedIn()&&typeof isPremium==='function'&&isPremium()))label='결제 상태 확인하기';
+      purchaseEntry.textContent=label;
+    }
     if(data.paymentState==='pending'&&!data.access){
       stopProgress();
       message('아직 결제 완료가 확인되지 않았어요.');
@@ -642,7 +685,6 @@
         choices.append(annualCoupon());
       }
       content.replaceChildren(choices);
-      if(returnedToPurchase)reveal(choices,heading);
       return;
     }
     if(data.status==='pending'){
@@ -658,6 +700,7 @@
   }
   async function load(keepPlace=false){
     keepPlace=keepPlace===true;
+    if(active&&takeLoginReturn(trialLoginKey))trialOpen=true;
     view.classList.toggle('is-trial',trialOpen);
     if(!active||purchaseVersion===version||loadingVersion===version||generatingVersion===version)return;
     if(trialOpen){
@@ -674,6 +717,7 @@
       if(token!==version||!active)return;
       refresh.hidden=!loggedIn();
       if(!loggedIn()){render({access:false,status:'none'});return;}
+      if(takeLoginReturn(trialLoginKey))return openTrial();
       if(!keepPlace&&!view.classList.contains('is-generating'))message('나의 신년운세를 확인하고 있어요.');
       const orderId=new URL(location.href).searchParams.get('annualOrder');
       let data=orderId?await request('checkout-status',null,{orderId}):await request('status');
@@ -682,7 +726,10 @@
         clearOrderReturn();
         if(data.paymentState==='missing')data=await request('status');
       }
-      if(token===version&&active)render(data,keepPlace);
+      if(token===version&&active){
+        if(takeLoginReturn(loginReturnKey))revealPurchaseWhenReady=true;
+        render(data,keepPlace);
+      }
     }
     catch(e){
       if(token!==version||!active)return;
@@ -696,7 +743,13 @@
         return;
       }
       message(e.message);content.replaceChildren(button('다시 확인하기',load));
-    }finally{if(loadingVersion===token)loadingVersion=null;}
+    }finally{
+      if(loadingVersion===token)loadingVersion=null;
+      if(active&&token===version&&revealPurchaseWhenReady){
+        revealPurchaseWhenReady=false;
+        revealPurchaseDestination();
+      }
+    }
   }
   refresh.addEventListener('click',load);
   function jumpToAccount(){
@@ -704,6 +757,7 @@
     account.scrollIntoView({block:'start',behavior:'instant'});
   }
   view.querySelector('[data-year-account-jump]').addEventListener('click',openFullAccount);
+  purchaseEntry?.addEventListener('click',openPurchaseEntry);
   document.querySelectorAll('[data-year-account-entry]').forEach(entry=>{
     entry.addEventListener('click',()=>{openYear();jumpToAccount();});
   });
@@ -712,10 +766,10 @@
   function updateTrialEntry(){
     if(!trialEntry)return;
     trialEntry.hidden=Date.now()>=trialDeadline&&!loggedIn();
-    trialEntry.textContent=Date.now()<trialDeadline?'한 달 무료 체험':'내 체험 다시 보기';
+    trialEntry.textContent=Date.now()<trialDeadline?'내 사주 한 달 무료 풀이':'내 체험 다시 보기';
   }
   updateTrialEntry();
-  const observe=new MutationObserver(()=>{const next=view.classList.contains('visible');if(next!==active){active=next;if(active)load();else{++version;clearTimeout(timer);stopProgress();}}});observe.observe(view,{attributes:true,attributeFilter:['class']});
+  const observe=new MutationObserver(()=>{const next=view.classList.contains('visible');if(next!==active){active=next;if(active)load();else{++version;revealPurchaseWhenReady=false;clearTimeout(timer);stopProgress();}}});observe.observe(view,{attributes:true,attributeFilter:['class']});
   const panel=document.getElementById('aiChatPanel'),intro=document.getElementById('homeIntroOverlay');
   const chatViewObserver=new MutationObserver(()=>{
     if(panel.style.display==='flex'&&pendingChat){window.__newyearChatContext=true;pendingChat=false;window.prepareAiQuestion?.(pendingQuestion);pendingQuestion='';}
@@ -734,7 +788,7 @@
   function syncAuth(){
     updateTrialEntry();
     const current=loggedIn();
-    const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();content.replaceChildren();if(active)load();}
+    const currentOwner=owner();if(current!==wasLoggedIn||currentOwner!==previousOwner){wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;++version;stopProgress();view.classList.remove('has-report');if(purchaseEntry)purchaseEntry.textContent=offerLabel;content.replaceChildren();if(active)load();}
   }
   window.addEventListener('taekilso:authChanged',syncAuth);
   window.addEventListener('pageshow',event=>{
