@@ -4,6 +4,18 @@ const ms=s=>Date.parse(s);
 assert.equal(A.dateKey(ms('2026-11-09T15:00:00Z')),'2026-11-10');
 assert.equal(A.dateKey(ms('2026-11-09T14:59:59Z')),'2026-11-09');
 assert.deepEqual(A.keys('2026-11-01',3),['2026-10-30','2026-10-31','2026-11-01']);
+assert.deepEqual(A.reportPeriod('2024-02-28','2024-03-01','2024-03-01'),{
+ start:'2024-02-28',end:'2024-03-01',length:3,priorStart:'2024-02-25',priorEnd:'2024-02-27'
+});
+const seoulDay=A.dateKey(ms('2026-12-31T15:00:00Z'));
+assert.deepEqual(A.reportPeriod(seoulDay,seoulDay,seoulDay),{
+ start:'2027-01-01',end:'2027-01-01',length:1,priorStart:'2026-12-31',priorEnd:'2026-12-31'
+});
+assert.equal(A.reportPeriod('2024-01-01','2024-06-28','2024-12-31').length,180);
+for(const [start,end] of [['','2024-03-04'],['2024-03-04',''],['2024-02-30','2024-03-01'],
+ ['2024-03-02','2024-03-01'],['2024-03-04','2025-01-01'],['2024-01-01','2024-06-29']]){
+ assert.ok(A.reportPeriod(start,end,'2024-12-31').error,JSON.stringify([start,end]));
+}
 assert.equal(A.orderTime({pay_date:'20261110000100',createdAt:ms('2026-11-09T00:00:00Z')}),ms('2026-11-09T15:01:00Z'));
 const data={orders:[
  {status:'paid',product:'ai_question_pack_5',amount:1900,createdAt:{toMillis:()=>ms('2026-11-09T15:00:00Z')}},

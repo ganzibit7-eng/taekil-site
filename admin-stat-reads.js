@@ -64,18 +64,39 @@
         filter(field, 'GREATER_THAN_OR_EQUAL', value(start)), filter(field, 'LESS_THAN_OR_EQUAL', value(end))
       ]}}});
     }
+    const limit = 1000;
+    function orderQuery(fieldPath, where) {
+      return read('paymentOrders', {select:{fields:orderFields.map(fieldPath => ({fieldPath}))},
+        orderBy:[{field:{fieldPath},direction:'DESCENDING'}], limit:limit + 1, ...(where && {where})});
+    }
     async function orders(first) {
-      const limit = 1000;
       const snapshots = await Promise.all(['createdAt','createdAtMs','paidAtMs'].map(fieldPath => {
-        const options = {select:{fields:orderFields.map(fieldPath => ({fieldPath}))},
-          orderBy:[{field:{fieldPath},direction:'DESCENDING'}], limit:limit + 1};
-        if (fieldPath === 'paidAtMs') options.where = filter(fieldPath,'GREATER_THAN_OR_EQUAL',
+        const where = fieldPath === 'paidAtMs' && filter(fieldPath,'GREATER_THAN_OR_EQUAL',
           {integerValue:String(Date.parse(first + 'T00:00:00+09:00'))});
-        return read('paymentOrders', options);
+        return orderQuery(fieldPath, where);
       }));
       return window.TaekilAnalytics.mergeOrderSnapshots(snapshots,limit);
     }
-    return {daily,orders};
+    async function periodOrders(start,end) {
+      const first = Date.parse(start + 'T00:00:00+09:00');
+      const until = Date.parse(end + 'T00:00:00+09:00') + 86400000;
+      const timestamp = ms => ({timestampValue:new Date(ms).toISOString()});
+      const millis = ms => ({integerValue:String(ms)});
+      const providerDay = ms => window.TaekilAnalytics.dateKey(ms);
+      // PayApp's legacy approval times appear as both YYYYMMDDhhmmss and YYYY-MM-DD hh:mm:ss.
+      const fields = [
+        ['createdAt',timestamp], ['createdAtMs',millis], ['paidAt',timestamp], ['paidAtMs',millis],
+        ['pay_date',ms => ({stringValue:providerDay(ms)})],
+        ['pay_date',ms => ({stringValue:providerDay(ms).replace(/-/g,'')})]
+      ];
+      const snapshots = await Promise.all(fields.map(([field,value]) => orderQuery(field,{
+        compositeFilter:{op:'AND',filters:[
+          filter(field,'GREATER_THAN_OR_EQUAL',value(first)), filter(field,'LESS_THAN',value(until))
+        ]}
+      })));
+      return window.TaekilAnalytics.mergeOrderSnapshots(snapshots,limit);
+    }
+    return {daily,orders,periodOrders};
   }
   window.TaekilStatReads = {create};
 })();

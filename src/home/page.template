@@ -267,7 +267,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.5/lunar.min.js" integrity="sha384-qgrj9Ih88CpqQEaDKCVdEY+GvClfNBHPQECl6AaMJnZm/lkMtciFybNl4K6WlT7E" crossorigin="anonymous"></script>
 <script src="birth-time-range.js?v=1"></script>
-<script src="/inquiry-queue.js?v=pending-notice-1"></script>
+<script src="/inquiry-queue.js?v=admin-desk-dec04"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js" integrity="sha384-yuGdyIzzYtOBlBG6JOWn+Ey9kpq7HocusNuxEGyyohr1eEyXpeEyehIIXC/hznw4" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js" integrity="sha384-lI+CxEx/bCvWP1b0OK13j5HTrTZP7yf1xle8TVOFq2smz6KC1RChTarRV/RHP5PP" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js" integrity="sha384-nwX2Qpkhc2sv6L0ZPkLefLGguao67toSowvePuQvGF6cG+8MUphGI2uI94Ls3JF7" crossorigin="anonymous"></script>
@@ -291,9 +291,10 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <!-- include consultation.js -->
 </script>
 <!-- include experience.fragment -->
-<script src="admin-payment-baseline.js?v=payment-traffic-1"></script><script src="admin-analytics-core.js?v=payment-traffic-1"></script>
-<script src="admin-stat-reads.js?v=1"></script>
-<script src="admin-analytics.js?v=mobile-reads-1"></script>
+<script src="admin-payment-baseline.js?v=payment-traffic-1"></script><script src="admin-analytics-core.js?v=admin-desk-dec04"></script>
+<script src="admin-stat-reads.js?v=admin-desk-dec04"></script>
+<script src="admin-analytics.js?v=admin-desk-dec04"></script>
+<script src="admin-shortcuts.js?v=admin-desk-dec04"></script>
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
 <script src="consultation-personas.js?v=20261118-chat-films"></script>
