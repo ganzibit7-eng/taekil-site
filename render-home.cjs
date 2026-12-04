@@ -72,6 +72,7 @@ function renderHome() {
   return read('page.template').replace(/^<!-- include ([\w.-]+) -->$/gm, (_, name) =>
     read(name).replace(/\n$/, ''))
     .replace('<!-- directory-reading-banner -->', () => readingBanner(reviews))
+    .replace('<!-- annual-public-example -->', () => escapeText(JSON.stringify(content('newyear-example-1990.json'))))
     .replace(/<!-- reading-sample ([\w-]+) -->/g, (_, topic) =>
       sampleFigure(samples.find(sample => sample.topic === topic)))
     .replace('<!-- story-reading-templates -->', samples.filter(sample => !['career','reunion','saving'].includes(sample.topic))

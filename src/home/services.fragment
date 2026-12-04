@@ -189,8 +189,7 @@
   </div>
   <div class="annual-cover-offer">
     <p class="annual-cover-includes">일·재물·관계·생활과 12개월 풀이</p>
-    <button type="button" data-year-purchase-entry>전체 리포트 열기 · 6,900원</button>
-    <p class="annual-cover-term">1회 결제 · 승인일부터 1년간 열람</p>
+    <p class="annual-cover-term"><strong>6,900원</strong><span>1회 결제 · 승인일부터 1년간 열람</span></p>
     <div class="annual-trial-links">
       <button type="button" class="newyear-account-link" data-year-trial-entry>내 사주 한 달 무료 풀이</button>
       <button type="button" class="newyear-account-link" data-year-account-jump>구매한 리포트 보기</button>

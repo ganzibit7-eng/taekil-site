@@ -85,3 +85,13 @@ test('a new-year keyword ad opens the annual report and keeps explicit destinati
     assert.equal(location.href,original);
   }
 });
+
+test('the annual landing delivers the public reading with its price before checkout', () => {
+  const html = renderSharePage(home,'newyear');
+  const cover = html.match(/<header class="newyear-heading">([\s\S]*?)<\/header>/)[1];
+  assert.match(cover,/6,900원/);
+  assert.doesNotMatch(cover,/data-year-purchase-entry/);
+  const sample = html.match(/<template id="annualPublicExample">([^<]*)<\/template>/)[1];
+  const decoded = sample.replace(/&(quot|amp|lt|gt|#39);/g,(_,key)=>({quot:'"',amp:'&',lt:'<',gt:'>','#39':"'"}[key]));
+  assert.deepEqual(JSON.parse(decoded),require('./content/newyear-example-1990.json'));
+});

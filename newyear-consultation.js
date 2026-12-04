@@ -32,34 +32,35 @@
   const dock=el('div',null,'annual-purchase-dock');
   const previewCount=el('small');
   previewCount.dataset.annualPreviewCount='';previewCount.hidden=true;
-  const dockButton=button('전체 리포트 열기 · 결제 또는 쿠폰',()=>{
-    const target=content.querySelector('[data-annual-purchase-target]');
-    if(!active||!target)return;
-    const choices=target.matches('.annual-purchase-choices')?target:target.querySelector('.annual-purchase-choices');
-    if(choices.hidden)target.querySelector('[data-annual-open-choices]').click();
-    else reveal(choices,choices.querySelector('h2,h3'));
-  },true);
+  const dockButton=button('전체 리포트 열기',openPurchaseEntry,true);
+  dockButton.dataset.yearOpenOffer='';
   const dockContext=el('div',null,'annual-purchase-meta');
   dockContext.append(el('span','연우 · 2027 신년운세'),previewCount);
   dock.append(dockContext,dockButton);
   dock.hidden=true;view.append(dock);
-  let dockTarget=null,coverInView=false,choicesInView=false;
+  let dockTarget=null;
   const dockObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      if(entry.target===purchaseEntry)coverInView=entry.isIntersecting;
-      if(entry.target===dockTarget)choicesInView=entry.isIntersecting;
+    for(const entry of entries)if(entry.target===dockTarget) {
+      dock.hidden=!active||entry.isIntersecting||entry.boundingClientRect.bottom<=(entry.rootBounds?.top||0);
     }
-    dock.hidden=!dockTarget||coverInView||choicesInView;
   },{rootMargin:'-72px 0px -145px'}):null;
   function syncDock(){
     const target=content.querySelector('[data-annual-purchase-target]');
-    if(target===dockTarget)return;
-    dockObserver?.disconnect();dockTarget=target;coverInView=choicesInView=false;
-    dock.hidden=!target||!!(dockObserver&&purchaseEntry);
-    view.classList.toggle('has-purchase-dock', Boolean(target));
-    if(target){dockObserver?.observe(target);if(purchaseEntry)dockObserver?.observe(purchaseEntry);}
+    const guestEntrance=!trialOpen&&!loggedIn()&&!content.firstElementChild&&
+      !view.matches('.has-report,.is-generating')&&!new URLSearchParams(location.search).has('annualOrder');
+    const eligible=active&&(!!target||guestEntrance);
+    view.classList.toggle('has-purchase-dock',eligible);
+    if(dockTarget!==target){
+      dockObserver?.disconnect();dockTarget=target;
+      if(target){dockObserver?.observe(target);dockButton.setAttribute('aria-controls',target.id);}
+      else dockButton.removeAttribute('aria-controls');
+    }
+    if(!eligible||!target){dock.hidden=!eligible;return;}
+    const rect=target.getBoundingClientRect();
+    dock.hidden=rect.top<=window.innerHeight-145;
   }
   new MutationObserver(syncDock).observe(content,{childList:true,subtree:true,attributes:true,attributeFilter:['data-annual-purchase-target']});
+  if(!dockObserver)window.addEventListener('scroll',()=>{if(active&&dockTarget)syncDock();},{passive:true});
 
   const loginReturnKey='taekilso_annual_checkout_login';
   const trialLoginKey='taekilso_annual_trial_login';
@@ -86,13 +87,13 @@
     progressClock=0;completionTimer=0;progressStarted=0;progressView=null;
     content.removeAttribute('aria-busy');view.classList.remove('is-generating');
   }
-  function reveal(target,focus=target){
+  function reveal(target,focus=target,behavior='instant'){
     const token=accountStore.snapshot(),generation=version;
     requestAnimationFrame(()=>{
       if(!active||generation!==version||!accountStore.current(token)||!target?.isConnected)return;
       focus.tabIndex=-1;
       focus.focus({preventScroll:true});
-      target.scrollIntoView({block:'start',behavior:'instant'});
+      target.scrollIntoView({block:'start',behavior});
     });
   }
   function setProgress(percent){
@@ -226,6 +227,19 @@
     action.setAttribute('data-checkout-action', '');
     return action;
   }
+  function purchaseChoices(headingTag){
+    const choices=el('section',null,'annual-purchase-choices');
+    choices.id='annual-purchase-choices';
+    choices.dataset.annualPurchaseTarget='';
+    const heading=el(headingTag,'결제 또는 쿠폰 사용');
+    heading.id='annual-purchase-title';
+    choices.setAttribute('aria-labelledby',heading.id);
+    choices.append(heading,el('p','2027 신년운세 · 6,900원','annual-choice-price'),
+      purchaseButton(loggedIn()?'신년운세 결제하기':'로그인하고 구매',true),pausedNotice(),
+      el('p',window.TaekilAccountReport.retentionNotice+'할 수 있어요.','newyear-muted'),
+      loggedIn()?annualCoupon():button('로그인하고 리포트 쿠폰 사용',signInForPurchase));
+    return choices;
+  }
   function pausedNotice() {
     const note = el('p', '신규 결제를 잠시 중단했습니다.', 'checkout-pause-note');
     note.setAttribute('data-checkout-paused', '');
@@ -338,19 +352,26 @@
     const target=content.querySelector('.annual-report-cover h1,.newyear-progress,h2')||status;
     reveal(target);
   }
-  function revealPurchaseDestination(){
+  async function revealPurchaseDestination(){
     const choices=content.querySelector('[data-annual-purchase-target]');
     const target=choices||content.querySelector('.annual-report-cover,.annual-pending-methods,.newyear-progress')||account;
-    reveal(target,target.querySelector('h1,h2,h3')||status);
+    const focus=target.querySelector('h1,h2,h3')||status;
+    if(!choices){reveal(target,focus);return;}
+    const actor=accountStore.snapshot(),generation=version;
+    await window.TaekilAnnualExampleReady?.();
+    if(!active||generation!==version||!target.isConnected||!accountStore.current(actor))return;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reveal(target,focus,reduced?'instant':'smooth');
   }
   function openPurchaseEntry(){
     if(!active)return;
+    if(loadingVersion===version){revealPurchaseWhenReady=true;return;}
+    if(content.querySelector('[data-annual-purchase-target]')){void revealPurchaseDestination();return;}
     if(trialOpen){void openFullAccount();return;}
-    if(loadingVersion===version||!content.firstElementChild){
+    if(!content.firstElementChild){
       revealPurchaseWhenReady=true;
-      if(!content.firstElementChild)message('리포트 이용 상태를 확인하고 있어요.');
-      jumpToAccount();
-      if(loadingVersion!==version)void load();
+      message('리포트 이용 상태를 확인하고 있어요.');
+      void load();
       return;
     }
     revealPurchaseDestination();
@@ -377,18 +398,9 @@
         el('p',`${r.period.from.slice(0,16)}부터 ${r.period.untilExclusive.slice(0,16)} 직전까지 (한국시간)`));
       result.append(basis);
       const offer=el('section',null,'annual-trial-offer');
-      const choices=el('section',null,'annual-purchase-choices');
-      const choiceTitle=el('h3','결제 또는 쿠폰 사용');
-      choices.append(choiceTitle,purchaseButton('6,900원 결제하기',true),pausedNotice(),annualCoupon());
-      choices.hidden=true;
-      const select=button('전체 리포트 열기 · 6,900원 또는 쿠폰',()=>{
-        select.hidden=true;choices.hidden=false;reveal(choices,choiceTitle);
-      },true);
-      select.dataset.annualOpenChoices='';
       offer.hidden=true;
       offer.append(el('h3','내 사주로 열두 달 이어 보기'),
-        el('p','2027년 1월부터 12월까지, 매달 눈여겨볼 일과 시기를 읽을 수 있어요.'),
-        select,choices);
+        el('p','2027년 1월부터 12월까지, 매달 눈여겨볼 일과 시기를 읽을 수 있어요.'));
       content.replaceChildren(result,offer);
       reveal(result,result.querySelector('h2'));
       const actor=accountStore.snapshot();
@@ -396,7 +408,7 @@
         if(!offer.isConnected||!accountStore.current(actor)||purchaseVersion===version)return;
         if(saved.access||saved.status==='ready')offer.replaceChildren(button('내 신년운세 전체 열기',openFullAccount,true));
         else if(saved.paymentCheckRequired||['pending','review'].includes(saved.paymentState))offer.replaceChildren(button('결제 상태 확인하기',openFullAccount));
-        else offer.dataset.annualPurchaseTarget='';
+        else offer.append(purchaseChoices('h3'));
         offer.hidden=false;
       }).catch(()=>{
         if(!offer.isConnected||!accountStore.current(actor))return;
@@ -671,20 +683,7 @@
       if(loggedIn()&&(data.paymentCheckRequired||(typeof isPremium==='function'&&isPremium()))){message('이용권 연결 상태를 확인해 주세요. 추가 결제부터 하실 필요는 없습니다.');content.replaceChildren(el('h2','구매하셨다면, 이용권을 다시 확인해 주세요.'),el('p','결제 직후에는 승인 기록이 계정에 연결되는 데 잠시 걸릴 수 있어요. 구매한 계정으로 로그인되어 있는지 확인해 주세요.','newyear-muted'),button('이용권 연결 다시 확인',load,true),button('문의하기',()=>goTo('support')));return;}
       message(data.paymentState==='cancelled'?'이 주문은 취소 또는 환불됐어요.'
         :data.paymentState==='expired'?window.TaekilAccountReport.expiryMessage:'내 2027 신년운세 리포트');
-      const choices=el('section',null,'annual-purchase-choices');
-      choices.dataset.annualPurchaseTarget='';
-      const heading=el('h2','결제 또는 쿠폰 사용');
-      choices.append(heading,
-        purchaseButton(loggedIn() ? '6,900원 · 신년운세 구매' : '6,900원 · 로그인하고 구매', true),
-        pausedNotice(),
-        el('p', window.TaekilAccountReport.retentionNotice+'할 수 있어요.', 'newyear-muted')
-      );
-      if (!loggedIn()) {
-        choices.append(button('로그인하고 쿠폰 사용 · 내 리포트 확인',signInForPurchase));
-      } else {
-        choices.append(annualCoupon());
-      }
-      content.replaceChildren(choices);
+      content.replaceChildren(purchaseChoices('h2'));
       return;
     }
     if(data.status==='pending'){
@@ -769,7 +768,7 @@
     trialEntry.textContent=Date.now()<trialDeadline?'내 사주 한 달 무료 풀이':'내 체험 다시 보기';
   }
   updateTrialEntry();
-  const observe=new MutationObserver(()=>{const next=view.classList.contains('visible');if(next!==active){active=next;if(active)load();else{++version;revealPurchaseWhenReady=false;clearTimeout(timer);stopProgress();}}});observe.observe(view,{attributes:true,attributeFilter:['class']});
+  const observe=new MutationObserver(()=>{const next=view.classList.contains('visible');if(next!==active){active=next;syncDock();if(active)load();else{++version;revealPurchaseWhenReady=false;clearTimeout(timer);stopProgress();}}});observe.observe(view,{attributes:true,attributeFilter:['class']});
   const panel=document.getElementById('aiChatPanel'),intro=document.getElementById('homeIntroOverlay');
   const chatViewObserver=new MutationObserver(()=>{
     if(panel.style.display==='flex'&&pendingChat){window.__newyearChatContext=true;pendingChat=false;window.prepareAiQuestion?.(pendingQuestion);pendingQuestion='';}
