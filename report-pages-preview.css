@@ -21,3 +21,28 @@
 .paid-page-unread {position:absolute;inset:8px;z-index:-1;filter:blur(3px);opacity:.32;pointer-events:none;mask-image:linear-gradient(90deg,#000,transparent 32%,transparent 68%,#000);}
 .paid-page-unread i {display:block;height:7px;margin:7px 0;width:92%;background:repeating-linear-gradient(90deg,#8e7e69 0 13px,transparent 13px 16px);}
 .paid-page-unread i:last-child {width:75%;}
+
+.paid-page-sample.paid-page-edition {
+  border:0; border-radius:0; border-block:1px solid #d7c8b4; background:#faf6ef;
+  padding:clamp(23px,5%,38px) clamp(15px,5%,34px);
+  font-size:1rem; line-height:1.79;
+}
+.paid-page-sample.paid-page-edition > h3 {font-size:clamp(1.3rem,4vw,1.65rem);max-width:24em;color:#32281e;}
+.paid-page-edition .paid-edition-lead {color:#4c4036;margin:.85rem 0 1.4rem;}
+.paid-page-edition .paid-edition-comparison {margin:0;display:block;}
+.paid-edition-comparison > div {
+  display:grid; grid-template-columns:minmax(5.1em,auto) minmax(0,1fr);
+  gap:.2rem .7rem; align-items:baseline; padding:.65rem 0; border-block-start:1px solid #d9cdbd;
+}
+.paid-edition-comparison dt,.paid-edition-comparison dd {margin:0;color:#45362b;font-size:.91rem;}
+.paid-edition-comparison dt {font-weight:650;}
+.paid-edition-comparison dd {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.15rem .6rem;}
+.paid-edition-comparison strong {color:#704c2a;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.paid-page-edition .paid-edition-passage {margin:1.75rem 0 0;padding:0;border:0;background:none;}
+.paid-edition-passage h4 {margin:0;color:#3a2e24;font:650 1.15rem/1.5 serif;}
+.paid-page-edition .paid-edition-passage p {margin:.65rem 0 0;color:#42392f;}
+.paid-page-edition .paid-edition-end {margin:1.45rem 0 0;border-block-start:1px solid #d9cdbd;padding-block-start:1rem;color:#57483b;font-size:.93rem;}
+.paid-edition-jump-target {scroll-margin-block-start:calc(var(--header-height,72px) + 14px);}
+@media (max-width:380px) {
+  .paid-page-edition[data-sample="relationship"] .paid-edition-comparison > div {grid-template-columns:minmax(0,1fr);}
+}

@@ -112,8 +112,9 @@
       const transition=previous.top[1]===top[1]
         ? '앞서 살핀 '+previous.top[0]+'과 이번 '+top[0]+'은 같은 갈래에 속해요. 이번에는 지지의 중심인 '+inner[0]+'까지 보면 ‘'+inner[2]+'’가 그 흐름을 받쳐 줘요.'
         : '앞서 읽은 '+previous.top[0]+'에서는 ‘'+previous.top[2]+'’가 앞에 섰어요. 이번에는 ‘'+top[2]+'’ 쪽으로 무게가 옮겨가요.';
-      cards.push({label:'2027년 '+month+'월 15일 · '+pair+' 월운',title:topic[top[1]][0],
-        paragraphs:[narrative.seasons[index],day+' 일간에서 이달의 '+pair[0]+'은 '+top[0]+', '+pair[1]+'의 중심 기운은 '+inner[0]+'로 읽어요. '+transition,
+      const evidence='내 일간과 이달의 첫 글자 사이에는 '+top[0]+'의 관계가 보여요. 쉽게 말해 ‘'+top[2]+'’이라는 뜻이에요. 두 번째 글자의 중심에서는 ‘'+inner[2]+'’에 해당하는 '+inner[0]+'도 함께 읽어요.';
+      cards.push({month,pair,evidence,label:'2027년 '+month+'월 15일 · '+pair+' 월운',title:topic[top[1]][0],
+        paragraphs:[narrative.seasons[index],evidence+' '+transition,
           top[1]===basis.family?'월간이 내 '+basis.location+'의 '+basis.term+'과 같은 갈래여서, 첫 장에서 살핀 ‘'+natalTheme+'’라는 성향에 익숙한 힘이 더해지는 시기로 읽어요.':'원국에서 먼저 읽었던 ‘'+natalTheme+'’에 이달의 다른 단서가 더해져요. '+topic[top[1]][1]]});
     }
     const story=reading.stories[choice];

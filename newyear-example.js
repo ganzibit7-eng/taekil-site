@@ -67,6 +67,50 @@
     }
     return block;
   }
+  function seasonComparison(comparison,headings,intro){
+    const block=spread('세 달의 절기',comparison.title);
+    const table=make('table',null,'annual-season-table');
+    table.append(make('caption','절기를 지나며 달라지는 질문'));
+    const labels=table.createTHead().insertRow();
+    for(const text of ['날짜','절기 전','절기 뒤']){
+      const label=make('th',text);
+      label.scope='col';
+      labels.append(label);
+    }
+    const body=table.createTBody();
+    for(const point of comparison.rows){
+      const row=body.insertRow();
+      const date=make('th');
+      date.scope='row';
+      const button=make('button');
+      button.type='button';
+      button.setAttribute('aria-label',point.month+'월 '+point.term+'의 전체 풀이 읽기');
+      button.append(make('span',point.month+'월 '+point.day+'일'),make('strong',point.term));
+      button.addEventListener('click',()=>focusMonth(headings.get(point.month)));
+      date.append(button);
+      row.append(date,make('td',point.before),make('td',point.after));
+    }
+    block.append(table);
+    if(intro){
+      const voice=make('figure',null,'annual-season-voice');
+      const quote=make('blockquote');
+      const words=make('p');
+      const sentences=intro.split(/(?<=[.!?])\s+/);
+      sentences.forEach((sentence,index)=>{
+        if(index)words.append(' ');
+        words.append(index===Math.min(1,sentences.length-1)?make('strong',sentence):sentence);
+      });
+      quote.append(words);
+      voice.append(make('figcaption','연우의 풀이'),quote);
+      block.append(voice);
+    }
+    addText(block,comparison.reading);
+    return block;
+  }
+  function focusMonth(heading){
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start'});
+  }
   function monthIndex(months,readings){
     const list=make('ol',null,'annual-sample-index');
     for(const month of months){
@@ -79,10 +123,7 @@
         item.type='button';
         item.setAttribute('aria-controls',target.id);
         item.setAttribute('aria-label',month.month+'월 '+month.theme+' 풀이로 이동');
-        item.addEventListener('click',()=>{
-          target.focus({preventScroll:true});
-          target.scrollIntoView({block:'start'});
-        });
+        item.addEventListener('click',()=>focusMonth(target));
       }
       row.append(item);list.append(row);
     }
@@ -90,8 +131,6 @@
   }
   function paint(report,pillars){
     title.textContent=report.headline||'한 사람의 2027년을 읽어볼까요';
-    const intro=make('div',null,'annual-sample-intro');
-    if(report.intro)addText(intro,report.intro);
     const overview=spread('한 해의 총평',report.overviewTitle||'올해 내 선택의 기준');
     overview.append(pillarChart(pillars));
     addText(overview,report.overview);
@@ -114,12 +153,19 @@
       headings.set(month.month,block.querySelector('h4'));
       details.append(block);
     }
+    if(report.seasonComparison?.rows.every(point=>headings.has(point.month))){
+      sections.unshift(seasonComparison(report.seasonComparison,headings,report.intro));
+    }else if(report.intro){
+      const intro=make('div',null,'annual-sample-intro');
+      addText(intro,report.intro);
+      header.append(intro);
+    }
     const year=spread('열두 달 목차','올해의 흐름을 한 달씩');
     year.append(monthIndex(report.months,headings));
     sections.push(year,details);
     if(!report.seasons?.length)sections.push(window.TaekilPaidPageSample('newyear'));
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
-    access.append(make('p','내 생년월일로 풀이한 한 해의 총평, 일·재물·관계·생활 네 분야와 1월부터 12월까지의 풀이를 한 권에 담아요.'));
+    access.append(make('p','내 사주에서는 어느 달에 비슷한 질문이 생길까요? 무료 체험에서는 내 생년월일과 관심 주제로 고른 한 달을 먼저 읽어요. 전체 리포트에는 올해의 총평과 일·재물·관계·생활 네 분야, 1월부터 12월까지의 풀이가 담겨요.'));
     if(trialEntry){
       const trial=make('button',trialEntry.textContent,'newyear-account-link');
       trial.type='button';
@@ -128,7 +174,6 @@
       new MutationObserver(syncTrial).observe(trialEntry,{childList:true,attributes:true,attributeFilter:['hidden']});
       trial.addEventListener('click',()=>trialEntry.click());access.append(trial);
     }
-    if(intro.childElementCount)header.append(intro);
     body.replaceChildren(...sections,access);
     observeReading(...section.querySelectorAll('.annual-reading-paragraph:not(details p)'));
   }
@@ -142,7 +187,7 @@
       if(embedded){
         example=JSON.parse(embedded);
       }else{
-        const response=await fetch('/content/newyear-example-1990.json?v=annual-edition-dec04',{signal});
+        const response=await fetch('/content/newyear-example-1990.json?v=season-comparison-dec04',{signal});
         if(!response.ok)throw Error();
         example=await response.json();
       }

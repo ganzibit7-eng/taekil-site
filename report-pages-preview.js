@@ -100,38 +100,50 @@
       ]
     ],
     "rest": "열두 달의 풀이와 올해 눈여겨볼 변화"
-  },
-  "relationship": {
-    "title": "연락이 늦어 마음이 쓰일 때",
-    "quote": "저녁에 만나기로 했는데 퇴근 시간이 지났고, 마지막 메시지에 답이 없어요.",
-    "rows": [
-      [
-        "본인",
-        "내가 시간을 먼저 제안하면 맞춰주는 경우가 많았죠. 이번에는 언제 편한지 먼저 듣고 싶어요."
-      ],
-      [
-        "상대방",
-        "그럼 오늘은 내가 가능한 시간을 보낼게요. 바빠서 늦어질 때는 언제 다시 이야기할 수 있는지도 남겨둘게요."
-      ]
-    ],
-    "rest": "두 사람이 자주 엇갈리는 이유와 장면별 대화 방법"
-  },
-  "date": {
-    "title": "예식 후보일을 비교하면",
-    "quote": "2027.05.15 후보가 이 비교에서 가장 높아요. 다음 후보와는 13점 차이예요.",
-    "bars": [
-      [
-        "05.15",
-        93
-      ],
-      [
-        "05.16",
-        80
-      ]
-    ],
-    "rest": "각 후보의 순위가 갈린 이유와 두 사람의 오행 풀이"
   }
 };
+  // Figures and chart relationships are from the two published content/*-report-example.json fixtures.
+  const publicEditions = {
+    relationship: {
+      caption:'가상의 두 사람으로 본 유료 리포트 예시',
+      title:'잘 통하는 두 사람도 위로가 필요한 날엔 엇갈려요',
+      lead:'아래 두 사람은 병인 일주와 갑자 일주예요. 태어난 날의 윗글자로는 의견을 꺼내는 방식을, 아랫글자로는 일상의 속도를 살폈어요. 두 곳 모두 상생으로 읽히는데 왜 대화가 엇갈릴 때도 있을까요?',
+      summaryLabel:'가상 인물의 일주 비교',
+      rows:[
+        ['일간 · 의견을 꺼낼 때','상대방 갑목 → 본인 병화','목생화'],
+        ['일지 · 생활을 맞출 때','상대방 자수 → 본인 인목','수생목']
+      ],
+      sections:[
+        ['한 사람이 꺼내고, 다른 사람이 이어 갈 때',
+          '이 예시에서 상생은 한쪽이 내놓은 이야기에 다른 쪽이 다음 말을 보태기 좋은 조합을 뜻해요. 상대방이 새로운 방법을 떠올리고 본인이 그 제안에 마음이 가는 이유를 말하면, 처음에는 막연했던 생각도 둘이 의논할 만한 선택이 돼요.',
+          '같은 흐름이 힘든 하루 끝에는 다르게 들릴 수 있어요. 한 사람은 속상했던 일을 겨우 꺼냈는데 다른 쪽은 도와주고 싶은 마음에 벌써 내일 할 일을 정해요. 방법을 잘 찾아 준 장점은 그대로예요. 다만 오늘 필요한 대답이 위로였는지, 해결이었는지가 아직 둘 사이에 전해지지 않았어요.'],
+        ['“어떻게 도와줄까?”보다 앞에 올 한마디',
+          '그날의 대화를 이렇게 이어 볼 수 있어요. “오늘은 방법을 정하기 전에, 내가 어디서 마음이 상했는지 조금만 들어줄래?” 이 말을 들으면 듣는 쪽도 서둘러 답을 내놓아야 한다는 부담을 덜어요. 같은 조언도 내 이야기를 다 한 뒤에는 함께 고를 수 있는 제안으로 들릴 여지가 생겨요.',
+          '저녁 약속에 답이 늦는 장면이라면 순서가 달라요. 이때는 감정을 충분히 설명하는 일보다, 둘 다 오늘 만나기로 확정했다고 이해했는지부터 맞추는 편이 도움이 돼요. 두 사람의 조합은 같아도 위로와 약속에서 건넬 첫마디가 다른 이유예요.']
+      ],
+      end:'개인 리포트에서는 입력한 두 사람의 일주를 바탕으로, 연락·위로·큰 결정 등 열두 장면에서 어떤 말이 오가면 좋을지 읽어볼 수 있어요.'
+    },
+    date: {
+      caption:'가상 예식 후보로 본 유료 리포트 예시',
+      title:'하루 차이인 두 예식일, 점수는 왜 달라질까요?',
+      lead:'가상의 두 사람이 2027년 5월의 예식 후보 세 날을 비교했어요. 아래 점수는 이 두 사람과 결혼식이라는 조건에서 나온 값이에요. 먼저 점수가 가까운 이틀을 보고, 두 사람의 오행 관계까지 달라지는 셋째 날과 견줘 볼게요.',
+      summaryLabel:'가상 예식 후보일 세 날의 비교 점수',
+      rows:[
+        ['5월 15일','갑오(甲午) · 목','93점'],
+        ['5월 16일','을미(乙未) · 목','80점'],
+        ['5월 29일','무신(戊申) · 토','32점']
+      ],
+      sections:[
+        ['15일과 16일에는 두 사람의 오행 조건이 같아요',
+          '갑오일과 을미일은 윗글자가 갑목과 을목으로, 둘 다 목에 속해요. 이 예시에서는 본인에게 상생, 상대방에게 같은 기운으로 읽혀요. 결혼식에 적용한 행사 조건도 같아요. 15일 점수가 더 높다고 해서 두 사람과 더 잘 맞는 오행이 새로 생긴 건 아니에요.',
+          '갈린 조건은 음력 날짜예요. 15일은 음력 10일로 민속 기준인 손없는 날에 해당하고, 16일은 음력 11일이에요. 날짜를 고르는 전통이 두 사람에게 중요하다면 15일을 먼저 보는 이유가 생겨요. 가족이 모일 수 있는 날이 16일이라면, 개인 오행에서는 같은 평가를 받은 두 날이라는 점도 함께 볼 수 있어요.'],
+        ['29일에는 어느 쪽과의 관계가 달라질까요?',
+          '무신일의 윗글자 무토는 토에 속해요. 본인 쪽은 앞의 두 날처럼 상생이지만 상대방 쪽은 같은 기운에서 상극으로 바뀌어요. 결혼식 조건의 가산도 앞선 두 날에만 있어요. 그래서 29일의 차이는 손없는 날 여부 하나로 설명되지 않아요.',
+          '후보가 셋이라도 무조건 첫째 날 하나를 고를 필요는 없어요. 이 예시라면 15일과 16일 사이에서는 민속 기준을 얼마나 중요하게 볼지가, 16일과 29일 사이에서는 두 사람의 오행과 행사 조건이 판단의 중심이 돼요. 점수는 후보를 견주기 위한 값이며 예식이 잘될 확률을 뜻하지 않아요.']
+      ],
+      end:'개인 정밀 택일에서는 직접 고른 후보마다 본인·상대방과의 오행 관계, 행사 기준, 손없는 날 반영 여부를 나란히 확인할 수 있어요.'
+    }
+  };
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -139,6 +151,7 @@
     return node;
   }
   function page(type) {
+    if(type === 'relationship' || type === 'date') return publicEdition(type);
     const sample = samples[type];
     const article = element('article','paid-page-sample');
     article.dataset.sample = type;
@@ -167,6 +180,31 @@
     lines.append(element('i'),element('i'),element('i'));
     ending.append(lines,element('p','','전체 리포트에서 이어 읽기'),element('strong','',sample.rest));
     article.append(ending);
+    return article;
+  }
+  function publicEdition(type) {
+    const sample = publicEditions[type];
+    const article = element('article','paid-page-sample paid-page-edition');
+    article.dataset.sample = type;
+    article.append(element('p','paid-page-caption',sample.caption),element('h3','',sample.title),
+      element('p','paid-edition-lead',sample.lead));
+    const list = element('dl','paid-edition-comparison');
+    list.setAttribute('aria-label',sample.summaryLabel);
+    for (const [label,description,value] of sample.rows) {
+      const row = element('div');
+      const detail = element('dd');
+      detail.append(element('span','',description),element('strong','',value));
+      row.append(element('dt','',label),detail);
+      list.append(row);
+    }
+    article.append(list);
+    for (const [title,...paragraphs] of sample.sections) {
+      const part = element('section','paid-edition-passage');
+      part.append(element('h4','',title));
+      for (const paragraph of paragraphs) part.append(element('p','',paragraph));
+      article.append(part);
+    }
+    article.append(element('p','paid-edition-end',sample.end));
     return article;
   }
   window.TaekilPaidPageSample = page;

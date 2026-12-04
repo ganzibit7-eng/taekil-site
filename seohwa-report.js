@@ -24,6 +24,7 @@
   let libraryOpen=null;
   let progressTimer=0, statusTimer=0, previewTimer=0;
   const previewWaitMs=10000;
+  let editionAssets, editionAttempt=0;
   const won=new Intl.NumberFormat('ko-KR');
   const withName=reading=>reading.name+(reading===defaultReading?'와':'과');
   const reportGuides={
@@ -294,6 +295,67 @@
     node.textContent=message;
   }
 
+  function loadEditionAssets(){
+    if(!editionAssets){
+      // A failed dynamic import can be cached by URL for the rest of the tab.
+      const retry=editionAttempt?'&attempt='+editionAttempt:'';
+      editionAttempt++;
+      editionAssets=Promise.allSettled([
+        window.TaekilAdvisorTeaserEdition||import('/advisor-teaser-edition.js?v=edition-dec04'+retry),
+        window.TaekilReportPreviewStories||import('/report-preview-stories.js?v=edition-dec04'+retry)
+      ]).then(()=>{
+        if(!window.TaekilAdvisorTeaserEdition||!window.TaekilReportPreviewStories)editionAssets=null;
+      });
+    }
+    return editionAssets;
+  }
+
+  function previewMonths(data){
+    const cards=window.TaekilReportPreviewStories?.build(data.reading,data.context,data.choice,window.Solar,window.LunarUtil);
+    const months=cards?.filter(card=>card.month===3||card.month===8);
+    if(!months?.length)return null;
+    const section=el('section',null,'sr-edition-months');
+    section.append(el('h3','내 사주로 읽는 3월과 8월'),
+      el('p','봄과 여름의 차이를 살펴보는 두 시점이에요. 각 달 15일의 월운을 내 일간과 함께 읽었어요.'));
+    for(const month of months){
+      const passage=el('section',null,'sr-edition-month');
+      const monthPillar=window.TaekilReportGuide.readGanZhi(month.pair);
+      const label=monthPillar?'2027년 '+month.month+'월 15일 · '+monthPillar.name+'('+month.pair+') 월운':month.label;
+      passage.append(el('p',label,'sr-edition-label'),el('h4',month.title),
+        el('p',month.evidence),el('p',month.paragraphs.at(-1)));
+      section.append(passage);
+    }
+    return section;
+  }
+
+  function previewEdition(host,chart,data){
+    const edition=window.TaekilAdvisorTeaserEdition?.build(data.reading.topic,{...data.context,choice:data.choice});
+    if(edition){
+      if(edition.personalReading){
+        const note=el('aside',null,'sr-chart-note');
+        const speaker=data.reading.name+(data.reading.id==='seohwa'?'가':'이');
+        note.append(el('h4',speaker+' 읽은 대목'),el('p',edition.personalReading));
+        chart.querySelector('.sr-wealth-origin').before(note);
+      }
+      const lead=el('header',null,'sr-edition-lead');
+      const scene=el('img');
+      scene.src='/assets/consultant-'+data.reading.id+'-chapter-film.webp';
+      scene.alt='';scene.loading='lazy';scene.decoding='async';scene.width=960;scene.height=540;
+      lead.append(scene,el('h3',edition.headline),el('p',edition.lead));
+      host.append(lead);
+      for(const chapter of edition.chapters){
+        const passage=el('section',null,'sr-edition-passage');
+        passage.append(el('p',chapter.label,'sr-edition-label'),el('h4',chapter.title));
+        for(const paragraph of chapter.paragraphs)passage.append(el('p',paragraph));
+        host.append(passage);
+      }
+      if(edition.closing)host.append(el('p',edition.closing,'sr-edition-closing'));
+    }
+    const months=previewMonths(data);
+    if(months)host.append(months);
+    host.hidden=!host.childElementCount;
+  }
+
   function drawPreview(data) {
     const {first,context,choice,reading}=data;
     displayTitle(reading);
@@ -351,11 +413,19 @@
     const initialGuide=introGuide(reading,context,first);
     const chart=initialGuide.firstElementChild;
     const guide=el('details',null,'sr-evidence sr-wealth-origin');
-    guide.append(el('summary','내 사주표와 풀이 근거 보기'),chart,initialGuide.lastElementChild);
-    chapter.append(guide);
+    guide.append(el('summary','내 사주표를 풀이에 쓰는 법'),initialGuide.lastElementChild);
+    chart.classList.add('sr-preview-chart');chart.append(guide);
+    const edition=el('div',null,'sr-edition');edition.hidden=true;
+    const sample=window.TaekilPaidPageSample?.(reading.id);
+    if(sample&&reading.id==='dogyeom'){
+      const scale=el('p','100점 척도로 비교한 가상 인물의 월별 흐름이에요.','sr-sample-scale');
+      sample.querySelector('.paid-page-rows').before(scale);
+    }
     const tocTopic=topicContent?.topics[reading.id];
     const menu=toc(tocTopic?{...reading,chapters:tocTopic.chapters}:reading,first,true);
-    contents.append(chapter,menu,gate);
+    contents.append(chapter,chart,edition);
+    if(sample)contents.append(sample);
+    contents.append(menu,gate);
     const quick=el('div',null,'sr-wealth-quick');
     const jump=button(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 결제 또는 쿠폰','sr-primary',()=>{
       methods.focus({preventScroll:true});
@@ -364,6 +434,9 @@
     quick.append(jump);
     layout.append(contents);
     show([cover,layout,quick],{menu});
+    void loadEditionAssets().then(()=>{
+      if(active===data&&dialog.open&&edition.isConnected)previewEdition(edition,chart,data);
+    }).catch(()=>{edition.hidden=true;});
     if(typeof IntersectionObserver==='function'){
       checkoutVisibility=new IntersectionObserver(([entry])=>{
         if(body.contains(quick))quick.hidden=entry.isIntersecting;
@@ -410,6 +483,7 @@
   }
   function preparePreview(data){
     clearGenerationTimers();
+    void loadEditionAssets();
     data.previewPending=true;
     displayTitle(data.reading);
     const panel=el('section',null,'sr-generation sr-preview-generation');
