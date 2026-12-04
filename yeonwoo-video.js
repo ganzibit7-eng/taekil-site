@@ -16,7 +16,7 @@
  ].filter(({video})=>video?.previousElementSibling).map(media=>({
   ...media, image:media.video.previousElementSibling, defaultSource:media.video.dataset.videoSrc
  }));
- videos.push(...document.querySelectorAll('[data-home-directory-video], [data-year-progress-video], [data-year-example-video], [data-moving-scene-video], [data-free-progress-video], [data-wedding-preview-video], [data-story-preview-video]'));
+ videos.push(...document.querySelectorAll('[data-home-directory-video], [data-year-progress-video], [data-year-example-video], [data-year-entry-video], [data-moving-scene-video], [data-free-progress-video], [data-wedding-preview-video], [data-story-preview-video]'));
  const homeFilm=document.querySelector('[data-home-directory-video]');
  const control=document.querySelector('[data-home-film-control]');
  let manualHomePlay=false;
