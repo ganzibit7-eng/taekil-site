@@ -25,7 +25,6 @@
   section.append(header,body);
   view.querySelector('.newyear-account').before(section);
   const trialEntry=view.querySelector('[data-year-trial-entry]');
-  const purchaseEntry=view.querySelector('[data-year-purchase-entry]') || view.querySelector('[data-year-account-jump]');
   function addText(parent,text){
     for(const p of window.TaekilAnnualLayout.paragraphs(text))parent.append(make('p',p,'annual-reading-paragraph'));
   }
@@ -57,11 +56,8 @@
     featured.append(action,basis);
     const year=spread('열두 달 목차','다른 달에는 무엇이 달라질까요?');
     year.append(window.TaekilAnnualLayout.calendar(report.months,null,m.month));
-    const full=make('button','내 신년운세 전체 보기 · 6,900원','btn btn-primary');
-    full.type='button';full.addEventListener('click',()=>purchaseEntry.click());
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
-    access.append(make('p','내 생년월일로 풀이한 한 해의 총평, 일·재물·관계·생활 네 분야와 1월부터 12월까지의 풀이를 한 권에 담아요.'),
-      make('p','결제 승인일부터 1년간 내 기록에서 다시 읽을 수 있어요.','annual-example-profile'),full);
+    access.append(make('p','내 생년월일로 풀이한 한 해의 총평, 일·재물·관계·생활 네 분야와 1월부터 12월까지의 풀이를 한 권에 담아요.'));
     const trial=make('button',trialEntry.textContent,'newyear-account-link');
     trial.type='button';trial.hidden=trialEntry.hidden;
     const syncTrial=()=>{trial.hidden=trialEntry.hidden;trial.textContent=trialEntry.textContent;};
@@ -74,21 +70,47 @@
     observeReading(overview.querySelector('.annual-reading-paragraph'),featured.querySelector('.annual-reading-paragraph'));
     body.replaceChildren(featured,chart,overview,year,window.TaekilPaidPageSample('newyear'),access);
   }
-  let loaded=false,loading=false;
-  async function load(){
-    if(loaded||loading)return;
-    loading=true;body.setAttribute('aria-busy','true');
+  let loaded=false,failed=false,pending=null,controller=null;
+  async function readExample(signal){
+    body.setAttribute('aria-busy','true');
     body.textContent='예시 리포트를 펼치고 있어요.';
     try{
-      const response=await fetch('/content/newyear-example-1990.json?v=annual-edition-1');
-      if(!response.ok)throw Error();
-      const {report,pillars}=await response.json();paint(report,pillars);loaded=true;
+      const embedded=document.getElementById('annualPublicExample')?.content.textContent;
+      let example;
+      if(embedded){
+        example=JSON.parse(embedded);
+      }else{
+        const response=await fetch('/content/newyear-example-1990.json?v=annual-edition-1',{signal});
+        if(!response.ok)throw Error();
+        example=await response.json();
+      }
+      paint(example.report,example.pillars);loaded=true;
     }catch{
+      failed=true;
       const retry=make('button','예시 다시 불러오기','newyear-account-link');
       retry.type='button';retry.addEventListener('click',load);
       body.replaceChildren(make('p','예시를 불러오지 못했어요.'),retry);
-    }finally{loading=false;body.removeAttribute('aria-busy');}
+    }finally{body.removeAttribute('aria-busy');}
   }
+  function load(){
+    if(loaded)return Promise.resolve();
+    if(pending)return pending;
+    failed=false;
+    controller=new AbortController();
+    const timeout=setTimeout(()=>controller?.abort(),8000);
+    pending=readExample(controller.signal).finally(()=>{
+      clearTimeout(timeout);pending=null;controller=null;
+    });
+    return pending;
+  }
+  window.TaekilAnnualExampleReady=async()=>{
+    if(loaded||failed||section.hidden)return;
+    const reading=load();
+    const current=controller;
+    // Keep a late sample from moving the payment and coupon controls after a purchase jump.
+    const timeout=setTimeout(()=>current?.abort(),1500);
+    try{await reading;}finally{clearTimeout(timeout);}
+  };
   function observeReading(...paragraphs){
     if(!('IntersectionObserver' in window))return;
     const visible=new Set();
@@ -115,12 +137,12 @@
   }
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>{
-      if(!loaded&&!section.hidden&&entries.some(entry=>entry.isIntersecting))void load();
+      if(!loaded&&!failed&&!section.hidden&&entries.some(entry=>entry.isIntersecting))void load();
     });observer.observe(header);
   }
   function sync(){
     section.hidden=view.classList.contains('has-report')||view.classList.contains('is-generating')||view.classList.contains('is-trial');
-    if(!('IntersectionObserver' in window)&&view.classList.contains('visible')&&!section.hidden)void load();
+    if(!('IntersectionObserver' in window)&&view.classList.contains('visible')&&!section.hidden&&!failed)void load();
   }
   new MutationObserver(sync).observe(view,{attributes:true,attributeFilter:['class']});sync();
   document.addEventListener('click',event=>{

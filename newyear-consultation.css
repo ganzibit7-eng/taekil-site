@@ -309,8 +309,25 @@
 #view-newyear .annual-purchase-dock[hidden],
 #view-newyear:is(.has-report,.is-generating) .annual-purchase-dock,
 body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden]),input:not([type=button],[type=checkbox],[type=radio]):focus,textarea:focus,select:focus) .annual-purchase-dock {display:none}
-#view-newyear .annual-purchase-choices {scroll-margin-top:calc(86px + env(safe-area-inset-top,0px))}
-#view-newyear .annual-purchase-choices > h2 {font:600 24px/1.5 var(--serif);margin:0 0 14px;color:#f1e4d8}
+#view-newyear .annual-purchase-choices {
+  scroll-margin-top:calc(86px + env(safe-area-inset-top,0px));
+  box-sizing:border-box;min-width:0;padding:clamp(16px,4vw,24px);
+  color:#f3e8df;background:#2a2325;border-top:1px solid #897265;
+}
+#view-newyear .annual-purchase-choices > :is(h2,h3) {
+  margin:0 0 6px;color:#fff5ea;font:600 clamp(22px,5vw,26px)/1.35 var(--serif);word-break:keep-all;
+}
+#view-newyear .annual-purchase-choices .annual-choice-price {
+  margin:4px 0 14px;color:#f1d9b8;font:600 16px/1.55 var(--sans);
+}
+#view-newyear .annual-purchase-choices > .btn {
+  display:block;width:100%;height:auto;min-height:46px;margin:8px 0;padding:10px 12px;
+  font-size:16px;line-height:1.5;word-break:keep-all;
+}
+#view-newyear .annual-purchase-choices .newyear-purchase-action {color:#34241b;background:#e8cba3;border-color:transparent}
+#view-newyear .annual-purchase-choices > .newyear-muted {margin:8px 0;color:#d4c7c1;font-size:14px;line-height:1.55}
+#view-newyear .annual-purchase-choices .report-coupon-use {margin:10px 0 0;color:#f0dfcf;border-color:#675653}
+#view-newyear .annual-purchase-choices .report-coupon-use summary {min-height:44px;font-size:16px}
 @media screen {
   html:has(#view-newyear.visible.has-purchase-dock) {
     --annual-dock-clearance:calc(104px + env(safe-area-inset-bottom,0px));
