@@ -209,7 +209,7 @@
     visibleView = views.find(view => view.classList.contains('visible'));
     const route = visibleView?.id;
     const available = !!route && route !== 'view-admin' && route !== 'view-wedding' &&
-      !visibleView.matches('.consultation-story-view, #view-newyear.has-purchase-dock') && !visibleView.querySelector('.consultation-story-dock') &&
+      !visibleView.matches('.consultation-story-view, #view-newyear:is(.has-purchase-dock,.annual-dock-layout)') && !visibleView.querySelector('.consultation-story-dock') &&
       !(route === 'view-home' && document.documentElement.dataset.homeLayout !== 'directory');
     document.body.classList.toggle('has-service-tabs', available);
     showTabs();

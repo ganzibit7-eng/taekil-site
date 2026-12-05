@@ -601,11 +601,13 @@
   }
   function applyRequestedEntry() {
     if (!requestedEntry) return;
-    const { topic, storyQuestion, report } = requestedEntry;
+    const { topic, storyQuestion, report, resetStep } = requestedEntry;
     requestedEntry = null;
     if((topic==='newyear')!==(selectedTopic==='newyear')){
       step=0;saved.value='';loadAiSavedProfile('');birthFromFields();
       previousQuestion='';question.value='';awaitingAuth=false;
+    }else if(resetStep){
+      step=0;
     }
     reportMode=Boolean(report);
     if(reportMode)reportChoice=Math.max(0,[...document.querySelectorAll('input[name="story-choice-'+topic+'"]')].findIndex(option=>option.dataset.storyQuestion===storyQuestion));
@@ -675,8 +677,8 @@
     } catch (_) { return null; }
   }
   window.TaekilGuidedAnnual={
-    start(){
-      requestedEntry={topic:'newyear',report:true};
+    start(options={}){
+      requestedEntry={topic:'newyear',report:true,resetStep:Boolean(options?.resetStep)};
       if(document.getElementById('aiChatPanel').style.display==='flex')document.getElementById('consultationExit').click();
       goTo('home',undefined,{skipHistory:true});
       showAiChatSetupStep({deferAgeConfirmation:true});

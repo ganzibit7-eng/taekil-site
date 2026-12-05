@@ -1,5 +1,33 @@
 [
   [
+    "    if ('scrollRestoration' in history) history.scrollRestoration = annualExample ? 'manual' : 'auto';\n",
+    ""
+  ],
+  [
+    "function goTo(route, presetEvent, navigationOptions) {\n  const annualExample = route === 'newyear-example';\n  if (annualExample) route = 'newyear';",
+    "function goTo(route, presetEvent, navigationOptions) {"
+  ],
+  [
+    "  if (route === 'newyear') target.classList.toggle('annual-public-preview', annualExample);\n",
+    ""
+  ],
+  [
+    "u.hash = annualExample ? 'newyear-example' : sameShare",
+    "u.hash = sameShare"
+  ],
+  [
+    "  if (route === 'newyear-example') return route;\n",
+    ""
+  ],
+  [
+    "  const annualExample = route === 'newyear-example';\n  const view = document.getElementById('view-' + (annualExample ? 'newyear' : route));\n  if (view?.classList.contains('visible') && view.classList.contains('annual-public-preview') === annualExample) return;",
+    "  if (document.getElementById('view-' + route)?.classList.contains('visible')) return;"
+  ],
+  [
+    "function showAiChatSetupStep(options) {\n  if (!options?.deferAgeConfirmation && !window.TaekilPrivacy?.confirmAge()) return;",
+    "function showAiChatSetupStep() {\n  if (!window.TaekilPrivacy?.confirmAge()) return;"
+  ],
+  [
     "    // An explicit home destination must survive refresh on a product-specific ad link.\n    const homeIsDefault = !document.documentElement.dataset.landingRoute;\n    u.hash = sameShare || (route === 'home' && homeIsDefault) ? '' : route;",
     "    u.hash = sameShare || route === 'home' ? '' : route;"
   ],

@@ -22,7 +22,7 @@
   #bottomTabbar .bt-item[aria-current] {color:#f1d297;font-weight:700}
   #bottomTabbar .bt-item:focus-visible {outline:2px solid #e5c491;outline-offset:-3px}
   #bottomTabbar[data-scrolling]:not(:has(:focus-visible)) {transform:translateY(105%);pointer-events:none}
-  body.has-service-tabs:not(.consultation-open) #tmTop {bottom:calc(var(--tabs-height) + 12px)}
+  body.has-service-tabs:not(.consultation-open) #tmTop {width:44px;height:44px;bottom:calc(var(--tabs-height) + 12px)}
   body.has-service-tabs:has(dialog[open],#authOverlay[style*="flex"],#sajuInsightModal.show,#fortuneModal.show,#aiShareModal.show,#startupRecovery:not([hidden]),input:not([type=button],[type=checkbox],[type=radio]):focus,textarea:focus,select:focus) #bottomTabbar {display:none!important}
 }
 @media (prefers-reduced-motion:reduce) {body.has-service-tabs #bottomTabbar {transition:none!important}}

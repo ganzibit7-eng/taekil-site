@@ -3,6 +3,7 @@
   'use strict';
   const view=document.getElementById('view-newyear');
   if(!view)return;
+  const trialEntry=view.querySelector('[data-year-trial-entry]');
   function make(tag,text,cls){
     const element=document.createElement(tag);
     if(text)element.textContent=text;
@@ -16,11 +17,41 @@
   title.tabIndex=-1;
   header.append(make('p','2027 신년운세 · 무료 예시','annual-rubric'),title,
     make('p','가상 인물 · 양력 1990년 1월 1일생 · 출생시간 미상','annual-example-profile'));
+  function startPersonalFlow(event){
+    if(event&&(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
+    event?.preventDefault();
+    if(window.TaekilAnnualReader?.startPersonalTrial)window.TaekilAnnualReader.startPersonalTrial();
+    else if(trialEntry)trialEntry.click();
+    else goTo('newyear');
+  }
+  function bindTrialLabel(control,fallback){
+    const syncLabel=()=>{
+      if(!trialEntry)return;
+      if(fallback){
+        control.hidden=false;
+        control.textContent=trialEntry.hidden?fallback:trialEntry.textContent;
+      }else{
+        control.hidden=trialEntry.hidden;
+        control.textContent=trialEntry.textContent;
+      }
+    };
+    syncLabel();
+    if(trialEntry)new MutationObserver(syncLabel).observe(trialEntry,{childList:true,attributes:true,attributeFilter:['hidden']});
+  }
+  const links=make('div',null,'annual-public-links');
+  const personal=make('a','내 사주 한 달 무료 풀이','annual-personal-entry');
+  personal.href='/consultation/newyear/';
+  personal.addEventListener('click',startPersonalFlow);
+  bindTrialLabel(personal,'내 신년운세 보기');
+  const owned=make('button','구매한 리포트 보기');
+  owned.type='button';
+  owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
+  links.append(personal,owned);
+  header.append(links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
   section.append(header,body);
   view.querySelector('.newyear-account').before(section);
-  const trialEntry=view.querySelector('[data-year-trial-entry]');
   function addText(parent,text){
     for(const p of window.TaekilAnnualLayout.paragraphs(text))parent.append(make('p',p,'annual-reading-paragraph'));
   }
@@ -69,25 +100,41 @@
       block.append(window.TaekilAnnualLayout.seasonPlate());
     }
     const table=make('table',null,'annual-season-table');
+    table.setAttribute('role','table');
     table.append(make('caption','절기를 지나며 달라지는 질문'));
-    const labels=table.createTHead().insertRow();
+    const head=table.createTHead();
+    head.setAttribute('role','rowgroup');
+    const labels=head.insertRow();
+    labels.setAttribute('role','row');
     for(const text of ['날짜','절기 전','절기 뒤']){
       const label=make('th',text);
       label.scope='col';
+      label.setAttribute('role','columnheader');
       labels.append(label);
     }
     const body=table.createTBody();
+    body.setAttribute('role','rowgroup');
     for(const point of comparison.rows){
       const row=body.insertRow();
+      row.setAttribute('role','row');
       const date=make('th');
       date.scope='row';
+      date.setAttribute('role','rowheader');
       const button=make('button');
       button.type='button';
       button.setAttribute('aria-label',point.month+'월 '+point.term+'의 전체 풀이 읽기');
       button.append(make('span',point.month+'월 '+point.day+'일'),make('strong',point.term));
-      button.addEventListener('click',()=>focusMonth(headings.get(point.month)));
+      button.addEventListener('click',()=>focusSection(headings.get(point.month)));
       date.append(button);
-      row.append(date,make('td',point.before),make('td',point.after));
+      row.append(date);
+      for(const [label,reading] of [['절기 전',point.before],['절기 뒤',point.after]]){
+        const cell=make('td');
+        cell.setAttribute('role','cell');
+        const visibleLabel=make('span',label,'annual-season-cell-label');
+        visibleLabel.setAttribute('aria-hidden','true');
+        cell.append(visibleLabel,reading);
+        row.append(cell);
+      }
     }
     block.append(table);
     if(intro){
@@ -112,9 +159,22 @@
     }
     return block;
   }
-  function focusMonth(heading){
-    heading.focus({preventScroll:true});
-    heading.scrollIntoView({block:'start'});
+  function focusSection(target){
+    if(!target)return;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  }
+  function exampleToc(items){
+    const nav=make('nav',null,'annual-example-toc');
+    nav.setAttribute('aria-label','무료 예시 목차');
+    for(const {label,target} of items){
+      const item=make('button',label,'annual-toc-link');
+      item.type='button';
+      item.setAttribute('aria-controls',target.id);
+      item.addEventListener('click',()=>focusSection(target));
+      nav.append(item);
+    }
+    return nav;
   }
   function monthIndex(months,readings){
     const list=make('ol',null,'annual-sample-index');
@@ -128,7 +188,7 @@
         item.type='button';
         item.setAttribute('aria-controls',target.id);
         item.setAttribute('aria-label',month.month+'월 '+month.theme+' 풀이로 이동');
-        item.addEventListener('click',()=>focusMonth(target));
+        item.addEventListener('click',()=>focusSection(target));
       }
       row.append(item);list.append(row);
     }
@@ -136,12 +196,18 @@
   }
   function paint(report,pillars){
     title.textContent=report.headline||'한 사람의 2027년을 읽어볼까요';
-    const overview=spread('한 해의 총평',report.overviewTitle||'올해 내 선택의 기준');
+    const tocItems=[];
+    const markSpread=(block,id,label)=>{
+      const heading=block.querySelector('h3');
+      if(heading){heading.id=id;heading.tabIndex=-1;tocItems.push({label,target:heading});}
+      return block;
+    };
+    const overview=markSpread(spread('한 해의 총평',report.overviewTitle||'올해 내 선택의 기준'),'annual-example-spread-overview','한 해 총평');
     overview.append(pillarChart(pillars));
     addText(overview,report.overview);
     const sections=[overview];
     if(report.areas?.length){
-      const areas=spread('분야별 풀이','일과 돈, 관계와 생활');
+      const areas=markSpread(spread('분야별 풀이','일과 돈, 관계와 생활'),'annual-example-spread-areas','분야별 풀이');
       for(const area of report.areas){
         const part=make('section',null,'annual-sample-area');
         part.append(make('p',area.title,'annual-rubric'),make('h4',area.theme));
@@ -159,27 +225,34 @@
       details.append(block);
     }
     if(report.seasonComparison?.rows.every(point=>headings.has(point.month))){
-      sections.unshift(seasonComparison(report.seasonComparison,headings,report.intro));
+      const seasonBlock=seasonComparison(report.seasonComparison,headings,report.intro);
+      const seasonHeading=seasonBlock.querySelector('h3');
+      if(seasonHeading){
+        seasonHeading.id='annual-example-spread-season';
+        seasonHeading.tabIndex=-1;
+        tocItems.unshift({label:'세 달의 절기',target:seasonHeading});
+      }
+      sections.unshift(seasonBlock);
     }else if(report.intro){
       const intro=make('div',null,'annual-sample-intro');
       addText(intro,report.intro);
       header.append(intro);
     }
-    const year=spread('열두 달 목차','올해의 흐름을 한 달씩');
+    const year=markSpread(spread('열두 달 목차','올해의 흐름을 한 달씩'),'annual-example-spread-year','열두 달 목차');
     year.append(monthIndex(report.months,headings));
+    markSpread(details,'annual-example-spread-months','월별 상세 풀이');
     sections.push(year,details);
+    header.querySelector('.annual-example-toc')?.remove();
+    if(tocItems.length>1)header.append(exampleToc(tocItems));
     if(report.seasons?.length)details.append(window.TaekilPaidPageSample.lockedSpread('newyear'));
     else sections.push(window.TaekilPaidPageSample('newyear'));
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
     access.append(make('p','내 사주에서는 어느 달에 비슷한 질문이 생길까요? 무료 체험에서는 내 생년월일과 관심 주제로 고른 한 달을 먼저 읽어요. 전체 리포트에는 올해의 총평과 일·재물·관계·생활 네 분야, 1월부터 12월까지의 풀이가 담겨요.'));
-    if(trialEntry){
-      const trial=make('button',trialEntry.textContent,'newyear-account-link');
-      trial.type='button';
-      const syncTrial=()=>{trial.hidden=trialEntry.hidden;trial.textContent=trialEntry.textContent;};
-      syncTrial();
-      new MutationObserver(syncTrial).observe(trialEntry,{childList:true,attributes:true,attributeFilter:['hidden']});
-      trial.addEventListener('click',()=>trialEntry.click());access.append(trial);
-    }
+    const bottomTrial=make('a','내 사주 한 달 무료 풀이','annual-personal-entry annual-personal-entry-bottom');
+    bottomTrial.href='/consultation/newyear/';
+    bottomTrial.addEventListener('click',startPersonalFlow);
+    bindTrialLabel(bottomTrial,'내 신년운세 보기');
+    access.append(bottomTrial);
     body.replaceChildren(...sections,access);
     observeReading(...section.querySelectorAll('.annual-reading-paragraph:not(details p)'));
   }
@@ -198,6 +271,9 @@
         example=await response.json();
       }
       paint(example.report,example.pillars);loaded=true;
+      if(view.classList.contains('visible')&&view.classList.contains('annual-public-preview')&&window.scrollY<40){
+        window.scrollTo({top:0,left:0,behavior:'instant'});
+      }
     }catch{
       failed=true;
       const retry=make('button','예시 다시 불러오기','newyear-account-link');
@@ -254,19 +330,32 @@
     });observer.observe(header);
   }
   function sync(){
-    section.hidden=view.classList.contains('has-report')||view.classList.contains('is-generating')||view.classList.contains('is-trial');
+    const hideForEntry=view.classList.contains('has-entry-reading')&&!view.classList.contains('annual-public-preview');
+    section.hidden=view.classList.contains('has-report')||view.classList.contains('is-generating')||view.classList.contains('is-trial')||hideForEntry;
     if(!('IntersectionObserver' in window)&&view.classList.contains('visible')&&!section.hidden&&!failed)void load();
   }
   new MutationObserver(sync).observe(view,{attributes:true,attributeFilter:['class']});sync();
+  window.TaekilFocusAnnualExample=()=>{
+    if(!view.classList.contains('visible')||view.classList.contains('annual-intake'))return;
+    sync();
+    if(section.hidden)return;
+    void load();
+    title.focus({preventScroll:true});
+    view.querySelector('.newyear-shell').scrollTop=0;
+    document.scrollingElement.scrollTop=0;
+  };
+  // WebKit restores nested scrolling areas after a history traversal has rendered.
+  window.addEventListener('popstate',()=>{
+    if(location.hash!=='#newyear-example')return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(location.hash==='#newyear-example'&&document.activeElement===title)window.TaekilFocusAnnualExample();
+    }));
+  });
   document.addEventListener('click',event=>{
     const link=event.target.closest('[data-newyear-preview]');
     if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();if(!view.classList.contains('visible'))goTo('newyear');
-    requestAnimationFrame(()=>{
-      if(!view.classList.contains('visible')||view.classList.contains('annual-intake'))return;
-      const target=section.hidden?view.querySelector('.newyear-account'):title;
-      if(!section.hidden)void load();
-      target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});
-    });
+    event.preventDefault();
+    goTo('newyear-example');
+    if(view.classList.contains('annual-public-preview'))window.TaekilFocusAnnualExample();
   });
 })();

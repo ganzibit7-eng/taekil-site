@@ -474,8 +474,13 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
 #homeDirectory .directory-character:hover strong {color:#f2d6b4}
 #homeDirectory .directory-features {margin-top:30px;border-top:0}
 #homeDirectory .directory-features > .directory-feature-with-preview {
-  padding:8px clamp(14px,4vw,22px) 6px;background:#30282b;
+  padding:8px 14px 6px;background:#30282b;
   border:0;border-radius:7px;margin-bottom:8px;
+}
+#homeDirectory .directory-features > .directory-section:not(.directory-feature-with-preview) .directory-feature,
+#homeDirectory .directory-features > .directory-feature {
+  box-sizing:border-box;
+  padding-inline:14px;
 }
 .directory-year-actions {display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;padding-top:3px;border-top:1px solid #52464a}
 .directory-year-actions .directory-year-preview {display:inline-flex;align-items:center;min-height:44px}
@@ -814,18 +819,19 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
   }
 }
 @media screen, (max-width: 660px) {
-  .home-directory { width: calc(100% - 28px); margin-top: 13px; }
+  .home-directory { width: calc(100% - 28px); margin-top: 10px; }
   .directory-hero {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "film" "title";
-    gap: 18px;
-    padding-bottom: 22px;
+    gap: 14px;
+    padding-bottom: 16px;
   }
-  .directory-hero-media { aspect-ratio: 4 / 3; }
-  .directory-hero-copy::before { width: 28px; margin-bottom: 10px; }
-  .directory-hero h1 { font-size: clamp(28px, 7.2vw, 38px); }
-  .directory-report-mode > .directory-mode-heading { margin-bottom: 13px; }
-  .directory-report-mode { margin-top: 23px; }
+  .directory-hero-media { aspect-ratio: 16 / 9; }
+  .directory-hero-copy::before { width: 28px; margin-bottom: 8px; }
+  .directory-hero h1 { font-size: clamp(26px, 6.8vw, 36px); line-height: 1.32; }
+  .directory-report-mode > .directory-mode-heading { margin-bottom: 12px; }
+  .directory-report-mode { margin-top: 18px; }
+  #homeDirectory .directory-characters { gap: 16px 12px; }
   #homeDirectory :is(.directory-characters, .directory-cards) {
     --rail-card: max(150px, calc((100% - var(--rail-gap) - 14px) / 2));
   }

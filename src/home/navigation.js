@@ -130,6 +130,8 @@ window.addEventListener('scroll', updateHomeFreeScrollMode, { passive:true });
 window.addEventListener('resize', updateHomeFreeScrollMode, { passive:true });
 
 function goTo(route, presetEvent, navigationOptions) {
+  const annualExample = route === 'newyear-example';
+  if (annualExample) route = 'newyear';
   // admin 화면을 떠날 때는 실시간 통계 감시를 꺼서, 다른 화면 보는 동안 불필요하게
   // 계속 서버와 연결되어 있지 않도록 합니다.
   if (route !== 'admin') {
@@ -141,6 +143,7 @@ function goTo(route, presetEvent, navigationOptions) {
   }
   document.querySelectorAll('.view').forEach(v => v.classList.remove('visible'));
   const target = document.getElementById('view-' + route);
+  if (route === 'newyear') target.classList.toggle('annual-public-preview', annualExample);
   if (target) target.classList.add('visible');
   document.documentElement.classList.toggle('snap-active', route === 'home');
   document.documentElement.classList.remove('home-free-scroll');
@@ -161,9 +164,10 @@ function goTo(route, presetEvent, navigationOptions) {
     if (sharePath) u.pathname = sameShare ? sharePath : '/';
     // An explicit home destination must survive refresh on a product-specific ad link.
     const homeIsDefault = !document.documentElement.dataset.landingRoute;
-    u.hash = sameShare || (route === 'home' && homeIsDefault) ? '' : route;
+    u.hash = annualExample ? 'newyear-example' : sameShare || (route === 'home' && homeIsDefault) ? '' : route;
     const nextUrl = u.pathname + u.search + u.hash;
     if (!navigationOptions?.skipHistory && nextUrl !== location.pathname + location.search + location.hash) history.pushState(null, '', nextUrl);
+    if ('scrollRestoration' in history) history.scrollRestoration = annualExample ? 'manual' : 'auto';
   }
 
   if (route === 'tool' && presetEvent) {
@@ -181,6 +185,7 @@ function openReportHistory() {
   goTo('history', undefined, {historyTab:'reports'});
 }
 function safeRoute(route) {
+  if (route === 'newyear-example') return route;
   if (route === 'wealth') return 'topic-wealth';
   if (route === 'compatibility') return 'relationship-report';
   return document.getElementById('view-' + route) ? route : 'home';
@@ -200,7 +205,9 @@ document.addEventListener('DOMContentLoaded', () => {
 }, {once:true});
 function restoreRouteFromHistory(){
   const route = routeAtLocation();
-  if (document.getElementById('view-' + route)?.classList.contains('visible')) return;
+  const annualExample = route === 'newyear-example';
+  const view = document.getElementById('view-' + (annualExample ? 'newyear' : route));
+  if (view?.classList.contains('visible') && view.classList.contains('annual-public-preview') === annualExample) return;
   goTo(route, undefined, {skipHistory:true});
 }
 window.addEventListener('hashchange', restoreRouteFromHistory);

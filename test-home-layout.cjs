@@ -90,7 +90,7 @@ test('the directory links straight to the annual report while the Yeonwoo landin
   const season = directory.match(/<section class="directory-section directory-feature-with-preview" aria-labelledby="directoryNewyearTitle">([\s\S]+?)<\/section>/)?.[1];
   assert.match(season, /2027년 신년운세/);
   assert.match(season, /class="directory-feature directory-feature-year" href="#newyear"/);
-  assert.match(season, /href="#newyear" data-newyear-preview/);
+  assert.match(season, /href="\/#newyear-example" data-newyear-preview/);
   assert.match(html.slice(adStart), /<button class="btn newyear-home-entry" data-open-newyear>2027 신년운세 알아보기<\/button>/);
 });
 
