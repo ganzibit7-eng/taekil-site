@@ -49,15 +49,14 @@
   }
   function updateDockVisibility(){
     if(!dockEligible){dock.hidden=true;return;}
-    const readingHeader=trialOpen?content.querySelector('.annual-trial-reading > header')
-      :readingPublicExample?view.querySelector('.annual-paper-heading'):entryHeader;
+    const readingHeader=trialOpen?content.querySelector('.annual-trial-reading > header'):entryHeader;
     const topEdge=Math.max(0,topBar?.getBoundingClientRect().bottom||0);
     const scrolled=view.classList.contains('annual-dock-layout')?reader.scrollTop:window.scrollY;
     const pastHeader=scrolled>=220&&(!readingHeader||readingHeader.getBoundingClientRect().bottom<=Math.max(topEdge,84));
     const viewport=window.visualViewport;
     const bottomEdge=viewport?viewport.offsetTop+viewport.height:window.innerHeight;
     const paymentInReach=dockTarget&&dockTarget.getBoundingClientRect().top<=bottomEdge-120;
-    dock.hidden=!pastHeader||Boolean(paymentInReach);
+    dock.hidden=Boolean(paymentInReach)||(!readingPublicExample&&!pastHeader);
   }
   function syncReaderLayout(){
     const useDockLayout=active&&mobileReader.matches&&!view.classList.contains('annual-intake')&&
