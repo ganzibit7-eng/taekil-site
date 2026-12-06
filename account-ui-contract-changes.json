@@ -1143,5 +1143,10 @@
     "before": "  const params = new URLSearchParams(window.location.search);\n  const code = params.get('code');\n  if (code) exchangeKakaoCode(code, params.get('state'));\n  else if (params.has('error') && params.has('state')) {\n",
     "after": "  const params = new URLSearchParams(window.location.search);\n  const code = params.get('code');\n  if (code || params.has('error')) {\n    const route = window.TaekilAccountAge.returnRoute(params.get('state'));\n    if (route && route !== 'home') {\n      const url = new URL(window.location.href);\n      url.hash = route;\n      window.history.replaceState({}, document.title, url.toString());\n    }\n  }\n  if (code) exchangeKakaoCode(code, params.get('state'));\n  else if (params.has('error') && params.has('state')) {\n",
     "count": 1
+  },
+  {
+    "before": "function isAdmin() {\n  return !!(firebaseReady && firebaseAuthReady && firebaseAuthUser?.emailVerified === true && firebaseAuthUser.email === ADMIN_EMAIL);\n}",
+    "after": "function hasAdminIdentity() {\n  return !!(firebaseReady && firebaseAuthReady && firebaseAuthUser?.emailVerified === true && firebaseAuthUser.email === ADMIN_EMAIL);\n}\nfunction isAdmin() {\n  return hasAdminIdentity() && firebase.auth().currentUser?.uid === firebaseAuthUser.uid && window.TaekilAccountAge?.confirmed() === true;\n}",
+    "count": 1
   }
 ]

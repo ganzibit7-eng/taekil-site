@@ -96,7 +96,12 @@
       })));
       return window.TaekilAnalytics.mergeOrderSnapshots(snapshots,limit);
     }
-    return {daily,orders,periodOrders};
+    function members() {
+      const fields = ['email','nickname','displayName','provider','lastSeenProvider','createdAt','createdAtMs',
+        'lastSeenAt','lastSeenAtMs','aiQuestionCredits','aiFreeUsed','premium','premiumUntil','lastVerificationMethod'];
+      return read('users', {select:{fields:fields.map(fieldPath => ({fieldPath}))}});
+    }
+    return {daily,orders,periodOrders,members};
   }
   window.TaekilStatReads = {create};
 })();

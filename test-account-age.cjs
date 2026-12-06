@@ -15,7 +15,7 @@ function fixture(records = new Map(), returning = false) {
   const auth = {get currentUser(){return state.user;},signOut:async()=>{state.user=null;}};
   const firebase = {auth:()=>auth,firestore:{FieldValue:{serverTimestamp:()=>1}}};
   const ref = uid => ({uid,get:async()=>{
-    if(state.failRead)throw Error();
+    if(state.failRead)throw Object.assign(Error(), {code:state.failRead});
     return {exists:records.has(uid),data:()=>records.get(uid)};
   }});
   const db={collection:()=>({doc:uid=>({collection:()=>({doc:()=>ref(uid)})})}),runTransaction:async fn=>{
@@ -23,7 +23,7 @@ function fixture(records = new Map(), returning = false) {
     await fn({get:r=>r.get(),set:(r,data)=>{records.set(r.uid,data);state.writes++;}});
   }};
   const ctx={window:{firebase, addEventListener:(type,handler)=>events[type]=handler},firebase,db,localStorage,sessionStorage:localStorage,showToast(){},clearLocalKakaoSessionForBan(){},document:{getElementById:id=>nodes[id],querySelectorAll:()=>providers}};
-  vm.runInNewContext(source,ctx);
+  vm.runInNewContext(source,{...ctx,setTimeout,clearTimeout});
   const gate=ctx.window.TaekilAccountAge;
   return {gate,state,checkbox,providers,respond,events,login:async(intent)=>gate.connect(async()=>({user:state.user}),intent),
     check:()=>{checkbox.checked=true;checkbox.onchange();},ensure:()=>gate.ensure(state.user)};
@@ -96,6 +96,22 @@ test('a failed record write or a switched identity never passes the account chec
   assert.equal(await f.ensure(),false);assert.equal(f.state.writes,0);
   const g=fixture();g.check();await g.login(g.gate.entry());g.state.user={uid:'somebody-else'};g.gate.observe(g.state.user.uid);
   const pending=g.ensure();await tick();g.state.user={uid:'third'};g.gate.observe('third');assert.equal(await pending,false);assert.equal(g.state.writes,0);
+});
+
+test('temporary mobile read failure retains identity but cannot authorize until the server confirms',async()=>{
+  const f=fixture(new Map([['google-1',{confirmed:true}]]),true);
+  f.state.failRead='unavailable';
+  assert.equal(await f.ensure(),false);
+  assert.equal(f.state.user.uid,'google-1');
+  assert.equal(f.gate.confirmed(),false);
+  f.state.failRead=false;
+  assert.equal(await f.ensure(),true);
+  assert.equal(f.gate.confirmed(),true);
+  assert.equal(f.state.writes,0);
+});
+test('a permission denial does not become a network retry',async()=>{
+  const f=fixture();f.state.failRead='permission-denied';
+  assert.equal(await f.ensure(),false);assert.equal(f.state.user,null);
 });
 
 test('unverified account on a returning device confirms once within the same sign-in',async()=>{

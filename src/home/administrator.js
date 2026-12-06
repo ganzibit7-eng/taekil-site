@@ -811,7 +811,7 @@ function renderAdmin() {
     if (!adminCurrent()) return;
     latestAdminUsers = qs;
     pendingAdminSections.delete('adminMembersStatus');
-    adminSectionStatus('adminMembersStatus', qs.empty ? '등록된 회원이 없습니다.' : '회원 정보 · 실시간 반영');
+    adminSectionStatus('adminMembersStatus', qs.empty ? '등록된 회원이 없습니다.' : qs.oneShot ? '회원 정보 · 서버 조회 완료' : '회원 정보 · 실시간 반영');
     document.getElementById('adminUserList').setAttribute('aria-busy', 'false');
     const list = document.getElementById('adminUserList');
     if (qs.empty) {
@@ -1003,9 +1003,7 @@ function renderAdmin() {
     });
     const activeCount = docs.filter(doc => {
       const u = doc.data();
-      let untilMs = 0;
-      if (u.premiumUntil && typeof u.premiumUntil.toMillis === 'function') untilMs = u.premiumUntil.toMillis();
-      else if (typeof u.premiumUntil === 'number') untilMs = u.premiumUntil;
+      const untilMs = adminTimestampMs(u.premiumUntil);
       return u.premium === true && untilMs > Date.now();
     }).length;
     const activeEl = document.getElementById('statActivePremium');
@@ -1037,7 +1035,22 @@ function renderAdmin() {
     });
   }
   if (adminUsersUnsub) adminUsersUnsub();
-  adminUsersUnsub = db.collection('users').onSnapshot(renderAdminUsers, (err) => {
+  let memberRead = null;
+  async function readMembersOnce() {
+    if (memberRead || !adminCurrent()) return;
+    const controller = new AbortController();
+    memberRead = controller;
+    try {
+      const reader = window.TaekilStatReads.create(firebaseConfig.projectId, firebaseAuthUser, controller.signal);
+      const {docs} = await reader.members();
+      if (!controller.signal.aborted && adminCurrent())
+        renderAdminUsers({empty:!docs.length, oneShot:true, forEach:callback => docs.forEach(callback)});
+    } catch (err) {
+      if (!controller.signal.aborted && adminCurrent()) memberError(err);
+    } finally { if (memberRead === controller) memberRead = null; }
+  }
+  const fallbackTimer = setTimeout(readMembersOnce, 3500);
+  function memberError(err) {
     if (!adminCurrent()) return;
     latestAdminUsers = null;
     pendingAdminSections.delete('adminMembersStatus');
@@ -1048,10 +1061,27 @@ function renderAdmin() {
     if (list) {
       list.innerHTML = '<div class="empty-note">회원 목록을 불러오지 못했어요.<br><span class="text-action" onclick="renderAdmin()" style="display:inline-block;margin-top:8px;">다시 불러오기</span></div>';
     }
+  }
+  adminUsersUnsub = db.collection('users').onSnapshot({includeMetadataChanges:true}, snapshot => {
+    if (!adminCurrent() || snapshot.metadata?.fromCache) return;
+    clearTimeout(fallbackTimer);
+    memberRead?.abort();
+    renderAdminUsers(snapshot);
+  }, err => {
+    if (!adminCurrent()) return;
+    clearTimeout(fallbackTimer);
+    if (['unavailable','deadline-exceeded','cancelled'].includes(err.code)) {
+      readMembersOnce();
+    } else {
+      memberRead?.abort();
+      memberError(err);
+    }
   });
 
   window.__cleanupLegacyAdminViews = () => {
     adminViewActive = false;
+    clearTimeout(fallbackTimer);
+    memberRead?.abort();
     const benefitDialog = document.getElementById('adminPermBackdrop');
     if (benefitDialog?.open) benefitDialog.close();
     window.__adminViewToken = null;

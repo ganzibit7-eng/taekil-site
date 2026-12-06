@@ -342,13 +342,20 @@
     clearTimeout(entryTimer);
     if(!visible||allowed())return;
     const restoring=typeof firebaseAuthReady==='undefined'||!firebaseAuthReady;
-    entryMessage.textContent=restoring?'관리자 로그인 상태를 확인하고 있어요.':'관리자 계정으로 로그인해야 볼 수 있어요.';
-    retryEntry.hidden=!restoring;
+    const pending=!restoring&&hasAdminIdentity();
+    entryMessage.textContent=restoring?'관리자 로그인 상태를 확인하고 있어요.':pending?'로그인 상태예요. 회원 정보를 열기 위해 계정을 확인하고 있어요.':'관리자 계정으로 로그인해야 볼 수 있어요.';
+    retryEntry.hidden=!restoring&&!pending;
     if(restoring)entryTimer=setTimeout(()=>{
       entryMessage.textContent='로그인 연결이 늦어지고 있어요. 다시 연결해 주세요.';
     },8000);
   }
-  retryEntry.addEventListener('click',()=>location.reload());
+  async function reconnect(){
+    if(!hasAdminIdentity()||isAdmin()||retryEntry.disabled)return;
+    retryEntry.disabled=true;
+    try { await checkMemberAccess(firebaseAuthUser); updateAuthNav(); }
+    finally { retryEntry.disabled=false; sync(); }
+  }
+  retryEntry.addEventListener('click',()=>hasAdminIdentity()?reconnect():location.reload());
   function sync(){
     const adminVisible=document.getElementById('view-admin').classList.contains('visible');
     document.body.classList.toggle('admin-exclusive-mode',adminVisible);
@@ -371,6 +378,7 @@
   function resume(){
     const alreadyActive=active;
     sync();
+    if(document.getElementById('view-admin').classList.contains('visible'))reconnect();
     if(alreadyActive&&allowed()&&(!covers(data,period())||data?.errors.length||Date.now()-asOf>300000))load();
   }
   window.addEventListener('pageshow',resume);

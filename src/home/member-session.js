@@ -227,8 +227,11 @@ function showAuthError(message) {
   el.style.display = 'block';
 }
 
-function isAdmin() {
+function hasAdminIdentity() {
   return !!(firebaseReady && firebaseAuthReady && firebaseAuthUser?.emailVerified === true && firebaseAuthUser.email === ADMIN_EMAIL);
+}
+function isAdmin() {
+  return hasAdminIdentity() && firebase.auth().currentUser?.uid === firebaseAuthUser.uid && window.TaekilAccountAge?.confirmed() === true;
 }
 
 /* ---------- 방문/가입/구매 집계 (Firestore) ---------- */

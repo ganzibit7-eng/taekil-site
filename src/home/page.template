@@ -262,7 +262,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="account-session-core.js?v=20261111-1"></script>
 <script src="checkout-availability.js?v=checkout-dec02"></script>
 <script src="metrics-preference.js?v=1"></script>
-<script src="/account-age.js?v=mobile-offer-return-dec06"></script>
+<script src="/account-age.js?v=member-recovery-dec06"></script>
 <script src="privacy-controls.js?v=7"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.5/lunar.min.js" integrity="sha384-qgrj9Ih88CpqQEaDKCVdEY+GvClfNBHPQECl6AaMJnZm/lkMtciFybNl4K6WlT7E" crossorigin="anonymous"></script>
@@ -292,8 +292,8 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 </script>
 <!-- include experience.fragment -->
 <script src="admin-payment-baseline.js?v=payment-traffic-1"></script><script src="admin-analytics-core.js?v=report-stages-dec06"></script>
-<script src="admin-stat-reads.js?v=admin-desk-dec04"></script>
-<script src="admin-analytics.js?v=admin-iphone-dec06"></script>
+<script src="admin-stat-reads.js?v=member-recovery-dec06"></script>
+<script src="admin-analytics.js?v=member-recovery-dec06"></script>
 <script src="admin-shortcuts.js?v=admin-iphone-dec06"></script>
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">

@@ -125,12 +125,45 @@
     if (approvedUid !== uid) approvedUid = null;
     if (lookup?.uid !== uid) lookup = null;
   }
+  function connectionFailure(error) {
+    return error instanceof TypeError || error?.name === 'AbortError' ||
+      ['unavailable','deadline-exceeded','cancelled','auth/network-request-failed'].includes(error?.code);
+  }
+  async function readConfirmation(ref, user, current) {
+    let timer;
+    try {
+      return await Promise.race([ref.get({source:'server'}), new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Object.assign(Error('read timeout'), {code:'deadline-exceeded'})), 5500);
+      })]);
+    } catch (error) {
+      if (!current() || !connectionFailure(error) || !user.getIdToken) throw error;
+    } finally { clearTimeout(timer); }
+    // A suspended WebKit stream can be unavailable while a normal HTTPS read still works.
+    const project = firebase.app().options.projectId;
+    const token = await user.getIdToken();
+    if (!current()) throw Error('account changed');
+    const controller = new AbortController();
+    timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const response = await fetch('https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(project) +
+        '/databases/(default)/documents/users/' + encodeURIComponent(user.uid) + '/accountChecks/age14?mask.fieldPaths=confirmed',
+        {headers:{Authorization:'Bearer ' + token}, cache:'no-store', signal:controller.signal});
+      const record = await response.json();
+      if (response.status === 404 && record.error?.status === 'NOT_FOUND') return {exists:false};
+      if (!response.ok) throw Object.assign(Error('confirmation read failed'), {
+        code:response.status === 401 || response.status === 403 ? 'permission-denied' : 'unavailable'
+      });
+      if (record.name !== 'projects/' + project + '/databases/(default)/documents/' + ref.path)
+        throw Object.assign(Error('invalid confirmation response'), {code:'unavailable'});
+      return {exists:true, data:() => ({confirmed:record.fields?.confirmed?.booleanValue === true})};
+    } finally { clearTimeout(timer); }
+  }
   async function verify(job, ref) {
     const uid = job.uid;
     const current = () => uidNow() === uid && lookup === job;
     let cancelled = false;
     try {
-      const doc = await ref.get({source:'server'});
+      const doc = await readConfirmation(ref, firebase.auth().currentUser, current);
       if (!current()) return false;
       if (!doc.exists || doc.data()?.confirmed !== true) {
         if (connection) await connection;
@@ -155,8 +188,12 @@
       verifiedUid = uid;
       try { localStorage.setItem(hintKey,'1'); } catch {}
       return true;
-    } catch {
+    } catch (error) {
       if (current()) {
+        if (!cancelled && !['permission-denied','unauthenticated','auth/user-disabled','auth/user-token-expired'].includes(error?.code)) {
+          showToast('로그인은 유지 중이에요. 연결이 돌아오면 연령 확인을 다시 시도해 주세요.');
+          return false;
+        }
         clearLocalKakaoSessionForBan();
         await firebase.auth().signOut();
         if (!uidNow() && !cancelled) {
@@ -166,7 +203,7 @@
         }
       }
       return false;
-    } finally { if (approvedUid === uid) approvedUid = null; }
+    } finally { if (lookup === job && approvedUid === uid) approvedUid = null; }
   }
   function ensure(user) {
     if (!user?.uid || user.isAnonymous || user.uid !== uidNow()) return Promise.resolve(false);
