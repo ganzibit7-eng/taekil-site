@@ -460,7 +460,7 @@
           const record=await client.request(endpoint,{operation:'open',id:pending,allowResume:true},token);
           if (!current()) return;
           if (record.state==='ready') library.prepend(libraryItem(record,true));
-          if(record.state==='resume'){client.showResume(libraryStatus,record,pendingKey);return;}
+          if(record.state==='resume'){client.showResume(libraryStatus,record,pendingKey,undefined,'relationship');return;}
           libraryStatus.textContent=record.state==='pending'?client.pendingMessage(record)
             :record.state==='ready'?'관계 리포트를 내 기록에 저장했어요.'
               :record.state==='expired'?client.expiryMessage:'이전 결제는 취소되었거나 환불됐어요.';

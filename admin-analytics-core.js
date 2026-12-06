@@ -83,9 +83,35 @@
     const seoMap=new Map();data.seo.filter(r=>inRange(r.date)).forEach(r=>{const id=String(r.slug||'미분류');const row=seoMap.get(id)||{name:id,visits:0,signups:0,answers:0,purchases:0};row.visits+=number(r.visits);row.signups+=number(r.signups);row.answers+=number(r.firstAiAnswers);row.purchases+=number(r.purchases);seoMap.set(id,row);});
     const days=Math.round((Date.parse(end)-Date.parse(start))/86400000)+1;
     const series=keys(end,days).map(date=>({date,visits:sum(data.visits.filter(r=>(r.date||r.id)===date),'count'),revenue:paid.filter(o=>dateKey(orderTime(o))===date).reduce((n,o)=>n+number(o.amount),0),orders:paid.filter(o=>dateKey(orderTime(o))===date).length}));
+    const funnelByDay=new Map(data.funnel.map(row=>[row.date||row.id,row]));
     const productActivity=Object.entries(reportProducts).map(([topic,[id,name]])=>{
       const count=field=>sum(data.funnel,field+'_'+topic);
-      return {name,cards:count('card'),previews:count('preview'),buy:count('buy'),checkout:count('checkout'),openError:count('openError'),read:count('read'),orders:paid.filter(o=>o.product===id).length};
+      const character=['love','wealth','reunion','career'].includes(topic);
+      const previewStart=character?'2026-11-29':'2026-11-22';
+      const previewField=(character?'firstPage_':'preview_')+topic;
+      const outcomes={pending:0,cancelled:0,refunded:0};
+      for(const order of data.orders){
+        const created=millis(order.createdAtMs)||millis(order.createdAt);
+        if(!created||!inRange(dateKey(created))||order.product!==id||order.isTest===true)continue;
+        if(number(order.refundedAmount)||['refunded','partially_refunded'].includes(order.status))outcomes.refunded++;
+        else if(order.status==='cancelled'||order.cancelledAtMs)outcomes.cancelled++;
+        else if(order.status==='pending')outcomes.pending++;
+      }
+      const approvals=new Map();
+      for(const order of paid){
+        if(order.product!==id || order.isTest===true || !number(order.amount))continue;
+        const day=dateKey(orderTime(order));
+        approvals.set(day,(approvals.get(day)||0)+1);
+      }
+      const stages=series.map(({date})=>{
+        const row=funnelByDay.get(date)||{};
+        return {date,seen:date<previewStart?null:number(row[previewField]),
+          clicks:date<'2026-11-22'?null:number(row['buy_'+topic]),
+          handoffs:date<'2026-11-22'?null:number(row['checkout_'+topic]),approved:approvals.get(date)||0};
+      });
+      const total=key=>stages.every(day=>day[key]===null)?null:stages.reduce((n,day)=>n+(day[key]||0),0);
+      const totals={seen:total('seen'),clicks:total('clicks'),handoffs:total('handoffs'),approved:total('approved')};
+      return {name,topic,stages,totals,outcomes,cards:count('card'),previews:count('preview'),buy:count('buy'),checkout:count('checkout'),openError:count('openError'),read:count('read'),orders:paid.filter(o=>o.product===id).length};
     });
     const cards=Object.entries({"love": "서화의 연애·관계 리포트", "wealth": "도겸의 재물운 리포트", "career": "무진의 직업·이직 리포트", "wedding": "소담의 결혼·택일 상담", "first-date": "하린의 새로운 만남 상담", "reunion": "이준의 재회운 리포트", "marriage": "연서의 결혼을 앞두고 상담", "career-start": "해온의 취업·진로 상담", "side-job": "태율의 창업·부업 상담", "saving": "다온의 소비·저축 상담", "career-growth": "시현의 승진·역할 변화 상담", "study-routine": "여울의 공부 습관 상담", "exam-planning": "서진의 시험·자격증 상담", "major-choice": "윤슬의 전공·진학 상담", "new-learning": "지안의 새 기술 배우기 상담", "first-home": "모은의 독립·첫 살림 상담", "family-boundaries": "이솔의 가족과 거리 상담", "work-rest": "유현의 일과 쉼 상담", "friendships": "소율의 친구·모임 상담", "move-planning": "담원의 이사 준비 상담", "opening-plan": "기윤의 개업 계획 상담", "contract-prep": "정온의 계약 전 점검 상담", "yeonwoo": "연우의 AI 사주 상담", "newyear": "2027 신년 리포트"}).map(([key,name])=>({name,value:sum(data.funnel,'card_'+key)})).filter(x=>x.value);
     const basic={start:sum(data.funnel,'homeBasicStart'),result:sum(data.funnel,'basicResult'),login:sum(data.funnel,'loginStart')};

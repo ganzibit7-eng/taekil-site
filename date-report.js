@@ -366,7 +366,7 @@
         const record = await request({operation:'open',id:pending,allowResume:true},token);
         if (!accountStore.current(token) || current !== requestId) return;
         if (record.state==='ready') library.prepend(libraryItem(record,true));
-        if(record.state==='resume'){client.showResume(libraryStatus,record,pendingKey);return;}
+        if(record.state==='resume'){client.showResume(libraryStatus,record,pendingKey,undefined,'date');return;}
         libraryStatus.textContent = record.state === 'pending'
           ? client.pendingMessage(record)
           : record.state === 'ready' ? '정밀 택일 리포트를 내 기록에 저장했어요.'

@@ -95,3 +95,17 @@ assert.deepEqual(A.trafficBreakdown([{search:9,google:4,sns:3}]).channels,[
   {name:'Google',value:4},{name:'검색 · 세부 정보 없음',value:5},{name:'SNS · 세부 정보 없음',value:3}
 ]);
 console.log('PASS: recent report orders with numeric timestamps are included once, and transaction and traffic breakdowns contain no account identifiers.');
+
+const sampleDay='2026-12-04';
+const sampleTime=ms(sampleDay+'T00:20:00+09:00');
+const sampleOrder={product:'taekilso_seohwa_story_report',status:'paid',pay_state:4,amount:5900,paidAtMs:sampleTime};
+const reportStages=A.aggregate({...data,funnel:[
+  {id:sampleDay,preview_love:19,firstPage_love:15,buy_love:8,checkout_love:6,read_love:2,preview_newyear:7},
+  {id:'2026-12-03',firstPage_love:30}
+],orders:[sampleOrder,{...sampleOrder,isTest:true},{...sampleOrder,refundedAmount:5900},
+  {...sampleOrder,amount:0},{...sampleOrder,status:'cancelled'},{...sampleOrder,paidAtMs:sampleTime-3600000}]},sampleDay,sampleDay).productActivity;
+assert.equal(reportStages.length,7);
+assert.deepEqual(reportStages.find(r=>r.topic==='love').totals,{seen:15,clicks:8,handoffs:6,approved:1});
+assert.equal(reportStages.find(r=>r.topic==='newyear').totals.seen,7);
+assert.deepEqual(reportStages.find(r=>r.topic==='love').stages,[{date:sampleDay,seen:15,clicks:8,handoffs:6,approved:1}]);
+assert.equal(wealth.totals.seen,null);

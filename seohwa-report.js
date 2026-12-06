@@ -1798,7 +1798,7 @@
     try{
       const result=await request(reading,{operation:'open',id,allowResume:true},owner);
       if(!visible())return;
-      if(result.state==='resume'){client.showResume(status,result,pendingKey(reading));return;}
+      if(result.state==='resume'){client.showResume(status,result,pendingKey(reading),undefined,reading.topic);return;}
       if(result.state==='pending'){setStatus(status,client.pendingMessage(result));return;}
       if(result.state==='expired'){setStatus(status,client.expiryMessage);return;}
       if(!['paid','ready','generating'].includes(result.state)) throw Error('현재 열 수 있는 리포트가 아니에요. 결제 상태를 확인해 주세요.');

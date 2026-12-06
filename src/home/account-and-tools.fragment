@@ -575,6 +575,7 @@
 </fieldset>
 <div class="admin-menu-overview" id="adminShortcutList" role="group" aria-label="관리자 바로가기 목록">
   <button type="button" data-shortcut-key="analytics" data-aa-overview><small>ANALYTICS</small>기간별 운영 분석</button>
+  <button type="button" data-shortcut-key="reports" data-aa-report-stages><small>REPORTS</small>리포트 구매 흐름</button>
   <button type="button" data-shortcut-key="overview" onclick="openAndGoAdminFold('adminFoldStats')"><small>OVERVIEW</small>운영 현황</button>
   <button type="button" data-shortcut-key="funnel" onclick="openAndGoAdminFold('adminFoldFunnel')"><small>FUNNEL</small>오늘 주요 행동</button>
   <button type="button" data-shortcut-key="payments" data-aa-payment-details><small>PAYMENTS</small>오늘 결제 상세</button>

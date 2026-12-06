@@ -341,12 +341,12 @@
   async function purchase(){
     const checkout=window.TaekilCheckout, client=window.TaekilAccountReport;
     if(!checkout?.requireOpen())return;
+    window.TaekilCampaign?.activity('buy_newyear');
     if(!loggedIn()){signInForPurchase();return;}
     const token=accountStore.snapshot();
     const host=content.querySelector('.newyear-purchase-action');
     return checkout.run(async()=>{
       if(!active||!accountStore.current(token)||!host)return false;
-      window.TaekilCampaign?.activity('buy_newyear');
       clearTimeout(timer);
       const attempt=++version;
       purchaseVersion=attempt;

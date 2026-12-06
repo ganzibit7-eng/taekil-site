@@ -209,3 +209,22 @@ body.admin-exclusive-mode #adminShortcutList button:focus-visible {
   #adminAnalytics .aa-heading h2 {font-size:23px}
   #adminAnalytics .aa-kpi strong {font-size:24px}
 }
+
+#aaStagesTitle{scroll-margin-top:100px}
+.aa-stage-list article{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);align-items:center;padding:14px 0;border-top:1px solid var(--desk-rule)}
+.aa-stage-list h4{margin:0;font:600 16px/1.5 var(--sans);color:var(--desk-ink)}
+.aa-stage-list dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+.aa-stage-list dt{font:400 13px/1.6 var(--sans);color:var(--desk-muted);word-break:keep-all}
+.aa-stage-list dd{margin:2px 0 0;color:var(--desk-ink);font:600 19px/1.45 var(--sans);font-variant-numeric:tabular-nums}
+.aa-stage-list dl>div:last-child dd{color:var(--desk-accent)}
+.aa-stages details{margin:12px 0}
+.aa-stages summary{cursor:pointer;padding:8px 0}
+.aa-stage-days label{display:flex;gap:12px;align-items:center;margin:10px 0}
+.aa-stage-days select{min-height:44px;padding:6px 10px;border:1px solid var(--desk-rule);border-radius:5px;background:#242022;color:var(--desk-ink);font-size:16px}
+.aa-stage-days .aa-table-wrap table{min-width:0}
+@media(max-width:640px){
+  .aa-stage-list article{grid-template-columns:1fr;gap:9px}
+  .aa-stage-list dt{font-size:12px}
+  .aa-stage-days .aa-table-wrap :is(th,td){padding:6px 3px;font-size:12px;word-break:keep-all}
+  .aa-stage-days tbody th{white-space:nowrap}
+}
