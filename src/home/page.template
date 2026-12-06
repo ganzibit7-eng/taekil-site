@@ -262,7 +262,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="account-session-core.js?v=20261111-1"></script>
 <script src="checkout-availability.js?v=checkout-dec02"></script>
 <script src="metrics-preference.js?v=1"></script>
-<script src="/account-age.js?v=4"></script>
+<script src="/account-age.js?v=mobile-offer-return-dec06"></script>
 <script src="privacy-controls.js?v=7"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.5/lunar.min.js" integrity="sha384-qgrj9Ih88CpqQEaDKCVdEY+GvClfNBHPQECl6AaMJnZm/lkMtciFybNl4K6WlT7E" crossorigin="anonymous"></script>
@@ -359,14 +359,14 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=newyear-entry-dec04"></script>
 <script src="preview-funnel.js?v=20261119-daily"></script>
 <link rel="stylesheet" href="date-comparison.css?v=paid-reader-dec04">
-<script src="account-report-client.js?v=newyear-entry-dec04"></script>
+<script src="account-report-client.js?v=mobile-offer-return-dec06"></script>
 <script src="report-decision-core.js?v=paid-guide-1"></script>
-<script src="date-report.js?v=report-stages-dec06"></script>
-<script src="date-comparison.js?v=purchase-paths-dec06"></script>
+<script src="date-report.js?v=mobile-offer-return-dec06"></script>
+<script src="date-comparison.js?v=mobile-offer-return-dec06"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
 <link rel="stylesheet" href="relationship-report.css?v=purchase-paths-dec06">
-<script src="relationship-report.js?v=report-stages-dec06"></script>
+<script src="relationship-report.js?v=mobile-offer-return-dec06"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=mobile-purchase-dec06">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=personal-month-dec06"></script>

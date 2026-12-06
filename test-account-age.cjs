@@ -9,7 +9,7 @@ function fixture(records = new Map(), returning = false) {
   const events={};
   const dialog={showModal(){state.opens++},close(){},addEventListener:(type,handler)=>events[type]=handler};
   const respond=value=>events.submit({preventDefault(){},submitter:{value}});
-  const label = {}, checkbox = {closest:()=>label,focus(){}},nodes={accountAgeCheck:dialog,authAgeConfirmed:checkbox,authTitle:{},authError:{style:{}},authOverlay:{getClientRects:()=>[]},'view-plans':{}};
+  const label = {}, checkbox = {closest:()=>label,focus(){}},nodes={accountAgeCheck:dialog,authAgeConfirmed:checkbox,authTitle:{},authError:{style:{}},authOverlay:{getClientRects:()=>[]},'view-plans':{},'view-tool':{},'view-relationship-report':{}};
   const providers=[{},{}];
   const storage=new Map(returning?[['taekilso_returning_member','1']]:[]);const localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
   const auth = {get currentUser(){return state.user;},signOut:async()=>{state.user=null;}};
@@ -73,6 +73,23 @@ test('a Kakao callback can only restore an existing local screen for its own sta
     f.gate.rememberRedirect('test','login',route);
     assert.equal(f.gate.returnRoute('test'),'');
   }
+});
+test('a comparison returns only once to its own product after the matching login',()=>{
+  const {gate}=fixture();
+  gate.setLoginOffer({route:'relationship-report',comparison:{first:0,second:59}});
+  gate.rememberRedirect('login-1','login','relationship-report');
+  assert.equal(gate.returnRoute('wrong'),'');
+  assert.equal(gate.takeReturnedOffer('relationship-report'),null);
+  assert.equal(gate.returnRoute('login-1'),'relationship-report');
+  assert.equal(gate.takeReturnedOffer('tool'),null);
+  assert.equal(gate.takeReturnedOffer('relationship-report').first,0);
+  gate.returnRoute('login-1');
+  assert.equal(gate.takeReturnedOffer('relationship-report'),null);
+  gate.setLoginOffer({route:'tool',comparison:{days:[]}});
+  gate.open();
+  gate.rememberRedirect('login-2','login','tool');
+  gate.returnRoute('login-2');
+  assert.equal(gate.takeReturnedOffer('tool'),null);
 });
 test('a failed record write or a switched identity never passes the account check',async()=>{
   const f=fixture();f.check();await f.login(f.gate.entry());f.state.failSave=true;

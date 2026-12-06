@@ -252,7 +252,7 @@
       if (!card.isConnected || !card.closest('#view-tool.visible')) return false;
       const token = accountStore.snapshot();
       if (!token.owner) {
-        openAuthModal();
+        client.openOfferLogin('tool',comparison);
         status.textContent = '로그인한 뒤 아래 버튼을 다시 눌러 주세요.';
         return false;
       }
@@ -282,8 +282,10 @@
       if(data.state==='resume') {
         return client.showResume(status,data,pendingKey,purchase ? 3900 : undefined,'date');
       }
-      return client.pay(data,{price:3900,name:'정밀 택일 1건권',pendingKey,
+      const opened=client.pay(data,{price:3900,name:'정밀 택일 1건권',pendingKey,
         metricTopic:'date',returnFlag:'dateReport',memo:'선택한 후보일 2~5개 정밀 비교 리포트 1건'});
+      if (!opened) status.textContent='결제 정보를 확인하지 못했어요. 다시 시도해 주세요.';
+      return opened;
     }
 
     const included = action(adminPreview?client.adminLabel:'기존 이용권으로 열기',async () => {
@@ -295,9 +297,15 @@
     });
     const buy = action('3,900원 · 정밀 비교 구매',async () => {
       window.TaekilCampaign?.activity('buy_date');
-      if (!accountStore.owner()) { openAuthModal(); return; }
+      if (!accountStore.owner()) { client.openOfferLogin('tool',comparison); return; }
       try {
-        await checkout.run(async () => await checkout.loadSdk() && await submit(true));
+        await checkout.run(async () => {
+          if (!await checkout.loadSdk()) {
+            status.textContent='결제창에 연결하지 못했어요. 이 버튼을 눌러 다시 시도해 주세요.';
+            return false;
+          }
+          return submit(true);
+        });
       } catch(error) { status.textContent = error.message; }
     },'btn btn-primary');
     buy.setAttribute('data-checkout-action','');

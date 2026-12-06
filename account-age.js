@@ -7,6 +7,7 @@
   const hintKey = 'taekilso_returning_member';
   const redirectKey = 'taekilso_age_redirect';
   let verifiedUid, lookup, connection, approvedUid, pendingCheck, activeProvider;
+  let loginOffer, returnedOffer;
   const uidNow = () => window.firebase?.auth()?.currentUser?.uid;
   function sync() {
     for (const button of actions) {
@@ -14,6 +15,7 @@
     }
   }
   function open() {
+    loginOffer = null;
     endProvider('kakao');
     let returning = false;
     try { returning = localStorage.getItem(hintKey) === '1'; } catch {}
@@ -82,14 +84,32 @@
       sync();
     }
   }
+  function setLoginOffer(offer) {
+    loginOffer = ['tool','relationship-report'].includes(offer?.route) ? offer : null;
+  }
+  function takeReturnedOffer(route) {
+    if (returnedOffer?.route !== route) return null;
+    const {comparison} = returnedOffer;
+    returnedOffer = null;
+    return comparison;
+  }
   function rememberRedirect(state, intent, route) {
-    sessionStorage.setItem(redirectKey, JSON.stringify({state,intent,route}));
+    sessionStorage.setItem(redirectKey, JSON.stringify({state,intent,route,
+      offer:loginOffer?.route === route ? {...loginOffer, savedAt:Date.now()} : undefined}));
+    loginOffer = null;
   }
   function returnRoute(state) {
     try {
       const saved = JSON.parse(sessionStorage.getItem(redirectKey) || 'null');
       if (!state || saved?.state !== state || !/^[a-z][a-z0-9-]{0,60}$/.test(saved.route || '')) return '';
-      return document.getElementById('view-' + saved.route) ? saved.route : '';
+      if (!document.getElementById('view-' + saved.route)) return '';
+      if (saved.offer) {
+        const age = Date.now() - saved.offer.savedAt;
+        if (saved.route === saved.offer.route && age >= 0 && age < 10 * 60 * 1000) returnedOffer = saved.offer;
+        delete saved.offer;
+        sessionStorage.setItem(redirectKey, JSON.stringify(saved));
+      }
+      return saved.route;
     } catch { return ''; }
   }
   function takeRedirect(state) {
@@ -158,6 +178,6 @@
     job.promise = verify(job,ref).finally(() => { if (lookup === job) lookup = null; });
     return job.promise;
   }
-  window.TaekilAccountAge = {entry,open,sync,beginProvider,endProvider,connect,rememberRedirect,returnRoute,takeRedirect,observe,ensure,
+  window.TaekilAccountAge = {entry,open,sync,beginProvider,endProvider,connect,setLoginOffer,takeReturnedOffer,rememberRedirect,returnRoute,takeRedirect,observe,ensure,
     confirmed:() => !!verifiedUid && verifiedUid === uidNow()};
 })();

@@ -46,6 +46,11 @@
     return data;
   }
 
+  function openOfferLogin(route, comparison) {
+    openAuthModal();
+    window.TaekilAccountAge.setLoginOffer({route,comparison});
+  }
+
   function pay(data, { price, name, payAppName = name, pendingKey, returnFlag, returnPath, memo, metricTopic }) {
     if (data.state !== 'checkout' || data.price !== price || data.name !== name ||
         !checkout.requireOpen() || !window.PayApp) return false;
@@ -107,5 +112,5 @@
     if(data.waiting==='declined') return '페이앱에서 결제 요청을 접수하지 못했어요. 30초 뒤 다시 눌러 주세요.';
     return '아직 페이앱에서 결제창 주소를 확인하지 못했어요. 잠시 후 결제 상태를 다시 확인해 주세요. 이미 승인 알림을 받으셨다면 다시 결제하지 마세요.';
   }
-  window.TaekilAccountReport = {request,pay,showResume,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
+  window.TaekilAccountReport = {request,openOfferLogin,pay,showResume,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
 })();

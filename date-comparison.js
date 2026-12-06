@@ -59,7 +59,7 @@
     return element;
   }
 
-  function render(candidates, comparison) {
+  function render(candidates, comparison, recordPreview = true) {
     const heading = item('h2', '후보일 비교 결과');
     heading.id = 'toolExactResultTitle';
     heading.tabIndex = -1;
@@ -87,7 +87,7 @@
       item('p', comparison.partner ? '두 사람의 생년월일을 함께 반영했어요.' : '입력한 한 분의 생년월일을 반영했어요.'),
       cards,
       item('p', summary + ' ' + practical, 'tool-exact-note'),
-      window.TaekilDateReport.offer(comparison)
+      window.TaekilDateReport.offer(comparison, recordPreview)
     );
     results.hidden = false;
     heading.focus({ preventScroll: true });
@@ -178,6 +178,22 @@
     }
     title.focus({ preventScroll: true });
   }));
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = window.TaekilAccountAge.takeReturnedOffer('tool');
+    if (!view.classList.contains('visible') || !saved || !Array.isArray(saved.days) ||
+        saved.days.length < 2 || saved.days.length > 5 || !saved.days.every(parseDate) ||
+        !CHEONGAN_OHAENG.includes(saved.mine) || (saved.partner !== null && !CHEONGAN_OHAENG.includes(saved.partner)) ||
+        ![...form.querySelectorAll('.event-opt')].some(option => option.dataset.val === saved.event)) return;
+    selectToolEvent(saved.event);
+    setMode('exact');
+    for (let i = 2; i < saved.days.length; i++) addDate.click();
+    [...dateFields, ...extras.querySelectorAll('input[type="date"]')].forEach((input, i) => {
+      input.value = saved.days[i];
+      input.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+    render(saved.days.slice(0, 2).map(day => buildTaekilCandidate(parseDate(day), saved.event, saved.mine, saved.partner)), saved, false);
+    results.querySelector('.date-report-offer').scrollIntoView({block:'start',behavior:'instant'});
+  }, {once:true});
   new MutationObserver(() => {
     if (!view.classList.contains('visible') && view.dataset.comparisonMode === 'exact') setMode('range');
   }).observe(view, { attributes: true, attributeFilter: ['class'] });

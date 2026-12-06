@@ -315,6 +315,7 @@
   });
 
   function showComparison(first,second,recordPreview) {
+    review.querySelector('.report-coupon-use')?.remove();
     comparison={first,second};
     formJump.textContent='입력한 두 사람의 리포트 구매로 돌아가기';
     if(recordPreview)window.TaekilCampaign?.activity('preview_relationship');
@@ -370,13 +371,17 @@
     const selected=comparison;
     if (!selected || !view.classList.contains('visible') || !checkout.requireOpen()) return;
     if (!token.owner) {
-      openAuthModal();
-      purchaseStatus.textContent='로그인한 뒤 구매 버튼을 다시 눌러 주세요.';
+      client.openOfferLogin('relationship-report',selected);
+      purchaseStatus.textContent='로그인하면 이 두 사람의 비교 결과에서 결제할 수 있어요.';
       return;
     }
     try {
       await checkout.run(async () => {
-        if (!await checkout.loadSdk() || comparison !== selected || !view.classList.contains('visible')) return false;
+        if (!await checkout.loadSdk()) {
+          purchaseStatus.textContent='결제창에 연결하지 못했어요. 이 버튼을 눌러 다시 시도해 주세요.';
+          return false;
+        }
+        if (!accountStore.current(token) || comparison !== selected || !view.classList.contains('visible')) return false;
         const data=await client.request(endpoint,{operation:'prepare',comparison:selected,checkout:true,allowResume:true,expectedPrice:price},token);
         if (!accountStore.current(token) || comparison !== selected || !view.classList.contains('visible')) return false;
         if (data.state==='ready') {
@@ -389,8 +394,14 @@
         } else if (data.state==='paused') {
           purchaseStatus.textContent='신규 결제를 잠시 중단했어요.';
         }
-        return client.pay(data,{price,name:'두 사람 관계 리포트',pendingKey,
+        if (data.state !== 'checkout') {
+          if (!['ready','pending','paused'].includes(data.state)) purchaseStatus.textContent='결제 정보를 확인하지 못했어요. 다시 시도해 주세요.';
+          return false;
+        }
+        const opened=client.pay(data,{price,name:'두 사람 관계 리포트',pendingKey,
           metricTopic:'relationship',returnFlag:'relationshipReport',memo:'두 사람의 일주 비교 리포트 1건'});
+        if (!opened) purchaseStatus.textContent='결제 정보를 확인하지 못했어요. 다시 시도해 주세요.';
+        return opened;
       });
     } catch (error) {
       if (accountStore.current(token)) purchaseStatus.textContent=error.message;
@@ -490,7 +501,14 @@
     goTo('relationship-report');
   });
   libraryButton.addEventListener('click',()=>loadLibrary());
-  window.addEventListener('DOMContentLoaded',finishCheckout,{once:true});
+  window.addEventListener('DOMContentLoaded',()=>{
+    finishCheckout();
+    const saved=window.TaekilAccountAge.takeReturnedOffer('relationship-report');
+    if (!view.classList.contains('visible') || !saved ||
+        ![saved.first,saved.second].every(index=>Number.isInteger(index)&&index>=0&&index<60)) return;
+    showComparison(saved.first,saved.second,false);
+    review.scrollIntoView({block:'center',behavior:'instant'});
+  },{once:true});
   window.addEventListener('taekilso:authChanged',() => {
     const next=accountStore.owner();
     if (next===owner) return;
