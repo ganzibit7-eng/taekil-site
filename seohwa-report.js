@@ -529,7 +529,8 @@
     const status=el('p',null,'sr-status');
     status.setAttribute('role','status');
     const adminPreview=client.canPreviewAsAdmin();
-    const pay=button(adminPreview?client.adminLabel:won.format(reading.PRICE)+'원 결제하기','sr-primary',
+    const payLabel=(accountStore.owner()?'':'로그인 후 ')+won.format(reading.PRICE)+'원 결제하기';
+    const pay=button(adminPreview?client.adminLabel:payLabel,'sr-primary',
       ()=>adminPreview?openAsAdmin(data,status,pay):buy(data,status));
     if(!adminPreview)pay.dataset.checkoutAction='';
     const paused=el('p','현재 전체 리포트 구매를 잠시 중단했어요.','sr-payment-note');
@@ -601,14 +602,21 @@
     }
     const tocTopic=topicContent?.topics[reading.id];
     const menu=toc(tocTopic?{...reading,chapters:tocTopic.chapters}:reading,first,true);
+    function showMethods(){
+      methods.focus({preventScroll:true});
+      methods.scrollIntoView({block:'center',behavior:'instant'});
+    }
+    if(reading.id==='seohwa'&&!adminPreview){
+      const next=el('aside',null,'sr-love-next');
+      next.append(el('p','이 관계에서 먼저 다가갈 달과 기다릴 달은 언제일까요?'),
+        button('내 월별 풀이와 상담 3회 · '+won.format(reading.PRICE)+'원 보기','sr-secondary',showMethods));
+      chapter.append(next);
+    }
     contents.append(chapter,chart,edition);
     if(sample)contents.append(sample);
     contents.append(menu,gate);
     const quick=el('div',null,'sr-wealth-quick');
-    const jump=button(adminPreview?'관리자 열람으로 이동':'전체 6장 열기 · '+won.format(reading.PRICE)+'원 또는 쿠폰','sr-primary',()=>{
-      methods.focus({preventScroll:true});
-      methods.scrollIntoView({block:'center',behavior:'instant'});
-    });
+    const jump=button(adminPreview?'관리자 열람으로 이동':'전체 6장 열기 · '+won.format(reading.PRICE)+'원 또는 쿠폰','sr-primary',showMethods);
     quick.append(jump);
     layout.append(contents);
     show([cover,layout,quick],{menu});
@@ -631,7 +639,7 @@
     if(document.hidden)document.addEventListener('visibilitychange',recordVisiblePage,{once:true});
   }
 
-  function openPreview({profile,choice,auth,topic='love'}) {
+  function openPreview({profile,choice,auth,topic='love',resumeCheckout=false}) {
     const reading=catalog.forTopic(topic);
     if(!reading)return;
     const day=profileBirthDay(profile);
@@ -643,6 +651,12 @@
     const isTopic=topicContent?.topics[reading.id];
     const data={reading,profile,choice,auth,context,first:isTopic?topicContent.first(reading,context,choice):reading.first(context,choice),host:by('aiChatSetup'),owner:accountStore.snapshot()};
     active=data;
+    if(resumeCheckout&&data.owner.owner){
+      data.firstPageSeen=true;
+      drawPreview(data);
+      focusCheckoutAfterLogin();
+      return;
+    }
     window.TaekilCampaign?.activity('preview_'+reading.topic);
     preparePreview(data);
   }
@@ -656,8 +670,7 @@
     pauseWritingFilm();
     data.previewPending=false;
     drawPreview(data);
-    if(data.focusCheckout)focusCheckoutAfterLogin();
-    else body.querySelector('.sr-cover h2').focus({preventScroll:true});
+    body.querySelector('.sr-cover h2').focus({preventScroll:true});
   }
   function preparePreview(data){
     clearGenerationTimers();
@@ -706,12 +719,20 @@
   }
   function signInForReport(data){
     try {sessionStorage.setItem(restoreKey,'1');} catch {}
-    waitingLogin=true; close();
+    waitingLogin=true;dialog.close();
     if(!data.auth()){
       waitingLogin=false;
       try{sessionStorage.removeItem(restoreKey);}catch{}
-      active=data;drawPreview(data);showToast('출생 정보 임시 저장을 확인해 주세요.');
+      restoreGuestCheckout();showToast('출생 정보 임시 저장을 확인해 주세요.');
     }
+  }
+  function restoreGuestCheckout(){
+    if(dialog.open||!active||active.owner.owner||!accountStore.current(active.owner)||!active.host.closest('.view')?.classList.contains('visible'))return;
+    const methods=body.querySelector('.sr-access-methods');
+    if(!methods)return;
+    dialog.showModal();
+    methods.focus({preventScroll:true});
+    methods.scrollIntoView({block:'center',behavior:'instant'});
   }
   async function buy(data,status) {
     const {reading}=data;
@@ -2008,7 +2029,7 @@
   }
   function focusCheckoutAfterLogin() {
     if(!dialog.open||!active?.owner.owner||!accountStore.current(active.owner))return;
-    if(active.previewPending){active.focusCheckout=true;return;}
+    if(active.previewPending)return;
     const status=body.querySelector('.sr-gate .sr-status');
     const methods=body.querySelector('.sr-access-methods');
     if(!methods||!status)return;
@@ -2016,5 +2037,5 @@
     methods.focus({preventScroll:true});
     methods.scrollIntoView({block:'center',behavior:'instant'});
   }
-  window.TaekilSeohwaReport={openPreview,session,setBalance,recordScope,restoreScope,showChatAccess,showRestoredBalance,shouldResume,focusCheckoutAfterLogin};
+  window.TaekilSeohwaReport={openPreview,session,setBalance,recordScope,restoreScope,showChatAccess,showRestoredBalance,shouldResume,restoreGuestCheckout};
 })();

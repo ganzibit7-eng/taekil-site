@@ -98,6 +98,7 @@
   if(topBar&&typeof ResizeObserver==='function')new ResizeObserver(syncDock).observe(topBar);
 
   const loginReturnKey='taekilso_annual_checkout_login';
+  const payLoginKey='taekilso_annual_pay_login_v1';
   const trialLoginKey='taekilso_annual_trial_login';
   const entryReading=view.querySelector('[data-annual-entry-reading]');
   const entryNext=entryReading.querySelector('[data-entry-next]');
@@ -240,7 +241,7 @@
   function signInFrom(key){
     if(enteredProfile&&!enteredBy)rememberEntry(key);
     try{
-      sessionStorage.removeItem(key===loginReturnKey?trialLoginKey:loginReturnKey);
+      for(const other of [loginReturnKey,payLoginKey,trialLoginKey])if(other!==key)sessionStorage.removeItem(other);
       sessionStorage.setItem(key,String(Date.now()));
     }catch{}
     openAuthModal();
@@ -249,12 +250,12 @@
   const authOverlay=document.getElementById('authOverlay');
   if(authOverlay)new MutationObserver(()=>{
     if(authOverlay.style.display!=='none'||loggedIn())return;
-    try{sessionStorage.removeItem(loginReturnKey);sessionStorage.removeItem(trialLoginKey);}catch{}
+    try{sessionStorage.removeItem(loginReturnKey);sessionStorage.removeItem(payLoginKey);sessionStorage.removeItem(trialLoginKey);}catch{}
   }).observe(authOverlay,{attributes:true,attributeFilter:['style']});
   function awaitingAnnualReturn(){
     if(new URLSearchParams(location.search).has('annualOrder'))return true;
     try{
-      return [loginReturnKey,trialLoginKey].some(key=>{
+      return [loginReturnKey,payLoginKey,trialLoginKey].some(key=>{
         const time=Number(sessionStorage.getItem(key)),age=Date.now()-time;
         return time>0&&age>=0&&age<15*60*1000;
       });
@@ -338,15 +339,19 @@
     box.append(button('2027 신년운세 이용권 알아보기',openYear));
     document.getElementById('aiChatWindow')?.append(box);
   };
-  async function purchase(){
+  async function purchase(afterLogin=false){
     const checkout=window.TaekilCheckout, client=window.TaekilAccountReport;
     if(!checkout?.requireOpen())return;
-    window.TaekilCampaign?.activity('buy_newyear');
-    if(!loggedIn()){signInForPurchase();return;}
+    if(!loggedIn()){
+      window.TaekilCampaign?.activity('buy_newyear');
+      signInFrom(payLoginKey);
+      return;
+    }
     const token=accountStore.snapshot();
     const host=content.querySelector('.newyear-purchase-action');
     return checkout.run(async()=>{
       if(!active||!accountStore.current(token)||!host)return false;
+      if(afterLogin!==true)window.TaekilCampaign?.activity('buy_newyear');
       clearTimeout(timer);
       const attempt=++version;
       purchaseVersion=attempt;
@@ -360,7 +365,13 @@
         let order=await request('prepare-purchase');
         if(!current())return false;
         if(order.state==='available'){
-          if(!await window.TaekilPrivacy.confirmAI(host)||!current()){notice.remove();return false;}
+          notice.textContent='개인 풀이에 필요한 AI 이용 동의를 확인하고 있어요.';
+          const agreed=await window.TaekilPrivacy.confirmAI(host);
+          if(!current())return false;
+          if(!agreed){
+            notice.textContent='결제창을 열기 전에 AI 이용 동의를 확인해야 해요. 준비되면 결제 버튼을 다시 눌러 주세요.';
+            return false;
+          }
           notice.textContent='결제창을 준비하고 있어요.';
           order=await request('prepare-purchase',null,{checkout:true,hostedCheckout:true});
           if(!current())return false;
@@ -378,12 +389,17 @@
         }else if(order.state==='checkout'){
           // Older servers return a newly reserved order for the existing SDK.
           if(!await checkout.loadSdk()){
-            if(current())window.TaekilCampaign?.activity('openError_newyear');
+            if(current()){
+              notice.textContent='결제창을 연결하지 못했어요. 결제 버튼을 다시 누르면 기존 주문부터 확인해요.';
+              window.TaekilCampaign?.activity('openError_newyear');
+            }
             return false;
           }
           if(!current())return false;
-          return client.pay(order,{price,name:productName,pendingKey,metricTopic:'newyear',
+          const opened=client.pay(order,{price,name:productName,pendingKey,metricTopic:'newyear',
             returnPath:'/?annualOrder='+encodeURIComponent(order.orderId)+'#newyear',memo:'2027 신년운세 · 계정에서 다시 읽기'});
+          if(!opened)notice.textContent='결제창을 열지 못했어요. 결제 버튼을 다시 눌러 주문 상태를 확인해 주세요.';
+          return opened;
         }else{
           notice.textContent='주문 상태를 확인하지 못했어요. 잠시 후 다시 눌러 주세요.';
         }
@@ -426,7 +442,7 @@
     choices.setAttribute('aria-labelledby',heading.id);
     choices.append(heading,el('p','2027 신년운세 · 6,900원','annual-choice-price'),
       el('p','내 생년월일로 일·돈·관계·생활을 풀고, 1월부터 12월까지 어떤 달에 움직이고 어떤 달에 여유를 둘지 비교해요.','annual-choice-description'),
-      purchaseButton(loggedIn()?'신년운세 결제하기':'로그인하고 구매',true),pausedNotice(),
+      purchaseButton(loggedIn()?'신년운세 결제하기':'로그인 후 6,900원 결제창 열기',true),pausedNotice(),
       el('p','페이앱에서 한 번 결제하면 승인일부터 1년 동안 내 계정에서 다시 읽을 수 있어요.','newyear-muted'),
       loggedIn()?annualCoupon():button('로그인하고 리포트 쿠폰 사용',signInForPurchase));
     return choices;
@@ -1096,8 +1112,16 @@
         if(data.paymentState==='missing')data=await request('status');
       }
       if(token===version&&active){
-        if(takeLoginReturn(loginReturnKey)){intakeMode(false);revealPurchaseWhenReady=true;}
+        const resumePayment=takeLoginReturn(payLoginKey);
+        if(resumePayment||takeLoginReturn(loginReturnKey)){intakeMode(false);revealPurchaseWhenReady=true;}
         render(data,keepPlace);
+        const pay=resumePayment&&content.querySelector('[data-annual-purchase-target] .newyear-purchase-action');
+        if(pay&&pay.getClientRects().length){
+          revealPurchaseWhenReady=false;
+          pay.scrollIntoView({block:'center',behavior:'instant'});
+          pay.focus({preventScroll:true});
+          void purchase(true);
+        }
       }
     }
     catch(e){

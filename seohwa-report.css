@@ -806,6 +806,9 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 .sr-pages > .sr-paper + .sr-toc {border-top:1px solid var(--wealth-rule)}
 .sr-gate .sr-access-methods {border-top:1px solid #66554c;margin-top:18px}
 .sr-gate .sr-access-methods > button {width:100%}
+.sr-love-next {margin-top:28px;padding-top:18px;border-top:1px solid #d6c8b6}
+.seohwa-report-dialog .sr-love-next p {margin:0 0 10px}
+.seohwa-report-dialog .sr-love-next button {min-height:44px;white-space:normal;color:#452d29;background:#ede2cf;border:0;padding:9px 14px}
 .sr-access-methods h4 {margin:1.25rem 0 .75rem;color:inherit;font-size:1.05rem}
 .sr-access-methods .sr-secondary {margin-top:.65rem}
 .seohwa-report-dialog[data-advisor] .sr-wealth-quick[hidden] {display:none}

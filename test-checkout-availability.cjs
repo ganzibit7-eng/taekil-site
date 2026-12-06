@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const app = fs.readFileSync('index.html', 'utf8');
 const client = fs.readFileSync('checkout-availability.js', 'utf8');
-const annual = fs.readFileSync('newyear-consultation.js','utf8').match(/async function purchase\(\)\{[\s\S]*?\n  \}/)[0];
+const annual = fs.readFileSync('newyear-consultation.js','utf8').match(/async function purchase\([^)]*\)\{[\s\S]*?\n  \}/)[0];
 
 test('a warm checkout that loses its server snapshot regains the retry action', () => {
   const attributes = new Set(), timers = new Map();
@@ -144,6 +144,18 @@ test('pack and annual report share one lock through handoff, restoring on failur
   await context.purchase();
   assert.equal(button.disabled, false);
   assert.equal(annualCalls,1);
+  const metrics=[],intents=[];
+  context.window.TaekilCampaign={activity:field=>metrics.push(field)};
+  context.payLoginKey='qa-payment-intent';
+  context.signInFrom=key=>intents.push(key);
+  context.loggedIn=()=>false;
+  await context.purchase();
+  assert.deepEqual(intents,['qa-payment-intent']);
+  assert.equal(annualCalls,1);
+  context.loggedIn=()=>true;
+  await context.purchase(true);
+  assert.equal(annualCalls,2);
+  assert.deepEqual(metrics,['buy_newyear']);
 });
 
 test('a purchase tap opens the same PayApp order once, but reading history or a changed price needs a choice', () => {

@@ -652,8 +652,8 @@
   new MutationObserver(() => {
     if (!awaitingAuth || member() || authOverlay.style.display !== 'none') return;
     awaitingAuth = false;
-    localStorage.removeItem('taekilso_pending_chat_start');
-    window.TaekilSeohwaReport?.shouldResume();
+    try{localStorage.removeItem('taekilso_pending_chat_start');}catch{}
+    if(window.TaekilSeohwaReport?.shouldResume())window.TaekilSeohwaReport.restoreGuestCheckout();
     persist();
   }).observe(authOverlay, {attributes:true,attributeFilter:['style']});
   function member() {
@@ -784,9 +784,7 @@
       error.textContent = '상담 연결을 확인하지 못했어요. 입력 내용은 유지됩니다. 잠시 후 다시 시도해 주세요.';
     } finally { submit.disabled = pause.disabled = false; }
   }
-  submit.addEventListener('click', async event => {
-    // Capture the existing inline action so no guest can save/start before sign-in.
-    event.preventDefault(); event.stopImmediatePropagation();
+  async function submitEntry(resumeCheckout=false) {
     if (!validateDate()) { render(1, true); validateDate(); return; }
     if(currentReport()&&(selectedTopic==='newyear'||window.TaekilSeohwaReport)){
       const profile={y:+field('Year').value,m:+field('Month').value,d:+field('Day').value,calType:field('CalType').value,
@@ -802,12 +800,16 @@
         return;
       }
       try{window.TaekilSeohwaReport.openPreview({profile,topic:selectedTopic,choice:reportChoice,
-        auth:authForHandoff});}
+        auth:authForHandoff,resumeCheckout});}
       catch(e){error.textContent=e.message||'리포트를 열지 못했어요. 잠시 뒤 다시 시도해 주세요.';}
       return;
     }
     await startConversation();
-  }, true);
+  }
+  submit.addEventListener('click',event=>{
+    event.preventDefault();event.stopImmediatePropagation();
+    void submitEntry();
+  },true);
   window.resumeGuidedConsultation = () => {
     const draft = read();
     if (!draft?.awaitingAuth || !member()) return false;
@@ -816,8 +818,7 @@
     closeAuthModal();
     try { localStorage.removeItem('taekilso_pending_chat_start'); } catch {}
     if(currentReport()&&window.TaekilSeohwaReport?.shouldResume()){
-      submit.click();
-      window.TaekilSeohwaReport.focusCheckoutAfterLogin();
+      void submitEntry(true);
     }
     return true;
   };
