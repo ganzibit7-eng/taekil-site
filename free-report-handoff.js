@@ -57,7 +57,7 @@
       const state=C.availability(data);
       if(state.kind==='exhausted'){
         payload={...p,owner:actor.uid,stage:'awaiting-access'};persist();offerResume();
-        closeSajuInsight();closeAuthModal();document.body.classList.remove('report-auth-open');goTo('plans');showToast('무료 질문을 모두 사용했어요. 기존 질문권이나 상담 이용권으로 이어갈 수 있어요.');return;
+        closeSajuInsight();closeAuthModal();document.body.classList.remove('report-auth-open');openQuestionPackPlans();showToast('무료 질문을 모두 사용했어요. 이어서 물어볼 질문 수를 골라 주세요.');return;
       }
       // Consume before navigation: repeated sign-in callbacks cannot open or send twice.
       await saveCurrentAiConversation();

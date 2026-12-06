@@ -152,6 +152,7 @@
           </div>
 
           <div class="result-grid" id="dateCards"></div>
+          <button type="button" class="btn" id="compareRecommendedDates" hidden>추천 상위 두 날짜로 정밀 택일 살펴보기</button>
           <div id="premiumUpsell" style="display:none;"></div>
 
           <div class="calendar-wrap" id="calendarWrap"></div>

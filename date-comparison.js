@@ -157,6 +157,18 @@
   }
   form.addEventListener('input', invalidateEditedDates);
   form.addEventListener('change', invalidateEditedDates);
+  field('compareRecommendedDates').addEventListener('click',()=>{
+    const candidates=(window.__visibleResultCandidates||[]).slice(0,2);
+    if(candidates.length<2)return;
+    setMode('exact');
+    extras.replaceChildren();
+    addDate.hidden=false;
+    candidates.forEach(({date},i)=>{
+      dateFields[i].value=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+      dateFields[i].dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    field('compareExactDates').click();
+  });
   document.querySelectorAll('[data-open-date-comparison]').forEach(link => link.addEventListener('click', () => {
     setMode('exact');
     if (link.hasAttribute('data-direct-date-comparison')) {

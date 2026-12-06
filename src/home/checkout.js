@@ -7,6 +7,18 @@
  * - PayApp JS API는 기본적으로 새 창을 사용하므로 현재 탭(_self)으로 고정해 팝업 차단을 피함
  */
 /* ---------- AI 질문권(소모성, 여러 번 구매 가능) ---------- */
+function focusPlanSection(id) {
+  const section = document.getElementById(id);
+  if (!section) return;
+  const heading = section.querySelector('h3') || section;
+  heading.tabIndex = -1;
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start',behavior:'instant'});
+}
+function openQuestionPackPlans() {
+  goTo('plans');
+  focusPlanSection('plansQuestions');
+}
 async function purchaseQuestionPack(packId) {
   /* CHECKOUT_START */
   if (!window.TaekilCheckout?.requireOpen()) return;
@@ -27,8 +39,8 @@ async function startQuestionPackCheckout(packId) {
   const pack = AI_QUESTION_PACKS[packId];
   if (!pack) return;
   trackAiFunnel('question_pack_purchase_start', { product: packId, pendingQuestion: getPendingPaidAiQuestion() });
-  if (!getKakaoUser() && !(firebaseReady && firebaseAuthReady && firebaseAuthUser)) {
-    showToast('먼저 로그인해주세요.');
+  if (!getKakaoUser() && !(firebaseReady && firebaseAuthReady && firebaseAuthUser && !firebaseAuthUser.isAnonymous)) {
+    showToast('질문권은 로그인한 계정에 지급돼요. 로그인한 뒤 원하는 수량을 확인해 주세요.');
     openAuthModal();
     return;
   }

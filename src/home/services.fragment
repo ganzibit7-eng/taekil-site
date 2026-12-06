@@ -205,20 +205,24 @@
   <ul><!-- annual-related-reports --></ul>
 </nav>
 </div></section>
-<section id="view-plans" class="view premium-plans-view"><header class="hero hero-sm"><div class="hero-inner"><div class="eyebrow">연우 상담 · 이용권</div><h1>2027년의 흐름을 읽고,<br>나의 질문을 이어가세요.</h1><p class="hero-copy">신년운세 리포트와 AI 상담 질문권을 필요한 만큼.<span data-checkout-action><br>필요할 때 한 번 결제하고, 차분히 살펴보세요.</span></p><div class="hero-actions"><button class="btn" onclick="goTo('home')">연우에게 돌아가기</button><button class="btn" onclick="goTo('tool')">좋은 날짜 찾기</button><button class="btn" onclick="goTo('services')">서비스 안내</button></div></div></header>
+<section id="view-plans" class="view premium-plans-view"><header class="hero hero-sm"><div class="hero-inner"><div class="eyebrow">택일소 이용권</div><h1>어떤 풀이를 찾으세요?</h1><nav class="plan-shortcuts" aria-label="이용권 선택">
+<button type="button" onclick="focusPlanSection('plansTopics')">주제별 사주 리포트</button>
+<button type="button" onclick="focusPlanSection('plansDate')">정밀 택일</button>
+<button type="button" onclick="focusPlanSection('plansPair')">두 사람 관계</button>
+<button type="button" onclick="focusPlanSection('plansQuestions')">일반 상담 질문권</button>
+<button type="button" onclick="focusPlanSection('plansAnnual')">2027 신년운세</button>
+</nav></div></header>
 <section class="block"><div class="container payment-editorial">
 <div class="payment-free"><div><span class="payment-eyebrow">아직 연우와 이야기해 보지 않았다면</span><h2>먼저, 무료로 만나보세요.</h2><p>일반 AI 상담은 계정당 총 3개 질문을 무료로 이용할 수 있어요.<br>무료 택일은 최대 30일 후보 중 추천 날짜 TOP 5를 제공합니다.</p></div><button class="btn" onclick="goTo('tool')">무료 택일 시작</button></div>
 <div class="payment-section-heading"><span class="payment-eyebrow">나에게 맞는 선택</span><h2>한 해의 기록과, 이어지는 대화.</h2><p>2027 신년운세는 열두 달 리포트 한 권으로, AI 상담은 질문 수에 맞춰 구매할 수 있어요.</p></div>
 <p class="checkout-pause-note" data-checkout-paused><strong>신규 결제를 잠시 중단했습니다.</strong><br>이미 구매한 이용권과 신년 리포트는 계속 이용하실 수 있어요.</p><div class="checkout-connection"><span role="status">구매 가능 여부를 확인하고 있어요.</span><span role="status">구매 가능 여부를 확인하지 못했어요.</span><button type="button" onclick="TaekilCheckout.retry()">다시 확인</button></div>
-<div class="payment-offers"><article class="payment-questions"><span class="payment-eyebrow">지금의 고민을 조금 더</span><h3>상담 이어가기</h3><p class="payment-description">한 번의 답변으로 끝내기 아쉬울 때,<br>궁금한 내용을 이어서 물어보세요.</p>
+<div class="payment-offers"><article id="plansQuestions" class="payment-questions"><span class="payment-eyebrow">지금의 고민을 조금 더</span><h3>상담 이어가기</h3><p class="payment-description">일반 상담에서 답변을 한 번 받을 때마다 질문권 1개를 사용해요. 5개권에서 600원을 더하면 10개권을 고를 수 있어요.</p>
 <div class="payment-pack"><div><h4>질문 5개</h4><p>질문 1개당 380원</p></div><div class="payment-pack-price"><strong>1,900원</strong><button class="btn" data-checkout-action onclick="purchaseQuestionPack('ai_question_pack_5')" aria-label="질문 5개 1,900원 구매하기">구매하기</button></div></div>
 <div class="payment-pack"><div><p class="payment-pack-savings">묶음 특가 · 약 34% 절약</p><h4>질문 10개</h4><p>질문 1개당 250원<br>5개권 두 번(3,800원) 구매 기준</p></div><div class="payment-pack-price"><strong>2,500원</strong><button class="btn" data-checkout-action onclick="purchaseQuestionPack('ai_question_pack_10')" aria-label="질문 10개 2,500원 구매하기">구매하기</button></div></div><p class="payment-footnote"><span data-checkout-action>프리미엄 가입 없이 구매할 수 있어요.<br></span>질문권에는 신년운세·신년 리포트와 정밀 택일 기능이 포함되지 않습니다.</p></article>
-<article class="payment-premium premium-plan-card"><span class="payment-eyebrow">연우와 준비하는 한 해</span><h3>2027 신년운세</h3><p class="payment-description">올해 중요한 시기와 앞으로 살펴볼 흐름을 한 권에 담았어요.</p><p class="report-offer-price"><strong>6,900원</strong><span>결제 승인일부터 1년간 열람·보관</span></p><ul><li><b>열두 달 전체 풀이</b><span>원국과 절기별 월운을 비교하고, 일·돈·관계·생활에서 눈여겨볼 때를 읽어요.</span></li><li><b>중요 시기와 장기 흐름</b><span>분야별로 눈여겨볼 달과 앞으로 10년의 연도별 흐름을 확인해요.</span></li><li><b>구매 전 무료 예시</b><span>가상 인물 한 명의 한 해 흐름과 세 달의 풀이를 먼저 읽어볼 수 있어요.</span></li></ul><button class="btn btn-primary form-submit premium-buy-btn" data-open-newyear>신년운세 보기</button><p class="payment-footnote">기존 프리미엄은 구매 당시 혜택을 유지해요.</p></article></div>
-<section class="payment-before" aria-labelledby="payment-before-title"><h2 id="payment-before-title">결제 전에 확인해 주세요</h2><dl><div><dt>결제와 이용 시작</dt><dd>로그인한 계정으로 구매합니다. 페이앱 결제창에서 상품과 금액을 확인하고, 결제 확인 후 이용권이 반영됩니다.</dd></div><div><dt>질문권과 신년운세</dt><dd>질문권은 일반 AI 상담에서 정상 답변을 받으면 한 회씩 차감돼요. 남은 횟수는 내 프로필에서 확인할 수 있어요. 신년운세는 본인 계정에서 다시 읽는 리포트 상품이에요.</dd></div><div><dt>결제 확인·환불 문의</dt><dd>결제 후 이용권이 보이지 않거나 환불이 필요하면 내 프로필의 문의 기능을 이용해 주세요. 환불은 서비스 제공·사용 여부와 이용약관에 따라 처리합니다. <button class="payment-text-link" onclick="goTo('legal')">이용약관 확인 →</button></dd></div></dl></section>
-<section class="payment-faq" aria-label="이용권 자주 묻는 질문"><details><summary>정밀 택일은 어디서 볼 수 있나요?</summary><p>택일 화면에서 정밀 택일 리포트를 확인할 수 있어요. 기존 프리미엄의 택일 혜택은 구매 당시 이용기간 동안 적용됩니다.</p></details><details><summary>서화·도겸·이준·무진과 어떻게 상담하나요?</summary><p>각 리포트를 구매하면 해당 상담사에게 3회 질문할 수 있어요. 가입 무료 질문과 일반 질문권, 프리미엄 질문은 연우 등 일반 AI 상담에 사용해요.</p></details><details><summary>신년운세 리포트는 다시 볼 수 있나요?</summary><p>새로 구매한 유료 리포트는 결제 승인일부터 1년 동안 구매한 계정에서 다시 읽을 수 있어요. 이전 구매 건은 구매 당시 조건을 따릅니다.</p></details><details><summary>처음부터 유료 이용권이 필요한가요?</summary><p>먼저 계정당 총 3개 무료 질문으로 연우의 답변을 확인하세요. 무료 택일에서도 최대 30일 후보와 추천 날짜 TOP 5, 일진·오행·손없는 날, 기본 캘린더와 공유를 이용할 수 있습니다.</p></details></section>
-<article class="date-report-plan"><span class="payment-eyebrow">중요한 날짜를 정할 때</span><h3>정밀 택일 1건권 <strong>3,900원</strong></h3><p>결혼·이사·개업·계약 후보일 2~5개를 골라 비교해요. 날짜마다 본인의 오행 풀이, 일정 유형과 손없는 날 반영 여부, 확정 전에 확인할 점을 담아요. 상대 사주를 넣으면 두 분에게 어떻게 다르게 반영됐는지도 볼 수 있어요.</p><p class="report-offer-price"><span>후보일 한 묶음 · 결제 승인일부터 1년간 열람·보관</span></p><a class="btn" href="#tool" data-open-date-comparison onclick="goTo('tool','결혼식');return false;">후보일 무료로 비교하기</a><div data-date-report-example></div></article>
-<article class="date-report-plan"><span class="payment-eyebrow">두 사람이 함께 읽는 풀이</span><h3>두 사람 관계 리포트</h3><p>두 사람의 일간·일지 비교를 바탕으로 잘 맞는 점과 엇갈리기 쉬운 장면을 읽어요. 상황별 대화 예시와 4주 실천 방법을 내 기록에서 다시 확인할 수 있어요.</p><p class="report-offer-price"><strong>3,900원</strong><span>리포트 1건 · 결제 승인일부터 1년간 열람·보관</span></p><a class="btn" href="#relationship-report">관계 리포트 살펴보기</a></article>
-<article class="date-report-plan">
+<article id="plansAnnual" class="payment-premium premium-plan-card"><span class="payment-eyebrow">연우와 준비하는 한 해</span><h3>2027 신년운세</h3><p class="payment-description">올해 중요한 시기와 앞으로 살펴볼 흐름을 한 권에 담았어요.</p><p class="report-offer-price"><strong>6,900원</strong><span>결제 승인일부터 1년간 열람·보관</span></p><ul><li><b>열두 달 전체 풀이</b><span>원국과 절기별 월운을 비교하고, 일·돈·관계·생활에서 눈여겨볼 때를 읽어요.</span></li><li><b>중요 시기와 장기 흐름</b><span>분야별로 눈여겨볼 달과 앞으로 10년의 연도별 흐름을 확인해요.</span></li><li><b>구매 전 무료 예시</b><span>가상 인물 한 명의 한 해 흐름과 세 달의 풀이를 먼저 읽어볼 수 있어요.</span></li></ul><button class="btn btn-primary form-submit premium-buy-btn" data-open-newyear>신년운세 보기</button><p class="payment-footnote">기존 프리미엄은 구매 당시 혜택을 유지해요.</p></article></div>
+<article id="plansDate" class="date-report-plan"><span class="payment-eyebrow">중요한 날짜를 정할 때</span><h3>정밀 택일 1건권 <strong>3,900원</strong></h3><p>결혼·이사·개업·계약 후보일 2~5개를 골라 비교해요. 날짜마다 본인의 오행 풀이, 일정 유형과 손없는 날 반영 여부, 확정 전에 확인할 점을 담아요. 상대 사주를 넣으면 두 분에게 어떻게 다르게 반영됐는지도 볼 수 있어요.</p><p class="report-offer-price"><span>후보일 한 묶음 · 결제 승인일부터 1년간 열람·보관</span></p><a class="btn" href="#tool" data-open-date-comparison onclick="goTo('tool','결혼식');return false;">후보일 무료로 비교하기</a><div data-date-report-example></div></article>
+<article id="plansPair" class="date-report-plan"><span class="payment-eyebrow">두 사람이 함께 읽는 풀이</span><h3>두 사람 관계 리포트</h3><p>두 사람의 일간·일지 비교를 바탕으로 잘 맞는 점과 엇갈리기 쉬운 장면을 읽어요. 상황별 대화 예시와 4주 실천 방법을 내 기록에서 다시 확인할 수 있어요.</p><p class="report-offer-price"><strong>3,900원</strong><span>리포트 1건 · 결제 승인일부터 1년간 열람·보관</span></p><a class="btn" href="#relationship-report">관계 리포트 살펴보기</a></article>
+<article id="plansTopics" class="date-report-plan">
 <h3>주제별 사주 리포트</h3>
 <p>생년월일로 만든 첫 장을 무료로 읽을 수 있어요. 각 상품은 5,900원에 전체 6장과 담당 상담사 채팅 3회를 제공해요.</p>
 <ul class="paid-report-topics">
@@ -229,6 +233,8 @@
 </ul>
 <p>새로 구매한 리포트는 같은 계정의 내 기록에서 결제 승인일부터 1년 동안 읽을 수 있어요. 포함된 상담 3회도 이 기간에 사용할 수 있어요.</p>
 </article>
+<section class="payment-before" aria-labelledby="payment-before-title"><h2 id="payment-before-title">결제 전에 확인해 주세요</h2><dl><div><dt>결제와 이용 시작</dt><dd>로그인한 계정으로 구매합니다. 페이앱 결제창에서 상품과 금액을 확인하고, 결제 확인 후 이용권이 반영됩니다.</dd></div><div><dt>질문권과 신년운세</dt><dd>질문권은 일반 AI 상담에서 정상 답변을 받으면 한 회씩 차감돼요. 남은 횟수는 내 프로필에서 확인할 수 있어요. 신년운세는 본인 계정에서 다시 읽는 리포트 상품이에요.</dd></div><div><dt>결제 확인·환불 문의</dt><dd>결제 후 이용권이 보이지 않거나 환불이 필요하면 내 프로필의 문의 기능을 이용해 주세요. 환불은 서비스 제공·사용 여부와 이용약관에 따라 처리합니다. <button class="payment-text-link" onclick="goTo('legal')">이용약관 확인 →</button></dd></div></dl></section>
+<section class="payment-faq" aria-label="이용권 자주 묻는 질문"><details><summary>정밀 택일은 어디서 볼 수 있나요?</summary><p>택일 화면에서 정밀 택일 리포트를 확인할 수 있어요. 기존 프리미엄의 택일 혜택은 구매 당시 이용기간 동안 적용됩니다.</p></details><details><summary>서화·도겸·이준·무진과 어떻게 상담하나요?</summary><p>각 리포트를 구매하면 해당 상담사에게 3회 질문할 수 있어요. 가입 무료 질문과 일반 질문권, 프리미엄 질문은 연우 등 일반 AI 상담에 사용해요.</p></details><details><summary>신년운세 리포트는 다시 볼 수 있나요?</summary><p>새로 구매한 유료 리포트는 결제 승인일부터 1년 동안 구매한 계정에서 다시 읽을 수 있어요. 이전 구매 건은 구매 당시 조건을 따릅니다.</p></details><details><summary>처음부터 유료 이용권이 필요한가요?</summary><p>먼저 계정당 총 3개 무료 질문으로 연우의 답변을 확인하세요. 무료 택일에서도 최대 30일 후보와 추천 날짜 TOP 5, 일진·오행·손없는 날, 기본 캘린더와 공유를 이용할 수 있습니다.</p></details></section>
 <p class="payment-reference">사주와 택일은 전통 명리학을 바탕으로 한 참고 정보입니다. 중요한 선택에는 현실적인 일정과 조건을 함께 고려하세요.</p></div></section></section>
 <section id="view-relationship-report" class="view relationship-view">
   <header class="relationship-hero">
@@ -269,14 +275,14 @@
           <label class="relationship-leap" hidden><input type="checkbox" id="relationshipPartnerLeap"> 음력 윤달</label>
         </fieldset>
       </div>
-      <button type="submit" class="btn">두 사람의 계산값 확인하기</button>
+      <button type="submit" class="btn">두 사람의 일주 무료로 확인하기</button>
       <p id="relationshipFormError" role="alert"></p>
     </form>
     <section id="relationshipReview" class="relationship-review" hidden aria-labelledby="relationshipReviewTitle">
       <h2 id="relationshipReviewTitle" tabindex="-1">두 사람의 일주</h2>
       <p id="relationshipPillars"></p>
       <div data-relationship-payment-copy>
-        <p>결제를 완료하면 이 두 사람의 리포트가 내 기록에 저장돼요.</p>
+        <p>두 사람의 일주를 바탕으로 잘 맞는 점과 대화가 어긋나는 순간을 읽어요. 그때 건넬 말과 함께 해볼 4주 실천법까지 한 편에 담아요.</p>
         <p data-checkout-paused>신규 결제를 잠시 중단했어요. 위에서 실제 구성 예시를 읽을 수 있어요.</p><div class="checkout-connection"><span role="status">구매 가능 여부를 확인하고 있어요.</span><span role="status">구매 가능 여부를 확인하지 못했어요.</span><button type="button" onclick="TaekilCheckout.retry()">다시 확인</button></div>
         <button type="button" class="btn btn-primary" id="buyRelationshipReport" data-checkout-action>3,900원 · 관계 리포트 구매</button>
         <p class="report-expiry-note">결제 승인일부터 1년간 열람·보관</p>

@@ -240,7 +240,7 @@
       if (!response.ok) throw new Error('예시를 불러오지 못했어요.');
       const data=await response.json();
       status.textContent='가상의 두 사람에게 같은 계산 방식을 적용한 예시예요.';
-      field('relationshipExampleBody').replaceChildren(reportCard(data,undefined,true));
+      field('relationshipExampleBody').replaceChildren(reportCard(data,undefined,true),readingStart('내 두 사람의 리포트 보기'));
       example.dataset.loaded='yes';
     } catch (_) {
       status.textContent='예시를 불러오지 못했어요. 접었다가 다시 열어 주세요.';
@@ -259,19 +259,23 @@
     sampleTitle.scrollIntoView({block:'start'});
   });
   field('relationshipPillars').after(sampleJump);
-  const formJump=el('button','두 사람 생년월일 입력하기','relationship-copy');
-  formJump.type='button';
-  formJump.addEventListener('click',()=>{
+  function readingStart(label){
+    const jump=el('button',label,'btn');
+    jump.type='button';
+    jump.addEventListener('click',()=>{
     const heading=comparison?field('relationshipReviewTitle'):form.querySelector('h2');
     heading.tabIndex=-1;
     heading.focus({preventScroll:true});
     heading.scrollIntoView({block:'start'});
-  });
-  example.before(formJump);
+    });
+    return jump;
+  }
+  const formJump=readingStart('두 사람의 일주 무료로 확인하기');
+  view.querySelector('.relationship-hero .report-offer-price').after(formJump);
 
   function resetPreview() {
     comparison=null;
-    formJump.textContent='두 사람 생년월일 입력하기';
+    formJump.textContent='두 사람의 일주 무료로 확인하기';
     review.querySelector('.report-coupon-use')?.remove();
     review.hidden=true;
     adminButton.remove();
@@ -307,9 +311,13 @@
       formError.textContent='두 분의 날짜와 양력·음력 선택을 다시 확인해 주세요. 만 14세 미만 아동의 정보는 사용할 수 없어요.';
       return;
     }
+    showComparison(first,second,true);
+  });
+
+  function showComparison(first,second,recordPreview) {
     comparison={first,second};
     formJump.textContent='입력한 두 사람의 리포트 구매로 돌아가기';
-    window.TaekilCampaign?.activity('preview_relationship');
+    if(recordPreview)window.TaekilCampaign?.activity('preview_relationship');
     field('relationshipPillars').textContent=`본인 ${ganjiFull(first)} · 상대방 ${ganjiFull(second)}`;
     const adminPreview=client.canPreviewAsAdmin();
     paymentCopy.hidden=adminPreview;
@@ -328,11 +336,15 @@
       }));
     }
     review.hidden=false;
-    field('relationshipReviewTitle').focus({preventScroll:true});
-    review.scrollIntoView({block:'nearest',behavior:'instant'});
-  });
+    if(recordPreview){
+      field('relationshipReviewTitle').focus({preventScroll:true});
+      review.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
+  }
 
   function displaySaved(data) {
+    paymentCopy.hidden=true;
+    review.querySelector('.report-coupon-use')?.remove();
     output.replaceChildren(reportCard(data.report,data.expiresAtMs));
     output.scrollIntoView({block:'start',behavior:'instant'});
     purchaseStatus.textContent='내 기록에 저장된 리포트를 열었어요.';
@@ -370,7 +382,7 @@
         if (data.state==='ready') {
           displaySaved(data);
         } else if (data.state==='resume') {
-          return client.showResume(purchaseStatus,data,pendingKey,price);
+          return client.showResume(purchaseStatus,data,pendingKey,price,'relationship');
         } else if (data.state==='pending') {
           accountStore.setItem(pendingKey,data.id);
           purchaseStatus.textContent=client.pendingMessage(data);
@@ -486,6 +498,9 @@
       form.reset();
       people.forEach(person=>{person.leap.closest('label').hidden=true;});
       resetPreview();
+    }else if(next && comparison){
+      showComparison(comparison.first,comparison.second,false);
+      purchaseStatus.textContent='입력한 두 사람을 확인했어요. 결제하거나 리포트 쿠폰을 사용할 수 있어요.';
     }
     owner=next;
     listVersion++;

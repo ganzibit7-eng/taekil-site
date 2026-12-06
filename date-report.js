@@ -12,6 +12,7 @@
   const dateFormat = new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'UTC'});
   let requestId = 0;
   let libraryOwner = accountStore.owner();
+  let displayedOffer=null;
 
   function node(tag,text,className) {
     const element = document.createElement(tag);
@@ -232,12 +233,12 @@
     return host;
   }
 
-  function offer(comparison) {
+  function offer(comparison,recordPreview=true) {
     const adminPreview=client.canPreviewAsAdmin();
     const card = node('section','','date-report-offer');
     card.append(node('span','후보일 '+comparison.days.length+'개','payment-eyebrow'),
       node('h3',adminPreview?'정밀 택일 · 관리자용':'정밀 택일 1건권 · 3,900원'),
-      node('p','후보마다 본인·상대방의 오행 풀이, 순위가 갈린 이유와 일정 유형별 확인 사항을 확인해요.'),
+      node('p','무료 비교에서는 첫 두 날짜의 점수를 봤어요. 정밀 리포트에서는 선택한 '+comparison.event+' 후보 '+comparison.days.length+'개의 순위와 날짜별 이유를 '+(comparison.partner?'두 사람':'본인')+'의 사주에 비춰 읽을 수 있어요.'),
       node('p',adminPreview?'결제 없이 정밀 비교를 열 수 있어요.':client.retentionNotice,'report-expiry-note'));
     const confirmation = node('ul','','date-report-selection');
     for (const day of comparison.days) confirmation.append(node('li',dayLabel(day)));
@@ -279,7 +280,7 @@
         return false;
       }
       if(data.state==='resume') {
-        return client.showResume(status,data,pendingKey,purchase ? 3900 : undefined);
+        return client.showResume(status,data,pendingKey,purchase ? 3900 : undefined,'date');
       }
       return client.pay(data,{price:3900,name:'정밀 택일 1건권',pendingKey,
         metricTopic:'date',returnFlag:'dateReport',memo:'선택한 후보일 2~5개 정밀 비교 리포트 1건'});
@@ -300,12 +301,20 @@
       } catch(error) { status.textContent = error.message; }
     },'btn btn-primary');
     buy.setAttribute('data-checkout-action','');
-    window.TaekilCampaign?.activity('preview_date');
+    if(recordPreview)window.TaekilCampaign?.activity('preview_date');
     if(!adminPreview)card.append(paused,checkout.statusNote());
-    card.append(included);
     if(!adminPreview)card.append(buy);
+    card.append(included);
     if(!adminPreview && accountStore.owner())card.append(window.TaekilReportCouponUse.control('taekilso_date_report',passId=>submit(false,false,passId)));
-    card.append(status,offerExample(comparison.event));
+    const example=offerExample(comparison.event);
+    const back=action('내 후보일의 정밀 비교로 돌아가기',()=>{
+      const heading=card.querySelector('h3');
+      heading.tabIndex=-1;
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'start',behavior:'instant'});
+    },'date-report-text-button');
+    card.append(status,example,back);
+    displayedOffer={card,comparison};
     return card;
   }
 
@@ -383,6 +392,10 @@
         comparison.replaceChildren();
         comparison.hidden = true;
       }
+      displayedOffer=null;
+    }else if(owner && displayedOffer?.card.isConnected){
+      const previous=displayedOffer;
+      previous.card.replaceWith(offer(previous.comparison,false));
     }
     libraryOwner = owner;
     requestId++;

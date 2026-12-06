@@ -180,3 +180,6 @@
 .relationship-chapter h5[tabindex="-1"] {scroll-margin-block-start:100px;}
 .relationship-reading.report-reading-shell .relationship-pillar-comparison ul {list-style:none;padding:0;margin:.75rem 0;font-size:.92rem;line-height:1.6;}
 .relationship-reading.report-reading-shell .relationship-pillar-comparison li + li {margin-top:.3rem;}
+#view-plans .plan-shortcuts {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:1rem}
+#view-plans .plan-shortcuts button {padding:8px 0;min-height:44px;border:0;background:transparent;color:var(--white,#f5efe6);text-decoration:underline;text-underline-offset:5px;font:inherit;cursor:pointer}
+#view-plans .payment-editorial h3[tabindex],#toolFormAnchor .date-report-offer h3[tabindex],.date-report-offer h3[tabindex],#relationshipReportForm h2 {scroll-margin-block-start:94px}

@@ -538,8 +538,14 @@
     paymentNote.dataset.checkoutAction='';
     paymentNote.append(el('strong',won.format(reading.PRICE)+'원'),el('span',client.retentionNotice+' · 자동 갱신 없음'));
     const benefits=el('ul',null,'sr-benefits');
+    const topicBenefit={
+      seohwa:['관계를 움직일 때','새 인연을 만나기 좋은 때와 가까운 사이에서 마음을 표현할 때를 내 월운으로 살펴봐요.'],
+      dogyeom:['수입과 지출의 시기','수입 기회가 두드러지는 달과 지출을 살필 달을 비교하고, 내게 맞는 돈 관리 방식을 읽어요.'],
+      ijun:['연락과 기다림의 시기','먼저 말을 걸 때와 기다릴 때를 비교하고, 다시 만났을 때 되풀이하기 쉬운 대화를 짚어요.'],
+      mujin:['남을 때와 옮길 때','지금 자리에서 살릴 강점과 이직을 검토할 달을 함께 보고, 새 역할에서 확인할 조건을 짚어요.']
+    };
     for(const [title,description] of [
-      ...(reading.id==='dogyeom'?[['월별 재물운과 10년 흐름','2027년 기회와 지출 주의 TOP 3, 열두 달 달력과 향후 10년 흐름을 읽어요.']]:[]),
+      topicBenefit[reading.id],
       ['개인 사주 풀이 6장',reading.id==='dogyeom'?'열어본 리포트는 내 기록에서 다시 읽을 수 있어요.':'무료 첫 장과 함께 사주표 읽기 안내 2장까지 내 기록에서 다시 읽을 수 있어요.'],
       [withName(reading)+' 채팅 상담 3회','리포트 열람 기간 동안 마음에 남은 대목을 이어서 물어볼 수 있어요.']
     ]){
@@ -599,7 +605,7 @@
     if(sample)contents.append(sample);
     contents.append(menu,gate);
     const quick=el('div',null,'sr-wealth-quick');
-    const jump=button(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 결제 또는 쿠폰','sr-primary',()=>{
+    const jump=button(adminPreview?'관리자 열람으로 이동':'전체 6장 열기 · '+won.format(reading.PRICE)+'원 또는 쿠폰','sr-primary',()=>{
       methods.focus({preventScroll:true});
       methods.scrollIntoView({block:'center',behavior:'instant'});
     });
@@ -741,7 +747,7 @@
         const order=await request(reading,{operation:'prepare',comparison:{profile:data.profile,choice:data.choice},checkout:true,allowResume:true,expectedPrice:reading.PRICE},owner);
         if(!current())return false;
         if(order.id && ['paid','generating','ready'].includes(order.state)){await renderPurchased(order,data.host,owner,false,reading);return false;}
-        if(order.state==='resume')return client.showResume(status,order,pendingKey(reading),reading.PRICE);
+        if(order.state==='resume')return client.showResume(status,order,pendingKey(reading),reading.PRICE,reading.topic);
         if(order.state==='pending'){
           accountStore.setItem(pendingKey(reading),order.id);
           close();

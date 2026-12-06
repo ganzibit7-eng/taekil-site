@@ -602,7 +602,7 @@ function appendQuestionPackOffers() {
       </div>
       <div class="ai-offer-price"><em>2,500원</em></div>
     </button>
-    <p class="ai-offer-savings" data-checkout-action>10개권은 5개권 두 번 구매보다 약 34% 저렴해요.</p>
+    <p class="ai-offer-savings" data-checkout-action>5개권에서 600원을 더하면 질문 5개가 추가돼요. 일반 상담에서 답변을 받을 때마다 1개씩 사용해요.</p>
 
     <!-- CHECKOUT_START -->
     <p class="checkout-pause-note" data-checkout-paused>질문권 신규 구매를 잠시 중단했습니다.</p>

@@ -842,6 +842,7 @@ function renderResultCards(top, eventType, coupleMode, coupleRelation) {
   const container = document.getElementById('dateCards');
   container.innerHTML = '';
   window.__visibleResultCandidates = top;
+  document.getElementById('compareRecommendedDates').hidden = top.length < 2;
   window.__resultCompareSelections = new Set();
   const hero = document.getElementById('bestResultHero');
   const countEl = document.getElementById('resultCount');
