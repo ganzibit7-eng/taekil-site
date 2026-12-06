@@ -459,10 +459,7 @@
     if(edition){
       if(edition.focus)opening.prepend(el('p',edition.focus,'sr-preview-focus'));
       const lead=el('header',null,'sr-edition-lead');
-      const scene=el('img');
-      scene.src='/assets/consultant-'+data.reading.id+'-chapter-film.webp';
-      scene.alt='';scene.loading='lazy';scene.decoding='async';scene.width=960;scene.height=540;
-      lead.append(scene,el('p',data.reading.label+' 읽을거리','sr-edition-label'),el('h3',edition.headline),el('p',edition.lead));
+      lead.append(el('p',data.reading.label+' 읽을거리','sr-edition-label'),el('h3',edition.headline),el('p',edition.lead));
       host.append(lead);
       const index=el('nav',null,'sr-editorial-index');
       index.setAttribute('aria-label','이 글의 차례');
@@ -588,6 +585,7 @@
     firstHeading.id='sr-free-opening-heading';
     coverNav.append(previewJump(el('a',freeReadingQuestions[reading.id]),firstHeading));
     const opening=el('div',null,'sr-preview-opening');
+    opening.append(window.TaekilReportArt(reading.id,true));
     (chapter.querySelector('.sr-highlight')||chapter.querySelector('h3')).after(opening);
     const initialGuide=introGuide(reading,context,first);
     const chart=initialGuide.firstElementChild;
@@ -1572,6 +1570,7 @@
       const page=paper(chapter,index,result.questionsLeft>0&&report.profile?()=>followup(result,chapter,index-1,owner,reading):null,reading,openingLine);
       const evidence=page.querySelector('.sr-evidence');
       const addReading=node=>evidence?evidence.before(node):page.append(node);
+      if(index===1)addReading(window.TaekilReportArt(reading.id));
       if(index===0&&!paidWealth&&report.calendar?.judgment){
         const highlight=page.querySelector('.sr-highlight')||page.querySelector('h3');
         const judgment=wealthJudgment(report.calendar.judgment);

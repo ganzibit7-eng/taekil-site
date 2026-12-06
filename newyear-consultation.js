@@ -651,7 +651,7 @@
 
     const intro=el('div',null,'annual-trial-intro');
     if(r.reading)appendReading(intro,r.reading);
-    article.append(intro);
+    article.append(intro,window.TaekilReportArt('yeonwoo',true));
     if(r.action){
       const practice=el('aside',null,'annual-practice');
       practice.append(el('strong','이달에 해볼 일'),el('p',r.action));article.append(practice);
@@ -919,6 +919,7 @@
       if(first)opening.replaceChildren(el('strong',first[0],'annual-report-lead'),text.slice(first[0].length));
     }
     const foundation=section('나의 사주와 2027년',r.foundation);
+    foundation.append(window.TaekilReportArt('yeonwoo'));
     appendCalculationNote(foundation,r.calculationNotes?.foundation);
     const areas=el('section',null,'newyear-areas');
     const areaGrid=el('div',null,'annual-report-area-grid');

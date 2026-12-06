@@ -38,5 +38,17 @@
   [
     "}\n\nasync function refreshAiChatPremiumStatus() {\n  const uid = accountStore.owner();\n  const conversationId = window.__aiConversationId;\n  const status = document.getElementById('aiChatStatus');\n  if (!uid || !isPremium() || isAdmin() || !status) return;\n  const initialText = status.textContent;\n  const data = await recoverPremiumFromVerifiedServer(uid);\n  if (data?.active && uid === accountStore.owner() && conversationId === window.__aiConversationId &&\n      status.textContent === initialText) updateAiChatStatus(null, null, true, data);\n}\n\nconst SAJU_VAULT_PREFIX = 'taekilso_saju_vault_';\nfunction getSajuVaultKey(){ return SAJU_VAULT_PREFIX + (getCurrentUserKey() || 'guest'); }",
     "}\n\nconst SAJU_VAULT_PREFIX = 'taekilso_saju_vault_';\nfunction getSajuVaultKey(){ return SAJU_VAULT_PREFIX + (getCurrentUserKey() || 'guest'); }"
+  ],
+  [
+    "  document.getElementById('compareRecommendedDates').hidden = top.length < 2;\n",
+    ""
+  ],
+  [
+    "function focusPlanSection(id) {\n  const section = document.getElementById(id);\n  if (!section) return;\n  const heading = section.querySelector('h3') || section;\n  heading.tabIndex = -1;\n  heading.focus({preventScroll:true});\n  heading.scrollIntoView({block:'start',behavior:'instant'});\n}\nfunction openQuestionPackPlans() {\n  goTo('plans');\n  focusPlanSection('plansQuestions');\n}\n",
+    ""
+  ],
+  [
+    "  trackAiFunnel('question_pack_purchase_start', { product: packId, pendingQuestion: getPendingPaidAiQuestion() });\n  if (!getKakaoUser() && !(firebaseReady && firebaseAuthReady && firebaseAuthUser && !firebaseAuthUser.isAnonymous)) {\n    showToast('질문권은 로그인한 계정에 지급돼요. 로그인한 뒤 원하는 수량을 확인해 주세요.');\n",
+    "  trackAiFunnel('question_pack_purchase_start', { product: packId, pendingQuestion: getPendingPaidAiQuestion() });\n  if (!getKakaoUser() && !(firebaseReady && firebaseAuthReady && firebaseAuthUser)) {\n    showToast('먼저 로그인해주세요.');\n"
   ]
 ]
