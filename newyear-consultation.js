@@ -35,7 +35,7 @@
   const dockButton=button('전체 리포트 열기 · 결제 또는 쿠폰',openPurchaseEntry,true);
   dockButton.dataset.yearOpenOffer='';
   const dockContext=el('div',null,'annual-purchase-meta');
-  dockContext.append(el('span','연우 · 2027 신년운세'),previewCount);
+  dockContext.append(el('span','열두 달 개인 풀이 · 6,900원'),previewCount);
   dock.append(dockContext,dockButton);
   dock.hidden=true;view.append(dock);
   const reader=view.querySelector('.newyear-shell');
@@ -198,6 +198,7 @@
   }
   window.TaekilAnnualReader={
     checkBirth:checkedBirth,
+    openPurchaseEntry,
     startPersonalTrial(){
       readingPublicExample=false;
       if(Date.now()>=trialDeadline&&loggedIn()){
@@ -424,8 +425,9 @@
     heading.id='annual-purchase-title';
     choices.setAttribute('aria-labelledby',heading.id);
     choices.append(heading,el('p','2027 신년운세 · 6,900원','annual-choice-price'),
+      el('p','내 생년월일로 일·돈·관계·생활을 풀고, 1월부터 12월까지 어떤 달에 움직이고 어떤 달에 여유를 둘지 비교해요.','annual-choice-description'),
       purchaseButton(loggedIn()?'신년운세 결제하기':'로그인하고 구매',true),pausedNotice(),
-      el('p',window.TaekilAccountReport.retentionNotice+'할 수 있어요.','newyear-muted'),
+      el('p','페이앱에서 한 번 결제하면 승인일부터 1년 동안 내 계정에서 다시 읽을 수 있어요.','newyear-muted'),
       loggedIn()?annualCoupon():button('로그인하고 리포트 쿠폰 사용',signInForPurchase));
     return choices;
   }
@@ -726,7 +728,21 @@
         if(!offer.isConnected||!accountStore.current(actor)||purchaseVersion===version)return;
         if(saved.access||saved.status==='ready')offer.replaceChildren(button('내 신년운세 전체 열기',openFullAccount,true));
         else if(saved.paymentCheckRequired||['pending','review'].includes(saved.paymentState))offer.replaceChildren(button('결제 상태 확인하기',openFullAccount));
-        else offer.append(window.TaekilPaidPageSample.lockedSpread('newyear'),purchaseChoices('h3'));
+        else {
+          offer.append(window.TaekilPaidPageSample.lockedSpread('newyear'),purchaseChoices('h3'));
+          const questions={
+            '직업·사업':'일에서 먼저 제안할 달과 방향을 다시 살필 달은 언제일까요?',
+            '수입·자산':'돈이 들어오는 흐름과 지출을 살필 시기는 어떻게 다를까요?',
+            '연애·결혼':'마음을 먼저 전할 달과 상대의 답을 기다릴 달은 언제일까요?',
+            '가족·건강관리':'가족과 일정을 맞출 때와 내 생활 리듬을 돌볼 때는 어떻게 다를까요?'
+          };
+          const bridge=el('aside',null,'annual-trial-continuation');
+          const month=Number(r.month);
+          bridge.append(el('p',Number.isInteger(month)&&month>=1&&month<=12?month+'월을 읽은 뒤, 남은 열한 달은?':'내 사주로 열두 달 이어 읽기','annual-rubric'),
+            el('p',questions[r.topic]||'내가 먼저 움직일 달과 조금 기다릴 달은 어떻게 다를까요?'),
+            button('열두 달 풀이와 가격 보기',openPurchaseEntry));
+          result.querySelector('.annual-trial-intro').after(bridge);
+        }
         offer.hidden=false;
       }).catch(()=>{
         if(!offer.isConnected||!accountStore.current(actor))return;

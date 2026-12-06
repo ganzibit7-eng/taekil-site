@@ -440,6 +440,13 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 #view-newyear .annual-personal-entry-bottom {
   width:100%;max-width:340px;margin-top:14px;min-height:48px;
 }
+#view-newyear .annual-paper-heading .annual-offer-intro,
+#view-newyear .annual-choice-description {max-width:42em;color:var(--annual-ink);font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
+#view-newyear .annual-trial-secondary {display:block;width:fit-content;padding:12px 0;color:var(--annual-plum);text-underline-offset:4px}
+#view-newyear .annual-trial-secondary[hidden] {display:none}
+#view-newyear .annual-trial-continuation {margin:1.4rem 0;padding:1rem 0;border-block:1px solid var(--annual-rule);color:var(--annual-ink)}
+#view-newyear .annual-trial-continuation p {margin:0 0 .4rem}
+#view-newyear .annual-trial-continuation button {padding:8px 0;min-height:44px;border:0;background:transparent;color:var(--annual-plum);font:600 15px/1.5 var(--sans);text-decoration:underline;text-underline-offset:4px}
 #view-newyear .annual-public-links > :focus-visible {
   outline:2px solid var(--annual-plum);outline-offset:2px;
 }

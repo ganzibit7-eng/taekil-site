@@ -20,7 +20,8 @@
   function startPersonalFlow(event){
     if(event&&(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
     event?.preventDefault();
-    if(window.TaekilAnnualReader?.startPersonalTrial)window.TaekilAnnualReader.startPersonalTrial();
+    if(trialEntry?.hidden&&window.TaekilAnnualReader?.openPurchaseEntry)window.TaekilAnnualReader.openPurchaseEntry();
+    else if(window.TaekilAnnualReader?.startPersonalTrial)window.TaekilAnnualReader.startPersonalTrial();
     else if(trialEntry)trialEntry.click();
     else goTo('newyear');
   }
@@ -42,12 +43,12 @@
   const personal=make('a','내 사주 한 달 무료 풀이','annual-personal-entry');
   personal.href='/consultation/newyear/';
   personal.addEventListener('click',startPersonalFlow);
-  bindTrialLabel(personal,'내 신년운세 보기');
+  bindTrialLabel(personal,'내 열두 달 풀이와 가격 보기');
   const owned=make('button','구매한 리포트 보기');
   owned.type='button';
   owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
   links.append(personal,owned);
-  header.append(links);
+  header.append(make('p','아래에서는 한 사람의 세 달을 무료로 읽어요. 내 전체 리포트에서는 같은 고민이 봄과 가을에 어떻게 달라지는지, 내 생년월일로 열두 달을 나란히 살펴볼 수 있어요.','annual-offer-intro'),links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
   section.append(header,body);
@@ -247,12 +248,16 @@
     if(report.seasons?.length)details.append(window.TaekilPaidPageSample.lockedSpread('newyear'));
     else sections.push(window.TaekilPaidPageSample('newyear'));
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
-    access.append(make('p','내 사주에서는 어느 달에 비슷한 질문이 생길까요? 무료 체험에서는 내 생년월일과 관심 주제로 고른 한 달을 먼저 읽어요. 전체 리포트에는 올해의 총평과 일·재물·관계·생활 네 분야, 1월부터 12월까지의 풀이가 담겨요.'));
+    access.append(make('p','앞에서 읽은 세 달은 같은 사람의 사주에서도 선택할 때와 기다릴 때가 달라지는 예시예요. 내 리포트를 열면 한 해 총평에 이어 일·재물·관계·생활을 읽고, 궁금한 달을 골라 다시 펼쳐볼 수 있어요.'));
+    const purchaseLink=make('button','내 열두 달 전체 풀이 · 6,900원','annual-personal-entry annual-personal-entry-bottom');
+    purchaseLink.type='button';
+    purchaseLink.addEventListener('click',()=>window.TaekilAnnualReader.openPurchaseEntry());
     const bottomTrial=make('a','내 사주 한 달 무료 풀이','annual-personal-entry annual-personal-entry-bottom');
     bottomTrial.href='/consultation/newyear/';
     bottomTrial.addEventListener('click',startPersonalFlow);
-    bindTrialLabel(bottomTrial,'내 신년운세 보기');
-    access.append(bottomTrial);
+    bindTrialLabel(bottomTrial);
+    bottomTrial.className='annual-trial-secondary';
+    access.append(purchaseLink,bottomTrial);
     body.replaceChildren(...sections,access);
     observeReading(...section.querySelectorAll('.annual-reading-paragraph:not(details p)'));
   }
