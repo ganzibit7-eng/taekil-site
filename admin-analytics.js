@@ -9,10 +9,11 @@
   let reloadAfterRequest=false;
   let activeRead=null,pendingWindow=null,baselineData=null,customPeriod=null;
   const today=()=>A.dateKey(Date.now());
+  let yesterday=false;
   function period(){
     if(customPeriod)return customPeriod;
-    const end=today();
-    return A.reportPeriod(A.keys(end,days)[0],end,end);
+    const now=today(),end=yesterday?A.keys(now,2)[0]:now;
+    return A.reportPeriod(A.keys(end,days)[0],end,now);
   }
   const covers=(snapshot,range)=>snapshot && snapshot.first<=range.priorStart && snapshot.end>=range.end;
   function syncPaymentTotals(){
@@ -54,7 +55,7 @@
     details.style.display=open?'block':'none';
   };
   const delta=(n,p)=>{const v=A.change(n,p);return v==null?(p===0&&n>0?'이전 기간 기록 0':'비교 기준 없음'):(v>0?'+':'')+v+'% · 이전 동기간 대비';};
-  root.innerHTML=`<div class="aa-heading"><div><span class="aa-eyebrow">택일소 운영 분석</span><h2>흐름을 읽는 운영 현황</h2><p>방문부터 상담, 결제까지. 같은 기간의 기록을 함께 살펴보세요.</p></div><button type="button" class="aa-btn" data-aa-refresh>새로고침</button></div><div class="aa-toolbar"><div class="aa-period" role="group" aria-label="통계 기간">${[[1,'오늘'],[7,'최근 7일'],[30,'최근 30일']].map(([v,t])=>`<button type="button" data-aa-days="${v}" aria-pressed="${v===1}">${t}</button>`).join('')}<button type="button" data-aa-custom aria-controls="aaDateRange" aria-pressed="false" aria-expanded="false">날짜 지정</button></div><button type="button" class="aa-btn" data-aa-export disabled>일별 CSV 내보내기</button></div><form id="aaDateRange" class="aa-date-range" hidden novalidate><label><span>시작일</span><input type="date" name="start" required></label><label><span>종료일</span><input type="date" name="end" required></label><button type="submit" class="aa-btn">기간 적용</button><p class="aa-date-error" role="alert"></p></form><p class="aa-status" role="status" aria-live="polite" id="aaStatus">관리자 인증 후 통계를 불러옵니다.</p><div id="aaReport"></div>`;
+  root.innerHTML=`<div class="aa-heading"><div><h2>기간별 운영 분석</h2></div><button type="button" class="aa-btn" data-aa-refresh>새로고침</button></div><div class="aa-toolbar"><div class="aa-period" role="group" aria-label="통계 기간"><button type="button" data-aa-days="1" aria-pressed="true">오늘</button><button type="button" data-aa-yesterday aria-pressed="false">어제</button>${[[7,'최근 7일'],[30,'최근 30일']].map(([v,t])=>`<button type="button" data-aa-days="${v}" aria-pressed="${v===1}">${t}</button>`).join('')}<button type="button" data-aa-custom aria-controls="aaDateRange" aria-pressed="false" aria-expanded="false">날짜 지정</button></div><button type="button" class="aa-btn" data-aa-export disabled>일별 CSV 내보내기</button></div><form id="aaDateRange" class="aa-date-range" hidden novalidate><label><span>시작일</span><input type="date" name="start" required></label><label><span>종료일</span><input type="date" name="end" required></label><button type="submit" class="aa-btn">기간 적용</button><p class="aa-date-error" role="alert"></p></form><p class="aa-status" role="status" aria-live="polite" id="aaStatus">관리자 인증 후 통계를 불러옵니다.</p><div id="aaReport"></div>`;
   function status(text){root.querySelector('#aaStatus').textContent=text;}
   const ratio=(n,d)=>d>0?(100*n/d).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%':'—';
   function bars(rows){const max=Math.max(...rows.map(r=>r.value),1);return rows.map(r=>`<div class="aa-bar-row"><span>${esc(r.name)}</span><strong>${fmt(r.value)}</strong><div class="aa-track"><i style="width:${Math.min(100,r.value/max*100)}%"></i></div></div>`).join('');}
@@ -106,16 +107,16 @@
   const stageKeys=['seen','clicks','handoffs','approved'];
   const stageLabels=['미리보기 열람','구매 버튼 클릭','결제창 이동','결제 완료'];
   const stageValue=(row,key)=>fmt(data.ok[key==='approved'?'orders':'funnel']?row[key]:null);
-  let selectedReport='newyear', jumpToStages=false;
+  let selectedReport='newyear', jumpToStages=false, jumpToPayment=false;
   function reportStages(rows,start,end){
     const ranked=[...rows].sort((a,b)=>(b.totals.seen||0)-(a.totals.seen||0));
     return `<section class="aa-panel aa-stages" aria-labelledby="aaStagesTitle"><h3 id="aaStagesTitle" tabindex="-1">리포트 구매 흐름</h3>
       <p>${start} ~ ${end} · 한국시간</p>
-      <div class="aa-stage-list">${ranked.map(row=>`<article><h4>${esc(row.name)}</h4><dl>${stageKeys.map((key,i)=>`<div><dt>${stageLabels[i]}</dt><dd>${stageValue(row.totals,key)}</dd></div>`).join('')}</dl></article>`).join('')}</div>
+      <div class="aa-stage-list">${ranked.map(row=>`<article><h4><button type="button" class="aa-stage-link" data-aa-open-stage="${esc(row.topic)}" aria-controls="aaStageDays" aria-label="${esc(row.name)} 일별 기록 보기">${esc(row.name)} <small>일별 보기</small></button></h4><dl>${stageKeys.map((key,i)=>`<div><dt>${stageLabels[i]}</dt><dd>${stageValue(row.totals,key)}</dd></div>`).join('')}</dl></article>`).join('')}</div>
       <p class="aa-stage-note">앞의 세 단계는 행동 횟수, 결제 완료는 승인된 주문 수예요. 재시도와 다른 날의 결제가 포함돼 각 단계의 차이로 정확한 이탈 인원을 알 수는 없어요.</p>
       ${!data.ok.funnel||!data.ok.orders?'<p>조회에 실패한 항목은 —로 표시합니다. 새로고침하면 다시 확인할 수 있어요.</p>':''}
       ${data.capped?'<p>주문 조회 한도에 도달해 결제 완료는 일부만 집계됐어요.</p>':''}
-      <details class="aa-stage-days"><summary>상품별 일별 기록</summary><label>리포트 선택 <select data-aa-stage-product>${rows.map(row=>`<option value="${row.topic}"${row.topic===selectedReport?' selected':''}>${esc(row.name)}</option>`).join('')}</select></label><div data-aa-stage-days></div></details>
+      <details class="aa-stage-days" id="aaStageDays"><summary>상품별 일별 기록</summary><label>리포트 선택 <select data-aa-stage-product>${rows.map(row=>`<option value="${row.topic}"${row.topic===selectedReport?' selected':''}>${esc(row.name)}</option>`).join('')}</select></label><div data-aa-stage-days></div></details>
       <details><summary>어떤 행동을 집계하나요?</summary>
       <p>서화·도겸·이준·무진은 무료 첫 장이 실제 화면에 표시될 때, 신년운세는 무료 예시 문단이 절반 이상 1초간 보일 때, 정밀 택일과 두 사람 관계는 무료 비교 결과가 열릴 때 셉니다.</p>
       <p>구매 버튼은 금액을 확인하고 결제를 선택한 횟수예요. 결제창 이동은 페이앱을 호출하거나 결제 주소로 이동한 횟수예요. 결제 완료는 주문 원장에서 확인하며 쿠폰 열람, 테스트, 취소·환불 주문은 제외해요.</p>
@@ -133,6 +134,14 @@
         :'주문 상태를 불러오지 못했어요.';
       detail.querySelector('[data-aa-stage-days]').innerHTML='<p>'+esc(note)+'</p>'+table(['날짜',...stageLabels],row.stages.slice().reverse().map(day=>[day.date,...stageKeys.map(key=>stageValue(day,key))]),'기록이 없어요.');
     }
+    root.querySelector('.aa-stage-list').addEventListener('click',event=>{
+      const link=event.target.closest('[data-aa-open-stage]');
+      if(!link||!allowed())return;
+      selectedReport=select.value=link.dataset.aaOpenStage;
+      detail.open=true;update();
+      detail.scrollIntoView({block:'start'});
+      detail.querySelector('summary').focus({preventScroll:true});
+    });
     select.addEventListener('change',()=>{selectedReport=select.value;update();});
     detail.addEventListener('toggle',update);
     detail.open=expanded;
@@ -175,7 +184,7 @@
     ${reportStages(r.productActivity,start,end)}
     ${paymentDetails(r.transactions,paidOK)}
     <aside class="aa-baseline"><span class="aa-eyebrow">테스트 매출 구분</span><p>${correction}</p><small>운영자가 테스트로 확인한 2026년 11월 11일 01:36:26 이전 생성 주문을 제외했습니다.</small></aside>
-    <section class="aa-panel"><div class="aa-panel-head"><div><h3>일별 흐름</h3><p>같은 축의 일별 기록으로 변화를 확인하세요.</p></div><div class="aa-period" role="group" aria-label="추이 지표"><button type="button" data-aa-metric="visits" aria-pressed="${metric==='visits'}">방문</button><button type="button" data-aa-metric="revenue" aria-pressed="${metric==='revenue'}">주문 저장 금액</button></div></div>${data.ok[metric==='visits'?'visits':'orders']?chart(r.series):'<p class="aa-empty">이 지표를 불러오지 못했습니다.</p>'}<details class="aa-daily"><summary>일별 수치 표 보기</summary>${table(['날짜','방문 기록','완료 주문','주문 저장 금액'],r.series.slice().reverse().map(x=>[x.date,visitsOK?fmt(x.visits):'—',paidOK?fmt(x.orders):'—',paidOK?fmt(x.revenue)+'원':'—']),'해당 기간 기록이 없습니다.')}</details></section>
+    <section class="aa-panel"><div class="aa-panel-head"><div><h3>일별 흐름</h3></div><div class="aa-period" role="group" aria-label="추이 지표"><button type="button" data-aa-metric="visits" aria-pressed="${metric==='visits'}">방문</button><button type="button" data-aa-metric="revenue" aria-pressed="${metric==='revenue'}">주문 저장 금액</button></div></div>${data.ok[metric==='visits'?'visits':'orders']?chart(r.series):'<p class="aa-empty">이 지표를 불러오지 못했습니다.</p>'}<details class="aa-daily"><summary>일별 수치 표 보기</summary>${table(['날짜','방문 기록','완료 주문','주문 저장 금액'],r.series.slice().reverse().map(x=>[x.date,visitsOK?fmt(x.visits):'—',paidOK?fmt(x.orders):'—',paidOK?fmt(x.revenue)+'원':'—']),'해당 기간 기록이 없습니다.')}</details></section>
     <div class="aa-two"><section class="aa-panel"><h3>상품별 결제</h3><p>결제 완료 주문 기준 · 테스트 제외</p>${paidOK?table(['상품','주문','금액'],r.products.map(x=>[x.name,fmt(x.count)+'건',fmt(x.revenue)+'원']),'완료된 주문이 없습니다.'):'<p class="aa-empty">주문 원장을 불러오지 못했습니다.</p>'}</section><section class="aa-panel"><h3>유입 경로 상세</h3><p>${data.ok.traffic?'선택한 기간의 유입 합계 '+fmt(r.trafficTotal)+'건':'검색·SNS·직접 방문 유입'}</p>${data.ok.traffic?table(['경로','유입','비중'],r.trafficChannels.map(row=>[row.name,fmt(row.value)+'건',ratio(row.value,r.trafficTotal)]),'선택한 기간에 집계된 유입이 없어요.'):'<p class="aa-empty">유입 기록을 불러오지 못했습니다.</p>'}</section></div>
     <section class="aa-panel"><h3>광고 캠페인별 방문</h3><p>선택한 기간에 캠페인 링크로 처음 방문한 탭을 한국시간 기준 하루 한 번 집계합니다.</p>${data.ok.campaignVisits?table(['캠페인','방문 수'],r.campaigns.map(row=>[row.campaign,fmt(row.count)+'회']),'선택한 기간에 집계된 캠페인 방문이 없습니다.'):'<p class="aa-empty">캠페인 방문 수를 불러오지 못했습니다.</p>'}</section>
     ${dailyActivities(r.dailyActivities,funnelOK)}
@@ -194,6 +203,12 @@
     const paymentPanel=root.querySelector('#aaPaymentDetails');
     paymentPanel.dataset.period=start+'/'+end;
     bindPaymentDetails(r.transactions,previous?.dataset.period===paymentPanel.dataset.period?previous:null);
+    if(jumpToPayment){
+      jumpToPayment=false;
+      const title=paymentPanel.querySelector('#aaPaymentTitle');
+      title.focus({preventScroll:true});
+      title.scrollIntoView({block:'start'});
+    }
     root.querySelector('[data-aa-export]').disabled=!(visitsOK||paidOK);
   }
   window.addEventListener('taekilso:paymentSummaryChanged',()=>{
@@ -207,22 +222,23 @@
   });
   document.querySelector('[data-aa-payment-details]').addEventListener('click',()=>{
     if(!allowed())return;
+    jumpToPayment=true;
     root.querySelector('[data-aa-days="1"]').click();
-    const target=root.querySelector('#aaPaymentTitle')||root.querySelector('#aaStatus');
-    target.scrollIntoView({block:'start'});
-    target.focus({preventScroll:true});
   });
-  async function load(){
+  async function load(reuseOrders=false){
     if(!allowed()||busy)return;busy=true;const token=++request;const button=root.querySelector('[data-aa-refresh]');button.disabled=true;
     const range=period(),currentDay=today(),recentFirst=A.keys(currentDay,180)[0];
     status(range.start+' — '+range.end+' · 기록을 불러오는 중입니다…');
     const historical=range.priorStart<recentFirst;
-    const first=historical?range.priorStart:recentFirst,end=historical?range.end:currentDay;
+    const first=range.priorStart,end=range.end;
     pendingWindow={first,end};
     const controller=new AbortController();
     activeRead=controller;
     const reads=window.TaekilStatReads.create(firebaseConfig.projectId,firebaseAuthUser,controller.signal);
     const daily=name=>reads.daily(name,first,end);
+    // Recent periods share the same order ledger. Refresh and account changes always fetch it again.
+    const cachedOrders=reuseOrders&&!historical&&baselineData?.ok.orders&&!baselineData.capped&&
+      A.dateKey(baselineData.ordersAt)===currentDay&&Date.now()-baselineData.ordersAt<60000 ? baselineData : null;
     async function seoWindow(from,to,token){
       const response=await fetch('https://taekilso-api-jhqz3vlila-du.a.run.app/api/admin-report?start='+from+'&end='+to,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal});
       if(!response.ok)throw Object.assign(new Error('REPORT_UNAVAILABLE'),{code:response.status===401||response.status===403?'permission-denied':'unavailable'});
@@ -231,11 +247,12 @@
     };
     async function seoReport(){
       const token=await firebaseAuthUser.getIdToken();
-      if(!historical || range.length<=90)return seoWindow(first,end,token);
+      if(range.length<=90)return seoWindow(first,end,token);
       const parts=await Promise.all([seoWindow(first,range.priorEnd,token),seoWindow(range.start,end,token)]);
       return {docs:parts.flatMap(part=>part.docs),capped:parts.some(part=>part.capped)};
     }
-    const jobs=[['visits','방문',()=>daily('dailyVisits')],['funnel','행동',()=>daily('dailyFunnel')],['traffic','유입',()=>daily('dailyTrafficSources')],['campaignVisits','광고 캠페인',()=>daily('dailyCampaignVisits')],['seo','검색 가이드',seoReport],['orders','주문',()=>historical?reads.periodOrders(first,end):reads.orders(first)]];
+    const jobs=[['visits','방문',()=>daily('dailyVisits')],['funnel','행동',()=>daily('dailyFunnel')],['traffic','유입',()=>daily('dailyTrafficSources')],['campaignVisits','광고 캠페인',()=>daily('dailyCampaignVisits')],['seo','검색 가이드',seoReport]];
+    if(!cachedOrders)jobs.push(['orders','주문',()=>historical?reads.periodOrders(first,end):reads.orders(recentFirst)]);
     try{
       let completed=0;
       const results=await Promise.allSettled(jobs.map(([, ,run])=>new Promise((resolve,reject)=>{
@@ -248,7 +265,9 @@
       if(token!==request||!allowed())return;
       const next={first,end,ok:{},errors:[],orders:[],visits:[],funnel:[],traffic:[],campaignVisits:[],seo:[]};
       results.forEach((result,i)=>{const [key,label]=jobs[i];next.ok[key]=result.status==='fulfilled';if(result.status==='rejected'){const reason={'permission-denied':'조회 권한 확인 필요','failed-precondition':'조회 인덱스 확인 필요','unavailable':'연결 상태 확인 필요'}[result.reason?.code]||'조회 오류';next.errors.push(label+' · '+reason);return;}const snap=result.value;next[key]=snap.docs.map(doc=>({...doc.data(),id:doc.id}));if(key==='seo')next.seoCapped=!!snap.capped;if(key==='orders')next.capped=!!snap.capped;});
-      next.orders=next.orders.filter(window.TaekilPaymentBaseline.isProductionOrder);next.asOf=Date.now();if(!historical)baselineData=next;data=next;asOf=next.asOf;render();
+      if(cachedOrders){next.orders=cachedOrders.orders;next.ok.orders=true;}
+      else next.orders=next.orders.filter(window.TaekilPaymentBaseline.isProductionOrder);
+      next.ordersAt=cachedOrders?cachedOrders.ordersAt:Date.now();next.asOf=next.ordersAt;if(!historical)baselineData=next;data=next;asOf=next.asOf;render();
     }catch(e){if(token===request&&allowed())status('통계를 불러오지 못했습니다. 새로고침으로 다시 시도해 주세요.');}
     finally{
       controller.abort();
@@ -274,11 +293,12 @@
   }
   function syncPeriodControls(){
     setDateForm(false);
+    root.querySelector('[data-aa-yesterday]').setAttribute('aria-pressed',String(yesterday&&!customPeriod));
     customButton.setAttribute('aria-pressed',String(!!customPeriod));
-    root.querySelectorAll('[data-aa-days]').forEach(b=>b.setAttribute('aria-pressed',String(!customPeriod&&Number(b.dataset.aaDays)===days)));
+    root.querySelectorAll('[data-aa-days]').forEach(b=>b.setAttribute('aria-pressed',String(!customPeriod&&!yesterday&&Number(b.dataset.aaDays)===days)));
   }
   function resetPeriod(){
-    days=1;customPeriod=null;syncPeriodControls();
+    days=1;yesterday=false;customPeriod=null;syncPeriodControls();
   }
   function applyPeriod(){
     syncPeriodControls();
@@ -292,20 +312,21 @@
     data=null;
     root.querySelector('#aaReport').replaceChildren();
     root.querySelector('[data-aa-export]').disabled=true;
-    load();
+    load(true);
   }
   dateForm.addEventListener('submit',event=>{
     event.preventDefault();
     if(!allowed())return;
     const selected=A.reportPeriod(dateForm.elements.start.value,dateForm.elements.end.value,today());
     if(selected.error){dateForm.querySelector('[role=alert]').textContent=selected.error;return;}
-    customPeriod=selected;applyPeriod();customButton.focus({preventScroll:true});
+    yesterday=false;customPeriod=selected;applyPeriod();customButton.focus({preventScroll:true});
   });
   root.addEventListener('click',event=>{
     const btn=event.target.closest('button');if(!btn||!allowed())return;
     if(btn.hasAttribute('data-aa-refresh'))load();
     if(btn===customButton)setDateForm(dateForm.hidden);
-    if(btn.dataset.aaDays){days=Number(btn.dataset.aaDays);customPeriod=null;applyPeriod();}
+    if(btn.hasAttribute('data-aa-yesterday')){days=1;yesterday=true;customPeriod=null;applyPeriod();}
+    if(btn.dataset.aaDays){yesterday=false;days=Number(btn.dataset.aaDays);customPeriod=null;applyPeriod();}
     if(btn.dataset.aaMetric){metric=btn.dataset.aaMetric;render();}
     if(btn.hasAttribute('data-aa-export')&&data){
       if(!covers(data,period())){applyPeriod();return;}
@@ -334,7 +355,7 @@
     document.documentElement.classList.toggle('admin-exclusive-mode',adminVisible);
     if(typeof window.syncAdminExclusiveMode==='function')window.syncAdminExclusiveMode();
     const visible=!!allowed(),content=document.getElementById('adminContent');
-    if(!visible){returnButton.hidden=true;lastShortcut=null;jumpToStages=false;}
+    if(!visible){returnButton.hidden=true;lastShortcut=null;jumpToStages=false;jumpToPayment=false;}
     // A direct #admin load can finish routing before the saved login is restored.
     // Re-render the existing admin view after its navigation reflects the settled login.
     if(visible&&(content.style.display==='none'||!window.accountStore.current(window.__adminViewToken))&&typeof renderAdmin==='function')renderAdmin();

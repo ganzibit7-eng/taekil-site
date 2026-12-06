@@ -17,11 +17,26 @@
     const input = document.createElement('input');
     input.type = 'checkbox';
     const text = document.createElement('span');
-    text.textContent = shortcut.lastChild.textContent.trim();
+    text.textContent = shortcut.textContent.trim();
     label.append(input, text);
     options.append(label);
     checks.set(shortcut.dataset.shortcutKey, input);
   }
+
+  const more = document.getElementById('adminShortcutMore');
+  const primary = new Set(['analytics','reports','payments','traffic','members','support']);
+  function showShortcuts(expanded) {
+    let secondaryCount = 0;
+    for (const shortcut of shortcuts) {
+      const secondary = !primary.has(shortcut.dataset.shortcutKey) && !shortcut.hasAttribute('data-pinned');
+      if (secondary) secondaryCount++;
+      shortcut.hidden = secondary && !expanded;
+    }
+    more.hidden = secondaryCount === 0;
+    more.setAttribute('aria-expanded', String(expanded && secondaryCount > 0));
+    more.textContent = expanded ? '기본 메뉴만 보기' : '전체 메뉴 보기 (' + shortcuts.length + ')';
+  }
+  more.addEventListener('click', () => showShortcuts(more.getAttribute('aria-expanded') !== 'true'));
 
   function render(pinned) {
     const first = [];
@@ -41,6 +56,7 @@
       list.append(...ordered);
       focused?.focus({preventScroll:true});
     }
+    showShortcuts(more.getAttribute('aria-expanded') === 'true');
   }
 
   function restore() {

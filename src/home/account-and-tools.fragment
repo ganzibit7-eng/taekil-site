@@ -574,18 +574,19 @@
   <small id="adminShortcutSaveNote" role="status">선택한 메뉴는 이 브라우저에서 먼저 보여요.</small>
 </fieldset>
 <div class="admin-menu-overview" id="adminShortcutList" role="group" aria-label="관리자 바로가기 목록">
-  <button type="button" data-shortcut-key="analytics" data-aa-overview><small>ANALYTICS</small>기간별 운영 분석</button>
-  <button type="button" data-shortcut-key="reports" data-aa-report-stages><small>REPORTS</small>리포트 구매 흐름</button>
-  <button type="button" data-shortcut-key="overview" onclick="openAndGoAdminFold('adminFoldStats')"><small>OVERVIEW</small>운영 현황</button>
-  <button type="button" data-shortcut-key="funnel" onclick="openAndGoAdminFold('adminFoldFunnel')"><small>FUNNEL</small>오늘 주요 행동</button>
-  <button type="button" data-shortcut-key="payments" data-aa-payment-details><small>PAYMENTS</small>오늘 결제 상세</button>
-  <button type="button" data-shortcut-key="traffic" onclick="openAdminTrafficMenu()"><small>TRAFFIC</small>오늘 유입 경로</button>
-  <button type="button" data-shortcut-key="seo" onclick="openAndGoAdminFold('adminFoldSeo')"><small>SEO</small>SEO 성과</button>
-  <button type="button" data-shortcut-key="members" onclick="openAndGoAdminFold('adminFoldMembers')"><small>MEMBERS</small>회원 관리</button>
-  <button type="button" data-shortcut-key="restrictions" onclick="openAndGoAdminFold('adminFoldBans')"><small>RESTRICTIONS</small>재가입 제한</button>
-  <button type="button" data-shortcut-key="coupons" onclick="openAndGoAdminFold('adminFoldCoupons')"><small>COUPONS</small>리포트 쿠폰</button>
-  <button type="button" data-shortcut-key="support" onclick="openAndGoAdminFold('adminFoldSupport')"><small>SUPPORT</small>1:1 문의 관리</button>
+  <button type="button" data-shortcut-key="analytics" data-aa-overview>기간별 운영 분석</button>
+  <button type="button" data-shortcut-key="reports" data-aa-report-stages>리포트 구매 흐름</button>
+  <button type="button" data-shortcut-key="overview" onclick="openAndGoAdminFold('adminFoldStats')">운영 현황</button>
+  <button type="button" data-shortcut-key="funnel" onclick="openAndGoAdminFold('adminFoldFunnel')">오늘 주요 행동</button>
+  <button type="button" data-shortcut-key="payments" data-aa-payment-details>오늘 결제 상세</button>
+  <button type="button" data-shortcut-key="traffic" onclick="openAdminTrafficMenu()">오늘 유입 경로</button>
+  <button type="button" data-shortcut-key="seo" onclick="openAndGoAdminFold('adminFoldSeo')">SEO 성과</button>
+  <button type="button" data-shortcut-key="members" onclick="openAndGoAdminFold('adminFoldMembers')">회원 관리</button>
+  <button type="button" data-shortcut-key="restrictions" onclick="openAndGoAdminFold('adminFoldBans')">재가입 제한</button>
+  <button type="button" data-shortcut-key="coupons" onclick="openAndGoAdminFold('adminFoldCoupons')">리포트 쿠폰</button>
+  <button type="button" data-shortcut-key="support" onclick="openAndGoAdminFold('adminFoldSupport')">1:1 문의 관리</button>
 </div>
+<button type="button" id="adminShortcutMore" aria-controls="adminShortcutList" aria-expanded="false" hidden>전체 메뉴 보기</button>
 <section id="adminAnalytics" hidden aria-label="기간별 운영 분석" tabindex="-1"></section>
 </div>
 
