@@ -865,6 +865,9 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
   margin:clamp(1.6rem,5vw,2.3rem) 0;color:var(--folio-ink);
 }
 #seohwaReportBody .sr-preview-month-index h4 {margin:0;font:600 clamp(1.15rem,4vw,1.4rem)/1.5 var(--serif)}
+#seohwaReportBody .sr-personal-month {margin-block:1.6rem;padding-block:1.25rem;border-block:1px solid var(--folio-rule);color:var(--folio-ink)}
+#seohwaReportBody .sr-personal-month h4 {margin:.2rem 0 .55rem;font:600 clamp(1.35rem,5vw,1.85rem)/1.4 var(--serif);scroll-margin-top:4.5rem}
+#seohwaReportBody .sr-personal-month>p:not(.sr-edition-label) {margin:0 0 .75rem;line-height:1.8}
 #seohwaReportBody .sr-preview-month-index>p {margin:.35rem 0 .8rem;color:var(--folio-muted);font:400 .9rem/1.7 var(--sans)}
 #seohwaReportBody .sr-preview-month-index .sr-preview-month-link {
   min-height:52px;display:grid;grid-template-columns:minmax(4.7rem,auto) minmax(0,1fr);align-items:center;column-gap:1rem;

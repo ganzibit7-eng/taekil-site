@@ -29,10 +29,10 @@
   const won=new Intl.NumberFormat('ko-KR');
   const withName=reading=>reading.name+(reading===defaultReading?'와':'과');
   const freeReadingQuestions={
-    seohwa:{first:'나는 어떤 순간에 마음을 열까요?',month:'연애에서는 무엇을 눈여겨볼까요?'},
-    dogyeom:{first:'나는 어떤 재물 기회를 잘 알아볼까요?',month:'돈의 흐름은 어떻게 달라질까요?'},
-    ijun:{first:'나는 지난 인연을 어떻게 돌아볼까요?',month:'다가갈지 기다릴지 무엇을 보고 정할까요?'},
-    mujin:{first:'어떤 환경에서 내 강점이 드러날까요?',month:'일에서는 무엇에 집중하면 좋을까요?'}
+    seohwa:'나는 어떤 순간에 마음을 열까요?',
+    dogyeom:'나는 어떤 재물 기회를 잘 알아볼까요?',
+    ijun:'나는 지난 인연을 어떻게 돌아볼까요?',
+    mujin:'어떤 환경에서 내 강점이 드러날까요?'
   };
   const reportGuides={
     seohwa:{
@@ -374,7 +374,7 @@
       editionAttempt++;
       editionAssets=Promise.allSettled([
         window.TaekilAdvisorTeaserEdition||import('/advisor-teaser-edition.js?v=seasonal-edition-dec04'+retry),
-        window.TaekilReportPreviewStories||import('/report-preview-stories.js?v=seasonal-edition-dec04'+retry)
+        window.TaekilReportPreviewStories||import('/report-preview-stories.js?v=personal-month-dec06'+retry)
       ]).then(()=>{
         if(!window.TaekilAdvisorTeaserEdition||!window.TaekilReportPreviewStories)editionAssets=null;
       });
@@ -407,15 +407,11 @@
     const months=cards?.filter(card=>[3,6,8,11].includes(card.month));
     if(!months?.length)return null;
     const section=el('section',null,'sr-edition-months');
-    section.append(el('h3','사계절의 갈림길'));
+    section.append(el('h3','공개 예시 · 계절별로 읽는 네 달'));
     const index=el('nav',null,'sr-preview-month-index');
     index.setAttribute('aria-label','사계절 월별 풀이 차례');
-    index.append(el('h4','내 사주의 계절별 흐름'),el('p','절기로 계절이 달라진 뒤의 네 날을 골랐어요. 각 달 15일의 풀이로 바로 갈 수 있어요.'));
+    index.append(el('h4','계절별 공개 예시'),el('p','모두에게 같은 3·6·8·11월을 공개해요. 아래 풀이는 각 달 15일의 기운을 내 사주에 대입해 읽었어요.'));
     const seasons={3:'봄',6:'여름',8:'가을',11:'겨울'};
-    // Select an example, never a ranking. Prefer an available month showing the
-    // same verified ten god as the first chapter; otherwise start in spring.
-    const featured=months.find(month=>month.stemTerm===data.context.readings[0]?.term)||months[0];
-    let questionLink;
     for(const month of months){
       const passage=el('section',null,'sr-edition-month');
       const monthPillar=window.TaekilReportGuide.readGanZhi(month.pair);
@@ -425,10 +421,10 @@
       heading.tabIndex=-1;
       passage.append(el('p',label,'sr-edition-label'),heading,el('p',month.paragraphs.at(-1)));
       const relation=relationReading(month);
-      const evidence=el('p',month.evidence,'sr-month-evidence');
+      const evidence=el('details',null,'sr-evidence');
+      evidence.append(el('summary','이달의 사주 근거'),el('p',(monthPillar?.name||month.pair)+' 월운 · 월간 '+month.stemTerm+' · 월지 중심 '+month.branchTerm));
+      if(relation)evidence.append(el('p',relation,'sr-month-relation'));
       passage.append(evidence);
-      if(month.transition)passage.append(el('p',month.transition,'sr-month-transition'));
-      if(relation)passage.append(el('p',relation,'sr-month-relation'));
       if(month.question){
         const prompt=el('aside',null,'sr-month-concern');
         prompt.append(el('strong',data.reading.stories[data.choice].label),el('p',month.question));
@@ -440,24 +436,28 @@
       facts.append(el('strong',month.month+'월'),el('span',[monthPillar?.name,month.stemTerm].filter(Boolean).join(' · ')));
       jump.append(facts,el('span',month.title,'sr-preview-month-title'));
       index.append(previewJump(jump,heading,passage));
-      if(month===featured){
-        const question=month.month+'월, '+freeReadingQuestions[data.reading.id].month;
-        questionLink=previewJump(el('a',question),heading,passage);
-      }
     }
-    return {index,section,questionLink};
+    return {index,section};
   }
 
-  function previewEdition(host,chart,opening,data,coverNav){
+  function personalMonthSection(data){
+    const pick=window.TaekilReportPreviewStories?.personalMonth?.(data.reading,data.context,data.choice,
+      window.Solar,window.LunarUtil,profileBirthDay(data.profile),data.profile,window.TaekilRelationshipPeriods);
+    if(!pick)return null;
+    const section=el('section',null,'sr-personal-month');
+    const title=el('h4',pick.month+'월 · '+pick.label);
+    title.tabIndex=-1;title.id='sr-personal-month';
+    const basis=el('details',null,'sr-evidence');
+    const pair=window.TaekilReportGuide.readGanZhi(pick.pair);
+    basis.append(el('summary','이 달을 고른 기준'),el('p',pick.method),
+      el('p',pair.name+'('+pick.pair+') 월운 · '+pick.fact));
+    section.append(el('p','내 사주에서 눈여겨볼 달 · 2027년','sr-edition-label'),title,el('p',pick.meaning+' '+pick.reason),basis);
+    return {section,link:previewJump(el('a','내 사주에서 짚은 '+pick.month+'월'),title,section)};
+  }
+  function previewEdition(host,opening,data,coverNav){
     const edition=window.TaekilAdvisorTeaserEdition?.build(data.reading.topic,{...data.context,choice:data.choice});
     if(edition){
       if(edition.focus)opening.prepend(el('p',edition.focus,'sr-preview-focus'));
-      if(edition.personalReading){
-        const note=el('aside',null,'sr-chart-note');
-        const speaker=data.reading.name+(data.reading.id==='seohwa'?'가':'이');
-        note.append(el('h4',speaker+' 읽은 대목'),el('p',edition.personalReading));
-        chart.querySelector('.sr-wealth-origin').before(note);
-      }
       const lead=el('header',null,'sr-edition-lead');
       const scene=el('img');
       scene.src='/assets/consultant-'+data.reading.id+'-chapter-film.webp';
@@ -495,8 +495,9 @@
     if(months){
       opening.after(months.index);
       host.append(months.section);
-      coverNav.append(months.questionLink);
     }
+    const personal=personalMonthSection(data);
+    if(personal){opening.after(personal.section);coverNav.append(personal.link);}
     host.hidden=!host.childElementCount;
   }
 
@@ -517,7 +518,7 @@
     const second=context.readings[1];
     const lens=reportGuides[reading.id].lenses[second?.family];
     const sections=first.sections.slice(1);
-    if(second&&lens)sections.unshift({title:'함께 읽은 '+second.term,text:basisLine(second)+' 여기서 살펴볼 대목은 ‘'+lens+'’입니다.'});
+    if(second&&lens)sections.unshift({title:'함께 읽은 단서',text:readGanZhi(second.natal).name+'의 '+second.term+'에서는 ‘'+lens+'’에 주목해요.'});
     return {...first,sections};
   }
 
@@ -578,11 +579,9 @@
     const coverNav=cover.querySelector('.sr-free-questions');
     const firstHeading=chapter.querySelector('h3');
     firstHeading.id='sr-free-opening-heading';
-    coverNav.append(previewJump(el('a',freeReadingQuestions[reading.id].first),firstHeading));
+    coverNav.append(previewJump(el('a',freeReadingQuestions[reading.id]),firstHeading));
     const opening=el('div',null,'sr-preview-opening');
     (chapter.querySelector('.sr-highlight')||chapter.querySelector('h3')).after(opening);
-    const basis=chapter.querySelector('.sr-evidence p');
-    if(basis){basis.classList.add('sr-preview-source');opening.append(basis);}
     const initialGuide=introGuide(reading,context,first);
     const chart=initialGuide.firstElementChild;
     const guide=el('details',null,'sr-evidence sr-wealth-origin');
@@ -608,7 +607,7 @@
     layout.append(contents);
     show([cover,layout,quick],{menu});
     void loadEditionAssets().then(()=>{
-      if(active===data&&dialog.open&&edition.isConnected)previewEdition(edition,chart,opening,data,coverNav);
+      if(active===data&&dialog.open&&edition.isConnected)previewEdition(edition,opening,data,coverNav);
     }).catch(()=>{edition.hidden=true;});
     if(typeof IntersectionObserver==='function'){
       checkoutVisibility=new IntersectionObserver(([entry])=>{

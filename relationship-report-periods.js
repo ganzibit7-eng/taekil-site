@@ -155,7 +155,7 @@
     }
     return {main,support,axes,candidates:sorted};
   }
-  function calc(Solar,util,pillars,birth,profile,topic,{legacyRanking=false,rankVersion=8}={}){
+  function calc(Solar,util,pillars,birth,profile,topic,{legacyRanking=false,rankVersion=8,monthlyOnly=false}={}){
     if(!Solar||!util||!pillars?.day||!interactions)return null;
     const career=topic==='mujin';
     const stage=(pair,label)=>{
@@ -199,7 +199,7 @@
         }
       }
     }
-    const years=Array.from({length:10},(_,i)=>{
+    const years=Array.from({length:monthlyOnly?0:10},(_,i)=>{
       const year=YEAR+i,start=ms(getTerms(year)['立春'].toYmdHms()),end=ms(getTerms(year+1)['立春'].toYmdHms());
       const pair=engine(Solar,start+1000).getLunar().getYearInGanZhiExact();
       return {...stage(pair,'세운'),year,cycles:cycles.filter(c=>c.from<end&&c.until>start).map(c=>({
@@ -217,6 +217,10 @@
       }));
     }
     for(const row of calendar)row.assessment=assess(row,topic);
+    const highlights=Object.entries(questions[topic]).map(([key,label])=>({key,label,rows:calendar
+      .filter(r=>r.assessment.axes[key].score>0)
+      .sort((a,b)=>b.assessment.axes[key].score-a.assessment.axes[key].score||a.month-b.month).slice(0,3)}));
+    if(monthlyOnly)return {highlights};
     for(const row of years)row.insight=describe(row,topic);
     const compare=key=>(a,b)=>priority(b,key,career)-priority(a,key,career)||b[key]-a[key];
     const ranked=(rows,key)=>{
@@ -234,9 +238,6 @@
     });
     const priorPair=engine(Solar,ms(getTerms(YEAR-1)['立春'].toYmdHms())+1000).getLunar().getYearInGanZhiExact();
     const monthly=key=>legacyRanking?calendar.filter(row=>row[key]>0).sort((a,b)=>b[key]-a[key]).slice(0,3):ranked(calendar,key);
-    const highlights=Object.entries(questions[topic]).map(([key,label])=>({key,label,rows:calendar
-      .filter(r=>r.assessment.axes[key].score>0)
-      .sort((a,b)=>b.assessment.axes[key].score-a.assessment.axes[key].score||a.month-b.month).slice(0,3)}));
     const current=!legacyRanking&&rankVersion>=8;
     return {calendar,years,horizons,legacyRanking,currentRanking:current,highlights,prior:stage(priorPair,'세운'),
       opportunity:current?highlights.find(h=>h.key==='open').rows:monthly('affinity'),

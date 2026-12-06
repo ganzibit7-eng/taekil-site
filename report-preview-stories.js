@@ -204,5 +204,48 @@
       paragraphs:[story.opening||story.situation,story.later||story.contrast,reading.name+'는 이 장면에서 ‘'+natalTheme+'’에 주목해요. 그 근거는 '+basis.natal+' 기둥의 '+basis.location+'에서 읽은 '+basis.term+'에 있어요.',narrative.closing]});
     return cards;
   }
-  return {build};
+  // Compare the same mid-month reference day in all twelve months. This is a
+  // reading of a specific wealth theme, distinct from the paid composite score.
+  function wealthMonth(context,choice,Solar,util){
+    const stem=context.pillars.day[0];
+    const themes=[
+      {terms:['정재','편재'],label:'수입 기회',meaning:{정재:'반복해서 들어올 몫이 선명해지는 때예요. 이미 해 온 일에서 다시 대가를 받을 기회를 살펴보세요.',편재:'익숙한 수입원 밖의 제안이 눈에 들어오기 쉬워요. 그중 내 경험을 바로 써 볼 수 있는 곳을 먼저 살펴보세요.'}},
+      {terms:['정재'],label:'받기로 한 몫',meaning:{정재:'받기로 한 몫과 실제로 손에 들어온 돈의 차이가 눈에 띄기 쉬워요. 미뤄 둔 대가를 다시 이야기하기에 어울리는 달로 읽어요.'}},
+      {terms:['비견','겁재'],label:'함께 쓰는 돈',meaning:{비견:'함께 쓸 돈에서 각자의 기준이 드러나기 쉬워요. 내 몫으로 정할 수 있는 범위부터 이야기해 보세요.',겁재:'사람과 돈의 경계가 눈에 띄는 때예요. 함께 부담할 일이라면 내 쪽에서 먼저 감당할 몫이 어디까지인지 짚어 보세요.'}}
+    ];
+    const theme=themes[choice]||themes[0];
+    const candidates=[];
+    for(let month=1;month<=12;month++){
+      const chart=Solar.fromYmdHms(2027,month,15,12,0,0).getLunar().getEightChar();
+      const pair=chart.getMonth(),top=signs[util.SHI_SHEN[stem+pair[0]]][0];
+      if(!theme.terms.includes(top))continue;
+      const inner=signs[util.SHI_SHEN[stem+chart.getMonthHideGan()[0]]][0];
+      candidates.push({month,pair,top,inner,echo:theme.terms.includes(inner)});
+    }
+    const pick=candidates.find(item=>item.echo)||candidates[0];
+    if(!pick)return null;
+    return {month:pick.month,pair:pick.pair,label:theme.label,meaning:theme.meaning[pick.top],
+      reason:'내 일간을 기준으로 보면 이달의 윗글자에 해당하는 십성은 ‘'+pick.top+'’입니다.',
+      fact:'내 일간 '+stem+' · 월간 '+pick.pair[0]+'의 '+pick.top+' · 월지 중심의 '+pick.inner,
+      method:'열두 달의 15일을 기준으로, 내 일간에서 본 월의 윗글자가 '+theme.terms.join(' 또는 ')+'인 달을 찾았어요. 아랫글자에도 이 주제가 겹치는 달을 먼저, 조건이 같으면 앞선 달을 골랐어요.'};
+  }
+  function personalMonth(reading,context,choice,Solar,util,birth,profile,periods){
+    if(!context?.pillars?.day||!Solar||!util)return null;
+    if(reading.id==='dogyeom')return wealthMonth(context,choice,Solar,util);
+    const groups=periods?.calc(Solar,util,context.pillars,birth,profile,reading.id,{monthlyOnly:true})?.highlights;
+    if(!groups)return null;
+    const key=reading.id==='mujin'&&choice===1?'pressure':reading.id==='ijun'&&choice===1?'change':'open';
+    const group=groups.find(g=>g.key===key&&g.rows.length)||groups.find(g=>g.rows.length);
+    if(!group)return null;
+    const row=group.rows[0];
+    const fact=row.assessment.axes[group.key].fact;
+    const match=/^(\S+) (\S+)·월운[간지] (\S+) (\S+)$/u.exec(fact);
+    const places={일지:'태어난 날의 아랫글자',일간:'태어난 날의 윗글자',월지:'태어난 달의 아랫글자',월간:'태어난 달의 윗글자',연지:'태어난 해의 아랫글자',연간:'태어난 해의 윗글자',시지:'태어난 시간의 아랫글자',시간:'태어난 시간의 윗글자',세운간:'올해의 윗글자',세운지:'올해의 아랫글자',대운간:'대운의 윗글자',대운지:'대운의 아랫글자'};
+    const reason=match&&places[match[1]]?places[match[1]]+'('+match[2]+')와 이달의 글자('+match[3]+') 사이에 ‘'+match[4]+'’ 관계가 보여요.':
+      '이달을 짚은 사주 단서는 ‘'+fact+'’예요.';
+    return {month:row.month,pair:row.pair,label:group.label,meaning:row.reading+'이 두드러져요.',
+      fact,reason,
+      method:'2027년 열두 달을 절기로 나눠 각 달에 더 길게 걸친 월운을 비교했어요. ‘'+group.label+'’의 단서가 가장 강한 달을 골랐고, 같은 강도라면 앞선 달을 보여드려요.'};
+  }
+  return {build,personalMonth};
 });
