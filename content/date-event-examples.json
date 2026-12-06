@@ -1,0 +1,194 @@
+{
+  "이사": {
+    "version": "taekil-day-1",
+    "event": "이사",
+    "withPartner": false,
+    "candidates": [
+      {
+        "day": "2027-05-15",
+        "element": "목",
+        "people": [
+          {
+            "label": "본인",
+            "relation": "상생",
+            "weight": 2
+          }
+        ],
+        "eventWeight": 0,
+        "lunarDay": 10,
+        "folkWeight": 2,
+        "ganji": "갑오",
+        "hanja": "甲午",
+        "points": 96
+      },
+      {
+        "day": "2027-05-29",
+        "element": "토",
+        "people": [
+          {
+            "label": "본인",
+            "relation": "상생",
+            "weight": 2
+          }
+        ],
+        "eventWeight": 1.5,
+        "lunarDay": 24,
+        "folkWeight": 0,
+        "ganji": "무신",
+        "hanja": "戊申",
+        "points": 88
+      },
+      {
+        "day": "2027-05-22",
+        "element": "금",
+        "people": [
+          {
+            "label": "본인",
+            "relation": "상극",
+            "weight": -2
+          }
+        ],
+        "eventWeight": 1.5,
+        "lunarDay": 17,
+        "folkWeight": 0,
+        "ganji": "신축",
+        "hanja": "辛丑",
+        "points": 22
+      }
+    ],
+    "checklist": [
+      "입주·퇴거와 잔금 일정이 맞는지 확인해요.",
+      "이사업체 견적, 엘리베이터 예약, 주차 시간을 비교해요."
+    ],
+    "summary": "2027.05.15 후보가 이 비교에서 가장 높아요. 다음 후보와는 8점 차이예요.",
+    "note": "입력한 생년월일의 일간 오행과 후보일의 일진을 비교했어요. 손없는 날은 별도의 민속 기준으로 더했어요. 출생시간과 시간대별 길시는 계산하지 않으며 점수는 두 후보 이상을 비교하기 위한 참고값이에요."
+  },
+  "개업": {
+    "version": "taekil-day-1",
+    "event": "개업",
+    "withPartner": false,
+    "candidates": [
+      {
+        "day": "2027-05-15",
+        "element": "목",
+        "people": [
+          {
+            "label": "본인",
+            "relation": "상생",
+            "weight": 2
+          }
+        ],
+        "eventWeight": 1.5,
+        "lunarDay": 10,
+        "folkWeight": 0.8,
+        "ganji": "갑오",
+        "hanja": "甲午",
+        "points": 100
+      },
+      {
+        "day": "2027-05-29",
+        "element": "토",
+        "people": [
+          {
+            "label": "본인",
+            "relation": "상생",
+            "weight": 2
+          }
+        ],
+        "eventWeight": 0,
+        "lunarDay": 24,
+        "folkWeight": 0,
+        "ganji": "무신",
+        "hanja": "戊申",
+        "points": 64
+      },
+      {
+        "day": "2027-05-22",
+        "element": "금",
+        "people": [
+          {
+            "label": "본인",
+            "relation": "상극",
+            "weight": -2
+          }
+        ],
+        "eventWeight": 0,
+        "lunarDay": 17,
+        "folkWeight": 0,
+        "ganji": "신축",
+        "hanja": "辛丑",
+        "points": 0
+      }
+    ],
+    "checklist": [
+      "공사와 인허가가 마무리되는 시간을 확인해요.",
+      "인력 배치와 초도 물량, 고객이 방문하기 편한 시간을 비교해요."
+    ],
+    "summary": "2027.05.15 후보가 이 비교에서 가장 높아요. 다음 후보와는 36점 차이예요.",
+    "note": "입력한 생년월일의 일간 오행과 후보일의 일진을 비교했어요. 손없는 날은 별도의 민속 기준으로 더했어요. 출생시간과 시간대별 길시는 계산하지 않으며 점수는 두 후보 이상을 비교하기 위한 참고값이에요."
+  },
+  "계약체결": {
+    "version": "taekil-day-1",
+    "event": "계약체결",
+    "withPartner": false,
+    "candidates": [
+      {
+        "day": "2027-05-29",
+        "element": "토",
+        "people": [
+          {
+            "label": "본인",
+            "relation": "상생",
+            "weight": 2
+          }
+        ],
+        "eventWeight": 1.5,
+        "lunarDay": 24,
+        "folkWeight": 0,
+        "ganji": "무신",
+        "hanja": "戊申",
+        "points": 88
+      },
+      {
+        "day": "2027-05-15",
+        "element": "목",
+        "people": [
+          {
+            "label": "본인",
+            "relation": "상생",
+            "weight": 2
+          }
+        ],
+        "eventWeight": 0,
+        "lunarDay": 10,
+        "folkWeight": 0.8,
+        "ganji": "갑오",
+        "hanja": "甲午",
+        "points": 77
+      },
+      {
+        "day": "2027-05-22",
+        "element": "금",
+        "people": [
+          {
+            "label": "본인",
+            "relation": "상극",
+            "weight": -2
+          }
+        ],
+        "eventWeight": 1.5,
+        "lunarDay": 17,
+        "folkWeight": 0,
+        "ganji": "신축",
+        "hanja": "辛丑",
+        "points": 22
+      }
+    ],
+    "checklist": [
+      "양측 서류 준비와 서명권자의 일정을 확인해요.",
+      "확정된 조건과 납부 일정을 서명 전에 대조해요."
+    ],
+    "summary": "2027.05.29 후보가 이 비교에서 가장 높아요. 다음 후보와는 11점 차이예요.",
+    "note": "입력한 생년월일의 일간 오행과 후보일의 일진을 비교했어요. 손없는 날은 별도의 민속 기준으로 더했어요. 출생시간과 시간대별 길시는 계산하지 않으며 점수는 두 후보 이상을 비교하기 위한 참고값이에요."
+  }
+}

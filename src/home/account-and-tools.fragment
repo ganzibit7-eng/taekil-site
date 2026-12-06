@@ -411,6 +411,14 @@
     <header class="pf-heading">
       <h1 id="profileHeading" tabindex="-1">내 프로필</h1>
     </header>
+    <section class="pf-panel pf-guest" aria-labelledby="profileGuestHeading">
+      <h2 id="profileGuestHeading">리포트를 찾으시나요?</h2>
+      <p>구매할 때 사용한 계정으로 로그인하면 다시 읽을 수 있어요. 선물받은 쿠폰은 리포트를 읽을 계정에 등록해 주세요.</p>
+      <div class="pf-menu">
+        <button type="button" class="pf-menu-item" data-profile-login="reports">구매한 리포트 찾기</button>
+        <button type="button" class="pf-menu-item" data-profile-login="coupon">선물 쿠폰 등록하기</button>
+      </div>
+    </section>
     <div class="pf-card">
       <div class="pf-avatar" id="profileAvatar" aria-hidden="true">택</div>
       <div class="pf-id">

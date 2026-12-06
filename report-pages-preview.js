@@ -202,7 +202,25 @@
     figure.append(caption,rows);
     return figure;
   }
-  function page(type) {
+  function page(type, dateSample) {
+    if(type==='date' && dateSample){
+      const names={이사:'이삿날',개업:'첫 영업일',계약체결:'서명일'};
+      const label=names[dateSample.event];
+      const [first,second]=dateSample.candidates;
+      const md=c=>Number(c.day.slice(5,7))+'월 '+Number(c.day.slice(8))+'일';
+      const reading=c=>window.TaekilReportDecision.dateReading(dateSample.event,c);
+      return publicEdition(type,{
+        caption:'가상 인물 · '+dateSample.event+' 정밀 택일 예시',
+        title:label+' 후보로 '+md(first)+'을 먼저 살펴본 이유',
+        lead:'화(火) 일간인 가상 인물 한 명이 2027년 5월의 세 토요일을 비교했어요. 본인의 후보를 입력했을 때 어떤 풀이를 읽게 되는지 살펴보세요.',
+        summaryLabel:label+' 후보 세 날의 비교 점수',
+        rows:dateSample.candidates.map(c=>[md(c),c.ganji+'('+c.hanja+') · '+c.element,c.points+'점']),
+        sections:[[md(first)+'과 '+md(second)+'의 차이',
+          md(first)+'의 풀이예요. '+reading(first).eventNote+' '+reading(first).folkNote,
+          md(second)+'에는 다음 조건이 반영됐어요. '+reading(second).eventNote+' '+reading(second).folkNote]],
+        end:'내 '+label+' 리포트에서는 내가 고른 날짜를 나란히 놓고, 각 후보가 내 일간과 어떤 관계인지 확인할 수 있어요.'
+      });
+    }
     if(type === 'relationship' || type === 'date') return publicEdition(type);
     const sample = samples[type];
     const article = element('article','paid-page-sample');
@@ -235,8 +253,7 @@
     article.append(lockedSpread(type));
     return article;
   }
-  function publicEdition(type) {
-    const sample = publicEditions[type];
+  function publicEdition(type, sample = publicEditions[type]) {
     const article = element('article','paid-page-sample paid-page-edition');
     article.dataset.sample = type;
     article.append(element('p','paid-page-caption',sample.caption),element('h3','',sample.title),

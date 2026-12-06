@@ -137,7 +137,8 @@
   }
   function focusRedeem() {
     goTo('profile');
-    byId('couponNumber').focus();
+    if(store.owner())byId('couponNumber').focus();
+    else document.querySelector('[data-profile-login="coupon"]').focus();
   }
   function mountMemberGrant(panel, recipientUid, recipientLabel) {
     const token = store.snapshot();
@@ -392,7 +393,18 @@
       setBusy(byId('couponRedeemForm'),false);
       setBusy(byId('couponIssueForm'),false);
     }
-    const profile = byId('view-profile').classList.contains('visible') && !!token.owner;
+    const view=byId('view-profile');
+    if(view.classList.contains('pf-signed-in')!==!!token.owner)view.classList.toggle('pf-signed-in',!!token.owner);
+    const profile = view.classList.contains('visible') && !!token.owner;
+    if(profile && sessionStorage.getItem('taekilso_profile_login_next')){
+      const next=sessionStorage.getItem('taekilso_profile_login_next');
+      sessionStorage.removeItem('taekilso_profile_login_next');
+      requestAnimationFrame(()=>{
+        if(!view.classList.contains('visible')||!store.current(token))return;
+        if(next==='reports')openReportHistory();
+        if(next==='coupon')byId('couponNumber').focus();
+      });
+    }
     if (profile && (!profileOpen || changed)) {
       profileOpen = true;
       invalidate();
@@ -412,6 +424,16 @@
   }
   function init() {
     if (!byId('couponIssueForm') || !byId('couponRedeemForm')) return;
+    const clearIntent=()=>sessionStorage.removeItem('taekilso_profile_login_next');
+    for(const btn of document.querySelectorAll('[data-profile-login]'))btn.addEventListener('click',()=>{
+      sessionStorage.setItem('taekilso_profile_login_next',btn.dataset.profileLogin);
+      openAuthModal();
+    });
+    const overlay=byId('authOverlay');
+    overlay.querySelector('.auth-close')?.addEventListener('click',clearIntent);
+    overlay.addEventListener('click',e=>{if(e.target===overlay)clearIntent();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape' && overlay.style.display==='flex')clearIntent();},true);
+    window.addEventListener('hashchange',()=>{if(!byId('view-profile').classList.contains('visible'))clearIntent();});
     for (const [code,[label]] of Object.entries(products)) byId('couponProduct').add(new Option(label,code));
     byId('couponRedeemForm').addEventListener('submit',submitRedeem);
     byId('couponIssueForm').addEventListener('submit',issue);

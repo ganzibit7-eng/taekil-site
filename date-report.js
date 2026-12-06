@@ -36,7 +36,7 @@
   function reportCard({report,expiresAtMs}, example = false) {
     const box = node('article','','date-report-result report-sheet report-reading-shell');
     const title = node('h3',report.event + ' 후보일 정밀 비교');
-    box.append(node('p',example?'공개 예시 · 가상의 예식 후보':'내 리포트 · 정밀 택일','report-folio'),title);
+    box.append(node('p',example?'공개 예시 · 가상의 '+report.event+' 후보':'내 리포트 · 정밀 택일','report-folio'),title);
     box.dataset.edition=example?'example':'personal';
     const expiry=client.expiryNote(expiresAtMs);
     if(expiry)box.append(expiry);
@@ -183,7 +183,7 @@
     return box;
   }
 
-  function exampleDisclosure() {
+  function exampleDisclosure(sample) {
     const detail = node('details','','date-report-example');
     const content = node('div');
     const status = node('p');
@@ -194,10 +194,14 @@
       detail.dataset.loaded='loading';
       status.textContent='예시를 불러오고 있어요.';
       try {
-        const res=await fetch('/content/date-report-example.json');
-        if (!res.ok) throw new Error('EXAMPLE_UNAVAILABLE');
-        content.replaceChildren(reportCard({report:await res.json()},true));
-        status.textContent='가상의 두 사람과 예식 후보일에 운영 계산식을 적용한 예시예요.';
+        let report=sample;
+        if(!report){
+          const res=await fetch('/content/date-report-example.json');
+          if (!res.ok) throw new Error('EXAMPLE_UNAVAILABLE');
+          report=await res.json();
+        }
+        content.replaceChildren(reportCard({report},true));
+        status.textContent='가상의 '+report.event+' 후보 세 날에 정밀 택일 계산식을 적용했어요.';
         detail.dataset.loaded='yes';
       } catch (_) {
         status.textContent='예시를 불러오지 못했어요. 접었다가 다시 열어 주세요.';
@@ -205,6 +209,27 @@
       }
     });
     return detail;
+  }
+
+  function offerExample(event) {
+    const host=node('div','','date-offer-example');
+    if(event==='결혼식'){
+      host.append(window.TaekilPaidPageSample('date'),exampleDisclosure());
+      return host;
+    }
+    async function load(){
+      host.textContent='행사에 맞는 예시를 불러오고 있어요.';
+      try{
+        const res=await fetch('/content/date-event-examples.json');
+        if(!res.ok)throw Error();
+        const sample=(await res.json())[event];
+        host.replaceChildren(window.TaekilPaidPageSample('date',sample),exampleDisclosure(sample));
+      }catch(_){
+        host.replaceChildren(action('택일 예시 다시 보기',load));
+      }
+    }
+    void load();
+    return host;
   }
 
   function offer(comparison) {
@@ -280,8 +305,7 @@
     card.append(included);
     if(!adminPreview)card.append(buy);
     if(!adminPreview && accountStore.owner())card.append(window.TaekilReportCouponUse.control('taekilso_date_report',passId=>submit(false,false,passId)));
-    const example=exampleDisclosure();
-    card.append(status,window.TaekilPaidPageSample('date'),example);
+    card.append(status,offerExample(comparison.event));
     return card;
   }
 

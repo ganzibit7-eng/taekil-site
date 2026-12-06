@@ -2,9 +2,11 @@
 (() => {
   // Keep native focus and restore its visible indicator as soon as the keyboard is used.
   document.addEventListener('pointerdown', () => {
+    document.documentElement.removeAttribute('data-keyboard-navigation');
     document.documentElement.setAttribute('data-pointer-navigation', '');
   }, {capture:true, passive:true});
   document.addEventListener('keydown', () => {
+    document.documentElement.setAttribute('data-keyboard-navigation', '');
     document.documentElement.removeAttribute('data-pointer-navigation');
   }, true);
   const header = document.querySelector('.nav-right');

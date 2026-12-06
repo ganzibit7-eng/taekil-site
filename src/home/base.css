@@ -1117,11 +1117,17 @@ input[type=time]::-webkit-calendar-picker-indicator:hover{opacity:1}
 }
 
 /* A view can move focus after a tap, even after an asynchronous report load. */
+/* Direct links may focus a reading landmark before the first input event. */
+html:not([data-keyboard-navigation]) [tabindex="-1"]:focus:not(a, button, input, select, textarea, summary, [contenteditable], [role]:not([role="heading"], [role="region"], [role="main"], [role="dialog"])) {
+  outline: none !important;
+}
 html[data-pointer-navigation] :is(button, a[href], summary, [role="button"], [role="tab"], [tabindex="-1"]):focus:not(input, select, textarea, [contenteditable]) {
   outline: none !important;
 }
 
 /* scroll reveal */
+#view-profile:not(.pf-signed-in) :is(.pf-card, #profileCoupons, .pf-panels, .pf-account-actions, #profilePrivacySettings, #adminEntryWrap),
+#view-profile.pf-signed-in .pf-guest {display:none !important}
 .reveal{opacity:0; transform:translateY(18px); transition:opacity .7s var(--ease), transform .7s var(--ease);}
 .reveal.in-view{opacity:1; transform:none;}
 

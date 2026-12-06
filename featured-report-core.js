@@ -93,6 +93,18 @@
     "편인": "남들이 지나친 단서를 내 방식으로 이해하는 힘"
 };
 
+  const wealthLeads = {
+    비견:'수입을 늘릴 기회는 내 판단으로 시작하고 내 몫을 정할 수 있는 곳에서 먼저 보여요.',
+    겁재:'누군가와 함께 기회를 찾을 때, 어디까지 내 뜻대로 선택할 수 있는지가 돈의 흐름을 가르는 사주예요.',
+    식신:'익힌 재주를 꾸준히 꺼내 쓸 때 한 번의 대가가 다음 수입으로 이어지기 쉬워요.',
+    상관:'익숙한 일에서 남들이 불편해하던 점을 바꿔 줄 때 내 재주에 값이 붙기 쉬워요.',
+    정재:'반복해서 들어올 몫을 미리 알아보고 지키는 데서 재물 감각이 드러나요.',
+    편재:'서로 다른 곳에서 발견한 기회를 연결할 때 수입의 길이 먼저 보이는 사주예요.',
+    정관:'어디까지 맡고 어떤 대가를 받을지 분명해질 때 수입의 기반이 단단해져요.',
+    편관:'판단이 필요한 순간에 무엇을 먼저 책임질지 정하는 힘이 재물 기회로 이어지기 쉬워요.',
+    정인:'차곡차곡 배워 둔 것을 다른 사람이 믿고 다시 찾을 때 수입의 길이 열리기 쉬워요.',
+    편인:'이미 익힌 것을 남들이 떠올리지 못한 곳에 써 볼 때 수입의 실마리가 보여요.'
+  };
   function wealthOpening(pillars,util){
     const labels={year:'연',month:'월',day:'일',hour:'시'};
     const terms={'正财':'정재','偏财':'편재','食神':'식신','伤官':'상관','正官':'정관','七杀':'편관','比肩':'비견','劫财':'겁재','正印':'정인','偏印':'편인'};
@@ -114,6 +126,7 @@
     else highlight='재성이 직접 보이지 않는 명식이에요. '+(places('식신','상관').length?'먼저 재능이 드러나고, 거기에 값이 붙는 시기를 살펴요.':'돈의 흐름은 타고난 글자와 해마다 들어오는 재성의 만남에서 읽어요.');
     const sections=[{title:pillars.day+' 일주 · 내 재물의 실마리',text:day+' 일간을 기준으로 '+evidence+'에서 재물의 실마리를 읽어요. '+(visible.includes(anchor)?'천간에 드러난 글자여서 평소 선택에서 알아보기 쉬운 성향이에요.':money.length?'지지 안에 놓인 글자여서 평소보다 그 성향을 끌어내는 운이 들어올 때 차이가 선명해져요.':'확인되는 글자부터 살피고 운에서 더해지는 재성과의 연결을 봐요.')+(!pillars.hour?' 출생시간을 몰라 시주는 제외했어요.':'')},
       {title:'본편에서 이어 읽을 내용',text:'2027년에 이 성향이 드러나는 달과 흔들리는 달, 앞으로 10년 사이 달라지는 지점을 내 원국과 함께 풀었어요.'}];
+    sections[0].text=highlight+' '+sections[0].text;
     return {highlight,sections};
   }
 
@@ -129,7 +142,10 @@
     function first(context,choice){
       const story=stories[choice],basis=context.readings[0];
       if(!story||!basis)throw Error('공통으로 확인되는 사주가 부족해요. 출생 정보를 확인해 주세요.');
-      if(entry.id==='dogyeom')return {title:'내 사주에 타고난 재물복',highlight:context.day+' 일주의 재물 흐름은 '+basis.term+'에서 먼저 읽어볼게요.',sections:context.readings.map((item,i)=>({title:i?'함께 작용하는 성향':context.day+' 일주에서 읽는 재물 성향',text:item.meaning})),...context.wealthOpening,basis:context.readings,question:story.line};
+      if(entry.id==='dogyeom')return {title:'내 사주에 타고난 재물복',
+        highlight:wealthLeads[basis.term]||context.wealthOpening?.highlight||basis.meaning,
+        sections:context.wealthOpening?.sections||context.readings.map(item=>({title:item.term,text:item.meaning})),
+        basis:context.readings,question:story.line};
       return {title:story.title,highlight:entry.takeaways[basis.family]||story.highlight,sections:[
         {title:'사주에서 먼저 읽힌 점',text:basis.meaning},
         {title:story.label,text:story.scene},
