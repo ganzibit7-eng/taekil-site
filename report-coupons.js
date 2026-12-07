@@ -1,13 +1,13 @@
 (() => {
   'use strict';
   const products = {
-    taekilso_seohwa_story_report: ['서화의 연애·관계 리포트', '/consultation/love/'],
-    taekilso_dogyeom_story_report: ['도겸의 재물운 리포트', '/consultation/wealth/'],
-    taekilso_ijun_story_report: ['이준의 재회운 리포트', '/consultation/reunion/'],
-    taekilso_mujin_story_report: ['무진의 직업·이직 리포트', '/consultation/career/'],
+    taekilso_seohwa_story_report: ['서화의 연애·관계 리포트', '/consultation/love/', 'topic-love'],
+    taekilso_dogyeom_story_report: ['도겸의 재물운 리포트', '/consultation/wealth/', 'topic-wealth'],
+    taekilso_ijun_story_report: ['이준의 재회운 리포트', '/consultation/reunion/', 'topic-reunion'],
+    taekilso_mujin_story_report: ['무진의 직업·이직 리포트', '/consultation/career/', 'topic-career'],
     taekilso_newyear_2027_report: ['2027 신년운세 리포트', '/consultation/newyear/'],
-    taekilso_relationship_report: ['두 사람 관계 리포트', '#relationship-report'],
-    taekilso_date_report: ['정밀 택일 리포트', '#tool']
+    taekilso_relationship_report: ['두 사람 관계 리포트', '#relationship-report', 'relationship-report'],
+    taekilso_date_report: ['정밀 택일 리포트', '#tool', 'tool']
   };
   const states = {issued:'미등록', redeemed:'등록 완료', revoked:'회수', expired:'기한 만료'};
   const giftDetails = {
@@ -27,7 +27,7 @@
     return value == null ? '등록 기한 없음' : deadlineFormat.format(value) + '까지 (한국시간)';
   }
   function useGuide(product) {
-    if (product === 'taekilso_newyear_2027_report') return '신년운세에서 쿠폰을 사용한 뒤 풀이할 사주를 선택해 주세요.';
+    if (product === 'taekilso_newyear_2027_report') return '풀이할 사주를 입력한 뒤 등록한 쿠폰을 사용해 주세요.';
     if (product === 'taekilso_relationship_report') return '두 사람의 생년월일을 입력하고 ‘리포트 쿠폰 사용’을 선택해 주세요.';
     if (product === 'taekilso_date_report') return '일정과 후보일을 골라 비교한 뒤 ‘리포트 쿠폰 사용’을 선택해 주세요.';
     return '무료 첫 장을 읽고 ‘리포트 쿠폰 사용’을 선택하면 개인별 본편을 열 수 있어요.';
@@ -198,13 +198,18 @@
     return button;
   }
   function linkToReport(product) {
-    const [name, path] = products[product];
+    const [name, path, route] = products[product];
     const link = node('a', '리포트 시작', 'coupon-action');
     link.href = path;
     link.setAttribute('aria-label', name + ' 시작');
-    if (path.startsWith('#')) link.addEventListener('click', event => {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (product === 'taekilso_newyear_2027_report') {
+        if (!window.TaekilAnnualReader?.startCouponEntry()) return;
+      } else {
+        goTo(route);
+      }
       event.preventDefault();
-      goTo(path.slice(1));
     });
     return link;
   }

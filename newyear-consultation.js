@@ -201,7 +201,7 @@
     entryReading.hidden=false;
   }
   const paidIntakeKey='taekilso_annual_paid_intake_v1';
-  let paidIntakeOwner=null;
+  let paidIntakeOwner=null,couponEntry=null;
   function setPaidIntake(value){
     paidIntakeOwner=value;
     try{
@@ -211,6 +211,7 @@
   }
   function inPaidIntake(){
     if(!loggedIn()||!owner())return false;
+    if(accountStore.current(couponEntry))return true;
     try{return (paidIntakeOwner||sessionStorage.getItem(paidIntakeKey))===owner();}
     catch{return paidIntakeOwner===owner();}
   }
@@ -218,7 +219,18 @@
     inPaidIntake,
     checkBirth:checkedBirth,
     openPurchaseEntry,
+    startCouponEntry(){
+      const token=accountStore.snapshot();
+      if(!loggedIn()||!token.owner||!window.TaekilGuidedAnnual)return false;
+      couponEntry=token;
+      intakeMode(false);
+      openYear();
+      startAnnualEntry(true);
+      return true;
+    },
+    cancelCouponEntry(){couponEntry=null;},
     startPersonalTrial(){
+      couponEntry=null;
       setPaidIntake(null);
       readingPublicExample=false;
       if(Date.now()>=trialDeadline&&loggedIn()){
@@ -584,7 +596,8 @@
     jumpToAccount();
     await pending;
     if(!active||version!==expected||!accountStore.current(actor))return;
-    const target=content.querySelector('.annual-report-cover h1,.newyear-progress,h2')||status;
+    if(content.querySelector('.annual-report-cover'))return;
+    const target=content.querySelector('.newyear-progress,h2')||status;
     reveal(target);
   }
   async function revealPurchaseDestination(){
@@ -935,7 +948,7 @@
     const key=reportKey(data);
     if(!data.adminPreview&&(!content.querySelector('.annual-report-cover')||shownReportKey!==key))window.TaekilCampaign?.activity('read_newyear');
     shownReportKey=key;
-    const wasGenerating=view.classList.contains('is-generating');stopProgress();view.classList.add('has-report');content.style.minHeight='';
+    stopProgress();view.classList.add('has-report');content.style.minHeight='';
     content.replaceChildren();const r=data.report;
     const profile=data.profile||{};
     const cover=el('header',null,'annual-report-cover');
@@ -1070,10 +1083,11 @@
     const backToContents=button('목차로 돌아가기',()=>focusReportHeading(contents));
     backToContents.classList.add('annual-report-back');
     content.append(backToContents);
-    if(wasGenerating)requestAnimationFrame(()=>{
-      if(!active||!cover.isConnected)return;
+    const token=accountStore.snapshot();
+    requestAnimationFrame(()=>{
+      if(!active||!cover.isConnected||!accountStore.current(token))return;
       reportTitle.focus({preventScroll:true});
-      cover.scrollIntoView({block:'start',behavior:'instant'});
+      scrollReaderToTop();
     });
   }
   function reportKey(data){return JSON.stringify([data.createdAt,data.expiresAtMs,data.access,data.chatAccess,data.adminPreview]);}
@@ -1178,6 +1192,14 @@
         const resumePayment=takeLoginReturn(payLoginKey);
         if(resumePayment||takeLoginReturn(loginReturnKey)){intakeMode(false);revealPurchaseWhenReady=true;}
         render(data,keepPlace);
+        if(couponEntry){
+          if(accountStore.current(couponEntry)&&!content.querySelector('.annual-report-cover')){
+            const coupon=content.querySelector('.report-coupon-use');
+            if(coupon)coupon.open=true;
+            reveal(coupon||content, coupon?.querySelector('summary')||content.querySelector('h1,h2')||status);
+          }
+          couponEntry=null;
+        }
         const pay=resumePayment&&content.querySelector('[data-annual-purchase-target] .newyear-purchase-action');
         if(pay&&pay.getClientRects().length){
           revealPurchaseWhenReady=false;
@@ -1265,6 +1287,7 @@
     publicRoute=nextPublicRoute;
     ++version;revealPurchaseWhenReady=false;clearTimeout(timer);stopProgress();
     readingPublicExample=false;
+    if(!active)couponEntry=null;
     if(!active||leavingPublicRoute)intakeMode(true);
     syncDock();
     if(active)enterAnnualView();
@@ -1290,7 +1313,7 @@
     const current=loggedIn();
     const currentOwner=owner();
     if(current===wasLoggedIn&&currentOwner===previousOwner)return;
-    if(wasLoggedIn){setPaidIntake(null);clearEntry();if(!readingPublicExample)intakeMode(true);}
+    if(wasLoggedIn){couponEntry=null;setPaidIntake(null);clearEntry();if(!readingPublicExample)intakeMode(true);}
     wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;
     if(enteredProfile)syncEntryGuide();
     ++version;stopProgress();view.classList.remove('has-report');

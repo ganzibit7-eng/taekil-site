@@ -112,5 +112,12 @@
     if(data.waiting==='declined') return '페이앱에서 결제 요청을 접수하지 못했어요. 30초 뒤 다시 눌러 주세요.';
     return '아직 페이앱에서 결제창 주소를 확인하지 못했어요. 잠시 후 결제 상태를 다시 확인해 주세요. 이미 승인 알림을 받으셨다면 다시 결제하지 마세요.';
   }
-  window.TaekilAccountReport = {request,openOfferLogin,pay,showResume,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
+  function revealReportStart(report){
+    const heading=report.querySelector('h3');
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    report.scrollIntoView({block:'start',behavior:'instant'});
+  }
+
+  window.TaekilAccountReport = {request,revealReportStart,openOfferLogin,pay,showResume,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
 })();

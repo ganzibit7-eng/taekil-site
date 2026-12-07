@@ -360,7 +360,7 @@
     body.replaceChildren(...nodes);
     setContentsMenu(menu);
     if(!dialog.open)dialog.showModal();
-    dialog.scrollTop=scroll;
+    dialog.scrollTo({top:scroll,behavior:'instant'});
     progress.value=dialog.scrollTop/Math.max(1,dialog.scrollHeight-dialog.clientHeight);
   }
   function setStatus(node,message){
@@ -1661,7 +1661,11 @@
     if(result.adminPreview)cover.querySelector('.sr-kicker').textContent+=' · 관리자용';
     const expiry=client.expiryNote(result.expiresAtMs);
     if(expiry)cover.querySelector('.sr-cover-nav').before(expiry);
-    show([cover,contents],{menu});trackPaidPosition(result.id,reading,owner,cover,book);
+    show([cover,contents],{menu});
+    const title=cover.querySelector('h2');
+    title.tabIndex=-1;
+    title.focus({preventScroll:true});
+    trackPaidPosition(result.id,reading,owner,cover,book);
   }
 
   async function renderPurchased(result,host,owner,autoGenerate,reading) {

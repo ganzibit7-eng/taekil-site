@@ -502,7 +502,7 @@
       const paid=window.TaekilAnnualReader?.inPaidIntake();
       submit.textContent=paid?'입력한 정보로 작성 준비':'내 한 달 풀이로 이어가기';
       if(step===5)heading.querySelector('p:not(.consultation-entry-progress)').textContent=paid
-        ? '입력한 사주를 확인하면 구매한 리포트 작성으로 이어져요.'
+        ? '입력한 사주를 확인하면 전체 신년운세 작성으로 이어져요.'
         : '입력한 사주로 눈여겨볼 한 달을 살펴봐요.';
       return;
     }
@@ -722,10 +722,16 @@
     finally{annualNavigating=false;}
   }
   document.getElementById('consultationExit').addEventListener('click',()=>{
-    if(!annualNavigating&&selectedTopic==='newyear'&&document.getElementById('view-home').classList.contains('visible'))goTo('home');
+    if(!annualNavigating&&selectedTopic==='newyear'&&document.getElementById('view-home').classList.contains('visible')){
+      window.TaekilAnnualReader?.cancelCouponEntry();
+      goTo('home');
+    }
   });
   window.addEventListener('popstate',()=>{
-    if(selectedTopic==='newyear'&&setup.style.display==='block'&&routeAtLocation()!=='newyear')leaveAnnualStage();
+    if(selectedTopic==='newyear'&&setup.style.display==='block'&&routeAtLocation()!=='newyear'){
+      window.TaekilAnnualReader?.cancelCouponEntry();
+      leaveAnnualStage();
+    }
   });
   pause.addEventListener('click', () => {
     if (!persist(true)) {

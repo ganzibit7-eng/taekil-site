@@ -137,7 +137,11 @@
   background:var(--folio-paper);color:var(--folio-ink);
 }
 #view-newyear.has-report .newyear-report-contents {scroll-margin-top:calc(84px + env(safe-area-inset-top));}
+#view-newyear.has-report .newyear-heading {display:none;}
 #view-newyear.has-report .newyear-content .annual-manuscript {background:var(--folio-paper);}
+:is(.date-report-result,.relationship-reading)[data-edition="personal"] {
+  scroll-margin-block-start:calc(96px + env(safe-area-inset-top,0px));
+}
 #view-newyear.has-report .annual-manuscript .report-sheet {padding-inline:var(--folio-gutter);background:transparent;}
 #view-newyear.has-report .annual-manuscript .reading-report-ask {
   display:inline-flex;

@@ -346,8 +346,9 @@
   function displaySaved(data) {
     paymentCopy.hidden=true;
     review.querySelector('.report-coupon-use')?.remove();
-    output.replaceChildren(reportCard(data.report,data.expiresAtMs));
-    output.scrollIntoView({block:'start',behavior:'instant'});
+    const report=reportCard(data.report,data.expiresAtMs);
+    output.replaceChildren(report);
+    client.revealReportStart(report);
     purchaseStatus.textContent='내 기록에 저장된 리포트를 열었어요.';
   }
 
@@ -431,7 +432,9 @@
         if(result.state==='expired'){status.textContent=client.expiryMessage;return;}
         if(result.state!=='ready') throw new Error('현재 열람할 수 없는 리포트예요. 목록을 다시 확인해 주세요.');
         if(!result.adminPreview)window.TaekilCampaign?.activity('read_relationship');
-        status.replaceWith(reportCard(result.report,result.expiresAtMs));
+        const reportView=reportCard(result.report,result.expiresAtMs);
+        status.replaceWith(reportView);
+        if(open&&row.open&&row.closest('#view-history.visible'))client.revealReportStart(reportView);
         row.removeEventListener('toggle',renderWhenOpened);
       } catch(error) {
         if(accountStore.current(token)) status.textContent=error.message+' 접었다가 다시 열면 재시도해요.';

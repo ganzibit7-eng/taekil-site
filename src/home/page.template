@@ -339,7 +339,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 </dialog>
 <link rel="stylesheet" href="yeonwoo-video.css?v=home-play-only-1"><script src="yeonwoo-video.js?v=cover-films-dec07"></script><script src="premium-motion.js" defer></script>
 <script src="consultation-draft-core.js?v=shared-annual-entry-dec04"></script>
-<script src="consultation-stage.js?v=feedback-local-dec07"></script>
+<script src="consultation-stage.js?v=coupon-entry-dec07"></script>
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
@@ -349,12 +349,12 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="report-pillar-guide.css?v=continuous-1126">
 <script src="report-pillar-guide.js?v=paid-reader-dec04"></script>
 <link rel="stylesheet" href="newyear-consultation.css?v=borderless-dock-dec07">
-<link rel="stylesheet" href="report-pages-preview.css?v=annual-mask-dec07">
-<script src="report-pages-preview.js?v=annual-mask-dec07"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
+<link rel="stylesheet" href="report-pages-preview.css?v=reader-masks-dec07">
+<script src="report-pages-preview.js?v=reader-masks-dec07"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
 <script src="report-art.js?v=annual-pan-dec07"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=compact-dock-dec07"></script><script src="newyear-example.js?v=folio-dec06"></script>
+<script src="newyear-consultation.js?v=report-start-dec07"></script><script src="newyear-example.js?v=folio-dec06"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>
@@ -368,25 +368,25 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="interaction-refinement.css?v=home-chat-button-1">
 <script src="account-session.js?v=member-login-1129"></script>
 <link rel="stylesheet" href="report-coupons.css?v=member-benefits-dec03">
-<script src="report-coupons.js?v=reading-journey-dec06"></script>
+<script src="report-coupons.js?v=coupon-entry-dec07"></script>
 <script src="report-coupon-use.js?v=reader-checkout-2"></script>
 <script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=report-visits-dec07"></script>
 <script src="preview-funnel.js?v=20261119-daily"></script>
 <link rel="stylesheet" href="date-comparison.css?v=date-edition-dec07">
-<script src="account-report-client.js?v=mobile-offer-return-dec06"></script>
+<script src="account-report-client.js?v=report-start-dec07"></script>
 <script src="report-decision-core.js?v=feedback-local-dec07"></script>
-<script src="date-report.js?v=feedback-local-dec07"></script>
+<script src="date-report.js?v=report-start-dec07"></script>
 <script src="date-comparison.js?v=date-edition-dec07"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
 <link rel="stylesheet" href="relationship-report.css?v=purchase-paths-dec06">
-<script src="relationship-report.js?v=mobile-offer-return-dec06"></script>
+<script src="relationship-report.js?v=report-start-dec07"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=mobile-purchase-dec06">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=reading-dec07"></script>
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
-<script src="seohwa-report.js?v=reading-dec07"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=annual-pan-dec07">
+<script src="seohwa-report.js?v=report-start-dec07"></script>
+<link rel="stylesheet" href="report-manuscript.css?v=report-start-dec07">
 </body>
 </html>

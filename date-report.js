@@ -463,7 +463,9 @@
       if (!accountStore.current(token) || !card.isConnected || !card.closest('#view-tool.visible')) return false;
       if (data.state === 'ready') {
         if(!data.adminPreview)window.TaekilCampaign?.activity('read_date');
-        card.replaceChildren(reportCard(data),node('p','내 기록에 저장했어요.'));
+        const result=reportCard(data);
+        card.replaceChildren(result,node('p','내 기록에 저장했어요.'));
+        client.revealReportStart(result);
         return false;
       }
       if(asAdmin)throw Error('관리자 리포트를 열지 못했어요.');
@@ -542,7 +544,11 @@
         if(!detail.querySelector('.date-library-expired'))detail.append(node('p',client.expiryMessage,'date-library-expired'));
         return;
       }
-      if(!detail.querySelector('.date-report-result'))detail.append(reportCard(record));
+      if(!detail.querySelector('.date-report-result')){
+        const result=reportCard(record);
+        detail.append(result);
+        if(open&&detail.closest('#view-history.visible'))client.revealReportStart(result);
+      }
       if(!record.adminPreview)window.TaekilCampaign?.activity('read_date');
     });
     detail.open = open;
