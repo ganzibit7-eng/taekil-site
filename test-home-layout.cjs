@@ -123,10 +123,11 @@ test('the home shows a review banner only when approved reviews exist', () => {
 test('the directory displays direct links to paid date and relationship tools before chat', () => {
   const html = readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const cards = [...html.matchAll(/<a class="directory-feature directory-paid-tool" href="([^"]+)"([^>]*)>([\s\S]+?)<\/a>/g)];
-  assert.deepEqual(cards.map(card=>card[1]),['#tool','#relationship-report']);
-  assert.match(cards[0][2], /data-open-date-comparison data-direct-date-comparison/);
-  assert.match(cards[0][3], /<strong>정밀 택일<\/strong>/);
-  assert.match(cards[1][3], /<strong>두 사람 관계 리포트<\/strong>/);
+  assert.deepEqual(cards.map(card=>card[1]),['#moving','#tool','#relationship-report']);
+  assert.match(cards[0][3], /<strong>이사 날짜 비교<\/strong>/);
+  assert.match(cards[1][2], /data-open-date-comparison data-direct-date-comparison/);
+  assert.match(cards[1][3], /<strong>정밀 택일<\/strong>/);
+  assert.match(cards[2][3], /<strong>두 사람 관계 리포트<\/strong>/);
   assert.ok(cards.every(card=>card.index<html.indexOf('id="directoryChatTitle"')&&!card[3].includes('원</')));
 });
 

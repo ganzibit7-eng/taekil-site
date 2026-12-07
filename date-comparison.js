@@ -60,7 +60,8 @@
   }
 
   function render(candidates, comparison, recordPreview = true) {
-    const heading = item('h2', '후보일 비교 결과');
+    const moving = comparison.event === '이사';
+    const heading = item('h2', moving ? '내 이사 날짜 두 개 비교' : '후보일 비교 결과');
     heading.id = 'toolExactResultTitle';
     heading.tabIndex = -1;
     const points = candidates.map(candidate => to100(candidate.score));
@@ -80,13 +81,16 @@
       card.append(caption, score, item('p', `${candidate.ganji}(${candidate.ganjiHanja}) · ${candidate.ohaeng} 기운`), reasons);
       cards.append(card);
     });
-    const practical = eventType() === '결혼식'
+    const practical = comparison.event === '결혼식'
       ? '예식장 예약과 하객 일정도 함께 살펴보세요.' : '실제로 가능한 시간과 준비 일정도 함께 살펴보세요.';
+    const comparisonNote = moving
+      ? window.TaekilDateReport.movingPreview(candidates, comparison, points)
+      : item('p', summary + ' ' + practical, 'tool-exact-note');
     results.replaceChildren(
       heading,
       item('p', comparison.partner ? '두 사람의 생년월일을 함께 반영했어요.' : '입력한 한 분의 생년월일을 반영했어요.'),
       cards,
-      item('p', summary + ' ' + practical, 'tool-exact-note'),
+      comparisonNote,
       window.TaekilDateReport.offer(comparison, recordPreview)
     );
     results.hidden = false;
@@ -169,7 +173,7 @@
     });
     field('compareExactDates').click();
   });
-  document.querySelectorAll('[data-open-date-comparison]').forEach(link => link.addEventListener('click', () => {
+  function openExactComparison(link) {
     setMode('exact');
     if (link.hasAttribute('data-direct-date-comparison')) {
       modeGroup.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -177,7 +181,10 @@
       return;
     }
     title.focus({ preventScroll: true });
-  }));
+  }
+  document.querySelectorAll('[data-open-date-comparison]').forEach(link => {
+    link.addEventListener('click', () => openExactComparison(link));
+  });
   window.addEventListener('DOMContentLoaded', () => {
     const saved = window.TaekilAccountAge.takeReturnedOffer('tool');
     if (!view.classList.contains('visible') || !saved || !Array.isArray(saved.days) ||

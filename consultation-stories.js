@@ -918,6 +918,11 @@
     const legend = addChoices(entry, feature, key, question, start, context);
     addJump(actions, '내 상황 먼저 고르기', entry, legend);
     if (key === 'wealth') addWealthReportFilm(intro, actions, entry, legend);
+    if (key === 'move-planning') {
+      const dates = make('a', '담원의 이사 날짜 비교', 'btn');
+      dates.href = '#moving';
+      actions.append(dates);
+    }
     if (isWedding) {
       const comparison = document.getElementById('weddingStoryComparison');
       if (comparison) {

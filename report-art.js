@@ -15,6 +15,19 @@
     disconnectedCallback() { this.observer?.disconnect(); }
   }
   customElements.define('reading-frame', ReadingFrame);
+  class ReadingReveal extends HTMLElement {
+    connectedCallback() {
+      if (this.classList.contains('in-view') || reduced.matches || !window.IntersectionObserver) return;
+      this.observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        if (!reduced.matches) this.classList.add('in-view');
+        this.observer.disconnect();
+      });
+      this.observer.observe(this);
+    }
+    disconnectedCallback() { this.observer?.disconnect(); }
+  }
+  customElements.define('reading-reveal', ReadingReveal);
   class ReadingFilm extends HTMLElement {
     connectedCallback() {
       const poster = this.querySelector('img');

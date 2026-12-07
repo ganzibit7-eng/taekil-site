@@ -10,6 +10,7 @@
   const client = window.TaekilAccountReport;
   const decision = window.TaekilReportDecision;
   const dateFormat = new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'UTC'});
+  const shortDayFormat = new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short',timeZone:'UTC'});
   let requestId = 0;
   let libraryOwner = accountStore.owner();
   let displayedOffer=null;
@@ -34,13 +35,159 @@
 
   const request = (payload, token) => client.request(endpoint, payload, token);
 
+  function shortDay(day) {
+    return shortDayFormat.format(new Date(day + 'T00:00:00Z'));
+  }
+
+  function movingPreview(candidates, comparison, points) {
+    const section = node('section','','moving-free-reading');
+    section.append(node('h3','무엇이 달랐나요?'));
+    const sameYear = comparison.days[0].slice(0,4) === comparison.days[1].slice(0,4);
+    const labels = comparison.days.slice(0,2).map(day => sameYear ? shortDay(day) : dayLabel(day));
+    const people = comparison.partner ? [['본인',comparison.mine],['상대방',comparison.partner]] : [['본인',comparison.mine]];
+    const hasFolk = candidate => Boolean(candidate.lunarInfo?.isSonEomneun);
+    const hasEvent = candidate => EVENT_FAVORS['이사'].includes(candidate.ohaeng);
+    function relation(element, candidate) {
+      const dayElement = candidate.ohaeng;
+      if (element === dayElement) return '같은 오행';
+      if (GENERATES[element] === dayElement || GENERATES[dayElement] === element) return '상생';
+      return '상극';
+    }
+    for (const [label, element] of people) {
+      const [first, second] = candidates.map(candidate => relation(element, candidate));
+      section.append(node('p',`${label}의 ${element} 기운과 견주면 ${labels[0]}은 ${first}, ${labels[1]}은 ${second}이에요.`));
+    }
+    if (hasFolk(candidates[0]) !== hasFolk(candidates[1])) {
+      const day = labels[candidates.findIndex(hasFolk)];
+      section.append(node('p',`두 후보 중 손없는 날 가점이 붙은 날은 ${day}이에요.`));
+    }
+    if (hasEvent(candidates[0]) !== hasEvent(candidates[1])) {
+      const day = labels[candidates.findIndex(hasEvent)];
+      section.append(node('p',`${day}에는 이사 유형에서 보는 토·금 기운 가점이 반영됐어요.`));
+    }
+    const [first, second] = points;
+    section.append(node('p',first === second
+      ? '두 날짜의 표시 점수가 같아요. 열쇠를 받는 시각과 짐차가 들어오는 순서가 더 잘 맞는 후보부터 확인해 보세요.'
+      : `${labels[first > second ? 0 : 1]}이 표시 점수에서 ${Math.abs(first-second)}점 앞서요. 두 날 모두 잔금과 입주가 가능한지 함께 확인해 보세요.`,
+      'moving-free-verdict'));
+    return section;
+  }
+
+  function movingSchedule(day) {
+    const weekday = new Date(day + 'T00:00:00Z').getUTCDay();
+    return weekday === 0 || weekday === 6
+      ? '주말 후보예요. 당일 잔금 처리와 열쇠 인도가 가능한지 관리사무소·중개인에게 먼저 확인해 보세요.'
+      : '평일 후보예요. 잔금 이체와 열쇠 인도 예정 시각을 받아 짐차 예약 시간과 비교해 보세요.';
+  }
+
+  function movingSummary(report, example) {
+    const section = node('section','','moving-report-summary');
+    const heading = node('h4','이삿날 결정에 필요한 한 장');
+    const content = node('div','','moving-summary-content');
+    const list = node('ul');
+    const title = '담원의 이사 날짜 비교'+(example?' · 가상 예시':'');
+    const lines = [];
+    for (const candidate of report.candidates) {
+      const cues = candidate.people.map(person => person.label+' '+person.relation);
+      if (candidate.eventWeight > 0) cues.push('이사 오행 가점');
+      if (candidate.folkWeight > 0) cues.push('손없는 날');
+      const line = dayLabel(candidate.day)+' · '+candidate.points+'점 · '+cues.join(' · ');
+      list.append(node('li',line));
+      lines.push(line);
+    }
+    const checklist = [
+      '잔금 이체와 열쇠를 받을 시간을 확인해요.',
+      '두 집의 엘리베이터 예약과 짐차 주차 시간을 대조해요.',
+      '짐차 출발·도착 시간을 적고, 앞 일정이 밀렸을 때의 대안을 확인해요.'
+    ];
+    const tasks = node('ol');
+    for (const check of checklist) tasks.append(node('li',check));
+    const note = '점수는 일간 오행·일진과 일정 유형·민속 기준을 비교한 참고값이에요.';
+    content.append(node('h5','비교한 후보일'),list,node('h5','예약 전에 확인할 순서'),tasks,node('p',note));
+    const planner = node('details','','moving-planner');
+    const cards = node('div','','moving-planner-cards');
+    const fields = ['잔금·열쇠 인도','엘리베이터·짐차 주차','짐차 출발·도착'];
+    const inputs = report.candidates.map(candidate => {
+      const day = dayLabel(candidate.day);
+      const card = node('fieldset');
+      card.append(node('legend',day));
+      const entries = fields.map(field => {
+        const label = node('label',field);
+        const input = node('input');
+        input.type='text';
+        input.maxLength=60;
+        input.placeholder='예 오후 1시';
+        label.append(input);
+        card.append(label);
+        return {field,input};
+      });
+      cards.append(card);
+      return {day,entries};
+    });
+    planner.append(node('summary','후보일별 실제 일정 적어보기'),
+      node('p','확인한 시간만 적어도 돼요. 적은 내용은 아래 복사와 PDF에 함께 담겨요.'),cards);
+    function planNotes() {
+      return inputs.flatMap(({day,entries}) => {
+        const notes = entries.filter(({input}) => input.value.trim())
+          .map(({field,input})=>field+' '+input.value.trim());
+        return notes.length ? [day+' · '+notes.join(' / ')] : [];
+      });
+    }
+    const status = node('p','','moving-summary-status');
+    status.setAttribute('role','status');
+    const copy = action('요약 복사',async () => {
+      try {
+        const plans = planNotes();
+        const text = [title,'',...lines,'',...checklist.map((check,i)=>`${i+1}. ${check}`),
+          ...(plans.length ? ['','내가 확인한 일정',...plans] : []),'',note].join('\n');
+        await navigator.clipboard.writeText(text);
+        status.textContent='후보일과 확인 순서를 복사했어요.';
+      } catch (_) {
+        status.textContent='자동 복사를 사용할 수 없어요. 본문에서 내용을 선택해 복사해 주세요.';
+      }
+    },'date-report-text-button');
+    const print = action('인쇄 · PDF 저장',() => {
+      document.querySelector('.moving-print-sheet')?.remove();
+      const sheet = node('section','','moving-print-sheet');
+      sheet.append(node('h1',title),content.cloneNode(true));
+      const plans = planNotes();
+      if (plans.length) {
+        const memo = node('ul');
+        for (const plan of plans) memo.append(node('li',plan));
+        sheet.append(node('h5','내가 확인한 일정'),memo);
+      }
+      document.body.append(sheet);
+      window.addEventListener('afterprint',()=>sheet.remove(),{once:true});
+      window.print();
+    },'date-report-text-button');
+    const actions=node('div','','moving-summary-actions');
+    actions.append(copy,print);
+    section.append(heading,content,planner,actions,status);
+    return section;
+  }
+
   function reportCard({report,expiresAtMs}, example = false) {
     const box = node('article','','date-report-result report-sheet report-reading-shell');
-    const title = node('h3',report.event + ' 후보일 정밀 비교');
+    const moving = report.event === '이사';
+    if (moving) box.classList.add('moving-report-edition');
+    const title = node('h3',moving ? '담원의 이사 날짜 비교' : report.event + ' 후보일 정밀 비교');
     box.append(node('p',example?'공개 예시 · 가상의 '+report.event+' 후보':'내 리포트 · 정밀 택일','report-folio'),title);
+    if (moving) box.append(node('p',`후보일 ${report.candidates.length}개 · ${report.withPartner ? '두 사람' : '본인'}의 일간 오행 기준`,'moving-report-scope'));
     box.dataset.edition=example?'example':'personal';
     const expiry=client.expiryNote(expiresAtMs);
     if(expiry)box.append(expiry);
+    if (moving) {
+      const cover = node('figure','','moving-report-cover');
+      const image = node('img');
+      image.src='/assets/moving-date-courtyard.webp';
+      image.width=960;
+      image.height=540;
+      image.alt='';
+      image.loading='lazy';
+      image.decoding='async';
+      cover.append(image);
+      box.append(cover);
+    }
     const dayHeadings=new Map();
     const compare=decisionCard(report,dayHeadings);
     box.append(compare);
@@ -73,7 +220,7 @@
       for(const person of analysis.people) original.append(node('li',person.label+' 오행 '+signed(person.weight)));
       original.append(node('li','일정 유형 '+signed(candidate.eventWeight)),node('li','민속 기준 '+signed(candidate.folkWeight)));
       details.append(original);
-      if(analysis.action) interpretation.append(node('p',analysis.action,'date-report-next-step'));
+      if(moving || analysis.action) interpretation.append(node('p',moving ? movingSchedule(candidate.day) : analysis.action,'date-report-next-step'));
       row.append(head,node('p',`${candidate.ganji}(${candidate.hanja}) · ${candidate.element} 기운 · 음력 ${candidate.lunarDay}일`),cues,
         node('p',analysis.main,'date-report-day-reading'),interpretation,details);
       dates.append(row);
@@ -81,16 +228,29 @@
     box.append(node('h4','후보일별 풀이'),dates);
     const checklist = node('ul','','date-report-checklist');
     for (const entry of report.checklist) checklist.append(node('li',entry));
-    box.append(node('h4','날짜를 확정하기 전에'),checklist,
-      node('p','두 사람을 선택하면 각자의 기운 점수를 평균해요. 여기에 행사·민속 가점과 작은 순위 보정을 더해 100점으로 표시해요. '+report.note,'date-report-method'));
+    const method = node('p','두 사람을 선택하면 각자의 기운 점수를 평균해요. 여기에 행사·민속 가점과 작은 순위 보정을 더해 100점으로 표시해요. '+report.note,'date-report-method');
+    if (moving) {
+      box.append(movingSummary(report,example));
+      const basis = node('details','','date-report-day-basis');
+      basis.append(node('summary','계산 기준과 풀이 범위'),method);
+      box.append(basis);
+    } else box.append(node('h4','날짜를 확정하기 전에'),checklist,method);
     const top=report.candidates[0];
     const motif=window.TaekilReportGuide.dailyMotif({element:top?.element,source:top&&dayLabel(top.day)+' 후보일',theme:'date',heading:'h4'});
-    if(motif)box.append(motif);
+    if(motif && !moving)box.append(motif);
     const index=window.TaekilReportGuide.documentIndex([...box.querySelectorAll(':scope > h4, :scope > section > h4')],{
       '후보일별 풀이':'날짜마다 누구에게 어떤 점이 유리한지 순위와 함께 살펴봐요.',
+      '이삿날 결정에 필요한 한 장':'가족과 공유할 후보일과 예약 전 확인 순서를 모았어요.',
       '날짜를 확정하기 전에':'가장 높은 점수를 받은 날과 실제 일정이 맞는지 확인해요.'
     });
     compare.after(index);
+    if (moving) {
+      for (const part of box.querySelectorAll('.moving-report-cover, :scope > h4, .date-report-ranked h5, .moving-report-summary > h4')) {
+        const reveal = node('reading-reveal');
+        part.replaceWith(reveal);
+        reveal.append(part);
+      }
+    }
     return box;
   }
 
@@ -153,6 +313,9 @@
       }
       addRow('행사 가점',pair.map(candidate=>candidate.eventWeight>0?'반영':'없음'));
       addRow('손없는 날 가점',pair.map(candidate=>candidate.folkWeight>0?'반영':'없음'));
+      if (report.event === '이사') {
+        addRow('음력 날짜',pair.map(candidate=>candidate.lunarDay ? '음력 '+candidate.lunarDay+'일' : '확인 불가'));
+      }
       const jumps=node('div','','date-report-day-jumps');
       for(const candidate of pair){
         const jump=action(shortDate(candidate)+' 풀이',()=>{
@@ -184,12 +347,12 @@
     return box;
   }
 
-  function exampleDisclosure(sample) {
+  function exampleDisclosure(sample, event = sample?.event) {
     const detail = node('details','','date-report-example');
     const content = node('div');
     const status = node('p');
     status.setAttribute('role','status');
-    detail.append(node('summary','가상의 후보 3개로 만든 정밀 택일 예시'),status,content);
+    detail.append(node('summary',event==='이사'?'담원의 이사 리포트 전체 예시':'가상의 후보 3개로 만든 정밀 택일 예시'),status,content);
     detail.addEventListener('toggle',async () => {
       if (!detail.open || detail.dataset.loaded) return;
       detail.dataset.loaded='loading';
@@ -197,9 +360,10 @@
       try {
         let report=sample;
         if(!report){
-          const res=await fetch('/content/date-report-example.json');
+          const res=await fetch(event ? '/content/date-event-examples.json' : '/content/date-report-example.json');
           if (!res.ok) throw new Error('EXAMPLE_UNAVAILABLE');
-          report=await res.json();
+          const examples=await res.json();
+          report=event ? examples[event] : examples;
         }
         content.replaceChildren(reportCard({report},true));
         status.textContent='가상의 '+report.event+' 후보 세 날에 정밀 택일 계산식을 적용했어요.';
@@ -235,10 +399,12 @@
 
   function offer(comparison,recordPreview=true) {
     const adminPreview=client.canPreviewAsAdmin();
+    const moving=comparison.event==='이사';
     const card = node('section','','date-report-offer');
     card.append(node('span','후보일 '+comparison.days.length+'개','payment-eyebrow'),
-      node('h3',adminPreview?'정밀 택일 · 관리자용':'정밀 택일 1건권 · 3,900원'),
-      node('p','무료 비교에서는 첫 두 날짜의 점수를 봤어요. 정밀 리포트에서는 선택한 '+comparison.event+' 후보 '+comparison.days.length+'개의 순위와 날짜별 이유를 '+(comparison.partner?'두 사람':'본인')+'의 사주에 비춰 읽을 수 있어요.'),
+      node('h3',moving?'담원의 이사 날짜 비교':adminPreview?'정밀 택일 · 관리자용':'정밀 택일 1건권 · 3,900원'),
+      node('p',moving?'선택한 후보의 일진과 오행 관계, 가점의 이유를 한 표에 담아요. 날짜별 준비 일정과 가족에게 공유할 한 장 요약도 볼 수 있어요.':
+        '무료 비교에서는 첫 두 날짜의 점수를 봤어요. 정밀 리포트에서는 선택한 '+comparison.event+' 후보 '+comparison.days.length+'개의 순위와 날짜별 이유를 '+(comparison.partner?'두 사람':'본인')+'의 사주에 비춰 읽을 수 있어요.'),
       node('p',adminPreview?'결제 없이 정밀 비교를 열 수 있어요.':client.retentionNotice,'report-expiry-note'));
     const confirmation = node('ul','','date-report-selection');
     for (const day of comparison.days) confirmation.append(node('li',dayLabel(day)));
@@ -428,5 +594,7 @@
     planExample.append(window.TaekilPaidPageSample('date'),example);
     window.TaekilReportGuide.openExampleWhenVisible(example);
   }
-  window.TaekilDateReport = {offer};
+  const movingExample=document.querySelector('[data-moving-report-example]');
+  if (movingExample) movingExample.append(exampleDisclosure(null,'이사'));
+  window.TaekilDateReport = {offer,movingPreview};
 })();

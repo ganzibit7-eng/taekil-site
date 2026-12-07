@@ -391,10 +391,13 @@
   <header class="hero hero-sm moving-date-hero">
     <div class="hero-inner moving-date-layout">
       <div class="moving-date-intro">
-        <div class="eyebrow">이사 날짜</div>
-        <h1>새로운 공간에<br>들어서는 날</h1>
-        <p class="hero-copy">입주 가능한 기간이나 후보 날짜를 골라 주세요. 오행과 손없는 날 여부를 함께 살펴봐요.</p>
-        <div class="hero-actions"><button class="btn btn-primary" onclick="goTo('tool','이사')">이사 날짜 찾기</button></div>
+        <div class="eyebrow">담원 · 이사 택일 리포트</div>
+        <h1>두 이삿날 중,<br>내게 맞는 날은?</h1>
+        <p class="hero-copy">생년월일과 가능한 날짜 두 개를 넣으면, 내 일간의 오행과 손없는 날 기준에서 무엇이 다른지 알려드려요.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-open-date-comparison data-direct-date-comparison onclick="goTo('tool','이사')">내 이사 날짜 무료로 비교하기</button>
+          <button type="button" class="btn moving-range-action" onclick="goTo('tool','이사');document.querySelector('[data-date-mode=range]').click()">아직 날짜를 못 골랐어요</button>
+        </div>
       </div>
       <figure class="moving-date-scene yeonwoo-video-frame">
         <img src="/assets/moving-date-courtyard.webp" width="960" height="540" loading="lazy" decoding="async" alt="">
@@ -402,14 +405,20 @@
       </figure>
     </div>
   </header>
-  <section class="block">
-    <div class="container">
-      <div class="section-head"><div><div class="section-kicker">USE CASE</div><h2 class="section-title">이럴 때<br>찾아보세요</h2></div></div>
-      <div class="usecase-list">
-        <div class="usecase-item">이사 업체 예약 전, 후보 날짜를 좁히고 싶을 때</div>
-        <div class="usecase-item">전세/매매 잔금일과 입주일을 함께 고민할 때</div>
-        <div class="usecase-item">신혼집·첫 독립처럼 의미가 큰 이사일 때</div>
-      </div>
+  <section class="moving-report-intro" aria-labelledby="movingReportIntroTitle">
+    <h2 id="movingReportIntroTitle">같은 토요일도 이유가 달라요</h2>
+    <p class="moving-sample-profile">가상 예시 · 양력 1990년 1월 1일생 · 병화 일간</p>
+    <div class="moving-sample-pair">
+      <article><h3>5월 15일 토요일</h3><strong>96점</strong><p>갑오일의 목과 내 화가 상생하고, 음력 10일이라 손없는 날 기준이 더해졌어요.</p></article>
+      <article><h3>5월 29일 토요일</h3><strong>88점</strong><p>무신일의 토와 내 화도 상생해요. 토는 택일소에서 이사 후보에 가점을 주는 오행이에요.</p></article>
+    </div>
+    <p>두 날짜 모두 오행은 상생이지만 점수를 만든 이유가 달라요. 15일에 열쇠를 받을 시간이 늦다면, 29일의 입주 시간과 업체 예약 가능 여부도 같이 비교해 보세요.</p>
+    <div data-moving-report-example></div>
+    <div class="moving-edition-note">
+      <h3>내 후보일로 전체 리포트 읽기</h3>
+      <p>후보일 최대 5개의 비교표, 날짜별 일진과 가점의 이유, 잔금·열쇠·짐차를 맞추는 순서를 한 편에 담아요. 가족과 공유할 한 장 요약도 제공해요.</p>
+      <p><strong>3,900원</strong> · 결제 승인일부터 1년간 내 기록에서 열람</p>
+      <button type="button" class="btn btn-primary" data-open-date-comparison data-direct-date-comparison onclick="goTo('tool','이사')">내 후보일 두 개 비교하기</button>
     </div>
   </section>
 </section>
