@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
-<script src="/home-layout.js?v=newyear-entry-dec04"></script>
-<link rel="stylesheet" href="/home-layout.css?v=annual-public-example-dec05">
+<script src="/home-layout.js?v=daily-reading-dec07"></script>
+<link rel="stylesheet" href="/home-layout.css?v=daily-reading-dec07">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
 <meta name="description" content="로그인 없이 내 오행과 기본 성향을 확인하세요. 연애·재물·재회·직업 리포트의 첫 장, 2027 신년운세와 고민별 상담사를 만나보세요.">
@@ -184,17 +184,17 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <div id="toastHost"></div>
 
 <div class="fortune-modal" id="fortuneModal" onclick="if(event.target===this) closeFortuneModal()">
-  <div class="fortune-box">
-    <button class="fortune-close" onclick="closeFortuneModal()" aria-label="닫기">×</button>
-    <div class="section-kicker">FREE · TODAY</div>
-    <h3>오늘의 사주 운세</h3>
-    <p class="sub">생년월일을 기준으로 오늘의 일진과 오행 흐름을 간단히 확인해보세요. 결과는 참고용입니다.</p>
-
-    <label class="couple-row" id="fortuneLockWrap" style="margin-bottom:10px;">
-      <span class="switch"><input type="checkbox" id="fortuneLock" onchange="onBirthLockToggle('fortune')"></span>
-      이 생년월일 고정하기 (다른 곳에서도 자동으로 채워져요)
-    </label>
-
+  <div class="fortune-box" role="dialog" aria-modal="true" aria-labelledby="dailyFortuneTitle">
+    <button type="button" class="fortune-close" onclick="closeFortuneModal()" aria-label="닫기">×</button>
+    <div class="daily-scroll">
+      <header class="daily-reading-header">
+        <p data-daily-cover-date></p>
+        <h2 id="dailyFortuneTitle" tabindex="-1">오늘의 운세</h2>
+        <p>내가 태어난 날과 오늘의 기운을<br>나란히 놓고 읽어요.</p>
+      </header>
+      <details class="daily-birth" open>
+        <summary><b data-daily-birth-label>출생 정보</b><span>수정</span></summary>
+        <div class="daily-fields">
     <div class="field full" style="margin-bottom:8px;">
       <label>달력 기준</label>
       <div class="cal-type-toggle" id="fortuneCalType">
@@ -217,8 +217,15 @@ const ADMIN_EMAIL = "green092432@gmail.com";
       윤달이에요
     </label>
 
-    <button class="btn btn-primary form-submit" style="margin-top:16px" onclick="calculateTodayFortune()">오늘의 운세 보기</button>
-    <div id="fortuneResult"></div>
+    <label class="couple-row" id="fortuneLockWrap">
+      <span class="switch"><input type="checkbox" id="fortuneLock" onchange="onBirthLockToggle('fortune')"></span>
+      다른 풀이에도 이 생년월일 사용
+    </label>
+    <button class="btn btn-primary form-submit" onclick="calculateTodayFortune()">내 운세 펼치기</button>
+        </div>
+      </details>
+      <div id="fortuneResult" tabindex="-1" aria-label="오늘의 개인 운세 결과"></div>
+    </div>
   </div>
 </div>
 
@@ -304,7 +311,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="seohwa-reading-core.js?v=4"></script>
 <script src="wealth-interactions.js?v=wealth8"></script>
 <script src="featured-report-core.js?v=reading-journey-dec06"></script>
-<script src="consultation-stories.js?v=extended-preview-dec04"></script>
+<script src="consultation-stories.js?v=reading-samples-dec07"></script>
 <dialog id="seohwaReportDialog" class="seohwa-report-dialog" aria-label="서화의 연애 리포트">
   <div class="sr-toolbar">
     <span tabindex="-1" autofocus>서화의 연애 리포트</span>

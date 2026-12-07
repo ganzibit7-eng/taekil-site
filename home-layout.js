@@ -27,6 +27,111 @@
     document.addEventListener('DOMContentLoaded', () => { delete document.documentElement.dataset.initialDirectory; });
   }
 
+  function setupDailyFortune() {
+    const modal = document.getElementById('fortuneModal');
+    const scroll = modal.querySelector('.daily-scroll');
+    const birth = modal.querySelector('.daily-birth');
+    const result = document.getElementById('fortuneResult');
+    let opener;
+    function reset() {
+      birth.open = true;
+      birth.querySelector('[data-daily-birth-label]').textContent = '출생 정보';
+      scroll.scrollTop = 0;
+    }
+    new MutationObserver(() => {
+      if (!modal.classList.contains('show')) {
+        if (opener?.isConnected && modal.contains(document.activeElement)) opener.focus({preventScroll:true});
+        return;
+      }
+      opener = document.activeElement;
+      reset();
+      modal.querySelector('[data-daily-cover-date]').textContent = new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
+      modal.querySelector('#dailyFortuneTitle').focus({preventScroll:true});
+    }).observe(modal,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(() => {
+      if (!modal.classList.contains('show')) return;
+      if (!result.firstElementChild) { reset(); return; }
+      const calendar = modal.querySelector('#fortuneCalType [aria-pressed="true"]')?.textContent.trim() || '';
+      const parts = ['Year','Month','Day'].map(key => document.getElementById('fortune'+key).selectedOptions[0].textContent.trim());
+      const leap = calendar === '음력' && document.getElementById('fortuneLeap').checked;
+      birth.querySelector('[data-daily-birth-label]').textContent = [calendar, leap ? '윤달' : '', ...parts].filter(Boolean).join(' ');
+      birth.open = false;
+      scroll.scrollTop = 0;
+      result.focus({preventScroll:true});
+    }).observe(result,{childList:true});
+    modal.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { event.preventDefault(); closeFortuneModal(); return; }
+      if (event.key !== 'Tab') return;
+      const items = [...modal.querySelectorAll('button,summary,select,input,a[href]')].filter(el => !el.disabled && el.getClientRects().length);
+      if (!items.length) return;
+      if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items.at(-1).focus(); }
+      if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); items[0].focus(); }
+    });
+  }
+
+  function refreshAlmanac() {
+    const today = new Date();
+    const idx = dayGanjiIndex(today);
+    const ganji = ganjiName(idx);
+    const date = document.querySelector('[data-home-almanac-date]');
+    if (date) {
+      date.dateTime = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
+      date.textContent = today.toLocaleDateString('ko-KR', {month:'long', day:'numeric', weekday:'long'});
+      const element = ohaengOf(idx);
+      const readings = {
+        목: ['작은 시작에 마음을 써볼 날이에요.', '나무', '미뤄 둔 일의 첫 단계를 하나 정해 보세요.'],
+        화: ['마음속 말을 꺼내 볼 날이에요.', '불', '전하고 싶던 고마움을 짧은 말로 건네 보세요.'],
+        토: ['흩어진 일에 자리를 잡아줄 날이에요.', '흙', '오늘 마칠 일 하나를 골라 시간을 비워 두세요.'],
+        금: ['결정의 기준을 세워볼 날이에요.', '쇠', '두 선택 사이에서 꼭 지킬 조건을 하나 적어 보세요.'],
+        수: ['한발 물러서서 들어볼 날이에요.', '물', '답을 정하기 전에 상대의 이야기를 끝까지 들어 보세요.']
+      };
+      const [reading, symbol, tip] = readings[element];
+      document.querySelector('[data-home-day-pillar]').textContent = ganji + '일';
+      document.querySelector('[data-home-day-element]').textContent = symbol + '의 기운';
+      document.querySelector('[data-home-day-reading]').textContent = reading;
+      document.querySelector('[data-home-day-tip]').textContent = tip;
+    }
+  }
+
+  function setUpCovers(shelf) {
+    const covers = Array.from(shelf.querySelectorAll('.cover-volume'));
+    const topics = shelf.previousElementSibling;
+    const positions = shelf.nextElementSibling;
+    let selected = -1;
+    const controls = covers.map(cover => {
+      const name = cover.dataset.coverTopic;
+      const jump = () => {
+        const left = cover.offsetLeft - covers[0].offsetLeft;
+        shelf.scrollTo({left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      };
+      return [topics, positions].map(group => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        if (group === topics) button.textContent = name;
+        else button.setAttribute('aria-label', name + ' 표지 보기');
+        button.setAttribute('aria-controls', shelf.id);
+        button.addEventListener('click', jump);
+        group.append(button);
+        return button;
+      });
+    });
+    function sync() {
+      const origin = covers[0].offsetLeft;
+      const distance = cover => Math.abs(cover.offsetLeft - origin - shelf.scrollLeft);
+      const index = covers.reduce((best, cover, i) => distance(cover) < distance(covers[best]) ? i : best, 0);
+      if (selected === index) return;
+      selected = index;
+      covers.forEach((cover, i) => {
+        cover.classList.toggle('is-front', i === index);
+        controls[i].forEach(button => button.setAttribute('aria-pressed', String(i === index)));
+      });
+    }
+    topics.hidden = positions.hidden = false;
+    shelf.addEventListener('scroll', sync, {passive:true});
+    if ('ResizeObserver' in window) new ResizeObserver(sync).observe(shelf);
+    sync();
+  }
+
   function buildTopicIndex(groups) {
     const home = document.getElementById('homeDirectory');
     const index = document.getElementById('view-topics');
@@ -85,6 +190,12 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('fortuneModal')) {
+      refreshAlmanac();
+      window.addEventListener('pageshow', refreshAlmanac);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAlmanac(); });
+      setupDailyFortune();
+    }
     const topicGroups = document.querySelectorAll('#view-topics [data-topic-group]');
     if (topicGroups.length) buildTopicIndex(topicGroups);
     if (consultationLanding) {
@@ -104,41 +215,40 @@
       }
       return;
     }
-    const exampleChoices = [...document.querySelectorAll('#homeDirectory [data-preview-choice]')];
-    const examplePanels = [...document.querySelectorAll('#homeDirectory [data-preview-panel]')];
-    for (const choice of exampleChoices) {
-      choice.addEventListener('click', () => {
-        for (const panel of examplePanels) panel.hidden = panel.dataset.previewPanel !== choice.dataset.previewChoice;
-        for (const button of exampleChoices) button.setAttribute('aria-pressed', String(button === choice));
+    const shelf = document.getElementById('directoryCoverShelf');
+    if (shelf) setUpCovers(shelf);
+    const shortcut = document.getElementById('directoryFreeShortcut');
+    if (shortcut && 'IntersectionObserver' in window) {
+      const heading = document.getElementById('directoryFeaturedTitle');
+      const home = document.getElementById('homeDirectory');
+      const opening = home.querySelector('.directory-hero');
+      const daily = home.querySelector('.daily-opening');
+      const visible = new Set();
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+        shortcut.hidden = visible.has(heading) || !(visible.has(opening) || visible.has(daily));
+      }, {rootMargin:"0px 0px -140px 0px"});
+      [opening, daily, heading].forEach(section => observer.observe(section));
+      const fit = () => shortcut.style.setProperty('--shortcut-width', home.clientWidth + 'px');
+      fit();
+      if ('ResizeObserver' in window) new ResizeObserver(fit).observe(home);
+      shortcut.addEventListener('click', () => {
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:'start',behavior:'instant'});
       });
     }
-    for (const link of document.querySelectorAll('#homeDirectory [data-banner-topic]')) {
+    for (const link of document.querySelectorAll('#homeDirectory [data-banner-topic="wedding"]')) {
       link.addEventListener('click', event => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const topic = link.dataset.bannerTopic;
-        let heading;
-        if (topic === 'wedding') {
-          const title = document.getElementById('directoryWeddingExampleTitle');
-          if (!title || typeof goTo !== 'function') return;
-          event.preventDefault();
-          goTo('wedding');
-          heading = title;
-        } else {
-          const choice = exampleChoices.find(button => button.dataset.previewChoice === topic);
-          const panel = choice && document.getElementById(choice.getAttribute('aria-controls'));
-          const title = panel?.querySelector('h3');
-          if (!title) return;
-          event.preventDefault();
-          choice.closest('details').open = true;
-          choice.click();
-          heading = title;
-        }
-        const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-        // The story's route observer first focuses its introductory heading.
+        const title = document.getElementById('directoryWeddingExampleTitle');
+        if (!title || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        goTo('wedding');
         requestAnimationFrame(() => {
-          if (!heading.closest('.view.visible')) return;
-          heading.focus({ preventScroll: true });
-          heading.scrollIntoView({ block: 'start', behavior });
+          title.focus({preventScroll:true});
+          title.scrollIntoView({block:'start'});
         });
       });
     }
@@ -189,7 +299,7 @@
       new MutationObserver(refresh).observe(document.getElementById('view-home'), {attributes:true, attributeFilter:['class']});
       refresh();
     }
-    for (const rail of document.querySelectorAll('#homeDirectory .directory-cards')) {
+    for (const rail of document.querySelectorAll('#homeDirectory :is(.directory-cards,.free-shelf,.directory-characters,.directory-features)')) {
       let frame = 0;
       let current = null;
       const controls = document.createElement('div');
@@ -218,6 +328,8 @@
         if (rail.clientWidth && rail.scrollWidth - rail.clientWidth > 1) {
           if (rail.scrollLeft <= 1) {
             next = rail.firstElementChild;
+          } else if (rail.scrollWidth - rail.clientWidth - rail.scrollLeft <= 2) {
+            next = rail.lastElementChild;
           } else {
             const bounds = rail.getBoundingClientRect();
             const center = (bounds.left + bounds.right) / 2;

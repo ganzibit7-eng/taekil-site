@@ -27,8 +27,8 @@ function annualRelatedReports() {
 
 const bannerTopics = new Map([
   ['wedding', { name: '정밀 택일', href: '#wedding' }],
-  ['reunion', { name: '재회운', href: '#directoryPreviewTitle' }],
-  ['saving', { name: '소비 습관', href: '#directoryPreviewTitle' }],
+  ['reunion', { name: '재회운', href: '#topic-reunion' }],
+  ['saving', { name: '소비 습관', href: '#topic-saving' }],
 ]);
 
 function readingBanner(reviews) {
@@ -91,9 +91,7 @@ function renderHome() {
     .replace('<!-- directory-reading-banner -->', () => readingBanner(reviews))
     .replace('<!-- annual-public-example -->', () => escapeText(JSON.stringify(content('newyear-example-1990.json'))))
     .replace('<!-- annual-related-reports -->', annualRelatedReports)
-    .replace(/<!-- reading-sample ([\w-]+) -->/g, (_, topic) =>
-      sampleFigure(samples.find(sample => sample.topic === topic)))
-    .replace('<!-- story-reading-templates -->', samples.filter(sample => !['career','reunion','saving'].includes(sample.topic))
+    .replace('<!-- story-reading-templates -->', samples
       .map(sample => '<template id="story-reading-' + sample.topic + '" data-question="' + escapeText(sample.question) + '">' +
         sampleFigure(sample) + '</template>').join('\n'))
     .replace('<!-- full-reading-examples -->', featured.map((sample, index) => fullSample(sample, index === 0)).join('\n'));

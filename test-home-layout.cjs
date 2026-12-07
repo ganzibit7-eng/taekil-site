@@ -67,7 +67,7 @@ test('the FAQ has a dedicated home link and the ad landing still opens the share
       documentElement: {dataset:{}},
       addEventListener(type, handle) { assert.equal(type, 'DOMContentLoaded'); handle(); },
       querySelectorAll() { return []; },
-      getElementById(id) { return id === 'homeFaqFold' ? faq : canonical; }
+      getElementById(id) { return id === 'homeFaqFold' ? faq : id === 'faqViewList' ? canonical : null; }
     };
     runInNewContext(entry, {URLSearchParams, location:new URL(path, 'https://taekilso.com'), document});
     assert.equal(faq.open, path.includes('landing=yeonwoo'));
@@ -87,25 +87,18 @@ test('the directory links straight to the annual report while the Yeonwoo landin
   assert.match(hero,/data-home-film-control/);
   assert.match(directory, /class="directory-feature" data-open-basic-report/);
   assert.doesNotMatch(hero, /연우의 AI 사주 상담|연애와 일, 돈과 관계|연우와 상담 시작하기|처음 가입하면 질문 3개 무료/);
-  const season = directory.match(/<section class="directory-section directory-feature-with-preview" aria-labelledby="directoryNewyearTitle">([\s\S]+?)<\/section>/)?.[1];
-  assert.match(season, /2027년 신년운세/);
-  assert.match(season, /class="directory-feature directory-feature-year" href="#newyear"/);
-  assert.match(season, /href="\/#newyear-example" data-newyear-preview/);
+  assert.match(hero, /2027년 신년운세/);
+  assert.ok(hero.includes('class="directory-feature-year" href="#newyear"'));
+  assert.ok(directory.includes('href="/#newyear-example" data-newyear-preview'));
+  assert.equal((directory.match(/data-newyear-preview/g) || []).length, 1);
+  assert.ok(directory.indexOf('data-open-basic-report') < directory.indexOf('id="directoryTopicsTitle"'));
   assert.match(html.slice(adStart), /<button class="btn newyear-home-entry" data-open-newyear>2027 신년운세 알아보기<\/button>/);
 });
 
-test('the public career preview identifies the same specialist as its action', () => {
+test('the directory omits the consultation sample fold and keeps the support links', () => {
   const html = readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-  const preview = html.match(/<section class="directory-section directory-preview"[\s\S]+?<\/section>/)?.[0];
-  assert.ok(preview);
-  assert.match(preview, /<figcaption>무진의 답변<\/figcaption>/);
-  assert.match(preview, /무진의 직업·이직 리포트 보기/);
-  assert.match(preview, /이준의 재회운 리포트 보기/);
-  assert.match(preview, /다온에게 소비 습관 상담하기/);
-  assert.match(preview, /data-consultation-example="career"/);
-  assert.equal([...html.matchAll(/data-consultation-topic="career"/g)].length, 1);
-  assert.match(preview, /href="\/\?landing=yeonwoo#uiDemoTitle"/);
-  assert.match(html, /id="uiDemoTitle"/);
+  assert.doesNotMatch(html, /id="directoryPreviewTitle"/);
+  assert.match(html, /class="directory-utility"/);
 });
 
 test('the home shows a review banner only when approved reviews exist', () => {
@@ -122,7 +115,7 @@ test('the home shows a review banner only when approved reviews exist', () => {
   assert.ok(banner.includes('id="directoryBannerTitle">이용자 후기'));
   assert.equal(banner.includes('data-banner-fixed'), reviews.length > 0 && reviews.length < 3);
   for (const topic of reviews.map(review => review.topic)) {
-    const anchor = topic === 'wedding' ? 'wedding' : 'directoryPreviewTitle';
+    const anchor = topic === 'wedding' ? 'wedding' : 'topic-' + topic;
     assert.ok(banner.includes('href="#' + anchor + '" data-banner-topic="' + topic + '"'));
   }
 });
@@ -142,8 +135,7 @@ test('home and story previews quote current recorded answers for all specialist 
   const { examples } = JSON.parse(readFileSync(path.join(__dirname, 'content/home-consultation-previews.json'), 'utf8'));
   assert.equal(examples.length,22);
   for (const {topic,advisor,excerpt:original} of examples) {
-    const featured = ['career','reunion','saving'].includes(topic);
-    const section = featured ? 'data-preview-panel="' + topic + '"[^>]*>' : '<template id="story-reading-' + topic + '"[^>]*>';
+    const section = '<template id="story-reading-' + topic + '"[^>]*>';
     const panel = html.match(new RegExp(section + '([\\s\\S]*?)</figure>'))?.[1];
     assert.ok(panel, topic);
     assert.ok(panel.includes('<figcaption>' + advisor + '의 답변</figcaption>'));
@@ -154,7 +146,6 @@ test('home and story previews quote current recorded answers for all specialist 
     const decode = text => text.replaceAll('&amp;','&').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#39;',"'");
     assert.deepEqual(paragraphs.map(decode),original);
     assert.ok(panel.includes('풀이에 사용한 계산 근거'));
-    if (featured) assert.match(html,new RegExp('data-consultation-example="' + topic + '"'));
     assert.equal([...html.matchAll(new RegExp('data-consultation-topic="' + topic + '"','g'))].length, 1);
   }
 });
@@ -222,7 +213,7 @@ test('report and chat sections identify the format once, with exceptions marked 
   const html = readFileSync(path.join(__dirname,'index.html'),'utf8');
   const start=html.indexOf('class="directory-section directory-report-mode"');
   const chat=html.indexOf('class="directory-section directory-chat-mode"',start);
-  const examples=html.indexOf('class="directory-section directory-preview"',chat);
+  const examples=html.indexOf('class="directory-support-panel"',chat);
   assert.ok(start>=0&&chat>start&&examples>chat);
   const reports=html.slice(start,chat), chats=html.slice(chat,examples);
   assert.doesNotMatch(reports + chats, /\d[\d,]*원/);

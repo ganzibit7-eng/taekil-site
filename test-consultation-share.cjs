@@ -35,7 +35,7 @@ test('each public consultation gets one complete set of static sharing metadata'
   assert.equal(property(home,'og:title').length,1);
   assert.equal(property(home,'og:url').length,1);
   assert.ok(home.includes('href="#topic-reunion"'));
-  assert.ok(home.includes('href="/?landing=yeonwoo'));
+  assert.ok(renderSharePage(home,'yeonwoo').includes('data-share-path="/consultation/yeonwoo/" data-share-route="home"'));
 });
 
 test('a saved share address restores its story and explicit legacy hashes still work', () => {

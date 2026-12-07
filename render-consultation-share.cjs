@@ -24,7 +24,7 @@ function renderSharePage(home, topic) {
     .replace('<link rel="canonical" href="' + origin + '/">', '<link rel="canonical" href="' + url + '">');
   if (topic === 'newyear') {
     html = html.replace('<link rel="preload" as="style"', '<link rel="preload" as="image" href="/assets/annual-birth-moonlight.webp" fetchpriority="high">\n<link rel="preload" as="style"')
-      .replace(/(<img src="assets\/almanac-lantern\.webp"[^>]*?)fetchpriority="high"/, '$1loading="lazy"');
+      .replace(/(<img src="assets\/yeonwoo-moonlight\.jpg"[^>]*?)fetchpriority="high"/, '$1loading="lazy"');
   }
   const metadata = [
     ['name', 'description', page.description],

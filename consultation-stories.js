@@ -880,15 +880,14 @@
     if (report && comparativeReadings[key]) body.append(compareReportProfiles(key));
     body.append(makeChapter(opening), makeChapter(reading, feature, advisor.motion?.chapter));
 
-    const sample = document.querySelector('#homeDirectory [data-preview-panel="' + key + '"] figure') ||
-      document.getElementById('story-reading-' + key)?.content.querySelector('figure');
+    const reading = document.getElementById('story-reading-' + key);
+    const sample = reading?.content.querySelector('figure');
     if (sample) {
       const quote = make('section', '', 'consultation-story-example');
       const answerTitle = make('h2', '실제 상담은 이렇게 답해요');
       answerTitle.id = 'story-answer-' + key;
       const copy = sample.cloneNode(true);
-      const question = make('p', document.querySelector('#homeDirectory [data-preview-panel="' + key + '"] h3')?.textContent ||
-        document.getElementById('story-reading-' + key)?.dataset.question, 'consultation-example-question');
+      const question = make('p', reading.dataset.question, 'consultation-example-question');
       quote.append(answerTitle, question, copy);
       body.append(quote);
       actions.append(makeAnswerJump(answerTitle,quote.children));

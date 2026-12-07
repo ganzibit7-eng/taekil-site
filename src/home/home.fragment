@@ -1,14 +1,62 @@
 <section id="view-home" class="view">
   <div class="home-directory" id="homeDirectory">
-    <section class="directory-hero" data-home-opening aria-labelledby="directoryHeroTitle">
-      <div class="directory-hero-media">
-        <img src="assets/almanac-lantern.webp" width="960" height="720" alt="" decoding="async" fetchpriority="high">
-        <video class="yeonwoo-story-video" data-home-directory-video loop muted playsinline preload="none" data-video-src="assets/almanac-lantern.mp4" poster="assets/almanac-lantern.webp" aria-hidden="true"></video>
-        <button type="button" class="home-film-control" data-home-film-control aria-label="홈 영상 재생" hidden><span aria-hidden="true"></span></button>
+    <section class="directory-hero" data-home-opening aria-label="추천 리포트">
+      <nav class="cover-topics" aria-label="추천 리포트 주제" hidden></nav>
+      <div class="cover-shelf" id="directoryCoverShelf">
+        <article class="cover-volume is-front" data-cover-topic="신년운세">
+          <a class="directory-feature-year" href="#newyear" aria-label="연우의 2027년 신년운세 보기">
+            <img src="assets/yeonwoo-moonlight.jpg" width="600" height="800" alt="" decoding="async" fetchpriority="high">
+            <video class="yeonwoo-story-video" data-home-directory-video loop muted playsinline preload="none" data-video-src="assets/yeonwoo-moonlight.mp4" poster="assets/yeonwoo-moonlight.jpg" aria-hidden="true"></video>
+            <div class="cover-caption">
+              <span>2027년 · 연우</span>
+              <h1 id="directoryHeroTitle">신년운세</h1>
+              <p>열두 달 중, 내가 먼저 나설 때는?</p>
+            </div>
+          </a>
+          <button type="button" class="home-film-control" data-home-film-control aria-label="홈 영상 재생" hidden><span aria-hidden="true"></span></button>
+        </article>
+        <article class="cover-volume" data-cover-topic="연애">
+          <a href="#topic-love" aria-label="서화의 연애·관계운 보기">
+            <img src="assets/consultant-seohwa-choice-waiting.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
+            <div class="cover-caption">
+              <span>서화의 풀이</span>
+              <h2>연애·관계운</h2>
+              <p>내게 인연이 깊어지는 달은?</p>
+            </div>
+          </a>
+        </article>
+        <article class="cover-volume" data-cover-topic="재물">
+          <a href="#topic-wealth" aria-label="도겸의 재물운 보기">
+            <img src="assets/consultant-dogyeom-choice-opportunity.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
+            <div class="cover-caption">
+              <span>도겸의 풀이</span>
+              <h2>재물운</h2>
+              <p>번 돈이 내 손에 남는 달은?</p>
+            </div>
+          </a>
+        </article>
+        <article class="cover-volume" data-cover-topic="직업">
+          <a href="#topic-career" aria-label="무진의 직업·이직운 보기">
+            <img src="assets/consultant-mujin-choice-work-style.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
+            <div class="cover-caption">
+              <span>무진의 풀이</span>
+              <h2>직업·이직운</h2>
+              <p>자리를 옮길 때와 지킬 때는?</p>
+            </div>
+          </a>
+        </article>
+        <article class="cover-volume" data-cover-topic="재회">
+          <a href="#topic-reunion" aria-label="이준의 재회운 보기">
+            <img src="assets/consultant-ijun-choice-contact.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
+            <div class="cover-caption">
+              <span>이준의 풀이</span>
+              <h2>재회운</h2>
+              <p>다시 말을 건넬 시기는 언제일까?</p>
+            </div>
+          </a>
+        </article>
       </div>
-      <div class="directory-hero-copy">
-        <h1 id="directoryHeroTitle">내 사주로 풀어보는<br>지금의 고민</h1>
-      </div>
+      <div class="cover-position" aria-label="추천 리포트 선택" role="group" hidden></div>
     </section>
 
     <button id="guidedDraftResume" class="guided-draft-resume" type="button" data-home-consultation hidden>
@@ -25,6 +73,40 @@
         <span aria-hidden="true">×</span>
       </button>
     </div>
+
+    <section class="directory-almanac" aria-labelledby="directoryFeaturedTitle">
+      <article class="daily-opening" aria-labelledby="homeDailyReading">
+        <img src="assets/yeonwoo-welcome.jpg" width="1122" height="1402" alt="" loading="lazy" decoding="async">
+        <div class="daily-opening-copy">
+          <p class="daily-date">오늘의 운세 <time data-home-almanac-date></time></p>
+          <h2 id="homeDailyReading" data-home-day-reading>오늘의 일진을 읽어보세요</h2>
+          <div class="daily-symbols"><span data-home-day-pillar></span><span data-home-day-element></span></div>
+          <p class="daily-tip" data-home-day-tip></p>
+          <button type="button" onclick="openFortuneModal()">내 사주로 오늘 운세 보기</button>
+        </div>
+      </article>
+      <div class="free-readings">
+        <h2 id="directoryFeaturedTitle" tabindex="-1">무료로 볼 수 있는 풀이</h2>
+        <div class="free-shelf" role="group" aria-labelledby="directoryFeaturedTitle">
+        <button type="button" class="directory-feature" data-open-basic-report>
+          <img src="assets/yeonwoo-reading.jpg" width="80" height="80" alt="" loading="lazy" decoding="async">
+          <span class="directory-feature-copy"><strong>내 사주 첫 풀이</strong><small>생년월일로 읽는 나의 오행과 성향</small></span>
+        </button>
+        <button type="button" class="free-reading-row" onclick="openSajuInsight('love')">
+          <img src="assets/reading-seohwa-plate.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
+          <span><strong>나의 연애 성향</strong><small>가까워질 때 드러나는 나의 표현 방식</small></span>
+        </button>
+        <a class="free-reading-row" href="#tool">
+          <img src="assets/moving-date-courtyard.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
+          <span><strong>좋은 날짜 찾기</strong><small>결혼·이사·개업·계약의 기본 택일</small></span>
+        </a>
+        <a class="free-reading-row directory-year-preview" href="/#newyear-example" data-newyear-preview>
+          <img src="assets/moonlit-almanac.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
+          <span class="directory-feature-copy"><strong>2027 신년운세 예시</strong><small>가상 인물의 한 해와 월별 풀이 읽기</small><small class="annual-directory-count" data-annual-preview-count hidden></small></span>
+        </a>
+      </div>
+      </div>
+    </section>
 
     <section class="directory-section directory-report-mode" aria-labelledby="directoryTopicsTitle">
       <div class="directory-mode-heading">
@@ -49,23 +131,11 @@
           <span class="directory-character-copy"><strong>직업 · 이직</strong><span>무진</span><small>내가 일터를 옮기기 좋은 때는?</small></span>
         </a>
       </div>
+    </section>
+
+    <section class="directory-section directory-service-group" aria-labelledby="directoryServicesTitle">
+      <h2 id="directoryServicesTitle">택일과 두 사람의 궁합</h2>
       <div class="directory-features">
-        <section class="directory-section directory-feature-with-preview" aria-labelledby="directoryNewyearTitle">
-          <a class="directory-feature directory-feature-year" href="#newyear">
-            <span class="directory-feature-copy"><strong id="directoryNewyearTitle">2027년 신년운세</strong><small>한 해 총평과 열두 달 풀이</small></span>
-            <img src="assets/yeonwoo-moonlight.jpg" width="1122" height="1402" alt="" loading="lazy" decoding="async">
-          </a>
-          <div class="directory-year-actions">
-          <a class="directory-text-link directory-year-preview" href="/#newyear-example" data-newyear-preview aria-label="2027년 신년운세 무료 예시 읽기">무료 예시 읽기</a>
-          <small class="annual-directory-count" data-annual-preview-count hidden></small>
-          </div>
-        </section>
-        <section class="directory-section" aria-labelledby="directoryFeaturedTitle">
-          <button type="button" class="directory-feature" data-open-basic-report>
-            <span class="directory-feature-copy"><strong id="directoryFeaturedTitle">무료 사주 리포트</strong><small>로그인 없이 내 오행과 기본 성향 보기</small></span>
-            <img src="assets/yeonwoo-reading.jpg" width="1122" height="1402" alt="" loading="lazy" decoding="async">
-          </button>
-        </section>
         <a class="directory-feature directory-paid-tool" href="#tool" data-open-date-comparison data-direct-date-comparison onclick="goTo('tool','결혼식');return false;">
           <span class="directory-feature-copy"><span class="directory-feature-kind">유료 리포트</span><strong>정밀 택일</strong><small>결혼·이사·개업·계약 후보일 2~5개 비교</small></span>
           <img src="assets/sodam-date-comparison.jpg" width="540" height="720" alt="" loading="lazy" decoding="async">
@@ -86,7 +156,8 @@
       </header>
 
       <section class="directory-section" aria-labelledby="directoryRelationshipsTitle">
-        <h3 id="directoryRelationshipsTitle" tabindex="-1">연애·궁합</h3>
+        <p class="home-topic-label">연애·궁합</p>
+        <h3 id="directoryRelationshipsTitle" tabindex="-1">지금 우리 사이는 어디쯤일까요?</h3>
         <div class="directory-cards">
           <a href="#topic-first-date" class="directory-card" data-story-topic="first-date" data-consultation-topic="first-date" data-consultation-question="새로운 인연을 만나고 싶어요. 제 사주에서 관계를 맺는 방식은 어떻게 읽히나요? 첫 만남에서 상대와 잘 맞는지 살펴볼 기준을 알려주세요.">
             <img src="assets/topic-first-meeting-illustrated.jpg" width="600" height="750" alt="" loading="lazy" decoding="async">
@@ -109,7 +180,8 @@
       </section>
 
       <section class="directory-section" aria-labelledby="directoryCareerTitle">
-        <h3 id="directoryCareerTitle" tabindex="-1">일·재물</h3>
+        <p class="home-topic-label">일·재물</p>
+        <h3 id="directoryCareerTitle" tabindex="-1">일과 돈, 무엇부터 바꿀까요?</h3>
         <div class="directory-cards">
           <a href="#topic-career-start" class="directory-card" data-story-topic="career-start" data-consultation-topic="career-start" data-consultation-question="취업을 준비하고 있는데 어떤 일을 먼저 알아볼지 고민이에요. 제 사주에서 잘 맞는 업무 방식과 환경을 설명하고, 직무 두세 가지를 비교할 기준을 알려주세요.">
             <img src="assets/topic-career-start-illustrated.jpg" width="600" height="750" alt="" loading="lazy" decoding="async">
@@ -131,7 +203,8 @@
       </section>
 
       <section class="directory-section" aria-labelledby="directoryStudyTitle">
-        <h3 id="directoryStudyTitle" tabindex="-1">학업·성장</h3>
+        <p class="home-topic-label">학업·성장</p>
+        <h3 id="directoryStudyTitle" tabindex="-1">내게 맞는 공부법은 뭘까요?</h3>
         <div class="directory-cards">
           <a href="#topic-study-routine" class="directory-card" data-story-topic="study-routine" data-consultation-topic="study-routine" data-consultation-question="제 사주를 바탕으로 공부를 미룰 때 어떤 방식으로 첫 단계를 정하면 좋을지 알려주세요. 책상에 앉으면 쉬운 일부터 하게 돼요.">
             <img src="assets/topic-study-routine-portrait.webp" width="600" height="750" alt="" loading="lazy" decoding="async">
@@ -153,7 +226,8 @@
       </section>
 
       <section class="directory-section" aria-labelledby="directoryLifeTitle">
-        <h3 id="directoryLifeTitle" tabindex="-1">생활·관계</h3>
+        <p class="home-topic-label">생활·관계</p>
+        <h3 id="directoryLifeTitle" tabindex="-1">가까운 사람과 어떻게 지낼까요?</h3>
         <div class="directory-cards">
           <a href="#topic-first-home" class="directory-card" data-story-topic="first-home" data-consultation-topic="first-home" data-consultation-question="독립을 앞두고 생활비와 준비할 돈의 기준을 잡고 싶어요. 제 사주에서 돈을 나누어 쓰는 방식을 짚고 무엇부터 정하면 좋을지 알려주세요.">
             <img src="assets/topic-first-home-portrait.webp" width="600" height="750" alt="" loading="lazy" decoding="async">
@@ -175,7 +249,8 @@
       </section>
 
       <section class="directory-section" aria-labelledby="directoryDatesTitle">
-        <h3 id="directoryDatesTitle" tabindex="-1">중요한 결정을 앞두고</h3>
+        <p class="home-topic-label">중요한 결정을 앞두고</p>
+        <h3 id="directoryDatesTitle" tabindex="-1">이사와 개업, 언제 준비할까요?</h3>
         <div class="directory-cards">
           <a href="#topic-move-planning" class="directory-card" data-story-topic="move-planning" data-consultation-topic="move-planning" data-consultation-question="이사를 준비하고 있어요. 제 사주에서 환경을 바꿀 때 지키면 편한 생활 기준이 뭔지, 지금 집과 새 집을 비교할 방법을 알려주세요.">
             <img src="assets/topic-move-planning-portrait.webp" width="600" height="750" alt="" loading="lazy" decoding="async">
@@ -198,39 +273,8 @@
       </section>
     </section>
 
+    <button type="button" id="directoryFreeShortcut" class="directory-free-shortcut" hidden>오늘의 무료 풀이 고르기</button>
     <div class="directory-support-panel">
-      <section class="directory-section directory-preview" aria-labelledby="directoryPreviewTitle">
-        <details class="directory-preview-fold">
-          <summary><h2 id="directoryPreviewTitle">실제 상담 답변 보기</h2></summary>
-          <div class="directory-preview-body">
-            <div class="directory-preview-intro">
-              <p>가상 사주로 받은 실제 답변 일부예요.</p>
-              <div class="directory-preview-choices" role="group" aria-label="상담 예시 주제">
-                <button type="button" data-preview-choice="career" aria-controls="directoryPreviewCareer" aria-pressed="true">이직</button>
-                <button type="button" data-preview-choice="reunion" aria-controls="directoryPreviewReunion" aria-pressed="false">재회</button>
-                <button type="button" data-preview-choice="saving" aria-controls="directoryPreviewSaving" aria-pressed="false">소비 습관</button>
-              </div>
-              <a class="directory-text-link" href="/?landing=yeonwoo#uiDemoTitle">실제 상담 답변 더 보기</a>
-            </div>
-            <div class="directory-preview-reading" id="directoryPreviewCareer" data-preview-panel="career">
-              <h3>이직을 고민해요. 일을 혼자 정할 수 있는 작은 조직과 절차가 분명한 큰 조직을 제 사주를 바탕으로 비교해 주세요.</h3>
-              <!-- reading-sample career -->
-              <button class="directory-preview-action" type="button" data-consultation-example="career">무진의 직업·이직 리포트 보기</button>
-            </div>
-            <div class="directory-preview-reading" id="directoryPreviewReunion" data-preview-panel="reunion" hidden>
-              <h3 tabindex="-1">헤어진 사람에게 다시 연락할지 고민이에요. 제 사주에서 관계를 돌아보는 관점과 연락을 결정할 기준을 알려주세요.</h3>
-              <!-- reading-sample reunion -->
-              <button class="directory-preview-action" type="button" data-consultation-example="reunion">이준의 재회운 리포트 보기</button>
-            </div>
-            <div class="directory-preview-reading" id="directoryPreviewSaving" data-preview-panel="saving" hidden>
-              <h3 tabindex="-1">야근 뒤 배달을 시킬 때 배달비를 아끼려다 음식을 더 담아요. 제 사주를 바탕으로 주문 직전에 써볼 소비 기준을 알려주세요.</h3>
-              <!-- reading-sample saving -->
-              <button class="directory-preview-action" type="button" data-home-consultation data-consultation-example="saving">다온에게 소비 습관 상담하기</button>
-            </div>
-          </div>
-        </details>
-      </section>
-
       <nav class="directory-utility" aria-label="택일소 서비스 안내">
         <a href="#services" onclick="goTo('services');return false;">서비스 안내</a>
         <a href="#plans" onclick="goTo('plans');return false;">이용권 안내</a>
