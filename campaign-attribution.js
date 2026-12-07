@@ -39,11 +39,12 @@
    ...['love','wealth','reunion','career'].map(topic=>'firstPage_'+topic),
    'exampleReads','consultationOpens','homeBasicStart','basicResult','loginStart',
    ...cardTopics.map(topic=>'card_'+topic),
+   ...reportTopics.map(topic=>'visitReport_'+topic),
    ...reportTopics.flatMap(topic=>['preview','buy','checkout','openError','read'].map(stage=>stage+'_'+topic))
  ]);
  document.addEventListener('click',event=>{
    const card=event.target.closest?.('#homeDirectory [data-story-topic]');
-   if(card)activity('card_'+card.dataset.storyTopic);
+   if(card&&!reportTopics.includes(card.dataset.storyTopic))activity('card_'+card.dataset.storyTopic);
    if(event.target.closest?.('#authOverlay button[data-provider]:not(:disabled)'))activity('loginStart');
  },true);
  async function activity(field){
@@ -56,18 +57,27 @@
   }
  }
  window.TaekilCampaign={analytics:()=>enabled()?{seoSlug:typeof getSeoAttribution==='function'?getSeoAttribution()?.slug||'':''}:{disabled:true},emit,activity};
- // A shared or advertised link can open the annual report without a home card click.
- const annualView=document.getElementById('view-newyear');
- if(annualView){
-   let entered=false;
-   function observeAnnualEntry(){
-     const visible=annualView.classList.contains('visible');
-     if(visible&&!entered&&!new URL(location.href).searchParams.has('annualOrder'))activity('card_newyear');
-     entered=visible;
-   }
-   new MutationObserver(observeAnnualEntry).observe(annualView,{attributes:true,attributeFilter:['class']});
-   observeAnnualEntry();
+ // Observe route entry, including direct links and back/forward restoration.
+ // A transport retry reuses the original event ID inside activity().
+ const reportViews={
+   'view-topic-love':'love','view-topic-wealth':'wealth','view-topic-reunion':'reunion',
+   'view-topic-career':'career','view-newyear':'newyear','view-moving':'date','view-relationship-report':'relationship'
+ };
+ let activeReport=null;
+ function observeReportEntry(restored=false){
+   const id=document.querySelector('.view.visible')?.id;
+   const topic=reportViews[id]||null;
+   const returningFromCheckout=topic==='newyear'&&new URL(location.href).searchParams.has('annualOrder');
+   if(topic&&!returningFromCheckout&&(topic!==activeReport||restored))activity('visitReport_'+topic);
+   activeReport=topic;
  }
+ const reportEntryObserver=new MutationObserver(()=>observeReportEntry());
+ for(const id of Object.keys(reportViews)){
+   const view=document.getElementById(id);
+   if(view)reportEntryObserver.observe(view,{attributes:true,attributeFilter:['class']});
+ }
+ window.addEventListener('pageshow',event=>{if(event.persisted)observeReportEntry(true);});
+ observeReportEntry();
  recordVisit=()=>emit({kind:'visit',channel:detectTrafficSource().channel,...(campaign?{campaign}:{})});
  recordTrafficSource=()=>{}; // Included atomically with the visit; never count twice.
  bumpStat=field=>{if(field==='visits')recordVisit();else if(field==='signups')emit({kind:'funnel',field});};

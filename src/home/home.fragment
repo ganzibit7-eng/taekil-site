@@ -105,7 +105,7 @@
         </a>
         <a class="free-reading-row directory-year-preview" href="/#newyear-example" data-newyear-preview>
           <img src="assets/moonlit-almanac.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-          <small class="annual-directory-count" data-annual-preview-count hidden></small>
+          <small class="report-visit-count annual-directory-count" data-report-visit-count="newyear" hidden></small>
           <span class="directory-feature-copy"><strong>신년운세 예시</strong><small>가상 인물의 2027년 월별 풀이</small></span>
         </a>
       </div>

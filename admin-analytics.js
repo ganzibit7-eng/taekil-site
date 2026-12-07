@@ -192,7 +192,7 @@
     ${funnelOK?bars([{name:'무료 사주 시작',value:r.basic.start},{name:'무료 결과 열람',value:r.basic.result},{name:'로그인·가입 시도',value:r.basic.login}]):'행동 집계를 불러오지 못했어요.'}
     <details><summary>리포트 진입과 추가 행동</summary>
     <p>네 상담사의 첫 장 요청은 준비 화면이 열릴 때 셉니다. 신년운세 진입은 12월 4일부터 광고·공유 링크도 포함해요.</p>
-    ${funnelOK?table(['상품','카드·진입','첫 장 요청','결제창 연결 오류','유료 본문 열람'],r.productActivity.map(x=>[x.name,x.cards,['love','wealth','reunion','career'].includes(x.topic)?x.previews:'—',x.openError,x.read]),'기록이 없어요.'):'행동 집계를 불러오지 못했어요.'}</details>
+    ${funnelOK?table(['상품','예전 카드·진입','페이지 방문','첫 장 요청','결제창 연결 오류','유료 본문 열람'],r.productActivity.map(x=>[x.name,x.cards,x.visits,['love','wealth','reunion','career'].includes(x.topic)?x.previews:'—',x.openError,x.read]),'기록이 없어요.'):'행동 집계를 불러오지 못했어요.'}</details>
     <details><summary>상담사별 카드 선택과 신년운세 진입</summary>${funnelOK&&r.cards.length?bars(r.cards):'표시할 기록이 없어요.'}</details></section>
     <section class="aa-panel"><h3>상담과 구매로 이어지는 주요 행동</h3><p>각 항목은 기간 내 독립적인 이벤트 건수입니다. 같은 이용자의 순서나 이동을 추적한 전환율이 아니며, 항목 간 차이를 이탈률로 해석하지 않습니다.</p>${funnelOK?bars(r.events):'<p class="aa-empty">행동 기록을 불러오지 못했습니다.</p>'}</section>
     <section class="aa-panel"><h3>무료 기본 리포트에서 연우로</h3><p>이 경로에서 발생한 단계별 기록입니다. 같은 브라우저의 결과 흐름당 각 단계는 한 번만 기록합니다. 가입은 신규 계정만, 첫 상담은 해당 흐름에서 실제 답변을 받은 첫 질문만 셉니다. 기기 간 이용자 추적이나 동일 기간 코호트 전환율은 아닙니다.</p>${!funnelOK?'<p class="aa-empty">행동 기록을 불러오지 못했습니다.</p>':r.reportInstrumented?bars(r.reportEvents):'<p class="aa-empty">선택 기간에 무료 리포트 전환 기록이 없습니다. 신규 집계 필드 수집은 관련 화면과 Firestore 규칙을 함께 적용한 뒤 시작됩니다.</p>'}</section>

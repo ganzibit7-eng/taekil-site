@@ -57,7 +57,8 @@ test('the FAQ has a dedicated home link and the ad landing still opens the share
   assert.match(html, /<a href="#faq">자주 묻는 질문<\/a>/);
   const faqPage = html.match(/<section id="view-faq"[\s\S]+?<\/section>/)?.[0];
   assert.ok(faqPage);
-  assert.equal([...faqPage.matchAll(/class="faq-item"/g)].length,8);
+  assert.equal([...faqPage.matchAll(/class="faq-item"/g)].length,9);
+  assert.match(faqPage, /리포트 옆 눈 아이콘의 숫자는 무엇인가요/);
   for (const path of ['/', '/?landing=yeonwoo']) {
     const copied = [];
     const inlineList = {replaceChildren(...items) { copied.push(...items); }, querySelectorAll() { return []; }};

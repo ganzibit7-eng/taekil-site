@@ -10,6 +10,7 @@
         <details class="faq-item"><summary>AI가 사주를 대신 봐주나요?</summary><p>택일소의 날짜 추천은 정해진 오행·일진 기준으로 계산됩니다. 생성형 AI가 임의로 운세를 만들어내는 방식과 달리, 계산 기준을 먼저 고정하고 결과를 설명하는 방향을 우선합니다.</p></details>
         <details class="faq-item"><summary>유료 결제하면 무엇이 달라지나요?</summary><p>추가 질문권은 일반 AI 상담에서 사용해요. 2027 신년운세는 6,900원에 열두 달 전체 리포트를 열 수 있고, 주제별 리포트와 정밀 택일 리포트는 각 화면에서 구매할 수 있어요. 기존 프리미엄은 구매 당시 조건을 따릅니다.</p><p data-checkout-paused>신규 결제는 잠시 중단했어요. 기존 이용권은 구매한 계정에서 계속 확인할 수 있어요.</p><div class="checkout-connection"><span role="status">구매 가능 여부를 확인하고 있어요.</span><span role="status">구매 가능 여부를 확인하지 못했어요.</span><button type="button" onclick="TaekilCheckout.retry()">다시 확인</button></div></details>
         <details class="faq-item"><summary>결과를 저장하거나 출력할 수 있나요?</summary><p>추천 결과는 브라우저 인쇄 기능으로 PDF 저장이 가능해요. 로그인 상태에서는 사주 보관함을 계정과 동기화해 다른 기기에서도 다시 불러올 수 있도록 구성했습니다.</p></details>
+        <details class="faq-item"><summary>리포트 옆 눈 아이콘의 숫자는 무엇인가요?</summary><p>리포트 소개 페이지의 누적 방문 횟수예요. 같은 브라우저에서 다시 방문해도 한 번씩 더해요. 기존 기록 중 서화·도겸·이준·무진은 홈에서 각 리포트 카드를 선택한 횟수를, 신년운세는 리포트 페이지 진입 횟수를 포함해요. 통계 수집을 거부한 브라우저의 방문은 집계에서 제외돼요.</p></details>
     </div>
     <div class="faq-page-support">
       <p>찾는 답이 없으신가요?</p>
@@ -239,7 +240,7 @@
 <section id="view-relationship-report" class="view relationship-view">
   <header class="relationship-hero">
     <div>
-      <p class="payment-eyebrow">두 사람 관계 리포트</p>
+      <p class="payment-eyebrow">두 사람 관계 리포트 <small class="report-visit-count" data-report-visit-count="relationship" hidden></small></p>
       <h1>잘 맞는 순간을 알고,<br>어긋난 대화를 다시 잇는 법</h1>
       <p>두 사람의 사주를 나란히 놓고, 연락과 약속처럼 일상에서 반복되는 상황을 살펴봐요. 바로 써볼 말과 이번 주에 함께 해볼 약속까지 담았습니다.</p>
       <p class="report-offer-price"><strong>3,900원</strong><span>리포트 1건 · 결제 승인일부터 1년간 열람·보관</span></p>
@@ -391,7 +392,7 @@
   <header class="hero hero-sm moving-date-hero">
     <div class="hero-inner moving-date-layout">
       <div class="moving-date-intro">
-        <div class="eyebrow">담원 · 이사 택일 리포트</div>
+        <div class="eyebrow">담원 · 이사 택일 리포트 <small class="report-visit-count" data-report-visit-count="date" hidden></small></div>
         <h1>두 이삿날 중,<br>내게 맞는 날은?</h1>
         <p class="hero-copy">생년월일과 가능한 날짜 두 개를 넣으면, 내 일간의 오행과 손없는 날 기준에서 무엇이 다른지 알려드려요.</p>
         <div class="hero-actions">

@@ -4,11 +4,10 @@
   if (!personas) return;
 
   let countRequest, countExpiry=0;
-  const minimumPublicPreviewCount=100;
-  function firstPageCounts(){
+  function visitCounts(){
     if(countRequest && Date.now()<countExpiry)return countRequest;
     countExpiry=Date.now()+30000;
-    countRequest=fetch(AI_CHAT_URL.replace(/\/ai-chat$/,'/report-read-counts'),{credentials:'omit',referrerPolicy:'no-referrer'})
+    countRequest=fetch(AI_CHAT_URL.replace(/\/ai-chat$/,'/report-read-counts?metric=visits'),{credentials:'omit',referrerPolicy:'no-referrer'})
       .then(response=>{
         if(!response.ok)throw Error('Counts unavailable');
         return response.json();
@@ -16,26 +15,40 @@
     return countRequest;
   }
 
-  async function showPreviewCount(note, topic) {
-    const counts = await firstPageCounts();
-    const count = counts[topic];
-    note.hidden = !Number.isSafeInteger(count) || count < minimumPublicPreviewCount;
+  async function showVisitCount(note) {
+    const counts = await visitCounts();
+    const count = counts[note.dataset.reportVisitCount];
+    note.hidden = !Number.isSafeInteger(count) || count < 1;
     if (!note.hidden) {
-      note.replaceChildren('리포트 첫 장 열람 ', make('strong', count.toLocaleString('ko-KR') + '회'));
+      const label=count.toLocaleString('ko-KR');
+      const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      icon.setAttribute('viewBox','0 0 24 24');
+      icon.setAttribute('aria-hidden','true');
+      const eye=document.createElementNS(icon.namespaceURI,'path');
+      eye.setAttribute('d','M2 12c2.7-4 6-6 10-6s7.3 2 10 6c-2.7 4-6 6-10 6s-7.3-2-10-6Z');
+      const pupil=document.createElementNS(icon.namespaceURI,'circle');
+      pupil.setAttribute('cx','12');pupil.setAttribute('cy','12');pupil.setAttribute('r','2.4');
+      icon.append(eye,pupil);
+      note.title='이 페이지 누적 방문 '+label+'회 · 재방문 포함';
+      if(['love','wealth','career','reunion'].includes(note.dataset.reportVisitCount)){
+        note.title+=' · 기존 홈 카드 선택 기록 포함';
+      }
+      note.setAttribute('role','img');
+      note.setAttribute('aria-label',note.title);
+      note.replaceChildren(icon,make('span',label));
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const notes = document.querySelectorAll('[data-annual-preview-count]');
+    const notes = document.querySelectorAll('[data-report-visit-count]');
     if (!('IntersectionObserver' in window)) {
-      notes.forEach(note => showPreviewCount(note, 'newyear'));
+      notes.forEach(showVisitCount);
       return;
     }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
-          const note = entry.target.querySelector('[data-annual-preview-count]');
-          if (note) showPreviewCount(note, 'newyear');
+          entry.target.querySelectorAll('[data-report-visit-count]').forEach(showVisitCount);
         }
       }
     });
@@ -910,7 +923,8 @@
     let countNote;
     if(report){
       const meta=make('div','','consultation-story-dock-meta');
-      countNote=make('small','','consultation-story-read-count');
+      countNote=make('small','','report-visit-count consultation-story-read-count');
+      countNote.dataset.reportVisitCount=key;
       countNote.hidden=true;
       meta.append(dockContext,countNote);
       dockInner.append(meta,start);
@@ -945,7 +959,7 @@
     }
     const focusTitle = () => {
       if(countNote && route.classList.contains('visible')){
-        showPreviewCount(countNote, key);
+        showVisitCount(countNote);
       }
       if (route.classList.contains('visible') && !route.contains(document.activeElement)) {
         title.focus({preventScroll:true});

@@ -303,7 +303,6 @@
   color:#f3e6d5;font:600 13px/1.35 var(--sans);
 }
 #view-newyear .annual-purchase-meta small {
-  padding:3px 8px;border:1px solid #665443;border-radius:6px;
   color:#e9d7bf;font:500 12px/1.4 var(--sans);white-space:nowrap;
 }
 #view-newyear .annual-purchase-dock[hidden],

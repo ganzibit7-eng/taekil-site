@@ -304,20 +304,20 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <!-- include consultation.js -->
 </script>
 <!-- include experience.fragment -->
-<script src="admin-payment-baseline.js?v=payment-traffic-1"></script><script src="admin-analytics-core.js?v=report-stages-dec06"></script>
+<script src="admin-payment-baseline.js?v=payment-traffic-1"></script><script src="admin-analytics-core.js?v=report-visits-dec07"></script>
 <script src="admin-stat-reads.js?v=member-recovery-dec06"></script>
-<script src="admin-analytics.js?v=member-recovery-dec06"></script>
+<script src="admin-analytics.js?v=report-visits-dec07"></script>
 <script src="admin-shortcuts.js?v=admin-iphone-dec06"></script>
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
 <script src="consultation-personas.js?v=20261118-chat-films"></script>
-<link rel="stylesheet" href="consultation-stories.css?v=extended-preview-dec04">
+<link rel="stylesheet" href="consultation-stories.css?v=report-visits-dec07">
 <script src="consultation-additional-stories.js?v=20261118-questions"></script>
 <!-- story-reading-templates -->
 <script src="seohwa-reading-core.js?v=4"></script>
 <script src="wealth-interactions.js?v=wealth8"></script>
 <script src="featured-report-core.js?v=reading-journey-dec06"></script>
-<script src="consultation-stories.js?v=feedback-local-dec07"></script>
+<script src="consultation-stories.js?v=report-visits-dec07"></script>
 <dialog id="seohwaReportDialog" class="seohwa-report-dialog" aria-label="서화의 연애 리포트">
   <div class="sr-toolbar">
     <span tabindex="-1" autofocus>서화의 연애 리포트</span>
@@ -348,13 +348,13 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="navigation-stability.js?v=20261111-2"></script>
 <link rel="stylesheet" href="report-pillar-guide.css?v=continuous-1126">
 <script src="report-pillar-guide.js?v=paid-reader-dec04"></script>
-<link rel="stylesheet" href="newyear-consultation.css?v=reading-dec07">
+<link rel="stylesheet" href="newyear-consultation.css?v=report-visits-dec07">
 <link rel="stylesheet" href="report-pages-preview.css?v=locked-folio-dec04">
 <script src="report-pages-preview.js?v=reading-journey-dec06"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
 <script src="report-art.js?v=moving-editorial-dec07"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=example-first-dec07"></script><script src="newyear-example.js?v=folio-dec06"></script>
+<script src="newyear-consultation.js?v=report-visits-dec07"></script><script src="newyear-example.js?v=folio-dec06"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>
@@ -370,7 +370,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="report-coupons.css?v=member-benefits-dec03">
 <script src="report-coupons.js?v=reading-journey-dec06"></script>
 <script src="report-coupon-use.js?v=reader-checkout-2"></script>
-<script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=newyear-entry-dec04"></script>
+<script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=report-visits-dec07"></script>
 <script src="preview-funnel.js?v=20261119-daily"></script>
 <link rel="stylesheet" href="date-comparison.css?v=feedback-local-dec07">
 <script src="account-report-client.js?v=mobile-offer-return-dec06"></script>

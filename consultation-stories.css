@@ -354,31 +354,20 @@ html:has(:is(.view[data-story-feature],#view-wedding).visible) #tmTop { bottom: 
   min-width: 0;
 }
 .consultation-story-dock-meta .consultation-story-dock-context { flex: 1 1 8em; }
-.consultation-story-read-count:not([hidden]) {
-  position: relative;
-  margin-inline-start: auto;
-  --note-edge: color-mix(in srgb, var(--story-tone) 32%, #292528);
-  padding: 4px 10px;
-  border: 1px solid var(--note-edge);
-  border-radius: 8px;
-  background: #262225;
-  color: #e4dad5;
-  font: 400 12px/1.35 var(--sans);
+.report-visit-count:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #eddbbc;
+  font: 550 12px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.consultation-story-read-count strong { margin-inline-start: 4px; color: var(--story-tone); font-weight: 650; }
-.consultation-story-read-count::after {
-  content: '';
-  position: absolute;
-  bottom: -3px;
-  right: 15px;
-  width: 4px;
-  height: 4px;
-  background: #262225;
-  border-right: 1px solid var(--note-edge);
-  border-bottom: 1px solid var(--note-edge);
-  transform: rotate(45deg);
+.consultation-story-read-count:not([hidden]) { margin-inline-start: auto; }
+.report-visit-count svg {
+  width: 15px; height: 15px; flex: 0 0 15px;
+  fill: none; stroke: currentColor; stroke-width: 1.65;
+  stroke-linecap: round; stroke-linejoin: round;
 }
 .consultation-story-dock .btn {
   justify-content: center;

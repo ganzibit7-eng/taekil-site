@@ -15,29 +15,32 @@ test('browser telemetry cannot write confirmed payment or first-answer events an
  const source=fs.readFileSync('campaign-attribution.js','utf8');assert(!/\.collection\(/.test(source));assert(source.includes("['purchases','firstAiAnswers','freeLimitExhausted']"));assert(source.includes('await firebaseAuthSettled'));assert(source.includes('canRecordVisitorAnalytics()'));assert(!source.includes('sajuProfile'));
 });
 
-test('annual report counts direct and in-app entries once, skips order returns and respects opt-out',async()=>{
+test('report visits count each entry and browser restoration, skip order returns and respect opt-out',async()=>{
  const vm=require('node:vm'),{webcrypto}=require('node:crypto');
- const events=[],clicks=new Map();
- let visible=true,enabled=true,change;
+ const events=[],clicks=new Map(),windowEvents=new Map();
+ let visible='view-newyear',enabled=true,change;
  const location=new URL('https://taekilso.com/?utm_campaign=newyear#newyear');
- const view={classList:{contains:()=>visible}};
  const context={location,URL,crypto:webcrypto,localStorage:{removeItem(){}},sessionStorage:new Map(),
-   window:{TaekilCampaignCore:C,TaekilMetricsPreference:{enabled:()=>enabled}},
+   window:{TaekilCampaignCore:C,TaekilMetricsPreference:{enabled:()=>enabled},addEventListener:(type,cb)=>windowEvents.set(type,cb)},
    canRecordVisitorAnalytics:()=>true,firebaseAuthSettled:Promise.resolve(),firebase:{auth:()=>({currentUser:null})},
    getSeoAttribution:()=>null,detectTrafficSource:()=>({channel:'direct'}),getKstDateKey:()=>'2026-12-04',
    recordVisit:null,recordTrafficSource:null,bumpStat:null,bumpDailyFunnel:null,bumpDailySeoLanding:null,AI_CHAT_URL:'https://fixture.invalid/api/ai-chat',
    fetch:async(_,options)=>{events.push(JSON.parse(options.body));return {ok:true,status:200};},
-   document:{getElementById:()=>view,addEventListener:(type,cb)=>clicks.set(type,cb)},
+   document:{getElementById:id=>({id}),querySelector:()=>visible?{id:visible}:null,addEventListener:(type,cb)=>clicks.set(type,cb)},
    MutationObserver:class{constructor(cb){change=cb;}observe(){}}
  };
  vm.runInNewContext(fs.readFileSync('campaign-attribution.js','utf8'),context);
  const flush=()=>new Promise(resolve=>setImmediate(resolve));
- const entries=()=>events.filter(e=>e.field==='card_newyear').length;
+ const entries=topic=>events.filter(e=>e.field==='visitReport_'+(topic||'newyear')).length;
  await flush();assert.equal(entries(),1);
  change();await flush();assert.equal(entries(),1);
- visible=false;change();
- clicks.get('click')({target:{closest:s=>s.includes('directory-feature-year')?{}:null}});
- visible=true;change();await flush();assert.equal(entries(),2);
- visible=false;change();location.search='?annualOrder=test';visible=true;change();await flush();assert.equal(entries(),2);
- visible=false;change();enabled=false;location.search='';visible=true;change();await flush();assert.equal(entries(),2);
+ visible='view-home';change();
+ clicks.get('click')({target:{closest:s=>s.includes('data-story-topic')?{dataset:{storyTopic:'wealth'}}:null}});
+ visible='view-topic-wealth';change();await flush();assert.equal(entries('wealth'),1);
+ assert(!events.some(e=>e.field==='card_wealth'));
+ visible='view-newyear';change();await flush();assert.equal(entries(),2);
+ windowEvents.get('pageshow')({persisted:true});await flush();assert.equal(entries(),3);
+ assert.equal(new Set(events.filter(e=>e.field==='visitReport_newyear').map(e=>e.eventId)).size,3);
+ visible='view-home';change();location.search='?annualOrder=test';visible='view-newyear';change();await flush();assert.equal(entries(),3);
+ visible='view-home';change();enabled=false;location.search='';visible='view-newyear';change();await flush();assert.equal(entries(),3);
 });

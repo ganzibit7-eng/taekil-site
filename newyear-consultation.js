@@ -30,8 +30,8 @@
     return data;
   }
   const dock=el('div',null,'annual-purchase-dock');
-  const previewCount=el('small');
-  previewCount.dataset.annualPreviewCount='';previewCount.hidden=true;
+  const previewCount=el('small',null,'report-visit-count');
+  previewCount.dataset.reportVisitCount='newyear';previewCount.hidden=true;
   const dockButton=button('전체 리포트 열기 · 결제 또는 쿠폰',openPurchaseEntry,true);
   dockButton.dataset.yearOpenOffer='';
   const dockContext=el('div',null,'annual-purchase-meta');
