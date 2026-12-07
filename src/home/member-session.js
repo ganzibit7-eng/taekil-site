@@ -837,7 +837,6 @@ function renderProfile() {
   }
 
   const tierEl = document.getElementById('profileTier');
-  const upgradeBtn = document.getElementById('profileUpgradeBtn');
   if (isPremium()) {
     tierEl.textContent = '프리미엄 회원';
     tierEl.classList.add('gold');
@@ -845,8 +844,6 @@ function renderProfile() {
     tierEl.textContent = '무료 회원';
     tierEl.classList.remove('gold');
   }
-  upgradeBtn.textContent = '이용권 안내';
-  upgradeBtn.disabled = false;
 
   document.getElementById('adminEntryWrap').style.display = isAdmin() ? 'block' : 'none';
 }

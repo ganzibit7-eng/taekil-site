@@ -16,7 +16,7 @@
  ].filter(({video})=>video?.previousElementSibling).map(media=>({
   ...media, image:media.video.previousElementSibling, defaultSource:media.video.dataset.videoSrc
  }));
- videos.push(...document.querySelectorAll('[data-home-directory-video], [data-year-progress-video], [data-year-example-video], [data-year-entry-video], [data-moving-scene-video], [data-free-progress-video], [data-wedding-preview-video], [data-story-preview-video]'));
+ videos.push(...document.querySelectorAll('[data-cover-film], [data-home-directory-video], [data-year-progress-video], [data-year-example-video], [data-year-entry-video], [data-moving-scene-video], [data-free-progress-video], [data-wedding-preview-video], [data-story-preview-video]'));
  const homeFilm=document.querySelector('[data-home-directory-video]');
  const control=document.querySelector('[data-home-film-control]');
  let manualHomePlay=false;
@@ -28,7 +28,8 @@
  }
  const allowed=v=>!document.hidden&&((v===homeFilm&&manualHomePlay)||(!reduced.matches&&!connection?.saveData));
  const visible=v=>{const s=states.get(v),r=v.getBoundingClientRect();return s.visible&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;};
- const canPlay=v=>allowed(v)&&visible(v)&&v.dataset.videoPaused===undefined&&!(v.classList.contains('ai-chat-bgvideo')&&v.closest('.reading-focus'));
+ const activeCover=v=>!(v.dataset.coverFilm!==undefined || v.dataset.homeDirectoryVideo!==undefined) || !!v.closest('.cover-volume.is-front');
+ const canPlay=v=>allowed(v)&&visible(v)&&activeCover(v)&&v.dataset.videoPaused===undefined&&!(v.classList.contains('ai-chat-bgvideo')&&v.closest('.reading-focus'));
  function pause(v){states.get(v).pending=false;v.pause();v.classList.remove('yeonwoo-playing');if(v===homeFilm)updateControl();}
  function sync(v){const s=states.get(v);if(s.failed||!v.dataset.videoSrc||!canPlay(v)){pause(v);return;}
   if(!v.getAttribute('src')){v.src=v.dataset.videoSrc;v.load();}
@@ -57,6 +58,8 @@
    if(loaded){video.removeAttribute('src');video.load();}
   }
  }
+ const coverFilms=videos.filter(v=>v.closest('.cover-volume'));
+ document.addEventListener('taekilso:coverChanged',()=>coverFilms.forEach(sync));
  const all=()=>{syncStageMedia();videos.forEach(sync);};
  window.addEventListener('taekilso:readingMode',all);
  const observer='IntersectionObserver'in window?new IntersectionObserver(entries=>{entries.forEach(e=>{states.get(e.target).visible=e.isIntersecting&&e.intersectionRatio>=.12;sync(e.target);});},{threshold:[0,.12]}):null;

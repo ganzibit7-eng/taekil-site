@@ -462,12 +462,6 @@
           <button type="button" class="pf-menu-item" onclick="goTo('history')">상담·사주 보관함</button>
         </div>
       </section>
-      <section class="pf-panel pf-plan" aria-labelledby="profilePlanHeading">
-        <h2 id="profilePlanHeading">이용권</h2>
-        <p id="profilePremiumPriceNote">AI 상담 질문권과 리포트 상품을 확인하세요.</p>
-        <p class="checkout-pause-note" data-checkout-paused>신규 구매를 잠시 중단했습니다.</p><div class="checkout-connection"><span role="status">구매 가능 여부를 확인하고 있어요.</span><span role="status">구매 가능 여부를 확인하지 못했어요.</span><button type="button" onclick="TaekilCheckout.retry()">다시 확인</button></div>
-        <button type="button" class="pf-upgrade" id="profileUpgradeBtn" onclick="goTo('plans')">이용권 안내</button>
-      </section>
     </div>
 
     <section class="pf-panel pf-support" aria-labelledby="profileSupportHeading">

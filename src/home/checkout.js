@@ -352,21 +352,11 @@ function updatePremiumUI() {
   renderSajuVault();
   const premium = isPremium();
   const tier = document.getElementById('profileTier');
-  const upgrade = document.getElementById('profileUpgradeBtn');
   if (tier) tier.textContent = premium ? '프리미엄 회원 ✦' : '무료 회원';
   const expiry = document.getElementById('premiumExpiry');
   if (expiry) {
     expiry.style.display = premium ? 'block' : 'none';
     expiry.textContent = premium ? ('이용기간 · ' + formatPremiumUntil()) : '';
-  }
-  if (upgrade) {
-    upgrade.textContent = '이용권 안내';
-    upgrade.disabled = false;
-  }
-  const priceNote = document.getElementById('profilePremiumPriceNote');
-  if (priceNote) {
-    priceNote.style.display = 'block';
-    priceNote.textContent = premium ? '기존 상담·택일 혜택을 이용 중이에요.' : 'AI 상담 질문권과 리포트 상품을 확인하세요.';
   }
 }
 

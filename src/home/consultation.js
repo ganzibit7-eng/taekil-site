@@ -1955,34 +1955,24 @@ function calculateTodayFortune(){
   const birth = resolveBirthDate(`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, calType, isLeap);
   if (!birth) return;
   const userIdx=dayGanjiIndex(birth), userOh=ohaengOf(userIdx);
-  const today=new Date();
+  const today=new Date(getKstDateKey()+'T12:00:00');
   const todayIdx=dayGanjiIndex(today), todayOh=ohaengOf(todayIdx);
-  let score=55, advice='오늘은 무리하게 결론을 내리기보다 한 번 더 확인하고 움직이는 편이 좋습니다.';
-  const reasons=[];
-  if(todayOh===userOh){score+=12;reasons.push('내 기운과 같은 오행')}
-  else if(GENERATES[userOh]===todayOh || GENERATES[todayOh]===userOh){score+=18;reasons.push('상생 흐름')}
-  else if(OVERCOMES[userOh]===todayOh || OVERCOMES[todayOh]===userOh){score-=12;reasons.push('상극 관계 · 속도 조절')}
-  if(today.getDay()===0||today.getDay()===6) score+=3;
-  score=Math.max(35,Math.min(95,score));
-  if(score>=TODAY_FORTUNE_HIGH_SCORE) advice='오늘은 새로운 일을 시작하거나 중요한 대화를 정리하기에 비교적 좋은 흐름입니다. 다만 결정은 현실 조건을 함께 확인하세요.';
-  else if(score>=65) advice='전체적으로 무난한 편입니다. 해야 할 일을 하나씩 정리하고 중요한 약속은 시간을 넉넉하게 잡아보세요.';
-  else advice='오늘은 속도보다 점검이 중요한 날입니다. 큰 결정은 서두르지 말고 한 번 더 확인하는 것을 권합니다.';
+  let score = 55;
+  if (todayOh === userOh) score += 12;
+  else if (GENERATES[userOh] === todayOh || GENERATES[todayOh] === userOh) score += 18;
+  else score -= 12;
+  if (today.getDay() === 0 || today.getDay() === 6) score += 3;
   document.getElementById('fortuneResult').innerHTML=`
     <div class="fortune-result">
-      <div class="fr-head">
-        <div><div class="fortune-kicker">TODAY · ${today.getMonth()+1}월 ${today.getDate()}일</div>
-        <div class="fr-title">${ganjiFull(todayIdx)} · ${todayOh} 기운</div></div>
-        <div class="fr-score">${score}<small style="font-size:10px;color:var(--muted)"> / 100</small></div>
-      </div>
-      <div class="service-badge">내 일주 ${ganjiFull(userIdx)} · ${userOh} · ${reasons.length?reasons.join(' · '):'균형 확인'}</div>
-      <p>${advice}</p>
+      <div class="fortune-kicker">${today.getMonth()+1}월 ${today.getDate()}일 · ${ganjiName(todayIdx)}일</div>
+      ${dailyFortuneReading(userIdx,todayIdx)}
     </div>
     ${(() => {
       const qs = buildTodayFortuneQuestions(score, todayOh, userOh);
       return `
       <div style="margin-top:12px;padding:13px 14px;border:1px solid rgba(215,181,109,.20);border-radius:15px;background:rgba(215,181,109,.055);">
-        <b style="display:block;color:#f3dfad;font-size:13px;margin-bottom:5px;">오늘 운세에서 더 궁금한 걸 바로 물어보세요</b>
-        <span style="display:block;color:var(--muted);font-size:11px;line-height:1.55;margin-bottom:10px;">지금 결과에 맞춰 연우가 이어서 보기 좋은 질문을 골랐어요.</span>
+        <b style="display:block;color:#f3dfad;font-size:13px;margin-bottom:5px;">연우와 채팅 상담하기</b>
+        <span style="display:block;color:var(--muted);font-size:11px;line-height:1.55;margin-bottom:10px;">로그인 후 별도 상담에서 물어볼 수 있어요.</span>
         <div class="today-fortune-ai-questions">
           ${qs.map(item => `<button type="button" onclick='startAiFromTodayFortune(${JSON.stringify(item.q)})'><span>${item.icon}</span><b>${item.label}</b><i>→</i></button>`).join('')}
         </div>

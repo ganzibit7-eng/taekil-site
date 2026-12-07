@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
-<script src="/home-layout.js?v=cover-rotation-dec07"></script>
-<link rel="stylesheet" href="/home-layout.css?v=cover-rotation-dec07">
+<script src="/home-layout.js?v=daily-edition-dec07"></script>
+<link rel="stylesheet" href="/home-layout.css?v=daily-edition-dec07">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
 <meta name="description" content="로그인 없이 내 오행과 기본 성향을 확인하세요. 연애·재물·재회·직업 리포트의 첫 장, 2027 신년운세와 고민별 상담사를 만나보세요.">
@@ -190,7 +190,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
       <header class="daily-reading-header">
         <p data-daily-cover-date></p>
         <h2 id="dailyFortuneTitle" tabindex="-1">오늘의 운세</h2>
-        <p>내가 태어난 날과 오늘의 기운을<br>나란히 놓고 읽어요.</p>
+        <p>로그인 없이 무료로, 오늘의 흐름과<br>나에게 맞는 하루 제안을 읽어보세요.</p>
       </header>
       <details class="daily-birth" open>
         <summary><b data-daily-birth-label>출생 정보</b><span>수정</span></summary>
@@ -294,6 +294,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 
 <!-- include motion.fragment -->
 
+<script src="/daily-reading.js?v=1"></script>
 <script id="taekilso-v3-upgrade-js">
 <!-- include consultation.js -->
 </script>
@@ -331,7 +332,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
     <video data-advisor="mujin" data-story-preview-video data-video-src="/assets/consultant-mujin-chapter-film.mp4" aria-hidden="true" muted loop playsinline preload="none" hidden></video>
   </div>
 </dialog>
-<link rel="stylesheet" href="yeonwoo-video.css?v=home-play-only-1"><script src="yeonwoo-video.js?v=shared-annual-entry-dec04"></script><script src="premium-motion.js" defer></script>
+<link rel="stylesheet" href="yeonwoo-video.css?v=home-play-only-1"><script src="yeonwoo-video.js?v=cover-films-dec07"></script><script src="premium-motion.js" defer></script>
 <script src="consultation-draft-core.js?v=shared-annual-entry-dec04"></script>
 <script src="consultation-stage.js?v=mobile-purchase-dec06"></script>
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>

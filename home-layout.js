@@ -45,7 +45,7 @@
       }
       opener = document.activeElement;
       reset();
-      modal.querySelector('[data-daily-cover-date]').textContent = new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
+      modal.querySelector('[data-daily-cover-date]').textContent = new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'});
       modal.querySelector('#dailyFortuneTitle').focus({preventScroll:true});
     }).observe(modal,{attributes:true,attributeFilter:['class']});
     new MutationObserver(() => {
@@ -70,7 +70,7 @@
   }
 
   function refreshAlmanac() {
-    const today = new Date();
+    const today = new Date(getKstDateKey() + 'T12:00:00');
     const idx = dayGanjiIndex(today);
     const ganji = ganjiName(idx);
     const date = document.querySelector('[data-home-almanac-date]');
@@ -95,7 +95,6 @@
 
   function setUpCovers(shelf) {
     const covers = Array.from(shelf.querySelectorAll('.cover-volume'));
-    const topics = shelf.previousElementSibling;
     const positions = shelf.nextElementSibling;
     let selected = -1;
     const hero = shelf.closest('.directory-hero');
@@ -127,16 +126,13 @@
     const controls = covers.map((cover, index) => {
       const name = cover.dataset.coverTopic;
       const jump = () => { showCover(index); schedule(); };
-      return [topics, positions].map(group => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        if (group === topics) button.textContent = name;
-        else button.setAttribute('aria-label', name + ' 표지 보기');
-        button.setAttribute('aria-controls', shelf.id);
-        button.addEventListener('click', jump);
-        group.append(button);
-        return button;
-      });
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', name + ' 표지 보기');
+      button.setAttribute('aria-controls', shelf.id);
+      button.addEventListener('click', jump);
+      positions.append(button);
+      return button;
     });
     function sync() {
       const origin = covers[0].offsetLeft;
@@ -146,10 +142,11 @@
       selected = index;
       covers.forEach((cover, i) => {
         cover.classList.toggle('is-front', i === index);
-        controls[i].forEach(button => button.setAttribute('aria-pressed', String(i === index)));
+        controls[i].setAttribute('aria-pressed', String(i === index));
       });
+      document.dispatchEvent(new Event('taekilso:coverChanged'));
     }
-    topics.hidden = positions.hidden = false;
+    positions.hidden = false;
     shelf.addEventListener('scroll', () => { sync(); schedule(); }, {passive:true});
     if ('IntersectionObserver' in window && covers.length > 1) {
       const toggle = document.createElement('button');
@@ -334,18 +331,21 @@
       let current = null;
       const controls = document.createElement('div');
       controls.className = 'directory-rail-controls';
-      const title = rail.closest('section')?.querySelector('h2,h3')?.textContent || '';
+      const title = rail.getAttribute('aria-label') || document.getElementById(rail.getAttribute('aria-labelledby'))?.textContent
+        || rail.closest('section')?.querySelector('h2,h3')?.textContent || '';
       const arrows = [-1, 1].map(direction => {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = direction < 0 ? '‹' : '›';
         button.setAttribute('aria-label', title + (direction < 0 ? ' 이전 카드' : ' 다음 카드'));
         button.addEventListener('click', () => {
-          const target = direction < 0 ? current?.previousElementSibling : current?.nextElementSibling;
-          if (!target) return;
-          const offset = target.getBoundingClientRect().left - rail.getBoundingClientRect().left;
-          const center = (rail.clientWidth - target.offsetWidth) / 2;
-          rail.scrollTo({left: target === rail.firstElementChild ? 0 : rail.scrollLeft + offset - center,
+          const start = rail.firstElementChild.getBoundingClientRect().left;
+          const max = rail.scrollWidth - rail.clientWidth;
+          const stops = [...rail.children].map(card => Math.min(max, card.getBoundingClientRect().left - start));
+          const target = direction < 0 ? stops.reverse().find(x => x < rail.scrollLeft - 2)
+            : stops.find(x => x > rail.scrollLeft + 2);
+          if (target === undefined) return;
+          rail.scrollTo({left: target,
             behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
         });
         controls.append(button);
@@ -375,8 +375,8 @@
           }
         }
         controls.hidden = !next;
-        arrows[0].disabled = !next?.previousElementSibling;
-        arrows[1].disabled = !next?.nextElementSibling;
+        arrows[0].disabled = rail.scrollLeft <= 2;
+        arrows[1].disabled = rail.scrollWidth - rail.clientWidth - rail.scrollLeft <= 2;
         if (next === current) return;
         current?.removeAttribute('data-rail-current');
         next?.setAttribute('data-rail-current', '');

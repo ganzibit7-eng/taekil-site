@@ -1,7 +1,6 @@
 <section id="view-home" class="view">
   <div class="home-directory" id="homeDirectory">
     <section class="directory-hero" data-home-opening aria-label="추천 리포트">
-      <nav class="cover-topics" aria-label="추천 리포트 주제" hidden></nav>
       <div class="cover-shelf" id="directoryCoverShelf">
         <article class="cover-volume is-front" data-cover-topic="신년운세">
           <a class="directory-feature-year" href="#newyear" aria-label="연우의 2027년 신년운세 보기">
@@ -18,6 +17,7 @@
         <article class="cover-volume" data-cover-topic="연애">
           <a href="#topic-love" aria-label="서화의 연애·관계운 보기">
             <img src="assets/consultant-seohwa-choice-waiting.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
+            <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-seohwa-choice-waiting.mp4" aria-hidden="true"></video>
             <div class="cover-caption">
               <span>서화의 풀이</span>
               <h2>연애·관계운</h2>
@@ -28,6 +28,7 @@
         <article class="cover-volume" data-cover-topic="재물">
           <a href="#topic-wealth" aria-label="도겸의 재물운 보기">
             <img src="assets/consultant-dogyeom-choice-opportunity.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
+            <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-dogyeom-choice-opportunity.mp4" aria-hidden="true"></video>
             <div class="cover-caption">
               <span>도겸의 풀이</span>
               <h2>재물운</h2>
@@ -38,6 +39,7 @@
         <article class="cover-volume" data-cover-topic="직업">
           <a href="#topic-career" aria-label="무진의 직업·이직운 보기">
             <img src="assets/consultant-mujin-choice-work-style.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
+            <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-mujin-choice-work-style.mp4" aria-hidden="true"></video>
             <div class="cover-caption">
               <span>무진의 풀이</span>
               <h2>직업·이직운</h2>
@@ -48,6 +50,7 @@
         <article class="cover-volume" data-cover-topic="재회">
           <a href="#topic-reunion" aria-label="이준의 재회운 보기">
             <img src="assets/consultant-ijun-choice-contact.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
+            <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-ijun-choice-contact.mp4" aria-hidden="true"></video>
             <div class="cover-caption">
               <span>이준의 풀이</span>
               <h2>재회운</h2>
@@ -93,11 +96,11 @@
           <span class="directory-feature-copy"><strong>내 사주 첫 풀이</strong><small>생년월일로 읽는 나의 오행과 성향</small></span>
         </button>
         <button type="button" class="free-reading-row" onclick="openSajuInsight('love')">
-          <img src="assets/reading-seohwa-plate.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
+          <img src="assets/free-love-knot.jpg" width="480" height="640" alt="" loading="lazy" decoding="async">
           <span><strong>나의 연애 성향</strong><small>가까워질 때 드러나는 나의 표현 방식</small></span>
         </button>
         <a class="free-reading-row" href="#tool">
-          <img src="assets/moving-date-courtyard.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
+          <img src="assets/free-date-sphere.jpg" width="480" height="640" alt="" loading="lazy" decoding="async">
           <span><strong>좋은 날짜 찾기</strong><small>결혼·이사·개업·계약의 기본 택일</small></span>
         </a>
         <a class="free-reading-row directory-year-preview" href="/#newyear-example" data-newyear-preview>
