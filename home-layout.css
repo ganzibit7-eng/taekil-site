@@ -138,7 +138,13 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
 .daily-opening button { min-height: 44px; border: none; border-radius: 24px; padding: 10px 14px; color: #1a3126; background: #b1d9bd; font: 700 14px/1.4 var(--sans); }
 .free-readings { margin-top: 32px; }
 #homeDirectory .free-readings h2 { margin: 0 0 14px; color: #faf2e6; font: 650 clamp(23px,5.5vw,30px)/1.35 var(--serif); letter-spacing: -.047em; scroll-margin-top: 90px; }
-#homeDirectory .free-readings .annual-directory-count:not([hidden]) { margin: 0; color: #fae0af; font-size: 11px; }
+#homeDirectory .free-shelf .annual-directory-count:not([hidden]) {
+  position:absolute; top:9px; left:9px; max-width:calc(100% - 18px); box-sizing:border-box;
+  padding:3px 6px; margin:0; border-radius:5px; background:#211a19eb; color:#fae0af;
+  font:500 11px/1.4 var(--sans); white-space:normal;
+}
+#homeDirectory .free-shelf .annual-directory-count strong { font:inherit; font-weight:700; }
+#homeDirectory .free-shelf > * > span > small { min-block-size:2.9em; }
 #homeDirectory .directory-service-group .directory-features { margin-top: 8px; }
 .directory-section { margin-top: clamp(30px, 4vw, 52px); }
 #homeDirectory .directory-mode-heading h2 { margin: 0; }
