@@ -98,12 +98,35 @@
     const topics = shelf.previousElementSibling;
     const positions = shelf.nextElementSibling;
     let selected = -1;
-    const controls = covers.map(cover => {
+    const hero = shelf.closest('.directory-hero');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const interval = 5000;
+    let timer;
+    let onScreen = false;
+    let holding = false;
+    let paused = false;
+    function showCover(index, animate = true) {
+      shelf.scrollTo({
+        left: covers[index].offsetLeft - covers[0].offsetLeft,
+        behavior: animate && !motion.matches ? 'smooth' : 'instant'
+      });
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (covers.length < 2 || paused || holding || !onScreen || document.hidden || motion.matches || hero.querySelector(':focus-visible')) return;
+      timer = setTimeout(() => {
+        const rect = shelf.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        if (shelf.contains(hit)) {
+          const next = (selected + 1) % covers.length;
+          showCover(next, next !== 0);
+        }
+        schedule();
+      }, interval);
+    }
+    const controls = covers.map((cover, index) => {
       const name = cover.dataset.coverTopic;
-      const jump = () => {
-        const left = cover.offsetLeft - covers[0].offsetLeft;
-        shelf.scrollTo({left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-      };
+      const jump = () => { showCover(index); schedule(); };
       return [topics, positions].map(group => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -127,7 +150,37 @@
       });
     }
     topics.hidden = positions.hidden = false;
-    shelf.addEventListener('scroll', sync, {passive:true});
+    shelf.addEventListener('scroll', () => { sync(); schedule(); }, {passive:true});
+    if ('IntersectionObserver' in window && covers.length > 1) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'cover-rotation-toggle';
+      toggle.setAttribute('aria-controls', shelf.id);
+      function updateToggle() {
+        toggle.hidden = motion.matches;
+        toggle.textContent = paused ? '▶' : 'Ⅱ';
+        toggle.setAttribute('aria-label', paused ? '표지 자동 넘김 시작' : '표지 자동 넘김 일시정지');
+      }
+      toggle.addEventListener('click', () => {
+        paused = !paused;
+        updateToggle();
+        schedule();
+      });
+      positions.after(toggle);
+      updateToggle();
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting && entry.intersectionRatio >= .5;
+        schedule();
+      }, {threshold:[0,.5]}).observe(shelf);
+      hero.addEventListener('pointerdown', () => { holding = true; schedule(); });
+      const release = () => { if (holding) { holding = false; schedule(); } };
+      window.addEventListener('pointerup', release);
+      window.addEventListener('pointercancel', release);
+      hero.addEventListener('focusin', schedule);
+      hero.addEventListener('focusout', () => queueMicrotask(schedule));
+      document.addEventListener('visibilitychange', () => { holding = false; schedule(); });
+      motion.addEventListener('change', () => { updateToggle(); schedule(); });
+    }
     if ('ResizeObserver' in window) new ResizeObserver(sync).observe(shelf);
     sync();
   }
@@ -217,29 +270,6 @@
     }
     const shelf = document.getElementById('directoryCoverShelf');
     if (shelf) setUpCovers(shelf);
-    const shortcut = document.getElementById('directoryFreeShortcut');
-    if (shortcut && 'IntersectionObserver' in window) {
-      const heading = document.getElementById('directoryFeaturedTitle');
-      const home = document.getElementById('homeDirectory');
-      const opening = home.querySelector('.directory-hero');
-      const daily = home.querySelector('.daily-opening');
-      const visible = new Set();
-      const observer = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target);
-          else visible.delete(entry.target);
-        }
-        shortcut.hidden = visible.has(heading) || !(visible.has(opening) || visible.has(daily));
-      }, {rootMargin:"0px 0px -140px 0px"});
-      [opening, daily, heading].forEach(section => observer.observe(section));
-      const fit = () => shortcut.style.setProperty('--shortcut-width', home.clientWidth + 'px');
-      fit();
-      if ('ResizeObserver' in window) new ResizeObserver(fit).observe(home);
-      shortcut.addEventListener('click', () => {
-        heading.focus({preventScroll:true});
-        heading.scrollIntoView({block:'start',behavior:'instant'});
-      });
-    }
     for (const link of document.querySelectorAll('#homeDirectory [data-banner-topic="wedding"]')) {
       link.addEventListener('click', event => {
         const title = document.getElementById('directoryWeddingExampleTitle');

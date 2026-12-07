@@ -273,7 +273,6 @@
       </section>
     </section>
 
-    <button type="button" id="directoryFreeShortcut" class="directory-free-shortcut" hidden>오늘의 무료 풀이 고르기</button>
     <div class="directory-support-panel">
       <nav class="directory-utility" aria-label="택일소 서비스 안내">
         <a href="#services" onclick="goTo('services');return false;">서비스 안내</a>

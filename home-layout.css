@@ -59,6 +59,7 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
   --directory-muted: #c7beb7;
 }
 .directory-hero {
+  position: relative;
   margin-inline: -14px;
 }
 .cover-topics {
@@ -130,6 +131,11 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
 }
 #homeDirectory .cover-caption p { margin: 0; color: #f1e9df; font: 500 13px/1.5 var(--sans); }
 #homeDirectory .cover-volume .home-film-control { top: 10px; right: 10px; bottom: auto; }
+.cover-rotation-toggle {
+  position: absolute; bottom: 0; right: 6%; width: 44px; height: 38px;
+  border: 0; background: transparent; color: #d8c4a6; font: 600 14px/1 var(--sans);
+}
+.cover-rotation-toggle[hidden] { display: none; }
 .cover-position { display: flex; justify-content: center; align-items: center; }
 .cover-position button {
   display: grid; place-items: center; min-width: 25px; min-height: 38px;
@@ -1082,13 +1088,7 @@ html[data-initial-directory] footer {max-width:1224px}
   .daily-opening > img { width: 46px; height: 54px; }
   #homeDirectory .free-shelf,#homeDirectory .directory-chat-mode .directory-cards { --poster-width: 45%; }
 }
-.directory-free-shortcut { display:none; }
-html[data-home-layout="directory"]:not(.site-menu-open) body.has-service-tabs:not(.consultation-open):not(:has(dialog[open],#authOverlay[style*="flex"],#sajuInsightModal.show,#fortuneModal.show,#startupRecovery:not([hidden]))) #view-home.visible .directory-free-shortcut:not([hidden]) {
-  position:fixed; z-index:60; display:block; left:50%; transform:translateX(-50%);
-  bottom:calc(var(--tabs-height,61px) + 8px); width:min(calc(100% - 24px),var(--shortcut-width,450px));
-  min-height:46px; padding:10px 18px; border:0; border-radius:10px;
-  background:#ead097; color:#291e13; font:700 15px/1.4 var(--sans); text-align:center;
-}
+
 
 /* The daily reading has its own cover and scroll area on compact screens. */
 #fortuneModal { padding: max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom)); }
