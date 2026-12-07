@@ -1,15 +1,25 @@
 <section id="view-home" class="view">
   <div class="home-directory" id="homeDirectory">
-    <section class="directory-hero" data-home-opening aria-label="추천 리포트">
+    <section class="directory-hero" data-home-opening aria-labelledby="directoryHeroTitle">
+      <div class="directory-welcome">
+        <h1 id="directoryHeroTitle">내 사주를 읽는 시간</h1>
+        <p>타고난 성향부터 돈과 일, 인연이 움직이는 때까지.</p>
+        <div class="directory-welcome-actions">
+          <button type="button" class="directory-welcome-primary" data-open-basic-report>내 사주 무료로 보기</button>
+          <a href="/#directoryTopicsTitle" data-menu-home-section>주제별 리포트 보기</a>
+        </div>
+        <p class="directory-welcome-note">기본 사주 풀이는 로그인 없이 바로 볼 수 있어요.</p>
+      </div>
+      <div class="directory-cover-gallery" role="group" aria-label="추천 리포트">
       <div class="cover-shelf" id="directoryCoverShelf">
         <article class="cover-volume is-front" data-cover-topic="신년운세">
-          <a class="directory-feature-year" href="/#newyear-example" data-newyear-preview aria-label="연우의 2027년 신년운세 보기">
+          <a class="directory-feature-year" href="/#newyear-example" data-newyear-preview aria-label="연우의 2027년 신년운세 예시 읽기">
             <img src="assets/yeonwoo-moonlight.jpg" width="600" height="800" alt="" decoding="async" fetchpriority="high">
             <video class="yeonwoo-story-video" data-home-directory-video loop muted playsinline preload="none" data-video-src="assets/yeonwoo-moonlight.mp4" poster="assets/yeonwoo-moonlight.jpg" aria-hidden="true"></video>
             <div class="cover-caption">
               <span>2027년 · 연우</span>
-              <h1 id="directoryHeroTitle">신년운세</h1>
-              <p>열두 달 중, 내가 먼저 나설 때는?</p>
+              <h2>신년운세</h2>
+              <p>세 달의 무료 예시 읽기 <span aria-hidden="true">→</span></p>
             </div>
           </a>
           <button type="button" class="home-film-control" data-home-film-control aria-label="홈 영상 재생" hidden><span aria-hidden="true"></span></button>
@@ -60,6 +70,7 @@
         </article>
       </div>
       <div class="cover-position" aria-label="추천 리포트 선택" role="group" hidden></div>
+      </div>
     </section>
 
     <button id="guidedDraftResume" class="guided-draft-resume" type="button" data-home-consultation hidden>
@@ -91,10 +102,6 @@
       <div class="free-readings">
         <h2 id="directoryFeaturedTitle" tabindex="-1">무료로 볼 수 있는 풀이</h2>
         <div class="free-shelf" role="group" aria-labelledby="directoryFeaturedTitle">
-        <button type="button" class="directory-feature" data-open-basic-report>
-          <img src="assets/yeonwoo-reading.jpg" width="80" height="80" alt="" loading="lazy" decoding="async">
-          <span class="directory-feature-copy"><strong>내 사주 첫 풀이</strong><small>생년월일로 읽는 나의 오행과 성향</small></span>
-        </button>
         <button type="button" class="free-reading-row" onclick="openSajuInsight('love')">
           <img src="assets/free-love-knot.jpg" width="480" height="640" alt="" loading="lazy" decoding="async">
           <span><strong>나의 연애 성향</strong><small>가까워질 때 드러나는 나의 표현 방식</small></span>

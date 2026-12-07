@@ -868,6 +868,12 @@
     const intro = make('div', '', 'consultation-story-intro');
     intro.append(make('p', report ? report.title : advisor.name + ' · ' + advisor.specialty, 'consultation-story-label'), title, make('p', story.scene));
     intro.append(make('small', 'AI 상담사 · AI로 제작한 장면'));
+    if (report) {
+      const offer = make('div', '', 'consultation-story-offer');
+      const price = report.PRICE.toLocaleString('ko-KR') + '원';
+      offer.append(make('strong', '내 사주 첫 장 무료'), make('span', '전체 6장과 채팅 상담 3회 · ' + price));
+      intro.append(offer);
+    }
     const actions = make('div', '', 'consultation-story-actions');
     intro.append(actions);
     const share = makeShareControl(key, report ? '리포트 링크 복사' : '상담 링크 복사');
@@ -897,7 +903,7 @@
     const question = make('blockquote');
     const dock = make('div', '', 'consultation-story-dock');
     const dockInner = make('div', '', 'consultation-story-dock-inner');
-    const dockContext = make('p', featureReport(key)?'고른 고민 · ':'첫 질문 · ', 'consultation-story-dock-context');
+    const dockContext = make('p', report?'고른 고민 · ':'첫 질문 · ', 'consultation-story-dock-context');
     const context = make('span');
     dockContext.id = 'story-dock-context-' + key;
     dockContext.append(context);

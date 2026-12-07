@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
-<script src="/home-layout.js?v=daily-edition-dec07"></script>
-<link rel="stylesheet" href="/home-layout.css?v=daily-edition-dec07">
+<script src="/home-layout.js?v=home-entry-dec07"></script>
+<link rel="stylesheet" href="/home-layout.css?v=home-entry-dec07">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
 <meta name="description" content="로그인 없이 내 오행과 기본 성향을 확인하세요. 연애·재물·재회·직업 리포트의 첫 장, 2027 신년운세와 고민별 상담사를 만나보세요.">
@@ -306,13 +306,13 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
 <script src="consultation-personas.js?v=20261118-chat-films"></script>
-<link rel="stylesheet" href="consultation-stories.css?v=extended-preview-dec04">
+<link rel="stylesheet" href="consultation-stories.css?v=report-offer-dec07">
 <script src="consultation-additional-stories.js?v=20261118-questions"></script>
 <!-- story-reading-templates -->
 <script src="seohwa-reading-core.js?v=4"></script>
 <script src="wealth-interactions.js?v=wealth8"></script>
 <script src="featured-report-core.js?v=reading-journey-dec06"></script>
-<script src="consultation-stories.js?v=story-samples-dec07b"></script>
+<script src="consultation-stories.js?v=report-offer-dec07"></script>
 <dialog id="seohwaReportDialog" class="seohwa-report-dialog" aria-label="서화의 연애 리포트">
   <div class="sr-toolbar">
     <span tabindex="-1" autofocus>서화의 연애 리포트</span>
@@ -343,13 +343,13 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="navigation-stability.js?v=20261111-2"></script>
 <link rel="stylesheet" href="report-pillar-guide.css?v=continuous-1126">
 <script src="report-pillar-guide.js?v=paid-reader-dec04"></script>
-<link rel="stylesheet" href="newyear-consultation.css?v=reading-dec07">
+<link rel="stylesheet" href="newyear-consultation.css?v=annual-offer-dec07">
 <link rel="stylesheet" href="report-pages-preview.css?v=locked-folio-dec04">
 <script src="report-pages-preview.js?v=reading-journey-dec06"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
 <script src="report-art.js?v=folio-dec06"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=example-first-dec07"></script><script src="newyear-example.js?v=folio-dec06"></script>
+<script src="newyear-consultation.js?v=annual-offer-dec07"></script><script src="newyear-example.js?v=annual-offer-dec07"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>

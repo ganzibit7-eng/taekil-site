@@ -97,13 +97,13 @@
     const covers = Array.from(shelf.querySelectorAll('.cover-volume'));
     const positions = shelf.nextElementSibling;
     let selected = -1;
-    const hero = shelf.closest('.directory-hero');
+    const gallery = shelf.closest('.directory-cover-gallery');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const interval = 5000;
     let timer;
     let onScreen = false;
     let holding = false;
-    let paused = false;
+    let paused = true;
     function showCover(index, animate = true) {
       shelf.scrollTo({
         left: covers[index].offsetLeft - covers[0].offsetLeft,
@@ -112,7 +112,7 @@
     }
     function schedule() {
       clearTimeout(timer);
-      if (covers.length < 2 || paused || holding || !onScreen || document.hidden || motion.matches || hero.querySelector(':focus-visible')) return;
+      if (covers.length < 2 || paused || holding || !onScreen || document.hidden || motion.matches || gallery.querySelector(':focus-visible')) return;
       timer = setTimeout(() => {
         const rect = shelf.getBoundingClientRect();
         const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -169,12 +169,12 @@
         onScreen = entry.isIntersecting && entry.intersectionRatio >= .5;
         schedule();
       }, {threshold:[0,.5]}).observe(shelf);
-      hero.addEventListener('pointerdown', () => { holding = true; schedule(); });
+      gallery.addEventListener('pointerdown', () => { holding = true; schedule(); });
       const release = () => { if (holding) { holding = false; schedule(); } };
       window.addEventListener('pointerup', release);
       window.addEventListener('pointercancel', release);
-      hero.addEventListener('focusin', schedule);
-      hero.addEventListener('focusout', () => queueMicrotask(schedule));
+      gallery.addEventListener('focusin', schedule);
+      gallery.addEventListener('focusout', () => queueMicrotask(schedule));
       document.addEventListener('visibilitychange', () => { holding = false; schedule(); });
       motion.addEventListener('change', () => { updateToggle(); schedule(); });
     }

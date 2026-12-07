@@ -48,7 +48,17 @@
   owned.type='button';
   owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
   links.append(personal,owned);
-  header.append(make('p','아래에서는 한 사람의 세 달을 무료로 읽어요. 내 전체 리포트에서는 같은 고민이 봄과 가을에 어떻게 달라지는지, 내 생년월일로 열두 달을 나란히 살펴볼 수 있어요.','annual-offer-intro'),links);
+  const offer=make('dl',null,'annual-sample-offer');
+  const annualPrice=window.TaekilAnnualReader?.price;
+  for(const [label,copy] of [
+    ['무료 예시','가상 인물의 3월·7월·11월'],
+    ['내 2027년 전체 리포트', '한 해 총평과 열두 달 풀이'+(annualPrice?' · '+annualPrice.toLocaleString('ko-KR')+'원':'')]
+  ]){
+    const item=make('div');
+    item.append(make('dt',label),make('dd',copy));
+    offer.append(item);
+  }
+  header.append(offer,links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
   section.append(header,window.TaekilReportArt('yeonwoo',true),body);
