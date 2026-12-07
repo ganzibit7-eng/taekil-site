@@ -553,3 +553,13 @@ body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden])
 }
 #view-newyear .annual-reading-window {font-size:.875rem;line-height:1.65;color:var(--annual-muted,#624f48);font-variant-numeric:tabular-nums}
 #view-newyear .annual-month-reference {display:inline-block;min-height:44px;padding:4px 0;background:transparent;border:0;color:var(--annual-plum,#614052);font:inherit;text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
+
+#view-newyear.annual-personal-checkout :is(.newyear-heading,.newyear-example) {display:none}
+#view-newyear .annual-confirmed-birth {
+  margin:0 0 16px;
+  padding:10px 12px;
+  border-inline-start:2px solid #cbb295;
+  color:#ede1d2;
+  font:600 15px/1.6 var(--sans);
+  word-break:keep-all;
+}

@@ -77,7 +77,7 @@
     const target=content.querySelector('[data-annual-purchase-target]');
     const guestEntrance=!trialOpen&&!loggedIn()&&!content.firstElementChild&&
       !view.matches('.has-report,.is-generating')&&!new URLSearchParams(location.search).has('annualOrder');
-    dockEligible=active&&!view.classList.contains('annual-intake')&&(!!target||guestEntrance);
+    dockEligible=active&&!view.matches('.annual-intake,.annual-personal-checkout')&&(!!target||guestEntrance);
     view.classList.toggle('has-purchase-dock',dockEligible);
     syncReaderLayout();
     if(dockTarget!==target){
@@ -142,7 +142,7 @@
   }
   function clearEntry(){
     enteredProfile=null;enteredBy=null;entryReading.hidden=true;
-    view.classList.remove('has-entry-reading');
+    view.classList.remove('has-entry-reading','annual-personal-checkout');
     entryReading.querySelector('h2').textContent='';entryReading.querySelector('p[data-entry-reading-copy]').textContent='';
     entryReading.querySelector('.annual-entry-profile')?.remove();
     entryReading.querySelector('.annual-entry-next-note')?.remove();
@@ -231,6 +231,7 @@
     startCouponEntry,
     cancelCouponEntry(){couponEntry=null;},
     startPersonalTrial(){
+      view.classList.remove('annual-personal-checkout');
       couponEntry=null;
       setPaidIntake(null);
       readingPublicExample=false;
@@ -250,12 +251,14 @@
         setPaidIntake(null);
         trialOpen=false;
         view.classList.remove('is-trial','has-entry-reading');
+        view.classList.add('annual-personal-checkout');
         entryReading.hidden=true;
         intakeMode(false);
         openYear();
         requestAnimationFrame(jumpToAccount);
         return;
       }
+      view.classList.remove('annual-personal-checkout');
       paintEntryReading(birth);
       const autoTrial=Date.now()<trialDeadline&&loggedIn();
       trialOpen=autoTrial;
@@ -468,6 +471,9 @@
       if(result.state!=='owned')throw Error('쿠폰으로 신년운세를 열지 못했어요. 이용권을 다시 확인해 주세요.');
       trialOpen=false;
       await load();
+      if(active&&accountStore.current(token)&&content.querySelector('#newyearProfile,[data-paid-birth-entry]')){
+        reveal(content.querySelector('h2'));
+      }
     },{
       startEntry:needsBirth?startCouponEntry:undefined,
       openUsed:()=>void openFullAccount()
@@ -480,6 +486,11 @@
     action.setAttribute('data-checkout-action', '');
     return action;
   }
+  function appendConfirmedBirth(target){
+    if(enteredProfile&&enteredBy===owner()){
+      target.append(el('p','입력한 출생 정보 · '+formatEntryBirth(enteredProfile),'annual-confirmed-birth'));
+    }
+  }
   function purchaseChoices(headingTag){
     const choices=el('section',null,'annual-purchase-choices');
     choices.id='annual-purchase-choices';
@@ -487,7 +498,9 @@
     const heading=el(headingTag,'결제 또는 쿠폰 사용');
     heading.id='annual-purchase-title';
     choices.setAttribute('aria-labelledby',heading.id);
-    choices.append(heading,el('p','2027 신년운세 · 6,900원','annual-choice-price'),
+    choices.append(heading);
+    if(view.classList.contains('annual-personal-checkout'))appendConfirmedBirth(choices);
+    choices.append(el('p','2027 신년운세 · 6,900원','annual-choice-price'),
       el('p','내 생년월일로 일·돈·관계·생활을 풀고, 1월부터 12월까지 어떤 달에 움직이고 어떤 달에 여유를 둘지 비교해요.','annual-choice-description'),
       purchaseButton(loggedIn()?'신년운세 결제하기':'로그인 후 6,900원 결제창 열기',true),pausedNotice(),
       el('p','페이앱에서 한 번 결제하면 승인일부터 1년 동안 내 계정에서 다시 읽을 수 있어요.','newyear-muted'),
@@ -520,6 +533,7 @@
     if(enteredProfile&&enteredBy===owner())profiles=[{...enteredProfile,_annualEntry:true},...profiles];
     content.append(el('h2',trial?'2027년, 내 사주에서 눈여겨볼 한 달':'어느 분의 한 해를 살펴볼까요?'),
       el('p',trial?'보고 싶은 주제를 고르면 연우가 내 사주를 바탕으로 한 달을 짚어줘요. 12월 9일까지 계정당 한 번 작성할 수 있어요.':'저장된 사주를 선택하거나 여기에서 생년월일을 직접 입력해 주세요. 계정당 한 분의 리포트로 보관되므로 작성 전에 정보를 확인해 주세요.','newyear-muted'));
+    if(!trial)appendConfirmedBirth(content);
     const label=el('label','상담할 사주');label.htmlFor='newyearProfile';const select=el('select');select.id='newyearProfile';
     const fresh=el('option','+ 생년월일 직접 입력');fresh.value='new';select.append(fresh);
     profiles.forEach((p,i)=>{const o=el('option',`${p._annualEntry?'방금 입력한 사주':p._fromFreeReport?'무료 리포트에서 가져온 사주':p.name||'상담자'} · ${p.y}.${p.m}.${p.d} · ${p.calType==='lunar'?'음력':'양력'}${p.isLeap?' 윤달':''}`);o.value=String(i);select.append(o);});
@@ -954,7 +968,7 @@
     const key=reportKey(data);
     if(!data.adminPreview&&(!content.querySelector('.annual-report-cover')||shownReportKey!==key))window.TaekilCampaign?.activity('read_newyear');
     shownReportKey=key;
-    stopProgress();view.classList.add('has-report');content.style.minHeight='';
+    stopProgress();view.classList.add('has-report');view.classList.remove('annual-personal-checkout');content.style.minHeight='';
     content.replaceChildren();const r=data.report;
     const profile=data.profile||{};
     const cover=el('header',null,'annual-report-cover');
@@ -1112,6 +1126,7 @@
       message('아직 결제 완료가 확인되지 않았어요.');
       if(!content.querySelector('.annual-pending-methods')){
         const methods=el('section',null,'annual-pending-methods');
+        appendConfirmedBirth(methods);
         methods.append(el('p','결제창을 닫으셨다면 결제하거나 리포트 쿠폰을 사용할 수 있어요. 승인 알림을 받으셨다면 결제 상태를 확인해 주세요.','newyear-muted'),
           purchaseButton('6,900원 결제하기',true),annualCoupon(),button('결제 상태 다시 확인',()=>load(true)));
         content.replaceChildren(methods);
@@ -1259,7 +1274,7 @@
   function showPublicExample(){
     readingPublicExample=true;
     trialOpen=false;
-    view.classList.remove('is-trial','has-report');
+    view.classList.remove('is-trial','has-report','annual-personal-checkout');
     intakeMode(false);
     refresh.hidden=true;
     message('');
@@ -1293,7 +1308,10 @@
     publicRoute=nextPublicRoute;
     ++version;revealPurchaseWhenReady=false;clearTimeout(timer);stopProgress();
     readingPublicExample=false;
-    if(!active&&routeAtLocation()!=='newyear')couponEntry=null;
+    if(!active&&routeAtLocation()!=='newyear'){
+      couponEntry=null;
+      view.classList.remove('annual-personal-checkout');
+    }
     if(!active||leavingPublicRoute)intakeMode(true);
     syncDock();
     if(active)enterAnnualView();
