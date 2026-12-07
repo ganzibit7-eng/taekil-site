@@ -135,7 +135,17 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
 .daily-symbols { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
 .daily-symbols span:not(:empty) { border-radius: 14px; padding: 4px 8px; background: #f4dab31a; color: #eee0cc; font: 550 12px/1.4 var(--sans); }
 #homeDirectory .daily-tip { margin: 12px 0; color: #dbd4c9; font: 450 14px/1.55 var(--sans); word-break: keep-all; }
-.daily-opening button { min-height: 44px; border: none; border-radius: 24px; padding: 10px 14px; color: #302118; background: #eac99a; font: 700 14px/1.4 var(--sans); }
+.daily-opening button {
+  min-height: 44px;
+  border: none;
+  border-radius: 24px;
+  padding: 10px 14px;
+  color: #292537;
+  background: #c8c3dc;
+  font: 700 14px/1.4 var(--sans);
+}
+.daily-opening button:hover { background: #d6d0eb; }
+.daily-opening button:focus-visible { outline: 2px solid #c8c3dc; outline-offset: 3px; }
 .free-readings { margin-top: 32px; }
 #homeDirectory .free-readings h2 { margin: 0 0 14px; color: #faf2e6; font: 650 clamp(23px,5.5vw,30px)/1.35 var(--serif); letter-spacing: -.047em; scroll-margin-top: 90px; }
 #homeDirectory .free-shelf .annual-directory-count:not([hidden]) {
