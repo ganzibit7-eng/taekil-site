@@ -215,19 +215,20 @@
     try{return (paidIntakeOwner||sessionStorage.getItem(paidIntakeKey))===owner();}
     catch{return paidIntakeOwner===owner();}
   }
+  function startCouponEntry(){
+    const token=accountStore.snapshot();
+    if(!loggedIn()||!token.owner||!window.TaekilGuidedAnnual)return false;
+    couponEntry=token;
+    intakeMode(false);
+    openYear();
+    startAnnualEntry(true);
+    return true;
+  }
   window.TaekilAnnualReader={
     inPaidIntake,
     checkBirth:checkedBirth,
     openPurchaseEntry,
-    startCouponEntry(){
-      const token=accountStore.snapshot();
-      if(!loggedIn()||!token.owner||!window.TaekilGuidedAnnual)return false;
-      couponEntry=token;
-      intakeMode(false);
-      openYear();
-      startAnnualEntry(true);
-      return true;
-    },
+    startCouponEntry,
     cancelCouponEntry(){couponEntry=null;},
     startPersonalTrial(){
       couponEntry=null;
@@ -454,6 +455,8 @@
     });
   }
   function annualCoupon(){
+    restoreEntry();
+    const needsBirth=!enteredProfile||enteredBy!==owner();
     const control=window.TaekilReportCouponUse.control('taekilso_newyear_2027_report',async(passId,token)=>{
       const current=()=>control.isConnected&&active&&window.accountStore.current(token);
       if(!current())return;
@@ -465,6 +468,9 @@
       if(result.state!=='owned')throw Error('쿠폰으로 신년운세를 열지 못했어요. 이용권을 다시 확인해 주세요.');
       trialOpen=false;
       await load();
+    },{
+      startEntry:needsBirth?startCouponEntry:undefined,
+      openUsed:()=>void openFullAccount()
     });
     return control;
   }
@@ -1287,7 +1293,7 @@
     publicRoute=nextPublicRoute;
     ++version;revealPurchaseWhenReady=false;clearTimeout(timer);stopProgress();
     readingPublicExample=false;
-    if(!active)couponEntry=null;
+    if(!active&&routeAtLocation()!=='newyear')couponEntry=null;
     if(!active||leavingPublicRoute)intakeMode(true);
     syncDock();
     if(active)enterAnnualView();

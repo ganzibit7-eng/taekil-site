@@ -7,7 +7,7 @@
     return item;
   }
 
-  function control(product, usePass) {
+  function control(product, usePass, {startEntry,openUsed} = {}) {
     const panel = element('details', '', 'report-coupon-use');
     const body = element('div', '', 'report-coupon-body');
     const entry = element('label', '쿠폰 번호', 'report-coupon-entry');
@@ -20,7 +20,7 @@
     input.placeholder = '번호 또는 선물 메시지 붙여넣기';
     entry.append(input);
     const register = element('button', '내 계정에 등록', 'btn');
-    const apply = element('button', '이 리포트에 쿠폰 1장 사용', 'btn btn-primary');
+    const apply = element('button', startEntry ? '출생 정보 입력하기' : '이 리포트에 쿠폰 1장 사용', 'btn btn-primary');
     register.type = apply.type = 'button';
     const usage = element('p', '결제창을 열었다가 닫으셨나요? 쿠폰 사용을 누르면 미결제 주문을 먼저 확인해요. 결제가 확인 중이면 쿠폰은 계정에 남아요.', 'report-coupon-status');
     const message = element('p', '', 'report-coupon-status');
@@ -33,7 +33,8 @@
     const current = () => panel.isConnected && accountStore.current(owner);
     function present(next) {
       pass = next;
-      usage.hidden = apply.hidden = !pass;
+      usage.hidden = !pass || !!startEntry;
+      apply.hidden = !pass;
       entry.hidden = register.hidden = !!pass;
     }
     async function run(task) {
@@ -57,7 +58,10 @@
         const available = await window.TaekilReportCoupons.available(product, owner);
         if (!current()) return;
         present(available);
-        message.textContent = available ? '등록된 쿠폰이 있어요. 아래 버튼을 누르면 1장을 사용해요.' : '번호나 선물 메시지를 붙여넣어 내 계정에 등록해 주세요.';
+        if (available) message.textContent = startEntry
+          ? '등록한 쿠폰이 있어요. 풀이할 생년월일을 먼저 입력해 주세요.'
+          : '등록된 쿠폰이 있어요. 아래 버튼을 누르면 1장을 사용해요.';
+        else message.textContent = '번호나 선물 메시지를 붙여넣어 내 계정에 등록해 주세요.';
       });
     });
     register.addEventListener('click', () => {
@@ -72,14 +76,23 @@
           return;
         }
         present(result.pass.state === 'available' ? result.pass : null);
-        message.textContent = pass ? '등록했어요. 아래 버튼을 누르면 이 리포트에 쿠폰 1장을 사용해요.' : '이미 사용한 쿠폰이에요. 내 기록에서 리포트를 확인해 주세요.';
+        if (pass) {
+          message.textContent = startEntry
+            ? '쿠폰을 등록했어요. 풀이할 생년월일을 입력해 주세요.'
+            : '등록했어요. 아래 버튼을 누르면 이 리포트에 쿠폰 1장을 사용해요.';
+          startEntry?.();
+        } else {
+          message.textContent = '이미 사용한 쿠폰이에요. 내 기록에서 리포트를 확인해 주세요.';
+          if (result.pass.state === 'used') openUsed?.();
+        }
       });
     });
     input.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); register.click(); }
     });
     apply.addEventListener('click', () => {
-      if (!pass) return;
+      if (!pass || !current()) return;
+      if (startEntry) { startEntry(); return; }
       void run(async () => {
         message.textContent = '리포트 열람 권한을 확인하고 있어요.';
         window.TaekilReportCoupons.invalidate();
