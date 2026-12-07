@@ -40,7 +40,7 @@
         </header>
         <div class="site-menu-links">
           <button type="button" data-menu-basic-report>무료 사주 리포트</button>
-          <button type="button" data-menu-route="newyear">2027년 신년운세</button>
+          <button type="button" data-menu-route="newyear-example">2027년 신년운세</button>
           <button type="button" data-menu-route="relationship-report">두 사람 관계 리포트</button>
         </div>
       </section>

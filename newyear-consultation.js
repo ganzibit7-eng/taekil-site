@@ -204,10 +204,26 @@
     view.classList.add('has-entry-reading');
     entryReading.hidden=false;
   }
+  const paidIntakeKey='taekilso_annual_paid_intake_v1';
+  let paidIntakeOwner=null;
+  function setPaidIntake(value){
+    paidIntakeOwner=value;
+    try{
+      if(value)sessionStorage.setItem(paidIntakeKey,value);
+      else sessionStorage.removeItem(paidIntakeKey);
+    }catch{}
+  }
+  function inPaidIntake(){
+    if(!loggedIn()||!owner())return false;
+    try{return (paidIntakeOwner||sessionStorage.getItem(paidIntakeKey))===owner();}
+    catch{return paidIntakeOwner===owner();}
+  }
   window.TaekilAnnualReader={
+    inPaidIntake,
     checkBirth:checkedBirth,
     openPurchaseEntry,
     startPersonalTrial(){
+      setPaidIntake(null);
       readingPublicExample=false;
       if(Date.now()>=trialDeadline&&loggedIn()){
         if(!view.classList.contains('visible')||view.classList.contains('annual-public-preview')){
@@ -221,6 +237,16 @@
       const birth=checkedBirth(profile);
       enteredProfile=profile;enteredBy=loggedIn()?owner():null;
       if(enteredBy)rememberEntry();
+      if(inPaidIntake()){
+        setPaidIntake(null);
+        trialOpen=false;
+        view.classList.remove('is-trial','has-entry-reading');
+        entryReading.hidden=true;
+        intakeMode(false);
+        openYear();
+        requestAnimationFrame(jumpToAccount);
+        return;
+      }
       paintEntryReading(birth);
       const autoTrial=Date.now()<trialDeadline&&loggedIn();
       trialOpen=autoTrial;
@@ -1107,6 +1133,19 @@
       '리포트를 마치지 못했어요. 같은 이용권으로 다시 작성할 수 있으며 추가 결제는 필요하지 않습니다.')
       :data.adminPreview?'관리자 계정을 확인했어요. 출생 정보를 선택하면 결제 없이 작성할 수 있어요.'
         :'이용권을 확인했습니다. 아래에서 사주를 확인하고 작성 버튼을 눌러 주세요.');
+    restoreEntry();
+    if(!enteredProfile && !draft && data.status!=='failed'){
+      if(!content.querySelector('[data-paid-birth-entry]')){
+        const enter=button('출생 정보 입력하기',()=>{
+          setPaidIntake(owner());
+          startAnnualEntry(true);
+        },true);
+        enter.dataset.paidBirthEntry='';
+        content.replaceChildren(el('h2','어느 분의 신년운세를 볼까요?'),
+          el('p','출생 정보를 입력한 뒤 마지막으로 확인하면 열두 달 풀이를 작성해요.','newyear-muted'),enter);
+      }
+      return;
+    }
     if(!keepPlace||!content.querySelector('#newyearProfile'))selectProfile();
   }
   async function load(keepPlace=false){
@@ -1183,7 +1222,7 @@
   document.querySelectorAll('[data-year-account-entry]').forEach(entry=>{
     entry.addEventListener('click',()=>{intakeMode(false);openYear();jumpToAccount();});
   });
-  document.querySelectorAll('[data-open-newyear]').forEach(b=>b.addEventListener('click',openYear));
+  document.querySelectorAll('[data-open-newyear]').forEach(b=>b.addEventListener('click',()=>goTo('newyear-example')));
   trialEntry?.addEventListener('click',()=>{
     window.TaekilAnnualReader.startPersonalTrial();
   });
@@ -1255,7 +1294,7 @@
     const current=loggedIn();
     const currentOwner=owner();
     if(current===wasLoggedIn&&currentOwner===previousOwner)return;
-    if(wasLoggedIn){clearEntry();if(!readingPublicExample)intakeMode(true);}
+    if(wasLoggedIn){setPaidIntake(null);clearEntry();if(!readingPublicExample)intakeMode(true);}
     wasLoggedIn=current;previousOwner=currentOwner;draft=null;draftOwner=null;
     if(enteredProfile)syncEntryGuide();
     ++version;stopProgress();view.classList.remove('has-report');

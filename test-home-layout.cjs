@@ -45,7 +45,7 @@ test('the drawer contains the former home shortcuts and the horizontal bar is ab
     'directoryCareerTitle','directoryStudyTitle','directoryLifeTitle','directoryDatesTitle']);
   for(const id of destinations)assert.ok(html.includes('id="'+id+'" tabindex="-1"'));
   assert.match(drawer,/data-menu-basic-report>무료 사주 리포트/);
-  assert.match(drawer,/data-menu-route="newyear">2027년 신년운세/);
+  assert.match(drawer,/data-menu-route="newyear-example">2027년 신년운세/);
   assert.match(drawer,/data-menu-route="topics">전체 주제/);
 });
 
@@ -88,9 +88,9 @@ test('the directory links straight to the annual report while the Yeonwoo landin
   assert.match(directory, /class="directory-feature" data-open-basic-report/);
   assert.doesNotMatch(hero, /연우의 AI 사주 상담|연애와 일, 돈과 관계|연우와 상담 시작하기|처음 가입하면 질문 3개 무료/);
   assert.match(hero, /2027년 신년운세/);
-  assert.ok(hero.includes('class="directory-feature-year" href="#newyear"'));
+  assert.ok(hero.includes('class="directory-feature-year" href="/#newyear-example" data-newyear-preview'));
   assert.ok(directory.includes('href="/#newyear-example" data-newyear-preview'));
-  assert.equal((directory.match(/data-newyear-preview/g) || []).length, 1);
+  assert.equal((directory.match(/data-newyear-preview/g) || []).length, 2);
   assert.ok(directory.indexOf('data-open-basic-report') < directory.indexOf('id="directoryTopicsTitle"'));
   assert.match(html.slice(adStart), /<button class="btn newyear-home-entry" data-open-newyear>2027 신년운세 알아보기<\/button>/);
 });

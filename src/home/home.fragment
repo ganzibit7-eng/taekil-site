@@ -3,7 +3,7 @@
     <section class="directory-hero" data-home-opening aria-label="추천 리포트">
       <div class="cover-shelf" id="directoryCoverShelf">
         <article class="cover-volume is-front" data-cover-topic="신년운세">
-          <a class="directory-feature-year" href="#newyear" aria-label="연우의 2027년 신년운세 보기">
+          <a class="directory-feature-year" href="/#newyear-example" data-newyear-preview aria-label="연우의 2027년 신년운세 보기">
             <img src="assets/yeonwoo-moonlight.jpg" width="600" height="800" alt="" decoding="async" fetchpriority="high">
             <video class="yeonwoo-story-video" data-home-directory-video loop muted playsinline preload="none" data-video-src="assets/yeonwoo-moonlight.mp4" poster="assets/yeonwoo-moonlight.jpg" aria-hidden="true"></video>
             <div class="cover-caption">
