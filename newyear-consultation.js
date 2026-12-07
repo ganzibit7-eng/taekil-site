@@ -220,6 +220,7 @@
   }
   window.TaekilAnnualReader={
     inPaidIntake,
+    price,
     checkBirth:checkedBirth,
     openPurchaseEntry,
     startPersonalTrial(){

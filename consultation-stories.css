@@ -24,6 +24,20 @@
   letter-spacing: -.04em;
 }
 .consultation-story-intro p:not(.consultation-story-label) { margin: 0; color: #c6cdc3; font: 400 17px/1.75 var(--sans); }
+.consultation-story-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 16px;
+  padding: 11px 13px;
+  border: 1px solid #5b4d3d;
+  border-radius: 8px;
+  background: #2a2524;
+  color: #e3d9cd;
+  font: 500 13px/1.55 var(--sans);
+}
+.consultation-story-offer strong { color: #f5d8a6; }
 .consultation-story-body { max-width: 720px; padding-top: clamp(20px,4vw,44px); word-break: keep-all; overflow-wrap: anywhere; }
 .consultation-story-body > section { padding-block: clamp(22px,4vw,34px); border-bottom: 1px solid #514b49; }
 .consultation-story-body h2 { margin: 0 0 14px; font: 600 clamp(22px,3vw,30px)/1.45 var(--serif); color: #f0ebe1; }

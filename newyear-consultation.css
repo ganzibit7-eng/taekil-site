@@ -513,6 +513,19 @@ body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden])
 #view-newyear .annual-related-reports li + li {border-color:var(--annual-rule)}
 #view-newyear .annual-related-reports img {border-radius:0}
 #view-newyear .annual-season-table,
+#view-newyear .annual-sample-offer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 12px 20px;
+  max-width: 42rem;
+  margin: 18px 0;
+  padding-block: 12px;
+  border-block: 1px solid var(--annual-rule, #c7b7a3);
+  color: var(--annual-ink, #332823);
+  word-break: keep-all;
+}
+#view-newyear .annual-sample-offer dt { font: 700 14px/1.5 var(--sans); }
+#view-newyear .annual-sample-offer dd { margin: 3px 0 0; font: 500 15px/1.5 var(--sans); }
 #view-newyear .annual-public-reading .annual-reading-paragraph,
 #view-newyear .annual-season-voice blockquote :is(p,strong),
 #view-newyear .annual-trial-reading :is(h2,h3,.annual-practice p) {color:var(--annual-ink)}
