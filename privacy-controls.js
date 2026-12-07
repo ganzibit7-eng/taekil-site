@@ -2,6 +2,8 @@
   'use strict';
   const ageKey = 'taekilso_age_confirmed_v1';
   let confirmed = false;
+  const ageDialog = document.getElementById('guestAgeCheck');
+  let pendingAge;
   try {
     sessionStorage.removeItem('taekilso_kakao_access_token');
     confirmed = sessionStorage.getItem(ageKey) === 'yes';
@@ -10,8 +12,23 @@
   function confirmAge() {
     const user = window.firebase?.auth()?.currentUser;
     if (user && !user.isAnonymous) return window.TaekilAccountAge.confirmed();
-    if (confirmed) return true;
-    return rememberAge(window.confirm('이용하시는 본인이 만 14세 이상인가요?'));
+    return confirmed;
+  }
+
+  function requestAge() {
+    if (confirmAge()) return Promise.resolve(true);
+    const user = window.firebase?.auth()?.currentUser;
+    if ((user && !user.isAnonymous) || !ageDialog?.showModal) return Promise.resolve(false);
+    if (pendingAge) return pendingAge;
+    pendingAge = new Promise(resolve => {
+      ageDialog.returnValue = '';
+      ageDialog.addEventListener('close', () => {
+        pendingAge = null;
+        resolve(rememberAge(ageDialog.returnValue === 'confirm'));
+      }, {once:true});
+      ageDialog.showModal();
+    });
+    return pendingAge;
   }
 
   function rememberAge(value) {
@@ -22,7 +39,7 @@
     return confirmed;
   }
 
-  const protectedViews = '.ai-chat-stage, #view-tool, #view-newyear, #view-support, #view-wedding, #view-moving, #view-opening, #view-contract, #view-compat, #view-today';
+  const protectedViews = '.ai-chat-stage, #view-tool, #view-newyear, #view-support, #view-wedding, #view-moving, #view-opening, #view-contract, #view-compat, #view-today, #view-relationship-report, #sajuInsightModal, #fortuneModal';
   function protectInput(event) {
     const field = event.target.closest?.('input, textarea, select');
     if (!field || !field.closest(protectedViews) || field.disabled || field.readOnly) return;
@@ -30,6 +47,13 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       field.blur();
+      if (ageDialog?.open) return;
+      const view = field.closest('.view');
+      void requestAge().then(accepted => {
+        if (accepted && field.isConnected && (!view || view.classList.contains('visible'))) {
+          field.focus({preventScroll:true});
+        }
+      });
     }
   }
   document.addEventListener('focusin', protectInput, true);
@@ -145,6 +169,7 @@
     forgetAIConsent();
     cancelConsent?.();
     confirmed = false;
+    if (ageDialog?.open) ageDialog.close('cancel');
     window.TaekilAccountAge.observe(null);
     try { sessionStorage.removeItem(ageKey); } catch (_) {}
   }
@@ -219,5 +244,5 @@
       observer.observe(legal,{attributes:true,attributeFilter:['class']});
     }
   }
-  window.TaekilPrivacy = { confirmAge, confirmAI, hasAIConsent, forgetAIConsent, resetAge };
+  window.TaekilPrivacy = { confirmAge, requestAge, confirmAI, hasAIConsent, forgetAIConsent, resetAge };
 })();

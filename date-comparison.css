@@ -292,3 +292,21 @@
   .moving-print-sheet { display: block; font: 11pt/1.65 var(--sans, sans-serif); max-width: 170mm; margin: 0 auto; }
   .moving-print-sheet h5 { font-size: 12pt; margin: 1em 0 .25em; }
 }
+.view:is(#view-tool,#view-legal) .hero :is(.eyebrow,h1,.hero-copy,.hero-actions) {
+  animation: none;
+  filter: none;
+}
+.view:is(#view-tool,#view-legal) .hero { backdrop-filter: none; -webkit-backdrop-filter: none; }
+#view-tool #toolFormAnchor :is(.ymd-row,.field) { min-width: 0; }
+#view-tool #toolFormAnchor .ymd-row { display: grid; grid-template-columns: minmax(0,1.25fr) repeat(2,minmax(0,1fr)); gap: 6px; }
+#view-tool #toolFormAnchor .ymd-select { width: 100%; min-width: 0; min-height: 46px; font-size: 16px; }
+#view-tool .result-intro { flex-wrap: wrap; }
+#view-tool .result-count { flex: 0 0 auto; white-space: nowrap; }
+.tool-exact-card-actions { display:flex; flex-wrap:wrap; gap:0 10px; margin-top:8px; }
+@media (max-width: 700px) {
+  body:has(#view-tool.visible) #tmTop { display: none; }
+  body.has-service-tabs:has(#view-tool.visible) #view-tool {
+    padding-block-end: 16px;
+    scroll-margin-bottom: var(--tabs-height);
+  }
+}

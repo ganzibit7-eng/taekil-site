@@ -923,7 +923,7 @@ async function startAiChat(reportOptions) {
     return;
   }
   /* SEOHWA_SCOPE_END */
-  if (!window.TaekilPrivacy?.confirmAge()) return;
+  if (!await window.TaekilPrivacy?.requestAge()) return;
   /* REPORT_MANUAL_OPTION_START */
   const reportManual = reportOptions && ['free-report','newyear-report'].includes(reportOptions.source);
   /* REPORT_MANUAL_OPTION_END */
@@ -1052,7 +1052,12 @@ async function handleHomeChatStart(btn) {
    여기서 다시 한번 날짜 선택 목록을 채워서, 페이지 로드 타이밍 문제로
    비어있는 채로 남는 경우가 없게 합니다(이미 채워져 있으면 그냥 넘어갑니다). */
 function showAiChatSetupStep(options) {
-  if (!options?.deferAgeConfirmation && !window.TaekilPrivacy?.confirmAge()) return;
+  if (!options?.deferAgeConfirmation && !window.TaekilPrivacy?.confirmAge()) {
+    void window.TaekilPrivacy?.requestAge().then(accepted => {
+      if (accepted && document.getElementById('view-home').classList.contains('visible')) showAiChatSetupStep(options);
+    });
+    return;
+  }
   fillAiChatDateSelects();
   refreshAiProfileSelectors();
   const intro = document.getElementById('homeIntroOverlay');

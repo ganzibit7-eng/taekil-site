@@ -81,7 +81,7 @@ function generateNarrative(t, eventType, coupleMode, coupleRelation) {
   if (t.score >= 1.5) {
     const options = [
       `일진 ${t.ganji}(${t.ganjiHanja})은 ${reasonsPhrase(t.reasons)}가 겹쳐 ${eventType}에 무난하게 어울리는 날입니다.${sonNote}`,
-      `${reasonsPhrase(t.reasons)} 덕에 흐름이 편안한 날이라, ${eventType}을 진행하기에 나쁘지 않습니다.${sonNote}`
+      `${reasonsPhrase(t.reasons)} 덕에 흐름이 편안한 날이라, ${eventType}${window.TaekilReportDecision.particle(eventType,'을','를')} 진행하기에 나쁘지 않습니다.${sonNote}`
     ];
     text = options[seed % options.length];
   } else if (t.score < 0) {
@@ -111,12 +111,13 @@ function buildIcs(t, eventType) {
   const nextDay = new Date(d); nextDay.setDate(nextDay.getDate() + 1);
   const nextStr = `${nextDay.getFullYear()}${pad(nextDay.getMonth()+1)}${pad(nextDay.getDate())}`;
   const ics = [
-    'BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT',
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Taekilso//Candidate Date//KO','BEGIN:VEVENT',
     `UID:${Date.now()}@taekilso`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')}`,
     `DTSTART;VALUE=DATE:${dateStr}`,
     `DTEND;VALUE=DATE:${nextStr}`,
     `SUMMARY:${eventType} 예정일 (택일소 추천)`,
-    'END:VEVENT','END:VCALENDAR'
+    'END:VEVENT','END:VCALENDAR',''
   ].join('\r\n');
   const blob = new Blob([ics], { type: 'text/calendar' });
   const url = URL.createObjectURL(blob);
@@ -713,9 +714,9 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
 function buildPremiumCoupleReport(userOhaeng, partnerOhaeng, relation, eventType) {
   const pieces = {
     '같은 기운': `두 분은 같은 ${userOhaeng} 기운을 공유해서 취향이나 속도가 비슷하게 흘러가는 편이에요. 다만 같은 기운끼리는 서로를 보완하기보다 강화하는 쪽이라, ${eventType} 준비 과정에서 한쪽이 챙기지 못한 부분을 다른 한쪽도 놓치기 쉬우니 체크리스트를 나눠서 관리하면 좋아요.`,
-    '상생 관계': `${userOhaeng}와 ${partnerOhaeng}는 서로 북돋우는 상생 관계예요. 한 사람의 추진력이 다른 사람의 기운을 살려주는 조합이라 ${eventType} 준비도 비교적 순조롭게 진행될 가능성이 높아요.`,
-    '상극 관계': `${userOhaeng}와 ${partnerOhaeng}는 부딪히는 상극 관계로 나타나요. 이건 "안 맞는다"는 뜻이 아니라, 서로 방식이 뚜렷하게 다르다는 신호예요. ${eventType} 준비 중 의견 차이가 생기면 어느 한쪽 방식으로 몰아가기보다 역할을 나누는 편이 더 매끄러워요.`,
-    '중립 관계': `${userOhaeng}와 ${partnerOhaeng}는 특별히 부딪히거나 북돋우지 않는 중립 관계예요. 날짜 자체보다는 두 분이 실제로 맞춰가는 소통 방식이 ${eventType}의 흐름을 더 크게 좌우할 것으로 보여요.`
+    '상생 관계': `두 사람의 오행(${userOhaeng} · ${partnerOhaeng})은 서로 북돋우는 상생 관계예요. 한 사람의 추진력이 다른 사람의 기운을 살려주는 조합이라 ${eventType} 준비도 비교적 순조롭게 진행될 가능성이 높아요.`,
+    '상극 관계': `두 사람의 오행(${userOhaeng} · ${partnerOhaeng})은 부딪히는 상극 관계로 나타나요. 이건 "안 맞는다"는 뜻이 아니라, 서로 방식이 뚜렷하게 다르다는 신호예요. ${eventType} 준비 중 의견 차이가 생기면 어느 한쪽 방식으로 몰아가기보다 역할을 나누는 편이 더 매끄러워요.`,
+    '중립 관계': `두 사람의 오행(${userOhaeng} · ${partnerOhaeng})은 특별히 부딪히거나 북돋우지 않는 중립 관계예요. 날짜 자체보다는 두 분이 실제로 맞춰가는 소통 방식이 ${eventType}의 흐름을 더 크게 좌우할 것으로 보여요.`
   };
   return pieces[relation] || pieces['중립 관계'];
 }

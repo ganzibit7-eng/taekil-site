@@ -258,8 +258,8 @@
   for (const option of field('Gender').options) {
     const choice = document.createElement('button'); choice.type = 'button';
     choice.textContent = option.textContent; choice.dataset.value = option.value;
-    choice.addEventListener('click', () => {
-      if(selectedTopic==='newyear'&&!window.TaekilPrivacy?.confirmAge())return;
+    choice.addEventListener('click', async () => {
+      if(selectedTopic==='newyear'&&!await window.TaekilPrivacy?.requestAge())return;
       field('Gender').value = option.value;
       field('Gender').dispatchEvent(new Event('change',{bubbles:true}));
       syncChoices();
@@ -416,8 +416,8 @@
   };
   let step = 0;
   const back = button('이전', 'entry-back', () => render(step - 1, true));
-  const next = button('다음', 'entry-next', () => {
-    if (step===0&&selectedTopic==='newyear'&&!window.TaekilPrivacy?.confirmAge())return;
+  const next = button('다음', 'entry-next', async () => {
+    if (step===0&&selectedTopic==='newyear'&&!await window.TaekilPrivacy?.requestAge())return;
     if (step === 1 && !validateDate()) return;
     render(step + 1, true);
   });
@@ -564,8 +564,8 @@
   document.addEventListener('click', event => {
     if (event.target.closest('#homeStartChatBtn,.brand-story-start,[data-directory-chat-start]')) requestedEntry = { topic: '' };
   }, true);
-  function startTopic(button, key, storyQuestion, report=false) {
-    if (!window.TaekilPrivacy?.confirmAge()) return;
+  async function startTopic(button, key, storyQuestion, report=false) {
+    if (!await window.TaekilPrivacy?.requestAge()) return;
     requestedEntry = { topic: key, storyQuestion, report };
     if (storyQuestion && document.getElementById('aiChatPanel').style.display === 'flex') {
       document.getElementById('consultationExit').click();

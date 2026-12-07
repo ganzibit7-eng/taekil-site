@@ -99,9 +99,10 @@
 
         <label class="couple-row">
           <span class="switch"><input type="checkbox" id="coupleToggle"><span class="switch-track"><span class="switch-thumb"></span></span></span>
-          상대방도 함께 분석할게요 · 결혼식이라면 켜주세요
+          두 사람의 사주로 비교하기
         </label>
         <div id="coupleFields" style="display:none;">
+          <p class="privacy-input-note">예식은 배우자, 이사나 개업은 함께 결정하는 사람의 생년월일을 넣을 수 있어요.</p>
           <div class="field full">
             <label>상대방 생년월일</label>
             <div class="ymd-row">

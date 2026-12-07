@@ -186,8 +186,8 @@
     const home = document.getElementById('homeDirectory');
     const index = document.getElementById('view-topics');
     const shortcuts = index.querySelector('.topic-index-shortcuts');
-    index.querySelector('[data-topic-index-yeonwoo]')?.addEventListener('click', () => {
-      if (!window.TaekilPrivacy?.confirmAge()) return;
+    index.querySelector('[data-topic-index-yeonwoo]')?.addEventListener('click', async () => {
+      if (!await window.TaekilPrivacy?.requestAge()) return;
       goTo('home');
       document.getElementById('homeStartChatBtn').click();
     });

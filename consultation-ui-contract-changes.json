@@ -1,5 +1,58 @@
 [
   [
+    "        blocks: [['재물 흐름 심층 분석','personality'],['나에게 맞는 재테크 방식','style'],['재물 대운 흐름','daeun'],['상반기 재물운 참고','h1'],['하반기 재물운 참고','h2']] }",
+    "        blocks: [['재물 흐름 심층 분석','personality'],['나에게 맞는 재테크 방식','style'],['재물 대운 흐름','daeun'],['2026년 상반기 재물운','h1'],['2026년 하반기 재물운','h2']] }"
+  ],
+  [
+    "        lockDesc: '재물 흐름 심층 분석 · 나에게 맞는 재테크 방식 · 대운 흐름 · 상·하반기 재물운 참고까지, 프리미엄 회원이면 확인할 수 있어요.',",
+    "        lockDesc: '재물 흐름 심층 분석 · 나에게 맞는 재테크 방식 · 대운 흐름 · 2026년 상반기·하반기 재물운까지, 프리미엄 회원이면 확인할 수 있어요.',"
+  ],
+  [
+    "        blocks: [['연애 패턴 심층 분석','personality'],['잘 맞는 궁합 오행','match'],['관계 흐름(대운)','daeun'],['상반기 연애운 참고','h1'],['하반기 연애운 참고','h2']] },",
+    "        blocks: [['연애 패턴 심층 분석','personality'],['잘 맞는 궁합 오행','match'],['관계 흐름(대운)','daeun'],['2026년 상반기 연애운','h1'],['2026년 하반기 연애운','h2']] },"
+  ],
+  [
+    "        lockDesc: '연애 패턴 심층 분석 · 잘 맞는 궁합 오행 · 관계 흐름 · 상·하반기 연애운 참고까지, 프리미엄 회원이면 확인할 수 있어요.',",
+    "        lockDesc: '연애 패턴 심층 분석 · 잘 맞는 궁합 오행 · 관계 흐름 · 2026년 상반기·하반기 연애운까지, 프리미엄 회원이면 확인할 수 있어요.',"
+  ],
+  [
+    "        blocks: [['성격 심층 분석','personality'],['나만의 재능 포인트','talent'],['대운(인생 큰 흐름)','daeun'],['상반기 흐름 참고','h1'],['하반기 흐름 참고','h2']] },",
+    "        blocks: [['성격 심층 분석','personality'],['나만의 재능 포인트','talent'],['대운(인생 큰 흐름)','daeun'],['2026년 상반기 흐름','h1'],['2026년 하반기 흐름','h2']] },"
+  ],
+  [
+    "        lockDesc: '성격 심층 분석 · 나만의 재능 포인트 · 대운 흐름 · 상·하반기 흐름 참고까지, 프리미엄 회원이면 확인할 수 있어요.',",
+    "        lockDesc: '성격 심층 분석 · 나만의 재능 포인트 · 대운 흐름 · 2026년 상반기·하반기 흐름까지, 프리미엄 회원이면 확인할 수 있어요.',"
+  ],
+  [
+    "if (!await window.TaekilPrivacy?.requestAge()) return;",
+    "if (!window.TaekilPrivacy?.confirmAge()) return;"
+  ],
+  [
+    "function showAiChatSetupStep(options) {\n  if (!options?.deferAgeConfirmation && !window.TaekilPrivacy?.confirmAge()) {\n    void window.TaekilPrivacy?.requestAge().then(accepted => {\n      if (accepted && document.getElementById('view-home').classList.contains('visible')) showAiChatSetupStep(options);\n    });\n    return;\n  }",
+    "function showAiChatSetupStep(options) {\n  if (!options?.deferAgeConfirmation && !window.TaekilPrivacy?.confirmAge()) return;"
+  ],
+  [
+    "'END:VEVENT','END:VCALENDAR',''",
+    "'END:VEVENT','END:VCALENDAR'"
+  ],
+  [
+    "    `UID:${Date.now()}@taekilso`,\n    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\\.\\d+Z$/,'Z')}`,",
+    "    `UID:${Date.now()}@taekilso`,"
+  ],
+  [
+    "'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Taekilso//Candidate Date//KO','BEGIN:VEVENT'",
+    "'BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT'"
+  ],
+  [
+    "두 사람의 오행(${userOhaeng} · ${partnerOhaeng})은",
+    "${userOhaeng}와 ${partnerOhaeng}는",
+    3
+  ],
+  [
+    "${eventType}${window.TaekilReportDecision.particle(eventType,'을','를')} 진행하기",
+    "${eventType}을 진행하기"
+  ],
+  [
     "로그인 후 별도 상담에서 물어볼 수 있어요.",
     "지금 결과에 맞춰 연우가 이어서 보기 좋은 질문을 골랐어요."
   ],

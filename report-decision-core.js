@@ -5,6 +5,13 @@
 })(typeof window === 'undefined' ? globalThis : window, () => {
   'use strict';
 
+  function particle(word, consonant, vowel) {
+    const ending = String(word).trim().replace(/\s*\([^)]*\)\s*$/, '').slice(-1);
+    const syllable = ending.charCodeAt(0) - 0xac00;
+    const hasFinal = syllable >= 0 && syllable <= 11171 ? syllable % 28 !== 0 : /[013678]/.test(ending);
+    return hasFinal ? consonant : vowel;
+  }
+
   function dateComparison(candidates) {
     if (!Array.isArray(candidates) || candidates.length < 2) return null;
     const [first, second] = candidates;
@@ -105,5 +112,5 @@
       basis:evidence ? {title:evidence.title, detail:evidence.relation+' · '+evidence.detail} : null };
   }
 
-  return {dateComparison,dateReading,movingCandidateReading,conversationGuide};
+  return {particle,dateComparison,dateReading,movingCandidateReading,conversationGuide};
 });

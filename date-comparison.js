@@ -79,6 +79,15 @@
       if (!candidate.reasons.length) reasons.append(item('li', '기본 비교 기준에서 두드러지는 항목이 없어요.'));
       if (!candidate.lunarInfo) reasons.append(item('li', '음력 달력 정보를 확인할 수 없어 손없는 날 가점은 빠졌어요.'));
       card.append(caption, score, item('p', `${candidate.ganji}(${candidate.ganjiHanja}) · ${candidate.ohaeng} 기운`), reasons);
+      const actions = item('div','','tool-exact-card-actions');
+      for (const [name, handler] of [['캘린더 추가',buildIcs],['날짜 공유',shareResult]]) {
+        const button=item('button',name,'date-report-text-button');
+        button.type='button';
+        button.setAttribute('aria-label',dateFormat.format(candidate.date)+' '+name);
+        button.addEventListener('click',()=>handler(candidate,comparison.event));
+        actions.append(button);
+      }
+      card.append(actions);
       cards.append(card);
     });
     const practical = comparison.event === '결혼식'

@@ -4,6 +4,7 @@
   if (!personas) return;
 
   let countRequest, countExpiry=0;
+  const minimumPublicPreviewCount=100;
   function firstPageCounts(){
     if(countRequest && Date.now()<countExpiry)return countRequest;
     countExpiry=Date.now()+30000;
@@ -18,7 +19,7 @@
   async function showPreviewCount(note, topic) {
     const counts = await firstPageCounts();
     const count = counts[topic];
-    note.hidden = !Number.isSafeInteger(count) || count < 1;
+    note.hidden = !Number.isSafeInteger(count) || count < minimumPublicPreviewCount;
     if (!note.hidden) {
       note.replaceChildren('리포트 첫 장 열람 ', make('strong', count.toLocaleString('ko-KR') + '회'));
     }

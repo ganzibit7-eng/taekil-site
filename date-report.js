@@ -55,7 +55,7 @@
     }
     for (const [label, element] of people) {
       const [first, second] = candidates.map(candidate => relation(element, candidate));
-      section.append(node('p',`${label}의 ${element} 기운과 견주면 ${labels[0]}은 ${first}, ${labels[1]}은 ${second}이에요.`));
+      section.append(node('p',`${label}의 오행은 ${element}이에요. 첫 날짜와는 ${first}, 둘째 날짜와는 ${second}의 관계예요.`));
     }
     if (hasFolk(candidates[0]) !== hasFolk(candidates[1])) {
       const day = labels[candidates.findIndex(hasFolk)];
@@ -68,7 +68,7 @@
     const [first, second] = points;
     section.append(node('p',first === second
       ? '두 날짜의 표시 점수가 같아요. 열쇠를 받는 시각과 짐차가 들어오는 순서가 더 잘 맞는 후보부터 확인해 보세요.'
-      : `${labels[first > second ? 0 : 1]}이 표시 점수에서 ${Math.abs(first-second)}점 앞서요. 두 날 모두 잔금과 입주가 가능한지 함께 확인해 보세요.`,
+      : `${labels[first > second ? 0 : 1]} 후보가 표시 점수에서 ${Math.abs(first-second)}점 앞서요. 두 날 모두 잔금과 입주가 가능한지 함께 확인해 보세요.`,
       'moving-free-verdict'));
     return section;
   }
@@ -99,12 +99,12 @@
     const chapter = node('section','','moving-backup');
     const [first,second] = candidates;
     chapter.append(node('h4','첫 후보가 어려울 때'));
-    const firstDay = dayLabel(first.day);
-    const nextDay = second && dayLabel(second.day);
+    const firstDay = dayLabel(first.day) + ' 후보';
+    const nextDay = second && dayLabel(second.day) + ' 후보';
     const lead = !second ? `${firstDay}의 열쇠 인도와 짐차 일정을 함께 확인해 보세요.`
       : first.points === second.points
-        ? `${firstDay}과 ${nextDay}은 표시 점수가 같아요. 열쇠를 먼저 받을 수 있고 양쪽 집의 반출·반입 시간이 맞는 날을 우선 검토하세요.`
-        : `${firstDay}은 사주와 택일 기준을 합산했을 때 가장 높아요. 이 날에 잔금과 열쇠 인도를 맞출 수 없다면 다음 후보인 ${nextDay}의 실제 일정을 확인해 보세요.`;
+        ? `${firstDay}와 ${nextDay}는 표시 점수가 같아요. 열쇠를 먼저 받을 수 있고 양쪽 집의 반출·반입 시간이 맞는 날을 우선 검토하세요.`
+        : `${firstDay}가 사주와 택일 기준을 합산했을 때 가장 높아요. 이 날에 잔금과 열쇠 인도를 맞출 수 없다면 ${nextDay}의 실제 일정을 확인해 보세요.`;
     chapter.append(node('p',lead));
     const checks = [
       ['잔금이 미뤄질 때','은행·중개인에게 당일 처리 가능한 시각을 확인하고, 열쇠 인도가 늦어지는 경우 짐을 어디서 기다리게 할지 정해요.'],
@@ -323,7 +323,7 @@
         return (sameYear?'':year+'년 ')+month+'월 '+day+'일';
       }
       summary.textContent=alternative===second?report.summary:
-        dayLabel(first.day)+'을 기준으로 선택한 '+shortDate(alternative)+'의 결과를 함께 살펴봐요.';
+        dayLabel(first.day)+' 후보를 기준으로 선택한 '+shortDate(alternative)+'의 결과를 함께 살펴봐요.';
       const table=node('table','','date-report-pair');
       table.setAttribute('aria-label','선택한 두 후보의 점수와 오행 비교');
       const header=table.createTHead().insertRow();
