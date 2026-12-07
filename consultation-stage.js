@@ -728,7 +728,7 @@
     }
   });
   window.addEventListener('popstate',()=>{
-    if(selectedTopic==='newyear'&&setup.style.display==='block'&&routeAtLocation()!=='newyear'){
+    if(selectedTopic==='newyear'&&setup.style.display==='block'&&!['newyear','newyear-personal'].includes(routeAtLocation())){
       window.TaekilAnnualReader?.cancelCouponEntry();
       leaveAnnualStage();
     }

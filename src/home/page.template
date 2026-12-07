@@ -339,7 +339,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 </dialog>
 <link rel="stylesheet" href="yeonwoo-video.css?v=home-play-only-1"><script src="yeonwoo-video.js?v=cover-films-dec07"></script><script src="premium-motion.js" defer></script>
 <script src="consultation-draft-core.js?v=shared-annual-entry-dec04"></script>
-<script src="consultation-stage.js?v=coupon-entry-dec07"></script>
+<script src="consultation-stage.js?v=annual-personal-route-dec07"></script>
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
@@ -354,7 +354,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="report-art.js?v=annual-pan-dec07"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=annual-personal-coupon-dec07"></script><script src="newyear-example.js?v=folio-dec06"></script>
+<script src="newyear-consultation.js?v=annual-personal-route-dec07"></script><script src="newyear-example.js?v=annual-personal-route-dec07"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>

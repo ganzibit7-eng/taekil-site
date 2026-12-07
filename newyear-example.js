@@ -336,7 +336,7 @@
   }
   function sync(){
     const hideForEntry=view.classList.contains('has-entry-reading')&&!view.classList.contains('annual-public-preview');
-    section.hidden=view.classList.contains('has-report')||view.classList.contains('is-generating')||view.classList.contains('is-trial')||hideForEntry;
+    section.hidden=view.matches('.has-report,.is-generating,.is-trial,.annual-personal-route,.annual-personal-checkout')||hideForEntry;
     if(!('IntersectionObserver' in window)&&view.classList.contains('visible')&&!section.hidden&&!failed)void load();
   }
   new MutationObserver(sync).observe(view,{attributes:true,attributeFilter:['class']});sync();

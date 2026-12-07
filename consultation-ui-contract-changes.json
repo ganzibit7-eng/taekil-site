@@ -65,27 +65,27 @@
     "  const today=new Date();\n  const todayIdx=dayGanjiIndex(today), todayOh=ohaengOf(todayIdx);\n  let score=55, advice='오늘은 무리하게 결론을 내리기보다 한 번 더 확인하고 움직이는 편이 좋습니다.';\n  const reasons=[];\n  if(todayOh===userOh){score+=12;reasons.push('내 기운과 같은 오행')}\n  else if(GENERATES[userOh]===todayOh || GENERATES[todayOh]===userOh){score+=18;reasons.push('상생 흐름')}\n  else if(OVERCOMES[userOh]===todayOh || OVERCOMES[todayOh]===userOh){score-=12;reasons.push('상극 관계 · 속도 조절')}\n  if(today.getDay()===0||today.getDay()===6) score+=3;\n  score=Math.max(35,Math.min(95,score));\n  if(score>=TODAY_FORTUNE_HIGH_SCORE) advice='오늘은 새로운 일을 시작하거나 중요한 대화를 정리하기에 비교적 좋은 흐름입니다. 다만 결정은 현실 조건을 함께 확인하세요.';\n  else if(score>=65) advice='전체적으로 무난한 편입니다. 해야 할 일을 하나씩 정리하고 중요한 약속은 시간을 넉넉하게 잡아보세요.';\n  else advice='오늘은 속도보다 점검이 중요한 날입니다. 큰 결정은 서두르지 말고 한 번 더 확인하는 것을 권합니다.';\n  document.getElementById('fortuneResult').innerHTML=`\n    <div class=\"fortune-result\">\n      <div class=\"fr-head\">\n        <div><div class=\"fortune-kicker\">TODAY · ${today.getMonth()+1}월 ${today.getDate()}일</div>\n        <div class=\"fr-title\">${ganjiFull(todayIdx)} · ${todayOh} 기운</div></div>\n        <div class=\"fr-score\">${score}<small style=\"font-size:10px;color:var(--muted)\"> / 100</small></div>\n      </div>\n      <div class=\"service-badge\">내 일주 ${ganjiFull(userIdx)} · ${userOh} · ${reasons.length?reasons.join(' · '):'균형 확인'}</div>\n      <p>${advice}</p>\n"
   ],
   [
-    "    if ('scrollRestoration' in history) history.scrollRestoration = annualExample ? 'manual' : 'auto';\n",
+    "    if ('scrollRestoration' in history) history.scrollRestoration = annualExample || annualPersonal ? 'manual' : 'auto';\n",
     ""
   ],
   [
-    "function goTo(route, presetEvent, navigationOptions) {\n  const annualExample = route === 'newyear-example';\n  if (annualExample) route = 'newyear';",
+    "function goTo(route, presetEvent, navigationOptions) {\n  const annualExample = route === 'newyear-example';\n  const annualPersonal = route === 'newyear-personal';\n  if (annualExample || annualPersonal) route = 'newyear';",
     "function goTo(route, presetEvent, navigationOptions) {"
   ],
   [
-    "  if (route === 'newyear') target.classList.toggle('annual-public-preview', annualExample);\n",
+    "  if (route === 'newyear') {\n    target.classList.toggle('annual-public-preview', annualExample);\n    target.classList.toggle('annual-personal-route', annualPersonal);\n  }\n",
     ""
   ],
   [
-    "u.hash = annualExample ? 'newyear-example' : sameShare",
+    "u.hash = annualExample ? 'newyear-example' : annualPersonal ? 'newyear-personal' : sameShare",
     "u.hash = sameShare"
   ],
   [
-    "  if (route === 'newyear-example') return route;\n",
+    "  if (route === 'newyear-example' || route === 'newyear-personal') return route;\n",
     ""
   ],
   [
-    "  const annualExample = route === 'newyear-example';\n  const view = document.getElementById('view-' + (annualExample ? 'newyear' : route));\n  if (view?.classList.contains('visible') && view.classList.contains('annual-public-preview') === annualExample) return;",
+    "  const annualExample = route === 'newyear-example';\n  const annualPersonal = route === 'newyear-personal';\n  const view = document.getElementById('view-' + (annualExample || annualPersonal ? 'newyear' : route));\n  if (view?.classList.contains('visible') && view.classList.contains('annual-public-preview') === annualExample &&\n      view.classList.contains('annual-personal-route') === annualPersonal) return;",
     "  if (document.getElementById('view-' + route)?.classList.contains('visible')) return;"
   ],
   [
