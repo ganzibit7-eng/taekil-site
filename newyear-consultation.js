@@ -30,13 +30,9 @@
     return data;
   }
   const dock=el('div',null,'annual-purchase-dock');
-  const previewCount=el('small',null,'report-visit-count');
-  previewCount.dataset.reportVisitCount='newyear';previewCount.hidden=true;
   const dockButton=button('전체 리포트 열기 · 결제 또는 쿠폰',openPurchaseEntry,true);
   dockButton.dataset.yearOpenOffer='';
-  const dockContext=el('div',null,'annual-purchase-meta');
-  dockContext.append(el('span','열두 달 개인 풀이 · 6,900원'),previewCount);
-  dock.append(dockContext,dockButton);
+  dock.append(dockButton);
   dock.hidden=true;view.append(dock);
   const reader=view.querySelector('.newyear-shell');
   const entryHeader=view.querySelector('.newyear-heading');

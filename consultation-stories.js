@@ -920,15 +920,11 @@
     start.dataset.storyStart = key;
     start.setAttribute('data-home-consultation', '');
     start.setAttribute('aria-describedby', dockContext.id);
-    let countNote;
     if(report){
-      const meta=make('div','','consultation-story-dock-meta');
-      countNote=make('small','','report-visit-count consultation-story-read-count');
-      countNote.dataset.reportVisitCount=key;
-      countNote.hidden=true;
-      meta.append(dockContext,countNote);
-      dockInner.append(meta,start);
-    }else dockInner.append(dockContext,start);
+      dock.classList.add('consultation-story-dock--report');
+      dockContext.hidden=true;
+    }
+    dockInner.append(dockContext,start);
     dock.append(dockInner);
     const legend = addChoices(entry, feature, key, question, start, context);
     addJump(actions, '내 상황 먼저 고르기', entry, legend);
@@ -958,9 +954,6 @@
       }
     }
     const focusTitle = () => {
-      if(countNote && route.classList.contains('visible')){
-        showVisitCount(countNote);
-      }
       if (route.classList.contains('visible') && !route.contains(document.activeElement)) {
         title.focus({preventScroll:true});
       }

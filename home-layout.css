@@ -110,6 +110,16 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
 }
 #homeDirectory .cover-caption p { margin: 0; color: #f1e9df; font: 500 13px/1.5 var(--sans); }
 #homeDirectory .cover-volume .home-film-control { top: 10px; right: 10px; bottom: auto; }
+#homeDirectory .cover-volume:has(.cover-visit-count:not([hidden])) .home-film-control { left: 10px; right: auto; }
+#homeDirectory .cover-visit-count:not([hidden]) {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  padding: 4px 8px;
+  border-radius: 16px;
+  background: #1d171acd;
+  color: #fff1dc;
+}
 .cover-rotation-toggle {
   position: absolute; bottom: 0; right: 6%; width: 44px; height: 38px;
   border: 0; background: transparent; color: #d8c4a6; font: 600 14px/1 var(--sans);

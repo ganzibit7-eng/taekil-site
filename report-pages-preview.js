@@ -178,25 +178,36 @@
     ijun: ['다시 연락할 때와 더 기다릴 때는 어떻게 다를까요?', ['재회의 실마리','연락을 건넬 시기','새 인연과의 차이']],
     mujin: ['지금 자리를 넓힐 때일까요, 자리를 옮길 때일까요?', ['변화를 꺼낼 달','역할이 달라질 때','결정을 미룰 때']],
     dogyeom: ['돈이 들어오는 달과 내 손에 남는 달은 같을까요?', ['재물 기회가 큰 달','지출을 살펴볼 달','두 흐름이 갈리는 이유']],
-    newyear: ['한 해의 흐름이 바뀌는 달, 무엇을 먼저 알아차릴까요?', ['일에서 오는 변화','돈이 움직이는 시기','관계에서 보이는 신호']],
+    newyear: ['내 사주에서 2027년의 어느 달을 눈여겨볼까요?', [
+      ['일과 진로','새 역할을 맡거나 제안하기 좋은 때와, 조건을 한 번 더 살펴볼 때를 읽어요.'],
+      ['재물과 지출','수입 기회에 눈을 돌릴 달과, 지출이 늘기 쉬운 이유를 각각 살펴봐요.'],
+      ['가까운 관계','먼저 말을 건네기 편한 때와, 상대의 답을 기다리며 속도를 맞출 때를 비교해요.'],
+      ['생활 리듬','일정이 몰리기 쉬운 달에 무엇을 덜어내고 어떤 습관을 챙길지 정리해요.']
+    ]],
     relationship: ['같은 말을 듣고도 두 사람의 마음은 어디서 갈릴까요?', ['연락을 기다릴 때','위로가 필요할 때','함께 결정할 때']],
     date: ['점수가 가까운 두 날, 마지막 선택은 어디에서 갈릴까요?', ['나와 후보일의 관계','상대와 후보일의 관계','행사에 맞는 조건']]
   };
   function lockedSpread(type) {
     const [question, topics] = continuations[type];
     const figure = element('figure','paid-page-mask');
+    figure.dataset.mask = type;
     const caption = element('figcaption','paid-mask-heading');
     const label = element('span','paid-mask-label');
     const lock = element('i','paid-mask-lock');
     lock.setAttribute('aria-hidden','true');
     label.append(lock,'전체 리포트에서 공개');
     caption.append(label,element('strong','paid-mask-question',question));
+    if (type === 'newyear') caption.append(element('p','paid-mask-intro','태어난 날의 기운과 열두 달의 월운을 비교해, 나에게 해당하는 달과 그 이유를 설명해요.'));
     const rows = element('ul','paid-mask-rows');
     for (const topic of topics) {
       const row = element('li');
       const hiddenValue = element('span','paid-mask-value');
       hiddenValue.setAttribute('aria-hidden','true');
-      row.append(element('span','',topic),hiddenValue);
+      if (Array.isArray(topic)) {
+        const description = element('div','paid-mask-topic');
+        description.append(element('strong','',topic[0]),element('small','',topic[1]));
+        row.append(description,hiddenValue);
+      } else row.append(element('span','',topic),hiddenValue);
       rows.append(row);
     }
     figure.append(caption,rows);

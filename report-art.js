@@ -2,8 +2,47 @@
 (() => {
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const annualReader = document.querySelector('#view-newyear .newyear-shell');
+  const annualFrames = new Set();
+  let annualFrameRequest = 0;
+  function scheduleAnnualPan() {
+    if (annualFrameRequest || reduced.matches || !annualFrames.size || document.hidden) return;
+    annualFrameRequest = requestAnimationFrame(() => {
+      annualFrameRequest = 0;
+      if (reduced.matches) return;
+      const reader = annualReader.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const top = Math.max(viewport?.offsetTop || 0, reader.top);
+      const bottom = Math.min(viewport ? viewport.offsetTop + viewport.height : innerHeight, reader.bottom);
+      if (bottom <= top) return;
+      const positions = [...annualFrames].map(frame => {
+        const bounds = frame.parentElement.getBoundingClientRect();
+        const progress = (bottom - bounds.top) / (bottom - top + bounds.height);
+        return [frame, Math.min(1, Math.max(0, progress))];
+      });
+      for (const [frame, progress] of positions) frame.style.setProperty('--annual-pan-y', ((progress - .5) * 8).toFixed(2) + '%');
+    });
+  }
+  const annualObserver = annualReader && window.IntersectionObserver ? new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (isIntersecting && target.isConnected) annualFrames.add(target);
+      else annualFrames.delete(target);
+    }
+    scheduleAnnualPan();
+  }) : null;
+  if (annualObserver) {
+    annualReader.addEventListener('scroll', scheduleAnnualPan, {passive:true});
+    window.addEventListener('scroll', scheduleAnnualPan, {passive:true});
+    window.addEventListener('resize', scheduleAnnualPan, {passive:true});
+    reduced.addEventListener('change', scheduleAnnualPan);
+  }
   class ReadingFrame extends HTMLElement {
     connectedCallback() {
+      if (annualObserver && annualReader.contains(this)) {
+        this.classList.add('annual-scroll-frame');
+        annualObserver.observe(this);
+        return;
+      }
       if (CSS.supports('animation-timeline: view()') || !window.IntersectionObserver) return;
       this.observer = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
@@ -12,7 +51,13 @@
       }, {threshold:0.15});
       this.observer.observe(this);
     }
-    disconnectedCallback() { this.observer?.disconnect(); }
+    disconnectedCallback() {
+      this.observer?.disconnect();
+      if (this.classList.contains('annual-scroll-frame')) {
+        annualObserver?.unobserve(this);
+        annualFrames.delete(this);
+      }
+    }
   }
   customElements.define('reading-frame', ReadingFrame);
   if (window.IntersectionObserver) {

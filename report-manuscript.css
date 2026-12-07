@@ -34,6 +34,12 @@
   .reading-art reading-frame.in-view {animation:reading-art-arrive 750ms ease-out both}
 }
 @media (prefers-reduced-motion:reduce) {.reading-art video.playing {opacity:0}}
+@media screen and (prefers-reduced-motion: no-preference) {
+  #view-newyear .reading-art .annual-scroll-frame {
+    animation: none;
+    transform: translateY(var(--annual-pan-y, 0%)) scale(1.09);
+  }
+}
 #seohwaReportBody:has(> .sr-reader),
 #view-newyear.has-report .newyear-content,
 .report-reading-shell.report-sheet {

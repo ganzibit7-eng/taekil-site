@@ -6,6 +6,7 @@
           <a class="directory-feature-year" href="/#newyear-example" data-newyear-preview aria-label="연우의 2027년 신년운세 보기">
             <img src="assets/yeonwoo-moonlight.jpg" width="600" height="800" alt="" decoding="async" fetchpriority="high">
             <video class="yeonwoo-story-video" data-home-directory-video loop muted playsinline preload="none" data-video-src="assets/yeonwoo-moonlight.mp4" poster="assets/yeonwoo-moonlight.jpg" aria-hidden="true"></video>
+            <small class="report-visit-count cover-visit-count" data-report-visit-count="newyear" hidden></small>
             <div class="cover-caption">
               <span>2027년 · 연우</span>
               <h1 id="directoryHeroTitle">신년운세</h1>
@@ -16,6 +17,7 @@
         </article>
         <article class="cover-volume" data-cover-topic="연애">
           <a href="#topic-love" aria-label="서화의 연애·관계운 보기">
+            <small class="report-visit-count cover-visit-count" data-report-visit-count="love" hidden></small>
             <img src="assets/consultant-seohwa-choice-waiting.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
             <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-seohwa-choice-waiting.mp4" aria-hidden="true"></video>
             <div class="cover-caption">
@@ -27,6 +29,7 @@
         </article>
         <article class="cover-volume" data-cover-topic="재물">
           <a href="#topic-wealth" aria-label="도겸의 재물운 보기">
+            <small class="report-visit-count cover-visit-count" data-report-visit-count="wealth" hidden></small>
             <img src="assets/consultant-dogyeom-choice-opportunity.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
             <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-dogyeom-choice-opportunity.mp4" aria-hidden="true"></video>
             <div class="cover-caption">
@@ -38,6 +41,7 @@
         </article>
         <article class="cover-volume" data-cover-topic="직업">
           <a href="#topic-career" aria-label="무진의 직업·이직운 보기">
+            <small class="report-visit-count cover-visit-count" data-report-visit-count="career" hidden></small>
             <img src="assets/consultant-mujin-choice-work-style.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
             <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-mujin-choice-work-style.mp4" aria-hidden="true"></video>
             <div class="cover-caption">
@@ -49,6 +53,7 @@
         </article>
         <article class="cover-volume" data-cover-topic="재회">
           <a href="#topic-reunion" aria-label="이준의 재회운 보기">
+            <small class="report-visit-count cover-visit-count" data-report-visit-count="reunion" hidden></small>
             <img src="assets/consultant-ijun-choice-contact.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
             <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-ijun-choice-contact.mp4" aria-hidden="true"></video>
             <div class="cover-caption">

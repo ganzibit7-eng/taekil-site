@@ -48,6 +48,38 @@
 .paid-mask-rows li:nth-child(2) .paid-mask-value {width:64%;}
 .paid-mask-rows li:nth-child(3) .paid-mask-value {width:92%;}
 .paid-mask-rows li:last-child {padding-bottom:0;}
+#view-newyear .paid-page-mask[data-mask="newyear"] {
+  background: #292a3c;
+  color: #f4f0fa;
+  border-color: #4d506a;
+}
+#view-newyear .paid-page-mask[data-mask="newyear"] .paid-mask-label { color: #ddd3ef; }
+#view-newyear .paid-page-mask[data-mask="newyear"] .paid-mask-question { color: #fbf6ff; }
+#view-newyear .paid-page-mask[data-mask="newyear"] .paid-mask-intro {
+  margin: .65rem 0 0;
+  color: #dcd9e9;
+  font-size: .9rem;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+#view-newyear .paid-page-mask[data-mask="newyear"] .paid-mask-rows li {
+  grid-template-columns: minmax(0, 1fr) clamp(34px, 12vw, 57px);
+  gap: 9px;
+  padding-block: .7rem;
+  border-color: #4b4e65;
+  color: #f4f0fa;
+}
+#view-newyear .paid-page-mask[data-mask="newyear"] .paid-mask-topic {
+  display: grid;
+  gap: 3px;
+  word-break: keep-all;
+}
+#view-newyear .paid-page-mask[data-mask="newyear"] .paid-mask-topic small { color: #d5d3e3; font-size: .82rem; line-height: 1.55; }
+#view-newyear .paid-page-mask[data-mask="newyear"] .paid-mask-value {
+  justify-self: end;
+  opacity: .65;
+  background: repeating-linear-gradient(90deg, #a4a9c9 0 7px, transparent 7px 10px, #8c92b2 10px 15px, transparent 15px 18px);
+}
 @media(forced-colors:active) {
   .paid-mask-value {filter:none;border-block:2px dotted GrayText;mask:none;}
 }

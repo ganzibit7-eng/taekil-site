@@ -1,32 +1,36 @@
-.moving-date-hero .hero-inner.moving-date-layout {
+#view-moving .moving-date-hero {
+  padding-block: clamp(24px, 6vw, 38px);
+}
+#view-moving .moving-date-hero .hero-inner.moving-date-layout {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: clamp(24px, 5vw, 66px);
-  width: min(1100px,100%);
+  gap: clamp(18px, 4vw, 25px);
+  width: min(600px, 100%);
   max-width: none;
   padding-inline: clamp(20px, 4vw, 46px);
   text-align: left;
 }
-.moving-date-intro h1 { font-size: clamp(30px, 4.4vw, 54px); }
+#view-moving .moving-date-intro h1 {
+  margin: 10px 0 12px;
+  font-size: clamp(34px, 6.5vw, 45px);
+  line-height: 1.27;
+  word-break: keep-all;
+}
 #view-moving .moving-date-intro > * { animation: none; }
-.moving-date-intro .hero-copy { margin-inline: 0; max-width: 34ch; word-break: keep-all; }
-.moving-date-intro .hero-actions { justify-content: flex-start; }
+.moving-date-intro .hero-copy { margin-inline: 0; max-width: 38ch; word-break: keep-all; }
+.moving-date-intro .hero-actions { justify-content: flex-start; gap: 7px 12px; }
+.moving-date-intro .hero-actions .btn { min-height: 44px; max-width: 100%; white-space: normal; word-break: keep-all; }
 .moving-date-scene {
   margin: 0;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   border: 1px solid #78624e;
   border-radius: 10px;
   background: #322820;
   box-shadow: 0 14px 36px #14101155;
 }
 .moving-date-scene :is(img,video) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-@media (max-width: 680px) {
-  .moving-date-hero .hero-inner.moving-date-layout { grid-template-columns: minmax(0,1fr); gap: 22px; }
-  .moving-date-intro .hero-copy { max-width: none; }
-  .moving-date-scene { aspect-ratio: 16 / 9; }
-}
 
 .tool-date-mode {
   display: flex;
@@ -303,6 +307,166 @@
 #view-tool .result-intro { flex-wrap: wrap; }
 #view-tool .result-count { flex: 0 0 auto; white-space: nowrap; }
 .tool-exact-card-actions { display:flex; flex-wrap:wrap; gap:0 10px; margin-top:8px; }
+
+#view-tool {
+  --date-panel: #25211f;
+  --date-line: #584940;
+  --date-text: #f1e6da;
+  --date-secondary: #cbbcaf;
+  --date-accent: #e5c599;
+}
+#view-tool > section.block::before { content: none; }
+#view-tool .tool-date-hero {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center start;
+  min-height: 0;
+  padding: clamp(24px, 5vw, 38px) clamp(18px, 5vw, 30px);
+  background: linear-gradient(90deg, #211b1a 12%, #211b1af2 38%, #211b1a66 100%),
+    url('/assets/free-date-sphere.jpg') 87% 48% / auto 155% no-repeat #211b1a;
+  border-bottom: 1px solid var(--date-line);
+}
+#view-tool .tool-date-hero .hero-inner {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: start;
+}
+#view-tool .tool-date-hero .eyebrow { color: var(--date-accent); }
+#view-tool .tool-date-hero h1 {
+  margin: 8px 0 10px;
+  color: var(--date-text);
+  font-size: clamp(30px, 7vw, 43px);
+  line-height: 1.25;
+  letter-spacing: -.045em;
+  word-break: keep-all;
+}
+#view-tool .tool-date-hero .hero-copy {
+  max-width: 24ch;
+  margin: 0;
+  color: var(--date-text);
+  font-size: 14px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+#view-tool :is(.tool-event-section, #toolFormAnchor) > .container { width: 100%; max-width: 640px; box-sizing: border-box; padding-inline: clamp(14px, 4vw, 22px); }
+#view-tool .tool-event-section { padding-block: 20px 8px; }
+#view-tool .tool-event-section h2 { margin: 0 0 13px; color: var(--date-text); font: 600 clamp(19px, 5vw, 24px)/1.4 var(--serif); }
+#view-tool .saju-event-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#view-tool .saju-event-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 11px 10px;
+  border: 1px solid var(--date-line);
+  border-radius: 7px;
+  background: var(--date-panel);
+  color: var(--date-accent);
+  text-align: start;
+  transition: background-color .18s, border-color .18s;
+}
+#view-tool .saju-event-card:is(:hover, [aria-pressed="true"]) { border-color: #ad875f; background: #392b25; transform: none; }
+#view-tool :is(.saju-event-card, .tool-date-mode button, .text-action, .filter-chip):focus-visible { outline: 2px solid var(--date-accent); outline-offset: 2px; }
+#view-tool .saju-event-card svg { width: 24px; height: 24px; flex: 0 0 24px; margin: 0; stroke: currentColor; }
+#view-tool .saju-event-card strong { display: block; color: var(--date-text); font: 650 17px/1.35 var(--serif); }
+#view-tool .saju-event-card small { display: block; margin-top: 3px; color: var(--date-secondary); font: 450 12px/1.45 var(--sans); word-break: keep-all; }
+
+#view-tool #toolFormAnchor { padding-block: 18px 24px; scroll-margin-top: 82px; }
+#view-tool .tool-shell {
+  min-width: 0;
+  padding: clamp(15px, 4vw, 23px);
+  background: var(--date-panel);
+  border: 1px solid var(--date-line);
+  border-radius: 8px;
+}
+#view-tool #toolFormTitle,
+#view-tool :is(.tool-exact-dates, .tool-exact-results) h2 { font: 600 clamp(22px, 5vw, 28px)/1.45 var(--serif); color: var(--date-text); }
+#view-tool .tool-shell > p.lead { margin: 4px 0 16px; color: var(--date-secondary); line-height: 1.65; word-break: keep-all; }
+#view-tool .tool-date-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  margin: 0 0 18px;
+  background: #1c1817;
+  border-radius: 7px;
+}
+#view-tool .tool-date-mode button { min-width: 0; padding-inline: 5px; border-color: transparent; font-size: 14px; word-break: keep-all; }
+#view-tool .tool-date-mode button[aria-pressed="true"] { background: var(--date-accent); color: #322219; }
+#view-tool .tool-field-label { margin-bottom: 7px; color: var(--date-text); font: 600 14px/1.45 var(--sans); }
+#view-tool .tool-birth-field { margin-top: 14px; }
+#view-tool #birthLockWrap { margin: 0 0 12px; }
+#view-tool .tool-shell .field :is(input,select) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  color: var(--date-text);
+  border: 1px solid #6c594c;
+  border-radius: 6px;
+  background-color: #211c1a;
+  font-size: 16px;
+}
+#view-tool .tool-shell .field input[type="date"] { display: block; width: 100%; }
+#view-tool :is(.tool-exact-dates, .tool-range-dates) .field { min-width: 0; }
+#view-tool .tool-shell .form-submit { border-radius: 6px; box-shadow: none; }
+#view-tool .tool-exact-card { padding: 14px; border-color: var(--date-line); border-radius: 6px; background: #211c1a; }
+#view-tool .tool-exact-score { font-size: 23px; color: var(--date-accent); }
+#view-tool .best-result-hero { background: #312721 !important; border-color: #8e7057 !important; border-radius: 7px !important; }
+#view-tool .best-result-hero .best-spec-grid { border-radius: 6px; }
+#view-tool .result-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+#view-tool .date-compare-toolbar {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0;
+  padding: 10px 0;
+}
+#view-tool .date-compare-toolbar > span { flex: 1 1 140px; min-width: 0; word-break: keep-all; }
+#view-tool .date-compare-toolbar button { max-width: 100%; white-space: normal; }
+#view-tool .result-grid .result-card { min-width: 0; padding: 14px; border-radius: 6px; }
+#view-tool .result-top { gap: 7px; }
+#view-tool .result-date { font-size: clamp(23px, 5.5vw, 27px); }
+#view-tool .score-ring { width: 44px; height: 44px; }
+#view-tool .result-actions { flex-wrap: wrap; gap: 8px 12px; }
+#view-tool .filter-chip { min-height: 44px; background: transparent; white-space: nowrap; }
+#view-tool .filter-chip.active { background: #e5c59918; }
+#view-tool .reset-row .text-action { min-height: 44px; padding: 6px; background: none; border: 0; font-family: inherit; }
+#view-tool .tool-related { padding-block: 25px 36px; }
+#view-tool .tool-related > .container { padding-inline: clamp(14px, 4vw, 22px); }
+#view-tool .tool-related h2 {
+  margin: 0 0 8px;
+  color: var(--date-text);
+  font: 600 clamp(19px, 5vw, 24px)/1.4 var(--serif);
+}
+#view-tool .tool-related .saju-hub-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 14px; }
+#view-tool .tool-related .saju-hub-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 77px;
+  padding: 12px 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--date-line);
+  text-align: start;
+}
+#view-tool .tool-related .saju-hub-card:hover { border-color: var(--date-accent); }
+#view-tool .tool-related .saju-hub-art { display: none; }
+#view-tool .tool-related .saju-hub-card strong { color: var(--date-text); font: 600 15px/1.4 var(--sans); }
+#view-tool .tool-related .saju-hub-card small { color: var(--date-secondary); font: 450 12px/1.5 var(--sans); word-break: keep-all; }
+
+@media (max-width: 370px) {
+  #view-tool .saju-event-card { gap: 6px; padding-inline: 7px; }
+  #view-tool .saju-event-card svg { width: 20px; height: 20px; flex-basis: 20px; }
+  #view-tool .tool-shell :is(.tool-exact-dates .form-grid, .tool-range-dates, .tool-exact-cards) { grid-template-columns: minmax(0,1fr); }
+  #view-tool .filter-chips { flex-wrap: wrap; }
+}
 @media (max-width: 700px) {
   body:has(#view-tool.visible) #tmTop { display: none; }
   body.has-service-tabs:has(#view-tool.visible) #view-tool {

@@ -282,7 +282,6 @@
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:3px;
   width:min(100%,var(--reader-width,480px));
   box-sizing:border-box;
   margin-inline:auto;
@@ -297,14 +296,6 @@
 }
 #view-newyear .annual-purchase-dock button:hover {background:#f2dbba}
 #view-newyear .annual-purchase-dock button:focus-visible {outline:2px solid #ffebcd;outline-offset:2px}
-#view-newyear .annual-purchase-meta {
-  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;
-  width:100%;min-height:20px;margin-bottom:2px;
-  color:#f3e6d5;font:600 13px/1.35 var(--sans);
-}
-#view-newyear .annual-purchase-meta small {
-  color:#e9d7bf;font:500 12px/1.4 var(--sans);white-space:nowrap;
-}
 #view-newyear .annual-purchase-dock[hidden],
 #view-newyear:is(.has-report,.is-generating) .annual-purchase-dock,
 body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden]),input:not([type=button],[type=checkbox],[type=radio]):focus,textarea:focus,select:focus) .annual-purchase-dock {display:none}
@@ -329,7 +320,7 @@ body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden])
 #view-newyear .annual-purchase-choices .report-coupon-use summary {min-height:44px;font-size:16px}
 @media screen {
   html:has(#view-newyear.visible.has-purchase-dock) {
-    --annual-dock-clearance:calc(104px + env(safe-area-inset-bottom,0px));
+    --annual-dock-clearance:calc(76px + env(safe-area-inset-bottom,0px));
     scroll-padding-bottom:var(--annual-dock-clearance);
   }
   #view-newyear.visible.has-purchase-dock {padding-bottom:var(--annual-dock-clearance)}

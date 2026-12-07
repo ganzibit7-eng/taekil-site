@@ -160,6 +160,18 @@
     setMode(button.dataset.dateMode);
     modeGroup.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }));
+  const eventCards = [...view.querySelectorAll('[data-tool-event]')];
+  const eventPicker = field('eventPicker');
+  function syncEventCards() {
+    const selected = eventPicker.querySelector('.event-opt.active')?.dataset.val;
+    for (const card of eventCards) card.setAttribute('aria-pressed', String(card.dataset.toolEvent === selected));
+  }
+  new MutationObserver(syncEventCards).observe(eventPicker, { attributes:true, subtree:true, attributeFilter:['aria-pressed'] });
+  for (const chip of view.querySelectorAll('.filter-chip')) {
+    new MutationObserver(() => {
+      chip.setAttribute('aria-pressed', String(chip.classList.contains('active')));
+    }).observe(chip, { attributes:true, attributeFilter:['class'] });
+  }
   form.addEventListener('taekilso:toolEventChanged', () => {
     if (view.dataset.comparisonMode === 'exact') setMode('exact');
   });
