@@ -9,7 +9,7 @@ function fixture(){
   function element(){return {textContent:'',innerHTML:'',style:{},dataset:{},children:[],setAttribute(k,v){this[k]=v},replaceChildren(...v){this.children=v;this.textContent=v.filter(x=>typeof x==='string').join('')},appendChild(v){this.children.push(v)},querySelectorAll(){return []},addEventListener(){}}}
   const get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)};
   const inquiry=new Promise(resolve=>resolveInquiry=resolve);
-  const ctx={console:{warn(){},error(){}},document:{getElementById:get,createElement:element,createTextNode:v=>v},window:{addEventListener(){},removeEventListener(){},dispatchEvent(){}},accountStore:{snapshot:()=>({owner:'admin',generation:0}),current:()=>valid},isAdmin:()=>valid,
+  const ctx={console:{warn(){},error(){}},document:{addEventListener(){},removeEventListener(){},getElementById:get,createElement:element,createTextNode:v=>v},window:{addEventListener(){},removeEventListener(){},dispatchEvent(){}},accountStore:{snapshot:()=>({owner:'admin',generation:0}),current:()=>valid},isAdmin:()=>valid,
     AbortController,setTimeout:(fn,ms)=>{const id=++sequence;timers.set(id,{fn,ms});return id},clearTimeout:id=>timers.delete(id),
     db:{collection(name){const query={doc:()=>query,where:()=>query,limit:()=>query,get:()=>inquiry,onSnapshot(...args){const [next,error]=args.filter(a=>typeof a==='function');listeners.set(name,{next,error});return ()=>listeners.delete(name)}};return query}},
     adminStatsUnsub:null,adminUsersUnsub:null,adminDailyVisitsUnsub:null,adminDailyVisitsMidnightTimer:null,adminFunnelUnsub:null,adminMemberSortMode:'recent_signup',

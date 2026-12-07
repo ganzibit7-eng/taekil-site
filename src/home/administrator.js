@@ -552,7 +552,11 @@ function sortAdminUserListDom() {
     return bSignup - aSignup || bSeen - aSeen;
   });
 
-  cards.forEach(card => list.appendChild(card));
+  const focused = list.contains(document.activeElement) ? document.activeElement : null;
+  cards.forEach((card, index) => {
+    if (card !== list.children[index]) list.insertBefore(card, list.children[index] || null);
+  });
+  if (focused?.isConnected && document.activeElement !== focused) focused.focus({preventScroll:true});
 }
 
 async function loadMemberOrderHistory(details, current) {
@@ -618,7 +622,7 @@ function renderAdmin() {
     if (retry) {
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'aa-btn'; button.textContent = '다시 불러오기';
-      button.addEventListener('click', renderAdmin); el.appendChild(button);
+      button.addEventListener('click', typeof retry === 'function' ? retry : renderAdmin); el.appendChild(button);
     }
   }
   adminSectionStatus('adminStatsStatus', '운영 통계를 불러오고 있습니다…');
@@ -801,6 +805,7 @@ function renderAdmin() {
 
   let recentInquiryByUid = new Map();
   let latestAdminUsers = null;
+  const memberRows = new Map();
   // Optional inquiry badges must not block member rows or membership counters.
   db.collection('inquiries').limit(500).get().then(inquiryQs => {
     if (!adminCurrent()) return;
@@ -815,6 +820,7 @@ function renderAdmin() {
     document.getElementById('adminUserList').setAttribute('aria-busy', 'false');
     const list = document.getElementById('adminUserList');
     if (qs.empty) {
+      memberRows.clear();
       document.getElementById('adminMemberFilterResult').textContent = '';
       list.innerHTML = '<div class="empty-note">아직 가입한 회원이 없어요.</div>';
       const signupEl = document.getElementById('statSignups');
@@ -831,56 +837,18 @@ function renderAdmin() {
     }
 
     // Member rows render without waiting for optional inquiry badges.
-    list.innerHTML = '';
+    if (!memberRows.size) list.replaceChildren();
     // createdAt이 없는 회원(예: Firestore가 꺼져있던 시기에 만들어진 기록)도 빠짐없이 보여주기 위해
     // orderBy 대신 가져온 뒤 이 자리에서 정렬합니다. createdAt이 없으면 맨 뒤로 보냅니다.
     const docs = [];
     qs.forEach((doc) => docs.push(doc));
-    docs.sort((a, b) => {
-      const au = a.data() || {};
-      const bu = b.data() || {};
-
-      const aSignup = adminTimestampMs(au.createdAt, Number(au.createdAtMs || 0));
-      const bSignup = adminTimestampMs(bu.createdAt, Number(bu.createdAtMs || 0));
-      const aSeen = adminTimestampMs(au.lastSeenAt, Number(au.lastSeenAtMs || 0));
-      const bSeen = adminTimestampMs(bu.lastSeenAt, Number(bu.lastSeenAtMs || 0));
-      const aCredits = Math.max(0, Number(au.aiQuestionCredits || 0));
-      const bCredits = Math.max(0, Number(bu.aiQuestionCredits || 0));
-
-      const aPremiumUntil = adminTimestampMs(au.premiumUntil);
-      const bPremiumUntil = adminTimestampMs(bu.premiumUntil);
-      const aPremium = au.premium === true && aPremiumUntil > Date.now() ? 1 : 0;
-      const bPremium = bu.premium === true && bPremiumUntil > Date.now() ? 1 : 0;
-
-      const aName = String(au.nickname || au.displayName || au.email || a.id || '');
-      const bName = String(bu.nickname || bu.displayName || bu.email || b.id || '');
-
-      if (adminMemberSortMode === 'recent_access') {
-        return bSeen - aSeen || bSignup - aSignup;
+    const memberIds = new Set(docs.map(doc => doc.id));
+    for (const [uid, row] of memberRows) {
+      if (!memberIds.has(uid)) {
+        row.item.remove();
+        memberRows.delete(uid);
       }
-
-      if (adminMemberSortMode === 'premium_first') {
-        return bPremium - aPremium || bSeen - aSeen || bSignup - aSignup;
-      }
-
-      if (adminMemberSortMode === 'credits_desc') {
-        return bCredits - aCredits || bSeen - aSeen || bSignup - aSignup;
-      }
-
-      if (adminMemberSortMode === 'old_signup') {
-        const ax = aSignup || Number.MAX_SAFE_INTEGER;
-        const bx = bSignup || Number.MAX_SAFE_INTEGER;
-        return ax - bx || bSeen - aSeen;
-      }
-
-      if (adminMemberSortMode === 'name') {
-        return aName.localeCompare(bName, 'ko');
-      }
-
-      if (!aSignup && bSignup) return 1;
-      if (aSignup && !bSignup) return -1;
-      return bSignup - aSignup || bSeen - aSeen;
-    });
+    }
     const actualMemberCount = docs.length;
     const kakaoMemberCount = docs.filter((doc) => {
       const u = doc.data() || {};
@@ -910,7 +878,7 @@ function renderAdmin() {
 
     docs.forEach((doc) => {
       const u = doc.data() || {};
-      const label = u.email || u.nickname || ('회원 (' + doc.id.slice(0, 8) + '…)');
+      const label = u.nickname || u.displayName || u.email || ('회원 (' + doc.id.slice(0, 8) + '…)');
 
       const untilMs = adminTimestampMs(u.premiumUntil);
       const isActivePremium = u.premium === true && untilMs > Date.now();
@@ -958,7 +926,8 @@ function renderAdmin() {
         ? (recentInquiry.waiting ? `답변 대기 문의 · ${adminRelativeTime(recentInquiry.createdMs)}` : `최근 문의 · ${adminRelativeTime(recentInquiry.createdMs)}`)
         : '';
 
-      const item = document.createElement('div');
+      const row = memberRows.get(doc.id);
+      const item = row?.item || document.createElement('div');
       item.className = 'usecase-item admin-member-card';
       item.dataset.signupMs = String(createdMs || 0);
       item.dataset.lastSeenMs = String(lastSeenMs || 0);
@@ -967,29 +936,44 @@ function renderAdmin() {
       item.dataset.premium = isActivePremium ? '1' : '0';
       item.dataset.sortName = String(u.nickname || u.displayName || u.email || label || doc.id || '').toLowerCase();
       item.dataset.searchKey = (
-        label + ' ' + (u.nickname || '') + ' ' + provider + ' ' + doc.id +
+        label + ' ' + (u.nickname || '') + ' ' + (u.displayName || '') + ' ' + (u.email || '') + ' ' + provider + ' ' + doc.id +
         ' ' + adminFormatDateTime(lastSeenMs) + ' ' + recentInquiryText + ' ' +
         (recentInquiry ? recentInquiry.title : '')
       ).toLowerCase();
 
-      item.innerHTML = `
-        <div style="min-width:0; flex:1;">
-          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-            <strong style="color:var(--gold-hi); font-family:var(--serif); font-weight:400;">${escapeHtml(label)}</strong>
-            <span style="font-size:10px;color:var(--muted-2);border:1px solid rgba(255,255,255,.08);padding:2px 6px;border-radius:999px;">${escapeHtml(provider)}</span>
+      const summary = `
+          <div class="admin-member-heading">
+            <strong class="admin-member-name">${escapeHtml(label)}</strong>
+            <span class="admin-member-provider">${escapeHtml(provider)}</span>
             ${isActivePremium ? `<span style="color:var(--gold-hi);font-size:10px;">프리미엄 · ${untilStr}까지</span>` : ''}
             ${isActivePremium && u.lastVerificationMethod === 'self-confirm' ? `<span style="color:var(--warn); font-size:10px; border:1px solid rgba(201,131,106,.4); padding:2px 6px; border-radius:999px;">⚠ 자가확인</span>` : ''}
             ${recentInquiry ? `<span class="admin-inquiry-badge ${recentInquiry.waiting ? 'waiting' : 'answered'}" title="${escapeHtml(recentInquiry.title || '최근 문의')}">${recentInquiry.waiting ? '● ' : ''}${escapeHtml(recentInquiryText)}</span>` : ''}
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:5px 14px;margin-top:8px;font-size:10.5px;color:var(--muted-2);line-height:1.45;">
+          ${u.email && u.email !== label ? `<div class="admin-member-contact">${escapeHtml(u.email)}</div>` : ''}
+          <div class="admin-member-facts">
             <span>최근 접속 <b style="color:#d9d2c5;font-weight:500;">${escapeHtml(adminRelativeTime(lastSeenMs))}</b></span>
             <span title="${escapeHtml(adminFormatDateTime(lastSeenMs))}">접속시각 ${escapeHtml(adminFormatDateTime(lastSeenMs))}</span>
             <span>가입일 ${escapeHtml(adminFormatDateTime(createdMs))}</span>
             <span>질문권 <b style="color:#d9d2c5;font-weight:500;">${credits}개</b></span>
             <span>무료 AI ${Math.min(freeUsed, 3)}/3 사용</span>
           </div>
-          <div style="font-size:9.5px;color:var(--muted-2);margin-top:6px;overflow-wrap:anywhere;">UID ${escapeHtml(doc.id)}</div>
+          <div class="admin-member-uid">UID ${escapeHtml(doc.id)}</div>`;
+      if (row) {
+        if (row.summary !== summary) {
+          item.querySelector('.admin-member-summary').innerHTML = summary;
+          row.summary = summary;
+        }
+        if (row.label !== label) {
+          item.querySelectorAll('[data-perm-label]').forEach(button => button.dataset.permLabel = label);
+          item.querySelectorAll('[data-force-delete-label]').forEach(button => button.dataset.forceDeleteLabel = label);
+          row.label = label;
+        }
+        return;
+      }
+      item.innerHTML = `
+        <div class="admin-member-body">
+          <div class="admin-member-summary">${summary}</div>
           <details class="admin-member-orders" data-member-orders="${escapeHtml(doc.id)}"><summary>주문 내역 보기</summary><div role="status"></div></details>
         </div>
 
@@ -999,6 +983,27 @@ function renderAdmin() {
           ${doc.id === adminToken.owner ? '' : `<button type="button" class="admin-withdraw" data-force-delete-uid="${escapeHtml(doc.id)}" data-force-delete-label="${escapeHtml(label)}">강제탈퇴</button>`}
         </div>
       `;
+      item.querySelectorAll('[data-member-orders]').forEach(details => {
+        details.ontoggle = () => { if (details.open) loadMemberOrderHistory(details, adminCurrent); };
+      });
+      item.querySelectorAll('[data-force-delete-uid]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          forceDeleteMember(e.currentTarget.dataset.forceDeleteUid, e.currentTarget.dataset.forceDeleteLabel || '');
+        });
+      });
+      item.querySelectorAll('[data-perm-grant-uid]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const el = e.currentTarget;
+          openAdminPermissionModal(el.dataset.permGrantUid, el.dataset.permLabel || '', 'grant');
+        });
+      });
+      item.querySelectorAll('[data-perm-revoke-uid]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const el = e.currentTarget;
+          openAdminPermissionModal(el.dataset.permRevokeUid, el.dataset.permLabel || '', 'revoke');
+        });
+      });
+      memberRows.set(doc.id, {item, summary, label});
       list.appendChild(item);
     });
     const activeCount = docs.filter(doc => {
@@ -1012,30 +1017,14 @@ function renderAdmin() {
 
     const searchBox = document.getElementById('adminUserSearch');
     if (searchBox) filterAdminUserList(searchBox.value);
-
-    list.querySelectorAll('[data-member-orders]').forEach(details => {
-      details.ontoggle = () => { if (details.open) loadMemberOrderHistory(details, adminCurrent); };
-    });
-    list.querySelectorAll('[data-force-delete-uid]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        forceDeleteMember(e.currentTarget.dataset.forceDeleteUid, e.currentTarget.dataset.forceDeleteLabel || '');
-      });
-    });
-    list.querySelectorAll('[data-perm-grant-uid]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const el = e.currentTarget;
-        openAdminPermissionModal(el.dataset.permGrantUid, el.dataset.permLabel || '', 'grant');
-      });
-    });
-    list.querySelectorAll('[data-perm-revoke-uid]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const el = e.currentTarget;
-        openAdminPermissionModal(el.dataset.permRevokeUid, el.dataset.permLabel || '', 'revoke');
-      });
-    });
   }
   if (adminUsersUnsub) adminUsersUnsub();
   let memberRead = null;
+  let lastServerRead = 0;
+  let memberAccessDenied = false;
+  function resumeMemberList() {
+    if (!document.hidden && !memberAccessDenied && Date.now() - lastServerRead >= 60000) readMembersOnce();
+  }
   async function readMembersOnce() {
     if (memberRead || !adminCurrent()) return;
     const controller = new AbortController();
@@ -1043,8 +1032,10 @@ function renderAdmin() {
     try {
       const reader = window.TaekilStatReads.create(firebaseConfig.projectId, firebaseAuthUser, controller.signal);
       const {docs} = await reader.members();
-      if (!controller.signal.aborted && adminCurrent())
+      if (!controller.signal.aborted && adminCurrent()) {
+        lastServerRead = Date.now();
         renderAdminUsers({empty:!docs.length, oneShot:true, forEach:callback => docs.forEach(callback)});
+      }
     } catch (err) {
       if (!controller.signal.aborted && adminCurrent()) memberError(err);
     } finally { if (memberRead === controller) memberRead = null; }
@@ -1052,7 +1043,14 @@ function renderAdmin() {
   const fallbackTimer = setTimeout(readMembersOnce, 3500);
   function memberError(err) {
     if (!adminCurrent()) return;
+    memberAccessDenied = err?.code === 'permission-denied' || err?.code === 'unauthenticated';
+    if (latestAdminUsers && ['unavailable','deadline-exceeded','auth/network-request-failed'].includes(err?.code)) {
+      const time = new Date(lastServerRead).toLocaleTimeString('ko-KR', {hour:'numeric',minute:'2-digit'});
+      adminSectionStatus('adminMembersStatus', time + '에 확인한 목록이에요. 연결 후 갱신할 수 있어요.', readMembersOnce);
+      return;
+    }
     latestAdminUsers = null;
+    memberRows.clear();
     pendingAdminSections.delete('adminMembersStatus');
     adminSectionStatus('adminMembersStatus', '회원 정보를 불러오지 못했습니다.', true);
     document.getElementById('adminUserList').setAttribute('aria-busy', 'false');
@@ -1066,6 +1064,8 @@ function renderAdmin() {
     if (!adminCurrent() || snapshot.metadata?.fromCache) return;
     clearTimeout(fallbackTimer);
     memberRead?.abort();
+    lastServerRead = Date.now();
+    memberAccessDenied = false;
     renderAdminUsers(snapshot);
   }, err => {
     if (!adminCurrent()) return;
@@ -1077,9 +1077,15 @@ function renderAdmin() {
       memberError(err);
     }
   });
+  window.addEventListener('pageshow', resumeMemberList);
+  window.addEventListener('online', resumeMemberList);
+  document.addEventListener('visibilitychange', resumeMemberList);
 
   window.__cleanupLegacyAdminViews = () => {
     adminViewActive = false;
+    window.removeEventListener('pageshow', resumeMemberList);
+    window.removeEventListener('online', resumeMemberList);
+    document.removeEventListener('visibilitychange', resumeMemberList);
     clearTimeout(fallbackTimer);
     memberRead?.abort();
     const benefitDialog = document.getElementById('adminPermBackdrop');
