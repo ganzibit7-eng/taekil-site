@@ -205,6 +205,7 @@
     entryReading.hidden=false;
   }
   window.TaekilAnnualReader={
+    price,
     checkBirth:checkedBirth,
     openPurchaseEntry,
     startPersonalTrial(){
