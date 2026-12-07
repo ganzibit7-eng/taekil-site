@@ -407,16 +407,24 @@
   </header>
   <section class="moving-report-intro" aria-labelledby="movingReportIntroTitle">
     <h2 id="movingReportIntroTitle">같은 토요일도 이유가 달라요</h2>
-    <p class="moving-sample-profile">가상 예시 · 양력 1990년 1월 1일생 · 병화 일간</p>
+    <p class="moving-sample-profile">2027년 이사 후보 · 가상 인물 · 양력 1990년 1월 1일생 · 병화 일간</p>
     <div class="moving-sample-pair">
       <article><h3>5월 15일 토요일</h3><strong>96점</strong><p>갑오일의 목과 내 화가 상생하고, 음력 10일이라 손없는 날 기준이 더해졌어요.</p></article>
       <article><h3>5월 29일 토요일</h3><strong>88점</strong><p>무신일의 토와 내 화도 상생해요. 토는 택일소에서 이사 후보에 가점을 주는 오행이에요.</p></article>
     </div>
-    <p>두 날짜 모두 오행은 상생이지만 점수를 만든 이유가 달라요. 15일에 열쇠를 받을 시간이 늦다면, 29일의 입주 시간과 업체 예약 가능 여부도 같이 비교해 보세요.</p>
+    <section class="moving-editorial">
+      <h3>같은 상생이라도 작용의 방향이 달라요</h3>
+      <p>가상 인물은 태어난 날의 천간이 병화(丙火)예요. 5월 15일 갑오일에는 위 글자인 갑목(甲木)이 화를 돕는 관계로 읽혀요. 5월 29일 무신일에는 반대로 본인의 화가 그날의 무토(戊土)를 돕습니다. 두 날 모두 상생으로 계산되지만 15일에는 손없는 날, 29일에는 이사에 반영하는 토 기운 가점이 붙어요.</p>
+    </section>
+    <section class="moving-editorial">
+      <h3>96점인 날에 열쇠를 늦게 받는다면</h3>
+      <p>가령 15일에 잔금 이후 오후 3시에 열쇠를 받을 수 있는데, 새집 엘리베이터는 오후 2시까지만 예약할 수 있다고 해볼게요. 짐차가 먼저 도착할 수 있으니 엘리베이터 시간을 바꿀 수 있는지 먼저 확인하는 편이 좋아요.</p>
+      <p>시간 조정이 어렵다면 29일에 열쇠를 받고 나서 짐을 들일 수 있는지 비교해요. 두 날의 오행 비교가 같으므로, 이 경우엔 8점 차이보다 열쇠와 짐차 순서가 선택에 더 직접적으로 도움이 돼요.</p>
+    </section>
     <div data-moving-report-example></div>
     <div class="moving-edition-note">
       <h3>내 후보일로 전체 리포트 읽기</h3>
-      <p>후보일 최대 5개의 비교표, 날짜별 일진과 가점의 이유, 잔금·열쇠·짐차를 맞추는 순서를 한 편에 담아요. 가족과 공유할 한 장 요약도 제공해요.</p>
+      <p>후보일 최대 5개의 비교표, 날짜마다 다른 사주·민속 기준, 첫 후보의 일정이 맞지 않을 때 확인할 대안까지 담아요. 직접 적은 이사 일정은 가족과 공유할 한 장 요약에 함께 저장할 수 있어요.</p>
       <p><strong>3,900원</strong> · 결제 승인일부터 1년간 내 기록에서 열람</p>
       <button type="button" class="btn btn-primary" data-open-date-comparison data-direct-date-comparison onclick="goTo('tool','이사')">내 후보일 두 개 비교하기</button>
     </div>

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {dateComparison,dateReading,conversationGuide}=require('./report-decision-core');
+const {dateComparison,dateReading,movingCandidateReading,conversationGuide}=require('./report-decision-core');
 const dateExample=require('./content/date-report-example.json');
 const relationship=require('./content/relationship-report-example.json');
 
@@ -52,4 +52,17 @@ test('candidate reading distinguishes differences between the two people and rea
   assert.match(reading.eventNote,/가점이 없어요/);
   assert.match(reading.action,/이사 시간/);
   assert.match(dateReading('결혼식',dateExample.candidates[0]).folkNote,/손없는 날에 해당/);
+});
+
+test('moving-date readings explain each candidate using the stored factors',()=>{
+  const [first,second,third]=require('./content/date-event-examples.json')['이사'].candidates;
+  const best=movingCandidateReading(first,second);
+  assert.match(best.main[0],/목이 서로 돕는 상생/);
+  assert.match(best.comparison,/8점 높아요/);
+  assert.doesNotMatch(best.comparison,/본인의 오행/);
+  assert.match(best.folkNote,/음력 10일/);
+  const other=movingCandidateReading(third,first);
+  assert.match(other.main[0],/금이 서로 제어하는 상극/);
+  assert.match(other.comparison,/74점 낮아요/);
+  assert.match(movingCandidateReading({...first,lunarDay:null,folkWeight:0},second).folkNote,/확인된 음력 날짜가 없어/);
 });

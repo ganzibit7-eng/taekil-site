@@ -80,6 +80,43 @@
       : '평일 후보예요. 잔금 이체와 열쇠 인도 예정 시각을 받아 짐차 예약 시간과 비교해 보세요.';
   }
 
+  function movingDateReading(candidate, baseline) {
+    const reading = decision.movingCandidateReading(candidate,baseline);
+    const edition = node('div','','moving-date-reading');
+    const basis = node('section');
+    basis.append(node('h6','내 사주와 맞물리는 부분'));
+    for (const line of reading.main) basis.append(node('p',line));
+    const weights = node('section');
+    weights.append(node('h6','이 날짜에 더해진 기준'),node('p',reading.eventNote),node('p',reading.folkNote));
+    if (candidate.day !== baseline.day) {
+      weights.append(node('p',`${dayLabel(baseline.day)}과 비교했어요. ${reading.comparison}`,'moving-date-contrast'));
+    }
+    edition.append(basis,weights,node('p',movingSchedule(candidate.day),'date-report-next-step'));
+    return edition;
+  }
+
+  function movingBackup(candidates) {
+    const chapter = node('section','','moving-backup');
+    const [first,second] = candidates;
+    chapter.append(node('h4','첫 후보가 어려울 때'));
+    const firstDay = dayLabel(first.day);
+    const nextDay = second && dayLabel(second.day);
+    const lead = !second ? `${firstDay}의 열쇠 인도와 짐차 일정을 함께 확인해 보세요.`
+      : first.points === second.points
+        ? `${firstDay}과 ${nextDay}은 표시 점수가 같아요. 열쇠를 먼저 받을 수 있고 양쪽 집의 반출·반입 시간이 맞는 날을 우선 검토하세요.`
+        : `${firstDay}은 사주와 택일 기준을 합산했을 때 가장 높아요. 이 날에 잔금과 열쇠 인도를 맞출 수 없다면 다음 후보인 ${nextDay}의 실제 일정을 확인해 보세요.`;
+    chapter.append(node('p',lead));
+    const checks = [
+      ['잔금이 미뤄질 때','은행·중개인에게 당일 처리 가능한 시각을 확인하고, 열쇠 인도가 늦어지는 경우 짐을 어디서 기다리게 할지 정해요.'],
+      ['두 집의 예약 시간이 맞지 않을 때','기존 집의 반출 가능 시간과 새집의 반입 가능 시간을 따로 받아요. 두 시각 사이에 이동 시간과 짐차 대기 시간을 넣어 비교해 보세요.'],
+      ['예약을 확정하기 전','이삿짐 업체에 날짜 변경 가능 시점과 추가 비용이 적용되는 조건을 확인해요. 후보일의 점수가 비슷할수록 실제 일정 차이가 선택에 더 도움이 됩니다.']
+    ];
+    const list = node('dl');
+    for (const [title,detail] of checks) list.append(node('dt',title),node('dd',detail));
+    chapter.append(list);
+    return chapter;
+  }
+
   function movingSummary(report, example) {
     const section = node('section','','moving-report-summary');
     const heading = node('h4','이삿날 결정에 필요한 한 장');
@@ -211,18 +248,23 @@
       const details=node('details','','date-report-day-basis');
       const interpretation=node('div','','date-report-interpretation');
       details.append(node('summary','점수 계산 근거'));
-      for(const person of analysis.people){
-        interpretation.append(node('p',person.label+' · '+person.interpretation));
+      if (moving) interpretation.append(movingDateReading(candidate, report.candidates[index===0 ? 1 : 0] || candidate));
+      else {
+        for(const person of analysis.people){
+          interpretation.append(node('p',person.label+' · '+person.interpretation));
+        }
+        interpretation.append(node('p',analysis.eventNote), node('p',analysis.folkNote));
+        if(analysis.action) interpretation.append(node('p',analysis.action,'date-report-next-step'));
       }
-      interpretation.append(node('p',analysis.eventNote), node('p',analysis.folkNote));
       const original=node('ul','','date-report-breakdown');
       const signed=value=>value>0?'+'+value:String(value);
       for(const person of analysis.people) original.append(node('li',person.label+' 오행 '+signed(person.weight)));
       original.append(node('li','일정 유형 '+signed(candidate.eventWeight)),node('li','민속 기준 '+signed(candidate.folkWeight)));
       details.append(original);
-      if(moving || analysis.action) interpretation.append(node('p',moving ? movingSchedule(candidate.day) : analysis.action,'date-report-next-step'));
-      row.append(head,node('p',`${candidate.ganji}(${candidate.hanja}) · ${candidate.element} 기운 · 음력 ${candidate.lunarDay}일`),cues,
-        node('p',analysis.main,'date-report-day-reading'),interpretation,details);
+      const lunarDay = candidate.lunarDay ? ' · 음력 '+candidate.lunarDay+'일' : '';
+      row.append(head,node('p',`${candidate.ganji}(${candidate.hanja}) · ${candidate.element} 기운${lunarDay}`,'date-report-day-meta'),cues);
+      if (!moving) row.append(node('p',analysis.main,'date-report-day-reading'));
+      row.append(interpretation,details);
       dates.append(row);
     });
     box.append(node('h4','후보일별 풀이'),dates);
@@ -230,7 +272,7 @@
     for (const entry of report.checklist) checklist.append(node('li',entry));
     const method = node('p','두 사람을 선택하면 각자의 기운 점수를 평균해요. 여기에 행사·민속 가점과 작은 순위 보정을 더해 100점으로 표시해요. '+report.note,'date-report-method');
     if (moving) {
-      box.append(movingSummary(report,example));
+      box.append(movingBackup(report.candidates),movingSummary(report,example));
       const basis = node('details','','date-report-day-basis');
       basis.append(node('summary','계산 기준과 풀이 범위'),method);
       box.append(basis);
@@ -240,17 +282,11 @@
     if(motif && !moving)box.append(motif);
     const index=window.TaekilReportGuide.documentIndex([...box.querySelectorAll(':scope > h4, :scope > section > h4')],{
       '후보일별 풀이':'날짜마다 누구에게 어떤 점이 유리한지 순위와 함께 살펴봐요.',
+      '첫 후보가 어려울 때':'잔금이나 업체 예약이 맞지 않을 때의 대안을 살펴봐요.',
       '이삿날 결정에 필요한 한 장':'가족과 공유할 후보일과 예약 전 확인 순서를 모았어요.',
       '날짜를 확정하기 전에':'가장 높은 점수를 받은 날과 실제 일정이 맞는지 확인해요.'
     });
     compare.after(index);
-    if (moving) {
-      for (const part of box.querySelectorAll('.moving-report-cover, :scope > h4, .date-report-ranked h5, .moving-report-summary > h4')) {
-        const reveal = node('reading-reveal');
-        part.replaceWith(reveal);
-        reveal.append(part);
-      }
-    }
     return box;
   }
 

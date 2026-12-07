@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
 <script src="/home-layout.js?v=daily-edition-dec07"></script>
-<link rel="stylesheet" href="/home-layout.css?v=free-card-alignment-dec07">
+<link rel="stylesheet" href="/home-layout.css?v=daily-bronze-dec07">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
 <meta name="description" content="로그인 없이 내 오행과 기본 성향을 확인하세요. 연애·재물·재회·직업 리포트의 첫 장, 2027 신년운세와 고민별 상담사를 만나보세요.">
@@ -346,7 +346,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="newyear-consultation.css?v=reading-dec07">
 <link rel="stylesheet" href="report-pages-preview.css?v=locked-folio-dec04">
 <script src="report-pages-preview.js?v=reading-journey-dec06"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
-<script src="report-art.js?v=reading-reveal-dec07"></script>
+<script src="report-art.js?v=moving-editorial-dec07"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
 <script src="newyear-consultation.js?v=example-first-dec07"></script><script src="newyear-example.js?v=folio-dec06"></script>
@@ -367,10 +367,10 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="report-coupon-use.js?v=reader-checkout-2"></script>
 <script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=newyear-entry-dec04"></script>
 <script src="preview-funnel.js?v=20261119-daily"></script>
-<link rel="stylesheet" href="date-comparison.css?v=moving-report-dec07">
+<link rel="stylesheet" href="date-comparison.css?v=moving-editorial-dec07">
 <script src="account-report-client.js?v=mobile-offer-return-dec06"></script>
-<script src="report-decision-core.js?v=paid-guide-1"></script>
-<script src="date-report.js?v=moving-report-dec07"></script>
+<script src="report-decision-core.js?v=moving-editorial-dec07"></script>
+<script src="date-report.js?v=moving-editorial-dec07"></script>
 <script src="date-comparison.js?v=moving-report-dec07"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
@@ -382,6 +382,6 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
 <script src="seohwa-report.js?v=reading-dec07"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=folio-dec06">
+<link rel="stylesheet" href="report-manuscript.css?v=moving-editorial-dec07">
 </body>
 </html>

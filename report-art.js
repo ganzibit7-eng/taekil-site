@@ -15,19 +15,51 @@
     disconnectedCallback() { this.observer?.disconnect(); }
   }
   customElements.define('reading-frame', ReadingFrame);
-  class ReadingReveal extends HTMLElement {
-    connectedCallback() {
-      if (this.classList.contains('in-view') || reduced.matches || !window.IntersectionObserver) return;
-      this.observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        if (!reduced.matches) this.classList.add('in-view');
-        this.observer.disconnect();
-      });
-      this.observer.observe(this);
+  if (window.IntersectionObserver) {
+    const headings = [
+      ':is(.sr-paper,.sr-edition-month,.sr-personal-month,.sr-paid-opening) > :is(h3,h4)',
+      ':is(.annual-sample-spread,.annual-sample-month) > :is(h2,h3,h4)',
+      '.annual-trial-chapter > h3',
+      '.annual-manuscript :is(.report-sheet > h2,.annual-report-month-title,.annual-report-area > h3)',
+      '.relationship-reading :is(.relationship-chapters > h4,.relationship-chapter > h5)',
+      '.date-report-result :is(.moving-report-cover,h4,.date-report-day-head h5)',
+      '#sajuInsightResult :is(.sir-title,h3,h4)'
+    ].join(',');
+    const pending = new Set();
+    const seen = new WeakSet();
+    const observer = new IntersectionObserver(entries => {
+      for (const {target,isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        seen.add(target);
+        observer.unobserve(target);
+        pending.delete(target);
+        if (!reduced.matches) target.classList.add('report-reveal-once');
+      }
+    },{threshold:.15});
+    function observe(part) {
+      if (seen.has(part) || pending.has(part)) return;
+      pending.add(part);
+      observer.observe(part);
     }
-    disconnectedCallback() { this.observer?.disconnect(); }
+    function scan(root) {
+      if (root.matches(headings)) observe(root);
+      root.querySelectorAll(headings).forEach(observe);
+    }
+    const updates = new MutationObserver(records => {
+      for (const {addedNodes} of records) {
+        for (const part of addedNodes) if (part.nodeType === 1 && part.isConnected) scan(part);
+      }
+      for (const part of pending) {
+        if (part.isConnected) continue;
+        pending.delete(part);
+        observer.unobserve(part);
+      }
+    });
+    document.querySelectorAll('#seohwaReportBody,#view-newyear,#view-relationship-report,#relationshipLibraryList,#view-moving,#view-tool,#dateReportList,#plansDate,#sajuInsightResult').forEach(root => {
+      scan(root);
+      updates.observe(root,{childList:true,subtree:true});
+    });
   }
-  customElements.define('reading-reveal', ReadingReveal);
   class ReadingFilm extends HTMLElement {
     connectedCallback() {
       const poster = this.querySelector('img');

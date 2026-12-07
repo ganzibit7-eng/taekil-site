@@ -58,6 +58,28 @@
     };
   }
 
+  function movingCandidateReading(candidate, baseline) {
+    const {people,eventNote,folkNote} = dateReading('이사',candidate);
+    const element = candidate.element;
+    const main = people.map(person => {
+      const relation = person.weight > 1
+        ? `태어난 날의 오행과 ${element}이 서로 돕는 상생 관계예요.`
+        : person.weight === 1
+          ? `태어난 날과 후보일에 같은 ${element} 기운이 놓여요.`
+          : person.weight < 0
+            ? `태어난 날의 오행과 후보일의 ${element}이 서로 제어하는 상극 관계예요.`
+            : `후보일의 ${element}과 비교한 오행 반영값은 0이에요.`;
+      return person.label + ' · ' + relation;
+    });
+    const {factors,difference} = dateComparison([candidate,baseline]);
+    const gap = difference === 0 ? '기준 후보와 표시 점수가 같아요.'
+      : `기준 후보보다 표시 점수가 ${Math.abs(difference)}점 ${difference > 0 ? '높아요' : '낮아요'}.`;
+    const comparison = factors.length
+      ? gap + ' 계산에서 달랐던 항목은 ' + factors.map(factor=>factor.label).join(', ') + '이에요.'
+      : '기준 후보와 오행·이사·민속 반영값이 같아요. ' + gap;
+    return {main, eventNote, folkNote:candidate.lunarDay ? folkNote : '확인된 음력 날짜가 없어 손없는 날 기준은 점수에 붙지 않았어요.', comparison};
+  }
+
   const conversationSteps = [
     {
       useWhen:'답장이 늦어진 뒤 일정까지 불확실해졌거나, 약속을 정하는 역할이 한쪽에 몰렸을 때 꺼내 보세요.',
@@ -83,5 +105,5 @@
       basis:evidence ? {title:evidence.title, detail:evidence.relation+' · '+evidence.detail} : null };
   }
 
-  return {dateComparison,dateReading,conversationGuide};
+  return {dateComparison,dateReading,movingCandidateReading,conversationGuide};
 });

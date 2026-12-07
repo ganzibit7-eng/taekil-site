@@ -213,6 +213,9 @@
 .moving-edition-note { margin-top: 20px; padding-top: 20px; border-top: 1px solid #cdbba4; }
 .moving-edition-note h3 { margin: 0; }
 .moving-edition-note .btn-primary { background: #523725; color: #fff9ec; border-color: #523725; min-height: 44px; }
+.moving-editorial { margin-top: 23px; padding-block-start: 17px; border-block-start: 1px solid #cdbba4; }
+.moving-editorial h3 { margin: 0 0 8px; font-size: clamp(18px,4.4vw,23px); }
+.moving-editorial p { margin: 0 0 11px; }
 .moving-report-intro .date-report-example { border-color: #cdbba4; }
 .moving-report-intro .date-report-example > summary { color: #684828; }
 .tool-exact-results:has(> .moving-free-reading) .tool-exact-card {
@@ -255,6 +258,17 @@
 .moving-report-edition .date-report-ranked { margin-block: 12px 30px; }
 .moving-report-edition .date-report-ranked > li { padding-block: 20px; }
 .moving-report-edition .date-report-score { color: #79502c; }
+.moving-date-reading { margin-top: 15px; }
+.moving-date-reading section + section { margin-block-start: 11px; }
+.moving-date-reading h6 { margin: 0 0 3px; font: 650 .92rem/1.5 var(--sans); color: #694a31; }
+.moving-date-reading p { margin: 0 0 6px; }
+.moving-date-reading .date-report-next-step { margin-top: 13px; }
+.moving-date-reading .moving-date-contrast { margin-top: 8px; }
+.moving-backup { margin-top: 25px; padding-top: 19px; border-top: 1px solid #cdbba4; }
+.moving-backup h4 { margin: 0; font-family: var(--serif); }
+.moving-backup dl { margin-block: 17px 0; }
+.moving-backup dt { color: #63452e; font-weight: 650; }
+.moving-backup dd { margin: 4px 0 13px; line-height: 1.7; }
 .moving-report-summary { margin-top: 28px; padding-top: 20px; border-top: 1px solid #cdbba4; }
 .moving-report-summary :is(h4,h5) { margin: 0 0 8px; color: #624630; }
 .moving-summary-content :is(ul,ol) { padding-inline-start: 1.25em; margin: 5px 0 16px; line-height: 1.65; }
@@ -268,16 +282,7 @@
 .moving-summary-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .moving-report-summary .date-report-text-button { color: #684828; }
 .moving-summary-status:empty { display: none; }
-.moving-report-edition reading-reveal { display: block; }
-.moving-report-edition .date-report-day-head reading-reveal { min-width: 0; }
 .moving-print-sheet { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .moving-report-edition reading-reveal.in-view { animation: moving-reading-in 360ms ease-out; }
-  @keyframes moving-reading-in {
-    from { opacity: .20; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-}
 @media (max-width: 360px) {
   .moving-sample-pair { grid-template-columns: minmax(0,1fr); }
 }

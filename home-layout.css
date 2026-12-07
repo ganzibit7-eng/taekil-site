@@ -125,17 +125,17 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
 #homeDirectory .directory-almanac { margin: 6px 4px 36px; }
 .daily-opening {
   display: grid; grid-template-columns: 60px minmax(0,1fr); gap: 15px;
-  padding: clamp(18px,4.5vw,25px); border: 1px solid #4a574d; border-radius: 19px;
-  background: radial-gradient(ellipse at top left,#33453e 0,transparent 67%),#28252d;
+  padding: clamp(18px,4.5vw,25px); border: 1px solid #645143; border-radius: 19px;
+  background: radial-gradient(ellipse at top left,#49362a 0,transparent 72%),#282120;
 }
 .daily-opening > img { width: 60px; height: 68px; object-fit: cover; object-position: center 18%; border-radius: 12px; }
-#homeDirectory .daily-date { margin: 0 0 7px; color: #b0d7bc; font: 650 12px/1.5 var(--sans); }
+#homeDirectory .daily-date { margin: 0 0 7px; color: #efd0a2; font: 650 12px/1.5 var(--sans); }
 .daily-date time { margin-left: 4px; }
 #homeDirectory .daily-opening h2 { margin: 0; color: #fff8ea; font: 650 clamp(19px,4.8vw,26px)/1.38 var(--sans); letter-spacing: -.045em; word-break: keep-all; }
 .daily-symbols { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
-.daily-symbols span:not(:empty) { border-radius: 14px; padding: 4px 8px; background: #ffffff10; color: #ddd8c9; font: 550 12px/1.4 var(--sans); }
+.daily-symbols span:not(:empty) { border-radius: 14px; padding: 4px 8px; background: #f4dab31a; color: #eee0cc; font: 550 12px/1.4 var(--sans); }
 #homeDirectory .daily-tip { margin: 12px 0; color: #dbd4c9; font: 450 14px/1.55 var(--sans); word-break: keep-all; }
-.daily-opening button { min-height: 44px; border: none; border-radius: 24px; padding: 10px 14px; color: #1a3126; background: #b1d9bd; font: 700 14px/1.4 var(--sans); }
+.daily-opening button { min-height: 44px; border: none; border-radius: 24px; padding: 10px 14px; color: #302118; background: #eac99a; font: 700 14px/1.4 var(--sans); }
 .free-readings { margin-top: 32px; }
 #homeDirectory .free-readings h2 { margin: 0 0 14px; color: #faf2e6; font: 650 clamp(23px,5.5vw,30px)/1.35 var(--serif); letter-spacing: -.047em; scroll-margin-top: 90px; }
 #homeDirectory .free-shelf .annual-directory-count:not([hidden]) {
