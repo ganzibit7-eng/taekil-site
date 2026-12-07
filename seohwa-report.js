@@ -374,7 +374,7 @@
       editionAttempt++;
       editionAssets=Promise.allSettled([
         window.TaekilAdvisorTeaserEdition||import('/advisor-teaser-edition.js?v=seasonal-edition-dec04'+retry),
-        window.TaekilReportPreviewStories||import('/report-preview-stories.js?v=personal-month-dec06'+retry)
+        window.TaekilReportPreviewStories||import('/report-preview-stories.js?v=reading-dec07'+retry)
       ]).then(()=>{
         if(!window.TaekilAdvisorTeaserEdition||!window.TaekilReportPreviewStories)editionAssets=null;
       });
@@ -451,7 +451,8 @@
     const pair=window.TaekilReportGuide.readGanZhi(pick.pair);
     basis.append(el('summary','이 달을 고른 기준'),el('p',pick.method),
       el('p',pair.name+'('+pick.pair+') 월운 · '+pick.fact));
-    section.append(el('p','내 사주에서 눈여겨볼 달 · 2027년','sr-edition-label'),title,el('p',pick.meaning+' '+pick.reason),basis);
+    section.append(el('p','내 사주에서 눈여겨볼 달 · 2027년','sr-edition-label'),title,el('p',pick.meaning),el('p',pick.reason),basis);
+    if(pick.tie)basis.append(el('p',pick.tie));
     return {section,link:previewJump(el('a','내 사주에서 짚은 '+pick.month+'월'),title,section)};
   }
   function previewEdition(host,opening,data,coverNav){
@@ -1208,11 +1209,12 @@
     if(comparison.note)panel.append(el('p',comparison.note,'sr-choice-note'));
     return {panel,heading};
   }
-  function reportOverview(periods){
+  function reportOverview(periods,reading){
     const overview=el('section',null,'sr-summary sr-topic-summary');
     overview.append(el('h3','올해 눈여겨볼 달'));
     const moments=el('dl',null,'sr-summary-moments');
-    for(const {label,rows} of periods.highlights){
+    for(const group of periods.highlights){
+      const {label,rows}=group;
       const box=el('div');
       const months=el('dd',null,'sr-ranked-months');
       box.append(el('dt',label),months);
@@ -1222,6 +1224,16 @@
         months.append(go);
       }
       if(!rows.length)months.textContent='두드러진 달이 없어요';
+      const explanation=window.TaekilRelationshipPeriods.explainHighlight?.(reading.id,group);
+      if(explanation){
+        const first=rows[0];
+        box.append(el('dd',first.month+'월 · '+first.reading));
+        const basis=el('details',null,'sr-evidence');
+        basis.append(el('summary',rows.length>1?'다른 달과 비교한 근거':'이 달을 짚은 근거'),el('p',explanation.basis));
+        if(explanation.comparison)basis.append(el('p',explanation.comparison));
+        if(explanation.tie)basis.append(el('p',explanation.tie));
+        const note=el('dd');note.append(basis);box.append(note);
+      }
       moments.append(box);
     }
     overview.append(moments);
@@ -1518,7 +1530,7 @@
           comparison=window.TaekilReportChoices?.compare(reading.id,calculated.calendar,chart);
         }
       }catch(error){console.warn('SEOHWA_PERIODS_UNAVAILABLE',error.name);}
-      if(periods)front.push(reportOverview(periods));
+      if(periods)front.push(reportOverview(periods,reading));
       if(comparison)choiceSection=reportChoices(comparison,!!periods);
       if(periods)monthlyReading=relationshipMonths(periods,reading,pillars);
     }
@@ -1529,9 +1541,10 @@
       const highlights=el('dl',null,'sr-summary-moments');
       const cycle=daewoon?.cycles?.find(c=>c.from?.startsWith(String(year)+'-'));
       const change=rows.find(row=>row.month===ranking.expense[0]);
+      const opportunity=rows.find(row=>row.month===ranking.opportunity[0]);
       const listed=[
-        ['재물 기회',ranking.opportunity[0]+'월',rows.find(row=>row.month===ranking.opportunity[0])?.basis],
-        ['지출 주의',ranking.expense[0]+'월',change?.basis],
+        ['재물 기회',ranking.opportunity[0]+'월',opportunity?.label||opportunity?.basis],
+        ['지출 주의',ranking.expense[0]+'월',change?.caution||change?.basis],
       ];
       if(cycle)listed.push(['대운 전환',cycle.from.slice(0,10),cycle.ganZhi+' 대운']);
       else if(outlook?.horizons?.length){
@@ -1548,6 +1561,8 @@
         highlights.append(column);
       }
       summary.append(highlights);
+      if(opportunity && opportunity.month===change?.month)
+        summary.append(el('p',opportunity.month+'월은 두 항목에 함께 나와요. 수입을 만들 여지와 그 과정에서 내가 부담할 비용을 따로 읽었기 때문이에요. 제안이 있다면 받을 몫과 먼저 내야 할 몫을 나란히 보세요.'));
       if(report.calendar.natal){
         const natal=el('details',null,'sr-evidence');
         natal.append(el('summary','내 재물운을 읽은 원국 근거'));

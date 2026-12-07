@@ -243,5 +243,35 @@
       opportunity:current?highlights.find(h=>h.key==='open').rows:monthly('affinity'),
       attention:current?highlights.find(h=>h.key==='change').rows:monthly('adjustment')};
   }
-  return {calc};
+  function explainHighlight(topic,group){
+    const row=group?.rows?.[0],axis=row?.assessment?.axes?.[group.key];
+    if(!axis?.fact)return null;
+    const signal=row.assessment.candidates?.find(item=>item.fact===axis.fact);
+    const readings={
+      seohwa:{
+        open:'서로 맞춰 볼 접점이 생기는 달로 읽어요. 마음이 궁금하다면 시간을 두루 묻기보다 내가 가능한 날 하나를 건네 보세요. 상대도 시간을 내는지 볼 수 있어요.',
+        change:'가까워지는 속도나 기대가 어디서 다른지 드러나기 쉬워요. 서운했던 일을 한꺼번에 꺼내기보다, 다음번에는 어떻게 해 주면 좋을지 한 가지를 말해 보세요.'
+      },
+      ijun:{
+        open:signal?.bond?'지난 인연에서 아직 통하는 부분을 짚어 볼 때예요. 다시 대화할 뜻이 서로에게 있다면, 예전에 막혔던 얘기를 이번에는 끝까지 나눌 수 있는지 보세요.':'끝난 관계를 다시 생각해 볼 때예요. 그리운 장면 하나와 실제로 달라져야 할 조건 하나를 따로 떠올려 보면, 연락하고 싶은 이유가 또렷해져요.',
+        fresh:'예전 관계에서 바라던 답을 기다리는 동안 지나치던 만남에 눈이 갈 때예요. 새로 만난 사람과는 지난 사람과 닮은 점보다 대화가 편하게 이어진 대목을 보세요.',
+        change:'기다리는 마음에 변화가 생기기 쉬운 달이에요. 상대의 답을 예측하기보다, 답이 없어도 내가 지키고 싶은 연락의 선을 먼저 정해 보세요.'
+      },
+      mujin:{
+        open:signal?.kind==='십성'?'이번 달은 맡은 일을 어떤 모습으로 보여줄지가 중요해요. 더 맡고 싶은 역할이 있다면, 그 일을 해낼 수 있다고 보여주는 결과 하나를 먼저 골라 보세요.':'내가 잘하는 일과 주변에서 필요로 하는 역할이 맞물리기 쉬운 달이에요. 새 역할을 제안받는다면 직함보다 내가 직접 결정할 수 있는 일을 물어보세요.',
+        change:'자리를 옮길지 고민한다면 매일 하는 일 중 무엇이 달라지는지가 기준이에요. 지금 자리와 새 자리에서 같은 문제를 누가 결정하는지 비교해 보세요.',
+        pressure:'일의 무게가 커질 때 권한도 함께 오는지 살필 달이에요. 책임질 결과는 정해져 있는데 일정이나 방법을 고를 수 없다면 그 조건부터 짚어 보세요.'
+      }
+    };
+    const reading=readings[topic]?.[group.key];
+    if(!reading)return null;
+    const next=group.rows[1], tied=next?.assessment.axes[group.key].score===axis.score;
+    const other=next?.assessment.axes[group.key].fact;
+    const basis=signal?.kind==='십성'
+      ? row.month+'월에는 월간의 '+row.top+'과 월지 중심의 '+row.hidden+'을 함께 읽었어요.'
+      : row.month+'월을 고른 단서는 ‘'+axis.fact+'’예요.';
+    const comparison=other && other!==axis.fact ? next.month+'월의 단서는 ‘'+other+'’예요.' : '';
+    return {reading,fact:axis.fact,basis,comparison,tie:tied?next.month+'월에도 같은 강도의 단서가 있어 두 달 중 앞선 '+row.month+'월을 먼저 짚었어요.':''};
+  }
+  return {calc,explainHighlight};
 });

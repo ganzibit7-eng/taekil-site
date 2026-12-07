@@ -561,3 +561,5 @@ body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden])
 #view-newyear.has-report .annual-manuscript .report-sheet {
   --report-ink:var(--annual-ink);--report-fine-rule:var(--annual-rule);--report-title:var(--annual-plum);
 }
+#view-newyear .annual-reading-window {font-size:.875rem;line-height:1.65;color:var(--annual-muted,#624f48);font-variant-numeric:tabular-nums}
+#view-newyear .annual-month-reference {display:inline-block;min-height:44px;padding:4px 0;background:transparent;border:0;color:var(--annual-plum,#614052);font:inherit;text-decoration:underline;text-underline-offset:.22em;cursor:pointer}

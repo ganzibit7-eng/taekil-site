@@ -225,7 +225,7 @@
     const pick=candidates.find(item=>item.echo)||candidates[0];
     if(!pick)return null;
     return {month:pick.month,pair:pick.pair,label:theme.label,meaning:theme.meaning[pick.top],
-      reason:'내 일간을 기준으로 보면 이달의 윗글자에 해당하는 십성은 ‘'+pick.top+'’입니다.',
+      reason:'내 일간 '+stem+'에서 보면 이달의 겉기운은 '+pick.top+', 바탕이 되는 기운은 '+pick.inner+'예요. '+(pick.echo?'두 자리에서 모두 '+theme.label+'의 단서가 보여 이 달을 골랐어요.':'이 달을 고른 근거는 겉기운에 있어요. 바탕에는 다른 성향도 함께 작용해요.'),
       fact:'내 일간 '+stem+' · 월간 '+pick.pair[0]+'의 '+pick.top+' · 월지 중심의 '+pick.inner,
       method:'열두 달의 15일을 기준으로, 내 일간에서 본 월의 윗글자가 '+theme.terms.join(' 또는 ')+'인 달을 찾았어요. 아랫글자에도 이 주제가 겹치는 달을 먼저, 조건이 같으면 앞선 달을 골랐어요.'};
   }
@@ -234,7 +234,8 @@
     if(reading.id==='dogyeom')return wealthMonth(context,choice,Solar,util);
     const groups=periods?.calc(Solar,util,context.pillars,birth,profile,reading.id,{monthlyOnly:true})?.highlights;
     if(!groups)return null;
-    const key=reading.id==='mujin'&&choice===1?'pressure':reading.id==='ijun'&&choice===1?'change':'open';
+    const concerns={seohwa:['open','change','change'],ijun:['open','change'],mujin:['open','pressure','open']};
+    const key=concerns[reading.id]?.[choice]||'open';
     const group=groups.find(g=>g.key===key&&g.rows.length)||groups.find(g=>g.rows.length);
     if(!group)return null;
     const row=group.rows[0];
@@ -243,8 +244,9 @@
     const places={일지:'태어난 날의 아랫글자',일간:'태어난 날의 윗글자',월지:'태어난 달의 아랫글자',월간:'태어난 달의 윗글자',연지:'태어난 해의 아랫글자',연간:'태어난 해의 윗글자',시지:'태어난 시간의 아랫글자',시간:'태어난 시간의 윗글자',세운간:'올해의 윗글자',세운지:'올해의 아랫글자',대운간:'대운의 윗글자',대운지:'대운의 아랫글자'};
     const reason=match&&places[match[1]]?places[match[1]]+'('+match[2]+')와 이달의 글자('+match[3]+') 사이에 ‘'+match[4]+'’ 관계가 보여요.':
       '이달을 짚은 사주 단서는 ‘'+fact+'’예요.';
-    return {month:row.month,pair:row.pair,label:group.label,meaning:row.reading+'이 두드러져요.',
-      fact,reason,
+    const highlight=periods.explainHighlight?.(reading.id,group);
+    return {month:row.month,pair:row.pair,label:group.label,meaning:highlight?.reading||row.reading,
+      fact,reason,tie:highlight?.tie,
       method:'2027년 열두 달을 절기로 나눠 각 달에 더 길게 걸친 월운을 비교했어요. ‘'+group.label+'’의 단서가 가장 강한 달을 골랐고, 같은 강도라면 앞선 달을 보여드려요.'};
   }
   return {build,personalMonth};

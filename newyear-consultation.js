@@ -184,16 +184,22 @@
     return birth;
   }
   function paintEntryReading(birth){
-    const day=dayGanjiIndex(birth),element=ohaengOf(day);
-    const annualReading={
-      '목':'나무가 불을 살리듯, 목 일간에게 2027년의 불은 안에 있던 생각을 겉으로 꺼내는 기운이에요. 어떤 달에 말과 표현이 힘을 얻는지 읽어보세요.',
-      '화':'화 일간은 2027년의 불과 같은 기운을 만나요. 내 뜻에 힘이 실릴 때와, 비슷한 뜻을 가진 사람과 보조를 맞출 때를 나눠 살펴보세요.',
-      '토':'불이 흙을 돋우듯, 토 일간에게 2027년의 불은 배움과 뒷받침을 뜻해요. 준비가 깊어지는 달과 그 준비를 밖에서 써 볼 달을 눈여겨보세요.',
-      '금':'금 일간에게 2027년의 불은 금속을 벼리는 힘이에요. 새 역할을 맡아 실력을 드러낼 때와, 책임이 무겁게 느껴지는 때를 함께 읽어보세요.',
-      '수':'수 일간에게 2027년의 불은 내가 다루는 재물과 결실을 뜻해요. 기회가 눈에 들어오는 달과 실제로 내 몫을 챙기기 편한 달을 구분해 보세요.'
-    };
+    const day=dayGanjiIndex(birth);
+    // The annual stem is 丁 after Lichun in 2027. Preserve the day stem's polarity.
+    const [name,star,reading]={
+      甲:['갑목','상관','평소 하던 방식에 내 의견을 보태는 해로 읽어요. 남들이 쓰던 답이 맞지 않는다면, 내가 고친 한 가지를 실제로 보여줄 때 말에 힘이 붙어요.'],
+      乙:['을목','식신','손에 익은 일을 꾸준히 밖으로 내놓는 흐름이에요. 처음 한 번 눈길을 끈 일보다, 누군가 두 번째로 찾아준 일에 주목해 보세요.'],
+      丙:['병화','겁재','누구와 힘을 합치고 어디서 내 몫을 나눌지가 올해의 질문이에요. 함께 시작하자는 제안에서는 내가 결정할 수 있는 범위부터 살펴보세요.'],
+      丁:['정화','비견','내 기준을 세워야 선택이 쉬워지는 해로 읽어요. 비슷한 길을 가는 사람과 속도가 다를 때, 어떤 기준만큼은 지키고 싶은지가 선명해져요.'],
+      戊:['무토','정인','새로 맡을 일을 앞두고 이미 배워 둔 것이 발판이 되는 흐름이에요. 처음부터 다시 준비하기 전에, 전에 받은 조언 중 지금 꺼내 쓸 만한 것을 떠올려 보세요.'],
+      己:['기토','편인','남들은 지나친 단서를 내 방식으로 이해하는 데 힘이 실려요. 설명을 더 모으느라 결정이 늦어진다면, 떠올린 생각 하나를 작은 일에 먼저 적용해 보세요.'],
+      庚:['경금','정관','역할과 기준이 분명할수록 실력을 드러내기 쉬운 해로 읽어요. 새 일을 맡는다면 무엇까지 해냈을 때 인정받는지 먼저 물어볼 만해요.'],
+      辛:['신금','편관','요구가 몰렸을 때 어떤 책임부터 받아들일지가 중요해져요. 급하다는 말만 듣고 떠맡기 전에, 내게 실제로 주어지는 결정권을 함께 보세요.'],
+      壬:['임수','정재','되풀이해서 손에 남는 몫에 눈이 가는 흐름이에요. 큰 제안 하나보다 다음 달에도 같은 조건으로 이어갈 수 있는 일이 더 중요한 단서가 돼요.'],
+      癸:['계수','편재','익숙한 범위 밖에서 자원을 활용할 기회를 살피는 해로 읽어요. 제안의 크기보다 내가 잘 아는 것을 어디에 새로 쓸 수 있는지부터 보세요.']
+    }[ganjiHanja(day)[0]];
     entryReading.querySelector('h2').textContent=ganjiFull(day)+' 일주의 새해';
-    entryReading.querySelector('p[data-entry-reading-copy]').textContent=annualReading[element];
+    entryReading.querySelector('p[data-entry-reading-copy]').textContent=reading+' '+name+' 일간에서 보면 2027년 입춘 뒤의 정화(丁火)가 '+star+'에 해당하기 때문이에요.';
     syncEntryGuide();
     view.classList.add('has-entry-reading');
     entryReading.hidden=false;
@@ -648,6 +654,8 @@
     header.append(el('p',['나의 한 달 풀이',r.topic].filter(Boolean).join(' · '),'annual-rubric'));
     if(r.month)header.append(el('p',r.month+'월','annual-trial-month'));
     header.append(title);article.append(header);
+    const span=readingWindow(r.period);
+    if(span)header.append(el('p','이 풀이가 가리키는 때 · '+span,'annual-reading-window'));
 
     const intro=el('div',null,'annual-trial-intro');
     if(r.reading)appendReading(intro,r.reading);
@@ -856,7 +864,15 @@
     line.append(day,' · '+before.name+'월에서 '+after.name+'월로');
     return line;
   }
-  function decisionGuide(guide,year){
+  function readingWindow(period){
+    const parts=value=>typeof value==='string'&&/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)/.exec(value);
+    const from=parts(period?.from),end=parts(period?.untilExclusive);
+    if(!from||!end)return '';
+    const date=m=>Number(m[2])+'월 '+Number(m[3])+'일';
+    return date(from)+' '+from[4]+'부터 '+(from[1]!==end[1]?end[1]+'년 ':'')+
+      date(end)+' '+end[4]+' 직전까지 (한국시간)';
+  }
+  function decisionGuide(guide,year,monthHeadings){
     const focus=section('분야별로 먼저 살펴볼 시기',year+'년 달력에서 각 분야와 맞닿는 전통적 풀이가 겹치는 구간을 골랐어요. 실제 사건이 일어날 날짜나 확률을 뜻하지 않아요.');
     for(const item of guide.areas){
       const detail=el('details',null,'newyear-calculation-note');
@@ -865,7 +881,17 @@
       const windows=el('ol',null,'newyear-focus-list');
       for(const part of item.windows){
         const row=el('li');
-        row.append(el('strong',part.month+'월 · '+part.theme),el('p','계산 근거 '+part.basis+' · '+part.from+'부터 '+part.untilExclusive+' 전까지'));
+        row.append(el('strong',part.month+'월 · '+part.theme),el('p',part.basis));
+        const span=readingWindow(part);
+        if(span)row.append(el('p',span,'annual-reading-window'));
+        const jump=el('button',part.month+'월 본문 읽기','annual-month-reference');
+        jump.type='button';
+        jump.setAttribute('aria-controls','annual-report-month-'+part.month);
+        jump.addEventListener('click',()=>{
+          const heading=monthHeadings.get(part.month);
+          if(heading)focusReportHeading(heading);
+        });
+        row.append(jump);
         windows.append(row);
       }
       if(windows.children.length)detail.append(windows);
@@ -933,7 +959,8 @@
       areaGrid.append(card);
     });
     const months=el('section',null,'newyear-months report-sheet');months.append(el('h2','열두 달, 나의 흐름'));
-    const guide=data.decisionGuide?decisionGuide(data.decisionGuide,data.year):null;
+    const monthHeadings=new Map();
+    const guide=data.decisionGuide?decisionGuide(data.decisionGuide,data.year,monthHeadings):null;
     const opportunities=section('기회를 살리는 방법',r.opportunities);
     const cautions=section('조금 더 신중할 때',r.cautions);
     const closing=section('연우가 전하는 말',r.closing);
@@ -962,7 +989,6 @@
     const monthIndex=el('nav',null,'newyear-month-index');
     monthIndex.setAttribute('aria-label','월별 풀이 바로가기');
     monthIndex.tabIndex=-1;
-    const monthHeadings=new Map();
     monthIndex.append(window.TaekilAnnualLayout.calendar(r.months,m=>focusReportHeading(monthHeadings.get(m))));
     months.append(monthIndex);
     for(const m of r.months){
