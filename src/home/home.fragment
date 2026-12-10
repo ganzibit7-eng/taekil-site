@@ -108,6 +108,10 @@
           <img src="assets/free-date-sphere.jpg" width="480" height="640" alt="" loading="lazy" decoding="async">
           <span><strong>좋은 날짜 찾기</strong><small>결혼·이사·개업·계약의 기본 택일</small></span>
         </a>
+        <a class="free-reading-row" href="/dream-guide/">
+          <img src="assets/dream-moon-thumb.webp" width="480" height="320" alt="" loading="lazy" decoding="async">
+          <span><strong>무료 꿈해몽</strong><small>기억나는 소재와 장면으로 읽는 풀이</small></span>
+        </a>
         <a class="free-reading-row directory-year-preview" href="/#newyear-example" data-newyear-preview>
           <img src="assets/moonlit-almanac.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
           <small class="report-visit-count annual-directory-count" data-report-visit-count="newyear" hidden></small>

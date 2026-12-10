@@ -184,6 +184,25 @@ for(const file of detailFiles){
    assert(blocks[0].includes('href="/consultation/'+guideTopic+'/"') && blocks[0].includes('href="/?start=basic"'));
    updated=updated.replace(blocks[0],'');
  }
+ if(file==='dream-guide/index.html'){
+   assert(updated.includes('href="/premium-detail.css"'),file+': shared base styles');
+   assert(updated.includes('id="dream-form"') && updated.includes('id="dream-result"'));
+   assert(updated.includes('rel="canonical" href="https://taekilso.com/dream-guide/"'));
+   const activeScripts=scripts(updated);
+   assert.deepEqual(activeScripts.filter(([attrs])=>!attrs.includes('application/ld+json')),[[' defer src="/dream-reading.js?v=moon-bowl-dec10"','']]);
+   new Function(fs.readFileSync('dream-reading.js','utf8'));
+   for(const href of anchors(original).filter(href=>href.startsWith('/dream-guide/')))assert(anchors(updated).includes(href),file+': missing existing dream article');
+   const schema=JSON.parse(activeScripts.find(([attrs])=>attrs.includes('application/ld+json'))[1]);
+   assert.equal(schema['@type'],'BreadcrumbList');
+   continue;
+ }
+ const dreamSlug=file.match(/^dream-guide\/([^/]+)\/index\.html$/)?.[1];
+ const dreamTopics={"teeth-falling-dream":"teeth","money-dream":"money","water-dream":"water","snake-dream":"snake","deceased-dream":"deceased","pregnancy-dream":"birth"};
+ if(dreamTopics[dreamSlug]){
+   const entry='<p class="dream-guide-entry"><a href="/dream-guide/?dream='+dreamTopics[dreamSlug]+'#dream-form">내 꿈의 장면으로 무료 풀이 보기</a></p>';
+   assert.equal(updated.split(entry).length,2,file+': one interactive dream entry');
+   updated=updated.replace(entry,'');
+ }
  assert(updated.includes('href="/premium-detail.css"'),file+': shared detail theme missing');
  const seasonalGuide = ['2027-fortune/index.html','2027-money-fortune/index.html'].includes(file);
  const originalScripts = scripts(original);
