@@ -434,22 +434,62 @@
 
 <!-- ============ OPENING ============ -->
 <section id="view-opening" class="view">
-  <header class="hero hero-sm">
-    <div class="hero-inner">
-      <div class="eyebrow">개업 날짜</div>
-      <h1 style="font-size:clamp(30px,5vw,54px);">첫 문을<br>여는 날</h1>
-      <p class="hero-copy">가게나 사업을 처음 여는 날은 그 이후 흐름의 상징적인 출발점이 됩니다. 대표자의 생년월일로 오픈일을 대조해보세요.</p>
-      <div class="hero-actions"><button class="btn btn-primary" onclick="goTo('tool','개업')">개업일 찾기</button></div>
+  <header class="opening-cover">
+    <img src="assets/consultant-giyun-choice-before-opening.webp" width="960" height="540" alt="" loading="lazy" decoding="async">
+    <div>
+      <p class="opening-kicker">기윤의 개업 준비 리포트</p>
+      <h1>첫 문을 열기까지,<br>세 번의 결정</h1>
+      <p>대표자의 사주로 개업 후보일을 비교하고, 계약부터 가오픈과 정식 개업까지 필요한 준비를 차례로 살펴보세요.</p>
+      <div class="opening-actions">
+        <button type="button" class="btn btn-primary" data-opening-compare data-open-date-comparison data-direct-date-comparison>내 후보일 무료로 비교하기</button>
+        <button type="button" class="btn opening-secondary" data-opening-example-jump>무료 예시 읽기</button>
+      </div>
     </div>
   </header>
-  <section class="block">
-    <div class="container">
-      <div class="section-head"><div><div class="section-kicker">USE CASE</div><h2 class="section-title">이럴 때<br>찾아보세요</h2></div></div>
-      <div class="usecase-list">
-        <div class="usecase-item">인테리어 완료 예정일 전후로 오픈일을 정할 때</div>
-        <div class="usecase-item">공동 창업이라 대표자가 여러 명일 때, 각자 대조해보고 싶을 때</div>
-        <div class="usecase-item">재오픈·리뉴얼 오픈일을 정할 때</div>
-      </div>
+  <section class="opening-editorial" aria-labelledby="opening-contents-title">
+    <p class="opening-kicker">리포트 목차</p>
+    <h2 id="opening-contents-title">후보일을 나란히 비교하고<br>내 개업 일정까지 짜요</h2>
+    <ol class="opening-contents">
+      <li><strong>후보일 비교</strong><span>날짜를 최대 다섯 개까지 비교해, 어느 날에 사주 오행과 개업 가점이 함께 반영됐는지 봐요.</span></li>
+      <li><strong>날짜별 풀이</strong><span>각 날짜의 일진, 본인과 동업자의 오행 관계, 손없는 날 반영 여부를 나눠 읽어요.</span></li>
+      <li><strong>개업 일정표</strong><span>계약·가오픈·정식 개업 날짜를 배치해 준비 기간과 먼저 확인할 일을 살펴봐요.</span></li>
+    </ol>
+  </section>
+  <section class="opening-excerpt" aria-labelledby="opening-excerpt-title">
+    <figure class="opening-film">
+      <video controls playsinline muted preload="none" poster="assets/giyun-opening-ledger.webp" width="1280" height="720" aria-label="기윤의 개업 준비 리포트 영상">
+        <source src="assets/giyun-opening-dawn.mp4" type="video/mp4">
+      </video>
+      <figcaption>개업을 앞둔 한옥 상점 · 드리미나로 제작한 장면</figcaption>
+    </figure>
+    <div class="opening-editorial">
+      <p class="opening-kicker">리포트 한 장 미리보기</p>
+      <h2 id="opening-excerpt-title">오행은 둘 다 상생인데,<br>왜 순위가 달랐을까요?</h2>
+      <p>가상의 대표자가 2027년 5월의 세 날짜를 비교했어요. 15일과 29일은 모두 대표자의 일간 오행과 상생으로 읽혔지만, 개업 유형과 손없는 날 가점에서 차이가 났어요.</p>
+      <dl class="opening-example-pair">
+        <div><dt>5월 15일</dt><dd>상생 · 개업 유형 가점 · 손없는 날 가점</dd></div>
+        <div><dt>5월 29일</dt><dd>상생 · 개업 유형 및 손없는 날 가점 없음</dd></div>
+      </dl>
+      <p>15일까지 준비가 어렵다면 29일까지는 14일이 더 있어요. 두 날 모두 상생으로 풀이됐으니, 이 예시에서는 추가 가점과 준비에 필요한 시간을 저울질해 볼 수 있어요.</p>
+      <p>22일은 신축일로, 날의 금 기운이 예시 대표자의 일간 오행과 상극으로 반영됐어요. 22일만 가능한 상황이라면 계약, 장비 점검, 첫 영업을 모두 한날에 몰아넣지 않을 수 있는지부터 봐요.</p>
+      <div class="opening-example" data-opening-report-example></div>
+    </div>
+  </section>
+  <section class="opening-edition-preview opening-editorial" aria-labelledby="opening-edition-title">
+    <p class="opening-kicker">전체 리포트에서 읽는 내용</p>
+    <h2 id="opening-edition-title">내 후보일에서만 확인할 수 있는 것</h2>
+    <dl class="opening-example-pair">
+      <div><dt>날짜별 근거</dt><dd>어떤 후보가 본인과 동업자에게 다르게 읽혔는지, 일진과 오행을 짚어봐요.</dd></div>
+      <div><dt>대체 후보</dt><dd>원하는 날에 준비가 끝나기 어렵다면, 다음 후보와 며칠 차이 나는지 비교해요.</dd></div>
+      <div><dt>개업 일정표</dt><dd>후보를 계약·가오픈·정식 개업에 나누어 넣고 일정 사이에 남는 날을 확인해요.</dd></div>
+    </dl>
+  </section>
+  <section class="opening-next" aria-labelledby="opening-next-title">
+    <h2 id="opening-next-title">이미 정해둔 날짜가 있나요?</h2>
+    <p>후보 두 날짜의 기본 결과는 무료예요. 날짜별 해석과 일정표가 포함된 전체 리포트는 <strong>3,900원</strong>이며, 정밀 택일 쿠폰으로도 열 수 있어요.</p>
+    <div class="opening-actions">
+      <button type="button" class="btn btn-primary" data-opening-compare data-open-date-comparison data-direct-date-comparison>내 후보일 무료로 비교하기</button>
+      <button type="button" class="btn opening-secondary" onclick="goTo('tool','개업')">후보일 찾아보기</button>
     </div>
   </section>
 </section>

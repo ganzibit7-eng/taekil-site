@@ -206,10 +206,12 @@
   function reportCard({report,expiresAtMs}, example = false) {
     const box = node('article','','date-report-result report-sheet report-reading-shell');
     const moving = report.event === '이사';
+    const opening = report.event === '개업';
+    if (opening) box.classList.add('opening-report-edition');
     if (moving) box.classList.add('moving-report-edition');
-    const title = node('h3',moving ? '담원의 이사 날짜 비교' : report.event + ' 후보일 정밀 비교');
+    const title = node('h3',moving ? '담원의 이사 날짜 비교' : opening ? '기윤의 개업 준비 리포트' : report.event + ' 후보일 정밀 비교');
     box.append(node('p',example?'공개 예시 · 가상의 '+report.event+' 후보':'내 리포트 · 정밀 택일','report-folio'),title);
-    if (moving) box.append(node('p',`후보일 ${report.candidates.length}개 · ${report.withPartner ? '두 사람' : '본인'}의 일간 오행 기준`,'moving-report-scope'));
+    if (moving || opening) box.append(node('p',`후보일 ${report.candidates.length}개 · ${report.withPartner ? '두 사람' : '본인'}의 일간 오행 기준`,moving?'moving-report-scope':'opening-report-scope'));
     box.dataset.edition=example?'example':'personal';
     const expiry=client.expiryNote(expiresAtMs);
     if(expiry)box.append(expiry);
@@ -225,6 +227,7 @@
       cover.append(image);
       box.append(cover);
     }
+    const openingSections=opening ? window.TaekilOpeningReport.attach(report,example,box) : null;
     const dayHeadings=new Map();
     const compare=decisionCard(report,dayHeadings);
     box.append(compare);
@@ -268,6 +271,7 @@
       dates.append(row);
     });
     box.append(node('h4','후보일별 풀이'),dates);
+    if(openingSections)box.append(openingSections.alternative,openingSections.plan);
     const checklist = node('ul','','date-report-checklist');
     for (const entry of report.checklist) checklist.append(node('li',entry));
     const method = node('p','두 사람을 선택하면 각자의 기운 점수를 평균해요. 여기에 행사·민속 가점과 작은 순위 보정을 더해 100점으로 표시해요. '+report.note,'date-report-method');
@@ -276,17 +280,28 @@
       const basis = node('details','','date-report-day-basis');
       basis.append(node('summary','계산 기준과 풀이 범위'),method);
       box.append(basis);
-    } else box.append(node('h4','날짜를 확정하기 전에'),checklist,method);
+    } else {
+      box.append(node('h4','날짜를 확정하기 전에'),checklist);
+      if (opening) {
+        const basis = node('details','','date-report-day-basis');
+        basis.append(node('summary','계산 기준과 풀이 범위'),method);
+        box.append(basis);
+      } else box.append(method);
+    }
     const top=report.candidates[0];
     const motif=window.TaekilReportGuide.dailyMotif({element:top?.element,source:top&&dayLabel(top.day)+' 후보일',theme:'date',heading:'h4'});
     if(motif && !moving)box.append(motif);
     const index=window.TaekilReportGuide.documentIndex([...box.querySelectorAll(':scope > h4, :scope > section > h4')],{
+      '개업까지, 세 번의 결정':'후보에 계약·가오픈·정식 개업을 배치하고 준비 기간을 살펴봐요.',
+      '가장 높은 후보와 비교하기':'표시 점수를 가른 오행과 가점을 나란히 확인해요.',
       '후보일별 풀이':'날짜마다 누구에게 어떤 점이 유리한지 순위와 함께 살펴봐요.',
       '첫 후보가 어려울 때':'잔금이나 업체 예약이 맞지 않을 때의 대안을 살펴봐요.',
+      '첫 후보를 쓰기 어려울 때':'다음 후보의 오행과 실제 준비일 차이를 비교해요.',
       '이삿날 결정에 필요한 한 장':'가족과 공유할 후보일과 예약 전 확인 순서를 모았어요.',
       '날짜를 확정하기 전에':'가장 높은 점수를 받은 날과 실제 일정이 맞는지 확인해요.'
     });
-    compare.after(index);
+    if(opening)box.querySelector('.opening-highlights').after(index);
+    else compare.after(index);
     return box;
   }
 
@@ -388,7 +403,7 @@
     const content = node('div');
     const status = node('p');
     status.setAttribute('role','status');
-    detail.append(node('summary',event==='이사'?'담원의 이사 리포트 전체 예시':'가상의 후보 3개로 만든 정밀 택일 예시'),status,content);
+    detail.append(node('summary',event==='이사'?'담원의 이사 리포트 전체 예시':event==='개업'?'기윤의 개업 준비 리포트 예시':'가상의 후보 3개로 만든 정밀 택일 예시'),status,content);
     detail.addEventListener('toggle',async () => {
       if (!detail.open || detail.dataset.loaded) return;
       detail.dataset.loaded='loading';
@@ -436,10 +451,13 @@
   function offer(comparison,recordPreview=true) {
     const adminPreview=client.canPreviewAsAdmin();
     const moving=comparison.event==='이사';
+    const opening=comparison.event==='개업';
     const card = node('section','','date-report-offer');
+    if(opening)card.classList.add('opening-report-offer');
     card.append(node('span','후보일 '+comparison.days.length+'개','payment-eyebrow'),
-      node('h3',moving?'담원의 이사 날짜 비교':adminPreview?'정밀 택일 · 관리자용':'정밀 택일 1건권 · 3,900원'),
+      node('h3',moving?'담원의 이사 날짜 비교':opening?'기윤의 개업 준비 리포트':adminPreview?'정밀 택일 · 관리자용':'정밀 택일 1건권 · 3,900원'),
       node('p',moving?'선택한 후보의 일진과 오행 관계, 가점의 이유를 한 표에 담아요. 날짜별 준비 일정과 가족에게 공유할 한 장 요약도 볼 수 있어요.':
+        opening?'선택한 후보일 모두의 사주 근거와 순위를 읽고, 계약·가오픈·정식 개업을 배치해 준비 간격을 살펴봐요.':
         '무료 비교에서는 첫 두 날짜의 점수를 봤어요. 정밀 리포트에서는 선택한 '+comparison.event+' 후보 '+comparison.days.length+'개의 순위와 날짜별 이유를 '+(comparison.partner?'두 사람':'본인')+'의 사주에 비춰 읽을 수 있어요.'),
       node('p',adminPreview?'결제 없이 정밀 비교를 열 수 있어요.':client.retentionNotice,'report-expiry-note'));
     const confirmation = node('ul','','date-report-selection');
@@ -499,7 +517,7 @@
       catch(error) { status.textContent = error.message; }
       finally { included.disabled = false; }
     });
-    const buy = action('3,900원 · 정밀 비교 구매',async () => {
+    const buy = action(opening?'3,900원 · 개업 리포트 구매':'3,900원 · 정밀 비교 구매',async () => {
       window.TaekilCampaign?.activity('buy_date');
       if (!accountStore.owner()) { client.openOfferLogin('tool',comparison); return; }
       try {
@@ -638,5 +656,7 @@
   }
   const movingExample=document.querySelector('[data-moving-report-example]');
   if (movingExample) movingExample.append(exampleDisclosure(null,'이사'));
+  const openingExample=document.querySelector('[data-opening-report-example]');
+  if(openingExample)openingExample.append(exampleDisclosure(null,'개업'));
   window.TaekilDateReport = {offer,movingPreview};
 })();
