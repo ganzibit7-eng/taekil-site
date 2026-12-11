@@ -3,7 +3,6 @@
   --opening-ink:#2e2d26;
   width:min(100%,var(--reader-width,740px));
   margin-inline:auto;
-  padding-bottom:clamp(90px,14vw,132px);
 }
 .opening-cover {
   position:relative;isolation:isolate;overflow:hidden;
@@ -78,11 +77,18 @@
 .opening-report-gate .report-offer-price { display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem .7rem; }
 .opening-report-gate .report-offer-price strong { color:#efd2a7;font-size:1.2rem; }
 .opening-report-gate .sr-access-methods .btn { margin-inline:0; }
-.opening-quick:not([hidden]) { position:fixed;z-index:64;inset:auto 0 var(--tabs-height,0px);width:min(100%,var(--reader-width,480px));margin-inline:auto;padding:7px 8px;background:#231f20; }
+.opening-quick:not([hidden]) {
+  position:fixed;z-index:64;inset:auto 0 0;width:min(100%,var(--reader-width,480px));box-sizing:border-box;
+  margin-inline:auto;background:#1c1a1c;
+  padding:7px max(8px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+}
 .opening-quick button { width:100%; }
-.opening-report-offer:has(.opening-offer-quick:not([hidden])) { padding-bottom:76px; }
+html:has(.view.visible .opening-quick:not([hidden])) { scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)); }
+#view-opening.visible:has(.opening-quick:not([hidden])),
+.opening-report-offer:has(.opening-offer-quick:not([hidden])) { padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)); }
+body.has-service-tabs:has(.view.visible .opening-quick:not([hidden])) #bottomTabbar,
 body:has(.view.visible .opening-quick:not([hidden])) #tmTop,
-body:has(dialog[open],#authOverlay[style*="flex"],input:not([type=button],[type=checkbox],[type=radio]):focus,select:focus) .opening-quick { display:none!important; }
+body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden]),input:not([type=button],[type=checkbox],[type=radio]):focus,textarea:focus,select:focus) .opening-quick { display:none!important; }
 .opening-planner { margin:24px 0 26px;padding:clamp(14px,4vw,28px);background:#ece7dc; }
 .opening-planner h4 { margin:0 0 8px; }
 .opening-planner > p { margin:0; }

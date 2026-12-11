@@ -53,13 +53,19 @@
   for(const button of document.querySelectorAll('[data-opening-jump],[data-opening-example-jump]')){
     button.addEventListener('click',()=>jump(document.getElementById(button.dataset.openingJump || 'opening-excerpt-title')));
   }
+  function trackDock(quick,inlineAction) {
+    if(!window.IntersectionObserver || !inlineAction)return;
+    // Ignore the strip that is covered by the dock itself.
+    const observer = new IntersectionObserver(([entry])=>{
+      if(!quick.isConnected){observer.disconnect();return;}
+      quick.hidden=entry.intersectionRatio>=.75;
+    },{threshold:.75,rootMargin:'0px 0px -80px'});
+    observer.observe(inlineAction);
+  }
   const quick = document.querySelector('[data-opening-quick]');
   if(quick){
     quick.hidden=false;
-    if(window.IntersectionObserver){
-      const observer = new IntersectionObserver(([entry])=>{quick.hidden=entry.isIntersecting;},{threshold:.2});
-      observer.observe(document.querySelector('#view-opening .opening-next'));
-    }
+    trackDock(quick,document.querySelector('#view-opening .opening-next [data-opening-compare]'));
   }
 
   function peopleBasis(candidate) {
@@ -262,5 +268,5 @@
     return {plan:planner(report,example), alternative:alternatives(report)};
   }
 
-  window.TaekilOpeningReport = {attach,dayPassage,jump};
+  window.TaekilOpeningReport = {attach,dayPassage,jump,trackDock};
 })();

@@ -568,13 +568,7 @@
       const quick=node('div','','opening-quick opening-offer-quick');
       quick.append(action(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 3,900원 또는 쿠폰',()=>window.TaekilOpeningReport.jump(methods,'center'),'sr-primary'));
       card.append(quick);
-      if(window.IntersectionObserver){
-        const observer=new IntersectionObserver(([entry])=>{
-          if(!methods.isConnected){observer.disconnect();return;}
-          quick.hidden=entry.isIntersecting;
-        },{threshold:.1});
-        observer.observe(methods);
-      }
+      window.TaekilOpeningReport.trackDock(quick,included);
     }
     displayedOffer={card,comparison};
     return card;

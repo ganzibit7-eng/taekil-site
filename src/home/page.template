@@ -375,9 +375,9 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="date-comparison.css?v=date-edition-dec07">
 <script src="account-report-client.js?v=report-start-dec07"></script>
 <script src="report-decision-core.js?v=feedback-local-dec07"></script>
-<link rel="stylesheet" href="opening-report.css?v=opening-contrast-dec11">
-<script src="opening-report.js?v=opening-edition-dec11"></script>
-<script src="date-report.js?v=opening-edition-dec11"></script>
+<link rel="stylesheet" href="opening-report.css?v=opening-dock-dec11">
+<script src="opening-report.js?v=opening-dock-dec11"></script>
+<script src="date-report.js?v=opening-dock-dec11"></script>
 <script src="date-comparison.js?v=date-edition-dec07"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
