@@ -881,7 +881,7 @@
     view.setAttribute('aria-labelledby', title.id);
     const intro = make('div', '', 'consultation-story-intro');
     intro.append(make('p', report ? report.title : advisor.name + ' · ' + advisor.specialty, 'consultation-story-label'), title, make('p', story.scene));
-    intro.append(make('small', 'AI 상담사 · AI로 제작한 장면'));
+    intro.append(make('small', 'AI 상담사'));
     const actions = make('div', '', 'consultation-story-actions');
     intro.append(actions);
     const share = makeShareControl(key, report ? '리포트 링크 복사' : '상담 링크 복사');

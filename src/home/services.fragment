@@ -463,7 +463,7 @@
       <reading-film class="reading-art opening-film" data-film-src="/assets/giyun-opening-dawn.mp4" aria-hidden="true">
         <reading-frame><img src="/assets/giyun-opening-ledger.webp" width="1080" height="608" alt="" loading="lazy" decoding="async"></reading-frame>
       </reading-film>
-      <figcaption>개업을 앞둔 한옥 상점 · 드리미나로 제작한 장면</figcaption>
+      <figcaption>AI 영상</figcaption>
     </figure>
     <div class="opening-editorial">
       <p class="opening-kicker">리포트 한 장 미리보기</p>

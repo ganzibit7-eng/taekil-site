@@ -22,6 +22,8 @@
 .opening-actions .opening-secondary { background:#26201ddd;color:#fff0df; }
 .opening-editorial { background:var(--opening-paper);color:var(--opening-ink); }
 .opening-editorial h2,.opening-next h2 { margin:0 0 14px;font:650 clamp(26px,5vw,40px)/1.32 var(--serif);word-break:keep-all; }
+#view-opening .opening-editorial > :is(h2,h3) { color:var(--opening-ink); }
+#view-opening .opening-next > h2 { color:#f0ecdf; }
 .opening-editorial .opening-kicker,.opening-highlights .opening-kicker,.opening-planner .opening-kicker { margin:0 0 8px;color:#526049;font-size:.85rem;font-weight:700; }
 .opening-contents { display:grid;gap:0;list-style:none;padding:0;margin:24px 0 0; }
 .opening-contents li { border-block-start:1px solid #cec4b4; }

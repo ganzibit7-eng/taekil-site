@@ -317,7 +317,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="seohwa-reading-core.js?v=4"></script>
 <script src="wealth-interactions.js?v=wealth8"></script>
 <script src="featured-report-core.js?v=reading-journey-dec06"></script>
-<script src="consultation-stories.js?v=compact-dock-dec07"></script>
+<script src="consultation-stories.js?v=scene-label-dec11"></script>
 <dialog id="seohwaReportDialog" class="seohwa-report-dialog" aria-label="서화의 연애 리포트">
   <div class="sr-toolbar">
     <span tabindex="-1" autofocus>서화의 연애 리포트</span>
@@ -375,7 +375,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="date-comparison.css?v=date-edition-dec07">
 <script src="account-report-client.js?v=report-start-dec07"></script>
 <script src="report-decision-core.js?v=feedback-local-dec07"></script>
-<link rel="stylesheet" href="opening-report.css?v=opening-edition-dec11">
+<link rel="stylesheet" href="opening-report.css?v=opening-contrast-dec11">
 <script src="opening-report.js?v=opening-edition-dec11"></script>
 <script src="date-report.js?v=opening-edition-dec11"></script>
 <script src="date-comparison.js?v=date-edition-dec07"></script>
