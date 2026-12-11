@@ -1,0 +1,14 @@
+[
+  [
+    "  const eventType = (window.__ctx && window.__ctx.eventType) || '택일';\n  const compared = candidates.map(({date,score,ganji}) => ({\n    day:[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'),\n    points:to100(score),ganji\n  }));\n  const profile = {date:document.getElementById('birthDate').value,calType:getCalType('birthCalType'),\n    isLeap:document.getElementById('birthLeap').checked};\n  window.TaekilGuidedConsultation.fromDates(document.getElementById('dateCompareAiBtn'),eventType,compared,profile);",
+    "  const eventType = (window.__ctx && window.__ctx.eventType) || '택일';\n  const details = candidates.map((t, idx) => {\n    const dateText = `${t.date.getFullYear()}년 ${t.date.getMonth()+1}월 ${t.date.getDate()}일 ${dowNames[t.date.getDay()]}요일`;\n    const reasons = (t.reasons || []).slice(0,4).join(', ') || '특이 사유 없음';\n    return `${idx+1}) ${dateText} / 종합점수 ${to100(t.score)}점 / 일진 ${t.ganji}(${t.ganjiHanja}) / 오행 ${t.ohaeng} / 계산상 이유: ${reasons}`;\n  }).join('\\n');\n\n  window.__pendingCategoryQuestion =\n    `방금 택일소에서 계산한 ${eventType} 후보 날짜 ${candidates.length}개를 비교해주세요.\\n` +\n    `아래 값은 실제 택일 계산 결과이므로 이 정보만 근거로 장단점과 우선순위를 설명해주세요.\\n\\n${details}\\n\\n` +\n    `가장 추천하는 날짜를 1개 고르고, 나머지 날짜와 비교한 이유와 현실적으로 함께 확인할 점도 알려주세요.`;\n\n  goTo('home');\n  setTimeout(() => {\n    const panel = document.getElementById('aiChatPanel');\n    if (panel && panel.style.display === 'flex') {\n      const q = window.__pendingCategoryQuestion;\n      window.__pendingCategoryQuestion = null;\n      quickAskAiChat(q);\n    } else {\n      handleHomeChatStart();\n      showToast('상담할 사주를 선택하면 방금 고른 날짜 비교를 이어서 해드릴게요.');\n    }\n  }, 120);"
+  ],
+  [
+    "    <span><b style=\"color:var(--gold-hi)\">후보 날짜 직접 비교</b><br><span id=\"dateCompareCount\">0개 선택</span> · 추천 날짜 중 2~3개를 골라 상담에서 비교해 보세요.</span>",
+    "    <span><b style=\"color:var(--gold-hi)\">후보 날짜 직접 비교</b><br><span id=\"dateCompareCount\">0개 선택</span> · 추천 날짜 중 2~3개를 골라 연우에게 비교해보세요.</span>"
+  ],
+  [
+    "    <button id=\"dateCompareAiBtn\" onclick=\"compareSelectedDatesWithAi()\" disabled>선택한 날짜로 AI 상담하기</button>",
+    "    <button id=\"dateCompareAiBtn\" onclick=\"compareSelectedDatesWithAi()\" disabled>2~3개 선택 후 AI 비교</button>"
+  ]
+]

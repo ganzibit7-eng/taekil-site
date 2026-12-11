@@ -800,29 +800,13 @@ function compareSelectedDatesWithAi(){
   }
 
   const eventType = (window.__ctx && window.__ctx.eventType) || '택일';
-  const details = candidates.map((t, idx) => {
-    const dateText = `${t.date.getFullYear()}년 ${t.date.getMonth()+1}월 ${t.date.getDate()}일 ${dowNames[t.date.getDay()]}요일`;
-    const reasons = (t.reasons || []).slice(0,4).join(', ') || '특이 사유 없음';
-    return `${idx+1}) ${dateText} / 종합점수 ${to100(t.score)}점 / 일진 ${t.ganji}(${t.ganjiHanja}) / 오행 ${t.ohaeng} / 계산상 이유: ${reasons}`;
-  }).join('\n');
-
-  window.__pendingCategoryQuestion =
-    `방금 택일소에서 계산한 ${eventType} 후보 날짜 ${candidates.length}개를 비교해주세요.\n` +
-    `아래 값은 실제 택일 계산 결과이므로 이 정보만 근거로 장단점과 우선순위를 설명해주세요.\n\n${details}\n\n` +
-    `가장 추천하는 날짜를 1개 고르고, 나머지 날짜와 비교한 이유와 현실적으로 함께 확인할 점도 알려주세요.`;
-
-  goTo('home');
-  setTimeout(() => {
-    const panel = document.getElementById('aiChatPanel');
-    if (panel && panel.style.display === 'flex') {
-      const q = window.__pendingCategoryQuestion;
-      window.__pendingCategoryQuestion = null;
-      quickAskAiChat(q);
-    } else {
-      handleHomeChatStart();
-      showToast('상담할 사주를 선택하면 방금 고른 날짜 비교를 이어서 해드릴게요.');
-    }
-  }, 120);
+  const compared = candidates.map(({date,score,ganji}) => ({
+    day:[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'),
+    points:to100(score),ganji
+  }));
+  const profile = {date:document.getElementById('birthDate').value,calType:getCalType('birthCalType'),
+    isLeap:document.getElementById('birthLeap').checked};
+  window.TaekilGuidedConsultation.fromDates(document.getElementById('dateCompareAiBtn'),eventType,compared,profile);
 }
 
 function cautionTextFor(eventType) {
@@ -856,8 +840,8 @@ function renderResultCards(top, eventType, coupleMode, coupleRelation) {
   const toolbar = document.createElement('div');
   toolbar.className = 'date-compare-toolbar';
   toolbar.innerHTML = `
-    <span><b style="color:var(--gold-hi)">후보 날짜 직접 비교</b><br><span id="dateCompareCount">0개 선택</span> · 추천 날짜 중 2~3개를 골라 연우에게 비교해보세요.</span>
-    <button id="dateCompareAiBtn" onclick="compareSelectedDatesWithAi()" disabled>2~3개 선택 후 AI 비교</button>
+    <span><b style="color:var(--gold-hi)">후보 날짜 직접 비교</b><br><span id="dateCompareCount">0개 선택</span> · 추천 날짜 중 2~3개를 골라 상담에서 비교해 보세요.</span>
+    <button id="dateCompareAiBtn" onclick="compareSelectedDatesWithAi()" disabled>선택한 날짜로 AI 상담하기</button>
   `;
   container.appendChild(toolbar);
 

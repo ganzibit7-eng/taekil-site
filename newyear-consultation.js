@@ -1216,6 +1216,7 @@
     }
     const token=++version;
     loadingVersion=token;
+    let statusAccount;
     clearTimeout(timer);
     try{
       if(typeof waitForAuthSettled==='function')await waitForAuthSettled(4000).catch(()=>{});
@@ -1224,6 +1225,7 @@
       if(!loggedIn()){render({access:false,status:'none'});return;}
       if(takeLoginReturn(trialLoginKey))return openTrial();
       if(!keepPlace&&!view.classList.contains('is-generating'))message('나의 신년운세를 확인하고 있어요.');
+      statusAccount=accountStore.snapshot();
       const orderId=new URL(location.href).searchParams.get('annualOrder');
       let data=orderId?await request('checkout-status',null,{orderId}):await request('status');
       if(token!==version||!active)return;
@@ -1254,6 +1256,13 @@
     }
     catch(e){
       if(token!==version||!active)return;
+      // The provider can publish its user before the account view finishes switching.
+      // Recheck status for that same owner without consuming the pending payment action.
+      if(statusAccount?.owner && statusAccount.owner===accountStore.owner() && !accountStore.current(statusAccount)){
+        loadingVersion=null;
+        void load(keepPlace);
+        return;
+      }
       if(keepPlace&&content.querySelector('#newyearProfile,.annual-report-cover')){
         message('연결 상태를 확인한 뒤 이용권을 다시 확인해 주세요.');return;
       }

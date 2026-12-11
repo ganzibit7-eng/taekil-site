@@ -564,16 +564,30 @@
   document.addEventListener('click', event => {
     if (event.target.closest('#homeStartChatBtn,.brand-story-start,[data-directory-chat-start]')) requestedEntry = { topic: '' };
   }, true);
-  async function startTopic(button, key, storyQuestion, report=false) {
+  async function startTopic(button, key, storyQuestion, report=false, fromResult=null) {
     if (!await window.TaekilPrivacy?.requestAge()) return;
-    requestedEntry = { topic: key, storyQuestion, report };
+    if (fromResult && !button.closest('.view.visible')) return;
     if (storyQuestion && document.getElementById('aiChatPanel').style.display === 'flex') {
       document.getElementById('consultationExit').click();
     }
+    requestedEntry = { topic: key, storyQuestion, report, fromResult };
     if (!document.getElementById('view-home').classList.contains('visible')) goTo('home');
     handleHomeChatStart(button);
     if (visible && setup.style.display === 'block') applyRequestedEntry();
   }
+  const dateTopics = {'결혼식':'wedding','이사':'move-planning','개업':'opening-plan','계약체결':'contract-prep'};
+  window.TaekilGuidedConsultation = {
+    fromDates(button,event,candidates,profile){
+      const dates = candidates.slice(0,3).map(({day,points,ganji})=>[day,points+'점',ganji].filter(Boolean).join(' '));
+      if(!dates.length)return;
+      const question = '택일소에서 비교한 '+event+' 후보일이에요. '+dates.join(' / ')+'. 계산 결과를 바탕으로 날짜별 차이와 일정 확정 전에 확인할 점을 알려주세요.';
+      return startTopic(button,dateTopics[event]||'',question,false,{profile});
+    },
+    fromRelationship(button,comparison,profile){
+      const question = '두 사람 관계 리포트에서 '+comparison+'로 봤어요. 서로의 말이 다르게 들릴 때 어떤 질문으로 이야기를 시작하면 좋을까요?';
+      return startTopic(button,'',question,false,{profile});
+    }
+  };
   for (const button of document.querySelectorAll('[data-consultation-topic][data-consultation-question]')) {
     const key = core.normalizeTopic(button.dataset.consultationTopic);
     if (!key) continue;
@@ -609,7 +623,7 @@
   }
   function applyRequestedEntry() {
     if (!requestedEntry) return;
-    const { topic, storyQuestion, report, resetStep } = requestedEntry;
+    const { topic, storyQuestion, report, resetStep, fromResult } = requestedEntry;
     requestedEntry = null;
     if((topic==='newyear')!==(selectedTopic==='newyear')){
       step=0;saved.value='';loadAiSavedProfile('');birthFromFields();
@@ -621,7 +635,29 @@
     if(reportMode)reportChoice=Math.max(0,[...document.querySelectorAll('input[name="story-choice-'+topic+'"]')].findIndex(option=>option.dataset.storyQuestion===storyQuestion));
     const questionText = storyQuestion || topics.get(topic)?.question || '';
     const changedAdvisor = personas.forTopic(topic).id !== personas.forTopic(selectedTopic).id;
-    if (changedAdvisor) {
+    if (fromResult) {
+      if(question.value.trim() && question.value!==questionText && !suggestedConcerns.has(question.value)){
+        previousQuestion=question.value.trim();
+      }
+      question.value=questionText;
+      awaitingAuth=false;
+      step=0;
+      saved.value='';
+      loadAiSavedProfile('');
+      field('CompareProfile').value='';
+      field('CompareProfile2').value='';
+      const profile=fromResult.profile;
+      const birth=profile && core.birth(profile.date);
+      if(birth?.complete){
+        field('Year').value=birth.y;
+        field('Month').value=birth.m;
+        field('Day').value=birth.d;
+        field('CalType').value=profile.calType;
+        field('Leap').checked=profile.isLeap===true;
+      }
+      birthFromFields();
+      if(birth?.complete && validateDate())step=5;
+    } else if (changedAdvisor) {
       const outgoing = question.value.trim();
       if (outgoing && outgoing !== questionText && (!previousQuestion || !suggestedConcerns.has(outgoing))) {
         previousQuestion = outgoing;

@@ -227,7 +227,18 @@
       '4주 동안 함께 해볼 일':'한 주씩 두 사람이 실천해 볼 일을 정리해요.'
     });
     (scenePicker||comparison).after(index);
+    if (!example) {
+      card.append(consultationButton('본인 ' + label(report.people[0]) + ' · 상대방 ' + label(report.people[1])));
+    }
     return card;
+  }
+
+  function consultationButton(pillars, profile) {
+    const button = el('button','이 결과로 AI 상담하기','relationship-copy');
+    button.type = 'button';
+    button.addEventListener('click', () =>
+      window.TaekilGuidedConsultation.fromRelationship(button, pillars, profile));
+    return button;
   }
 
   example.addEventListener('toggle', async () => {
@@ -311,15 +322,24 @@
       formError.textContent='두 분의 날짜와 양력·음력 선택을 다시 확인해 주세요. 만 14세 미만 아동의 정보는 사용할 수 없어요.';
       return;
     }
-    showComparison(first,second,true);
+    const mine=people[0];
+    showComparison(first,second,true,{date:window.TaekilDateEntry.parse(mine.birth.value).iso,
+      calType:mine.calendar.value,isLeap:mine.leap.checked});
   });
 
-  function showComparison(first,second,recordPreview) {
+  function showComparison(first,second,recordPreview,profile) {
     review.querySelector('.report-coupon-use')?.remove();
     comparison={first,second};
     formJump.textContent='입력한 두 사람의 리포트 구매로 돌아가기';
     if(recordPreview)window.TaekilCampaign?.activity('preview_relationship');
-    field('relationshipPillars').textContent=`본인 ${ganjiFull(first)} · 상대방 ${ganjiFull(second)}`;
+    const pillars=field('relationshipPillars');
+    const summary=`본인 ${ganjiFull(first)} · 상대방 ${ganjiFull(second)}`;
+    pillars.textContent=summary;
+    const consult=consultationButton(summary,profile);
+    consult.classList.add('relationship-consultation');
+    const previous=review.querySelector('.relationship-consultation');
+    if(previous)previous.replaceWith(consult);
+    else pillars.after(consult);
     const adminPreview=client.canPreviewAsAdmin();
     paymentCopy.hidden=adminPreview;
     if(adminPreview)paymentCopy.after(adminButton);

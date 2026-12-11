@@ -9,7 +9,7 @@ function fixture(records = new Map(), returning = false) {
   const events={};
   const dialog={showModal(){state.opens++},close(){},addEventListener:(type,handler)=>events[type]=handler};
   const respond=value=>events.submit({preventDefault(){},submitter:{value}});
-  const label = {}, checkbox = {closest:()=>label,focus(){}},nodes={accountAgeCheck:dialog,authAgeConfirmed:checkbox,authTitle:{},authError:{style:{}},authOverlay:{getClientRects:()=>[]},'view-plans':{},'view-tool':{},'view-relationship-report':{}};
+  const label = {}, checkbox = {closest:()=>label,focus(){}},nodes={accountAgeCheck:dialog,authAgeConfirmed:checkbox,authTitle:{},authError:{style:{}},authOverlay:{getClientRects:()=>[]},'view-plans':{},'view-tool':{},'view-relationship-report':{},'view-newyear':{}};
   const providers=[{},{}];
   const storage=new Map(returning?[['taekilso_returning_member','1']]:[]);const localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
   const auth = {get currentUser(){return state.user;},signOut:async()=>{state.user=null;}};
@@ -69,6 +69,11 @@ test('a Kakao callback can only restore an existing local screen for its own sta
   assert.equal(f.gate.returnRoute('current'),'plans');
   f.gate.takeRedirect('current');
   assert.equal(f.gate.returnRoute('current'),'');
+  for (const route of ['newyear-example','newyear-personal']) {
+    f.gate.rememberRedirect('annual','login',route);
+    assert.equal(f.gate.returnRoute('wrong'),'');
+    assert.equal(f.gate.returnRoute('annual'),route);
+  }
   for (const route of ['unknown','https://example.invalid/']) {
     f.gate.rememberRedirect('test','login',route);
     assert.equal(f.gate.returnRoute('test'),'');

@@ -59,7 +59,7 @@
     return element;
   }
 
-  function render(candidates, comparison, recordPreview = true) {
+  function render(candidates, comparison, recordPreview = true, profile) {
     const moving = comparison.event === '이사';
     const heading = item('h2', moving ? '내 이사 날짜 두 개 비교' : '후보일 비교 결과');
     heading.id = 'toolExactResultTitle';
@@ -95,11 +95,17 @@
     const comparisonNote = moving
       ? window.TaekilDateReport.movingPreview(candidates, comparison, points)
       : item('p', summary + ' ' + practical, 'tool-exact-note');
+    const consult = item('button', '이 후보일로 AI 상담하기', 'btn');
+    consult.type = 'button';
+    const compared = candidates.map(({ganji}, index) => ({day:comparison.days[index],points:points[index],ganji}));
+    consult.addEventListener('click', () =>
+      window.TaekilGuidedConsultation.fromDates(consult, comparison.event, compared, profile));
     results.replaceChildren(
       heading,
       item('p', comparison.partner ? '두 사람의 생년월일을 함께 반영했어요.' : '입력한 한 분의 생년월일을 반영했어요.'),
       cards,
       comparisonNote,
+      consult,
       window.TaekilDateReport.offer(comparison, recordPreview)
     );
     results.hidden = false;
@@ -127,7 +133,8 @@
     const partner = withPartner ? birthElement('partnerBirth') : null;
     if (withPartner && !partner) return stop('상대방 생년월일을 확인해 주세요.', field('partnerYear'));
     const comparison = { event:eventType(), days:active.map(input=>input.value), mine, partner };
-    render(selected.slice(0,2).map(date => buildTaekilCandidate(date, comparison.event, mine, partner)), comparison);
+    const profile = {date:field('birthDate').value,calType:getCalType('birthCalType'),isLeap:field('birthLeap').checked};
+    render(selected.slice(0,2).map(date => buildTaekilCandidate(date, comparison.event, mine, partner)), comparison, true, profile);
   });
 
   let nextDateId = 0;

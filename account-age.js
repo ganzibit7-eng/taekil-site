@@ -102,7 +102,8 @@
     try {
       const saved = JSON.parse(sessionStorage.getItem(redirectKey) || 'null');
       if (!state || saved?.state !== state || !/^[a-z][a-z0-9-]{0,60}$/.test(saved.route || '')) return '';
-      if (!document.getElementById('view-' + saved.route)) return '';
+      const viewRoute = ['newyear-example','newyear-personal'].includes(saved.route) ? 'newyear' : saved.route;
+      if (!document.getElementById('view-' + viewRoute)) return '';
       if (saved.offer) {
         const age = Date.now() - saved.offer.savedAt;
         if (saved.route === saved.offer.route && age >= 0 && age < 10 * 60 * 1000) returnedOffer = saved.offer;

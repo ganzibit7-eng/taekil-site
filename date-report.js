@@ -309,6 +309,13 @@
     });
     if(opening)box.querySelector('.opening-highlights').after(index);
     else compare.after(index);
+    if (!example) {
+      const consult = node('button','이 후보일로 AI 상담하기','btn btn-primary');
+      consult.type = 'button';
+      consult.addEventListener('click', () =>
+        window.TaekilGuidedConsultation.fromDates(consult, report.event, report.candidates));
+      box.append(consult);
+    }
     return box;
   }
 

@@ -274,7 +274,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="account-session-core.js?v=20261111-1"></script>
 <script src="checkout-availability.js?v=checkout-dec02"></script>
 <script src="metrics-preference.js?v=1"></script>
-<script src="/account-age.js?v=member-recovery-dec06"></script>
+<script src="/account-age.js?v=result-consult-dec11"></script>
 <script src="privacy-controls.js?v=guest-age-dec07"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.5/lunar.min.js" integrity="sha384-qgrj9Ih88CpqQEaDKCVdEY+GvClfNBHPQECl6AaMJnZm/lkMtciFybNl4K6WlT7E" crossorigin="anonymous"></script>
@@ -339,7 +339,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 </dialog>
 <link rel="stylesheet" href="yeonwoo-video.css?v=home-play-only-1"><script src="yeonwoo-video.js?v=cover-films-dec07"></script><script src="premium-motion.js" defer></script>
 <script src="consultation-draft-core.js?v=shared-annual-entry-dec04"></script>
-<script src="consultation-stage.js?v=annual-personal-route-dec07"></script>
+<script src="consultation-stage.js?v=result-consult-dec11"></script>
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
@@ -354,7 +354,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="report-art.js?v=opening-motion-dec11"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=annual-personal-route-dec07"></script><script src="newyear-example.js?v=annual-personal-route-dec07"></script>
+<script src="newyear-consultation.js?v=result-consult-dec11"></script><script src="newyear-example.js?v=annual-personal-route-dec07"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>
@@ -377,12 +377,12 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="report-decision-core.js?v=feedback-local-dec07"></script>
 <link rel="stylesheet" href="opening-report.css?v=opening-dock-dec11">
 <script src="opening-report.js?v=opening-dock-dec11"></script>
-<script src="date-report.js?v=opening-dock-dec11"></script>
-<script src="date-comparison.js?v=date-edition-dec07"></script>
+<script src="date-report.js?v=result-consult-dec11"></script>
+<script src="date-comparison.js?v=result-consult-dec11"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
 <link rel="stylesheet" href="relationship-report.css?v=purchase-paths-dec06">
-<script src="relationship-report.js?v=report-start-dec07"></script>
+<script src="relationship-report.js?v=result-consult-dec11"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=mobile-purchase-dec06">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=reading-dec07"></script>
