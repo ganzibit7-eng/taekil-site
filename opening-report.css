@@ -24,17 +24,22 @@
 .opening-editorial h2,.opening-next h2 { margin:0 0 14px;font:650 clamp(26px,5vw,40px)/1.32 var(--serif);word-break:keep-all; }
 .opening-editorial .opening-kicker,.opening-highlights .opening-kicker,.opening-planner .opening-kicker { margin:0 0 8px;color:#526049;font-size:.85rem;font-weight:700; }
 .opening-contents { display:grid;gap:0;list-style:none;padding:0;margin:24px 0 0; }
-.opening-contents li { display:grid;grid-template-columns:6rem minmax(0,1fr);gap:12px;border-block-start:1px solid #cec4b4;padding:14px 0;line-height:1.65; }
+.opening-contents li { border-block-start:1px solid #cec4b4; }
+.opening-contents button { display:grid;grid-template-columns:minmax(7.5rem,.75fr) minmax(0,1.25fr);gap:12px;align-items:baseline;width:100%;padding:14px 0;min-height:46px;color:inherit;background:none;border:0;text-align:left;font:inherit;line-height:1.65;cursor:pointer;word-break:keep-all; }
+.opening-contents button:hover strong { text-decoration:underline;text-underline-offset:4px; }
 .opening-contents span { color:#50483c; }
-.opening-excerpt > img { width:100%;height:auto;aspect-ratio:2.15;object-fit:cover;object-position:50% 44%;display:block; }
 .opening-excerpt > .opening-editorial { background:#e8e5d9; }
-.opening-film { margin:0;background:#24241f;color:#e7d8c1; }
-.opening-film video { display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover; }
-.opening-film figcaption { padding:9px clamp(20px,6vw,42px);font-size:.82rem; }
+.opening-scene,.opening-film { margin:0;background:#24241f;color:#e7d8c1; }
+.opening-film { aspect-ratio:16/9; }
+.opening-scene figcaption { padding:9px clamp(20px,6vw,42px);font-size:.82rem; }
+.opening-chapter { border-top:1px solid #d9cdbd; }
+.opening-chapter p + p,.opening-excerpt p + p { margin-top:1.1em; }
+.opening-insight,.opening-day-passage { border-inline-start:2px solid #8d987e;padding-inline-start:14px; }
+.opening-insight { margin:1.25rem 0 0;color:#46513d; }
 .opening-edition-preview { background:#dedfd2;border-top:1px solid #c5c4b4; }
 .opening-edition-preview .opening-example-pair { margin-bottom:0; }
-.opening-excerpt h2 { scroll-margin-top:90px; }
-.opening-excerpt p,.opening-next p { line-height:1.72;word-break:keep-all; }
+#view-opening h2[tabindex="-1"],.opening-report-offer .sr-access-methods { scroll-margin-top:88px; }
+.opening-editorial p,.opening-next p { line-height:1.8;word-break:keep-all; }
 .opening-example-pair { padding:0;margin:24px 0;color:#34392f; }
 .opening-example-pair div { display:grid;grid-template-columns:5.25rem minmax(0,1fr);gap:10px;border-block-start:1px solid #bebead;padding:11px 0; }
 .opening-example-pair dt { font-weight:700; }
@@ -46,8 +51,8 @@
 #view-opening .date-report-result { margin-inline:calc(clamp(23px,6.5vw,50px) * -1); }
 .date-report-result.opening-report-edition { color:#362a23; }
 .opening-report-scope { margin:0; }
-.opening-report-plate { margin:21px 0 0; }
-.opening-report-plate img { width:100%;height:auto;aspect-ratio:16/8;object-fit:cover;object-position:50% 43%;display:block; }
+.opening-detail-art { margin:0; }
+.opening-report-edition .opening-detail-art { margin:1.1rem 0; }
 .opening-highlights { padding:clamp(16px,5vw,30px);background:#e7e5d9;color:#32382e; }
 .opening-highlights h4 { margin:0 0 14px;line-height:1.35; }
 .opening-highlights p:last-child { margin-bottom:0; }
@@ -61,8 +66,21 @@
 .opening-alternative { padding:16px 0 12px;border-block:1px solid #c9bbab; }
 .opening-alternative > h4 { margin:0 0 10px; }
 .opening-alternative p:last-child { margin-bottom:0; }
-.opening-alternative-photo { display:block;width:100%;height:auto;aspect-ratio:2;object-fit:cover;margin:18px 0 5px; }
-.opening-report-offer > .btn-primary[data-checkout-action] { width:min(100%,26rem);min-height:48px; }
+.opening-day-passage { margin:1.1rem 0 0; }
+.opening-day-passage p { margin:.45rem 0 .75rem; }
+.opening-day-passage strong { color:#4d5a43; }
+.opening-handoff { padding:14px 0 18px; }
+.opening-handoff h5 { margin:0 0 8px; }
+.opening-report-offer .opening-report-gate { margin:1.25rem 0; background:#262321;color:#f3e6d4;border-color:#7c664f; }
+.opening-report-offer .opening-report-gate h3 { color:#fff3e5; }
+.opening-report-gate .report-offer-price { display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem .7rem; }
+.opening-report-gate .report-offer-price strong { color:#efd2a7;font-size:1.2rem; }
+.opening-report-gate .sr-access-methods .btn { margin-inline:0; }
+.opening-quick:not([hidden]) { position:fixed;z-index:64;inset:auto 0 var(--tabs-height,0px);width:min(100%,var(--reader-width,480px));margin-inline:auto;padding:7px 8px;background:#231f20; }
+.opening-quick button { width:100%; }
+.opening-report-offer:has(.opening-offer-quick:not([hidden])) { padding-bottom:76px; }
+body:has(.view.visible .opening-quick:not([hidden])) #tmTop,
+body:has(dialog[open],#authOverlay[style*="flex"],input:not([type=button],[type=checkbox],[type=radio]):focus,select:focus) .opening-quick { display:none!important; }
 .opening-planner { margin:24px 0 26px;padding:clamp(14px,4vw,28px);background:#ece7dc; }
 .opening-planner h4 { margin:0 0 8px; }
 .opening-planner > p { margin:0; }
@@ -79,7 +97,12 @@
 .opening-sequence { color:#583c34;font-weight:680; }
 .opening-save-note { color:#624c43;display:block;margin-top:7px; }
 @media(max-width:390px) {
-  .opening-contents li { grid-template-columns:5rem minmax(0,1fr);gap:9px; }
+  .opening-contents button { grid-template-columns:minmax(0,1fr);gap:2px; }
 }
+@media (prefers-reduced-motion:no-preference) {
+  .opening-highlights:has(h4.report-reveal-once) .opening-score-bar::after { transform-origin:left;animation:opening-score-fill 500ms ease-out both; }
+  @keyframes opening-score-fill { from {transform:scaleX(0)} to {transform:scaleX(1)} }
+}
+@media print { .opening-quick { display:none!important; } }
 
 .opening-phase-label select { appearance:none;color-scheme:light;padding-inline-end:30px;background-image:linear-gradient(45deg,transparent 50%,#695663 50%),linear-gradient(135deg,#695663 50%,transparent 50%);background-repeat:no-repeat;background-size:5px 5px;background-position:calc(100% - 16px) 53%,calc(100% - 11px) 53%; }

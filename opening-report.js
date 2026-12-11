@@ -6,7 +6,7 @@
       supportive:'계약 조건과 인도일이 합의돼 있다면, 그날을 서명 후보로 두고 이후 실제 준비 시간을 따져보세요.',
       adjust:'조건이 아직 어긋나 있다면 서명 전에 임대료 적용일과 인도 상태를 문서로 합의해 두세요.',
       mixed:'동업자와 날짜에 대한 풀이가 갈려요. 한 사람만 계약을 서두르지 않도록 비용 분담과 변경 조건을 먼저 합의하세요.'
-    }, checks:[
+    }, setup:'서명일과 첫날 영업을 떨어뜨려 두면 그 사이에 공간을 실제로 쓸 수 있는 날이 얼마나 되는지 보여요. 계약서에 적힌 인도 시각을 먼저 확인하고, 인도 전에도 진행할 수 있는 준비를 한 가지 골라두세요.', checks:[
       '계약일과 실제로 공간을 인도받는 날을 구분해 두세요.',
       '임대료가 시작되는 날과 공사 가능한 기간을 나란히 확인해요.',
       '동업이라면 서명 전에 비용 부담과 의사결정 범위를 정리해요.'
@@ -15,7 +15,7 @@
       supportive:'오행이 고르게 맞는 후보에서 운영을 작게 시험해 볼 수 있어요. 정식 개업 전에 고칠 항목은 한두 가지로 좁혀보세요.',
       adjust:'제한된 시간이나 인원으로 가오픈할 수 있는지 살펴보세요. 문제가 생겼을 때 곧바로 멈추고 손볼 수 있는 규모면 충분해요.',
       mixed:'가오픈을 함께한다면 누가 손님을 맞고 누가 운영 문제를 기록할지 나눠두세요. 두 사람이 같은 속도로 준비할 필요는 없어요.'
-    }, checks:[
+    }, setup:'가오픈에서 확인할 과정 하나를 정해 보세요. 매장이면 손님이 들어와 결제하고 나갈 때까지 걸린 시간을 보고, 온라인이면 한 사람이 주문·변경·문의까지 따라가 보게 하면 막히는 지점이 보여요.', checks:[
       '결제·취소·환불을 손님 입장에서 한 번씩 연습해요.',
       '첫날에는 메뉴나 주문량을 줄여 어디서 대기가 생기는지 살펴요.',
       '직원이나 지인에게 안내, 주문, 문의 응대 중 무엇이 헷갈렸는지 물어봐요.'
@@ -24,7 +24,7 @@
       supportive:'신고와 가오픈 점검이 끝나는 일정이라면 정식 개업 후보로 검토해 보세요. 가오픈에서 발견한 불편을 고칠 시간이 남는지도 살펴요.',
       adjust:'이날만 가능하다면 처음 운영할 시간과 규모에 여유를 두세요. 다른 후보도 가능하다면 두 날의 오행 근거와 준비 시간을 함께 비교해 보세요.',
       mixed:'두 사람의 결과가 엇갈리는 만큼, 정식 개업 당일 필수 역할을 누가 맡을 수 있는지 정한 뒤 다른 후보와 비교해 보세요.'
-    }, checks:[
+    }, setup:'예약이나 공지가 나간 뒤에는 날짜를 바꿀 때 연락할 곳이 늘어나요. 당일에만 할 수 있는 일과 그 전에 끝낼 일을 나눈 뒤, 남아 있는 점검 때문에 공지할 내용이 달라질 수 있는지 먼저 살펴보세요.', checks:[
       '업종과 지역에 맞는 등록·신고 진행 상태를 확인해요.',
       '영업시간, 예약 가능 여부, 찾아오는 길을 지도와 공지에 같은 내용으로 올려요.',
       '급하게 소모품이 떨어지거나 결제가 멈췄을 때의 대안을 정해요.'
@@ -44,10 +44,23 @@
   for(const button of document.querySelectorAll('[data-opening-compare]')){
     button.addEventListener('click',()=>goTo('tool','개업'));
   }
-  document.querySelector('[data-opening-example-jump]')?.addEventListener('click',()=>{
-    const excerpt = document.getElementById('opening-excerpt-title');
-    excerpt.scrollIntoView({block:'start'});
-  });
+  function jump(target,position='start') {
+    if(!target)return;
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:position});
+  }
+  for(const button of document.querySelectorAll('[data-opening-jump],[data-opening-example-jump]')){
+    button.addEventListener('click',()=>jump(document.getElementById(button.dataset.openingJump || 'opening-excerpt-title')));
+  }
+  const quick = document.querySelector('[data-opening-quick]');
+  if(quick){
+    quick.hidden=false;
+    if(window.IntersectionObserver){
+      const observer = new IntersectionObserver(([entry])=>{quick.hidden=entry.isIntersecting;},{threshold:.2});
+      observer.observe(document.querySelector('#view-opening .opening-next'));
+    }
+  }
 
   function peopleBasis(candidate) {
     const people = candidate.people || [];
@@ -101,6 +114,50 @@
     return month+'월 '+date+'일';
   }
 
+  const elementNotes = {
+    '목':'목은 자라나고 뻗는 모습을 상징해요. 개업 준비로 옮겨 읽으면, 처음부터 크게 열기보다 첫 손님이 찾아올 경로 하나를 먼저 확보하는 장면에 가까워요.',
+    '화':'화는 눈에 띄고 온기가 퍼지는 모습을 상징해요. 개업 소식을 전할 날이라면 시간·장소·예약 방법이 한눈에 들어오는지 먼저 보세요.',
+    '토':'토는 성과를 담을 바탕을 만드는 모습을 상징해요. 공간·물량·근무 순서를 맞춰 첫날 운영이 반복 가능하도록 준비할 때 읽기 좋은 단서예요.',
+    '금':'금은 가르고 정리하는 모습을 상징해요. 개업 준비에서 우선순위를 정하거나 첫날에 제공할 수 있는 범위를 미리 정하는 데 연결해 볼 수 있어요.',
+    '수':'수는 흐르는 길을 고르는 모습을 상징해요. 손님이 들어와 선택하고 결제한 뒤 나가는 순서를 실제로 따라가 보며 막히는 곳을 찾는 데 연결해 볼 수 있어요.'
+  };
+
+  function dayPassage(candidate,index) {
+    const block = el('div','','opening-day-passage');
+    const note = elementNotes[candidate.element];
+    if(note) block.append(el('p',candidate.ganji+'일의 '+note));
+    const people = candidate.people || [];
+    const strengths = people.filter(person=>person.weight>0);
+    const cautions = people.filter(person=>person.weight<0);
+    let practical;
+    if(strengths.length && cautions.length){
+      practical = strengths.map(person=>person.label).join('·')+' 쪽과 '+cautions.map(person=>person.label).join('·')+' 쪽의 관계가 엇갈려요. 첫날 함께 있어야 하는 시간과 각자 맡아도 되는 일을 나눠 이 날짜를 검토해 보세요.';
+    } else if(cautions.length){
+      practical = '이날만 가능하다면 그 전에 한 차례 시험 운영 시간을 확보해 보세요. 상극으로 반영된 '+cautions.map(person=>person.label).join('·')+' 쪽이 장비 점검과 손님 응대를 같은 시간에 맡는지부터 확인할 만해요.';
+    } else if(index===0){
+      practical = '정식 개업일로 먼저 검토할 만해요. 집기나 물건을 이 날짜 전에 받을 수 있는지, 가오픈 뒤 손볼 시간을 확보할 수 있는지부터 확인해 보세요.';
+    } else {
+      practical = '이 날이 실제 영업 시간과 맞으면 대체 후보로 남겨 보세요. 순위표의 앞 날짜를 고를 때보다 가오픈에 쓸 수 있는 날이 얼마나 달라지는지가 판단의 기준이 돼요.';
+    }
+    block.append(el('strong','이 날짜를 실제 일정에 넣을 때'),el('p',practical));
+    return block;
+  }
+
+  function photo(source) {
+    const plate = el('figure','','reading-art opening-detail-art');
+    const frame = el('reading-frame');
+    const image = el('img');
+    image.src = source;
+    image.alt = '';
+    image.width = 1080;
+    image.height = 608;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    frame.append(image);
+    plate.append(frame);
+    return plate;
+  }
+
   function alternatives(report) {
     const section = el('section','','opening-alternative');
     const [first,second] = report.candidates;
@@ -110,17 +167,12 @@
     const timing = days>0 ? days+'일 더 준비할 수 있는 날이에요.' : Math.abs(days)+'일 앞당겨야 하는 날이에요.';
     const people = peopleBasis(second);
     const base = peopleBasis(first);
-    const scene = el('img','','opening-alternative-photo');
-    scene.src = '/assets/giyun-opening-threshold.webp';
-    scene.alt = '';
-    scene.width = 1080;
-    scene.height = 608;
-    scene.loading = 'lazy';
-    scene.decoding = 'async';
     section.append(el('p',label(second.day)+'은 '+second.points+'점으로 비교됐어요. 첫 후보와 견주면 '+timing),
       el('p',first.points===second.points ? '두 날의 표시 점수는 같아요. 점수표에서 각 날짜에 더해진 기준을 비교해 보세요.'
         : people && people===base ? '두 날의 오행 관계는 모두 '+base+'으로 같아요. '+(first.points-second.points)+'점 차이가 달력의 가점에서 비롯됐는지 비교표를 살펴본 뒤, 두 날 중 준비를 마칠 수 있는 날을 고르세요.'
-        : '첫 후보의 오행 관계는 '+base+'이고, 대체 후보는 '+people+'이에요. 날짜를 바꿀 때 이 차이와 실제 준비일을 함께 살펴보세요.'),scene);
+        : '첫 후보의 오행 관계는 '+base+'이고, 대체 후보는 '+people+'이에요. 날짜를 바꿀 때 이 차이와 실제 준비일을 함께 살펴보세요.'),
+      el('p',days>0 ? '추가로 생긴 날은 가오픈에서 확인한 일을 손볼 기간으로 써보세요. 집기 도착·연습 운영·공지를 마지막 날에 겹치지 않게 나눠 두면 날짜를 미룬 의미가 분명해져요.' : '일정이 앞당겨진 만큼 개업 전에 꼭 끝내야 할 일과 첫 주에 손봐도 되는 일을 나누세요. 공간 인도나 필수 점검이 따라오지 못하면 원래 날짜를 일정표에 남겨 비교해 보세요.'),
+      photo('/assets/giyun-opening-threshold.webp'));
     return section;
   }
 
@@ -166,7 +218,7 @@
       guide.append(el('summary',phase.name+' 전에 확인할 것'));
       const list = el('ul');
       for(const check of phase.checks) list.append(el('li',check));
-      guide.append(list);
+      guide.append(el('p',phase.setup),list);
       row.append(marker,choices,note,guide);
       timeline.append(row);
       select.addEventListener('change',()=>update(true));
@@ -206,18 +258,9 @@
   }
 
   function attach(report,example,box) {
-    const banner = el('figure','','opening-report-plate');
-    const image = el('img');
-    image.src = '/assets/giyun-opening-ledger.webp';
-    image.alt = '';
-    image.width = 1280;
-    image.height = 720;
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    banner.append(image);
-    box.append(banner,highlights(report));
+    box.append(photo('/assets/giyun-opening-ledger.webp'),highlights(report));
     return {plan:planner(report,example), alternative:alternatives(report)};
   }
 
-  window.TaekilOpeningReport = {attach};
+  window.TaekilOpeningReport = {attach,dayPassage,jump};
 })();

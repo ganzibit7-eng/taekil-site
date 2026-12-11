@@ -450,16 +450,19 @@
     <p class="opening-kicker">리포트 목차</p>
     <h2 id="opening-contents-title">후보일을 나란히 비교하고<br>내 개업 일정까지 짜요</h2>
     <ol class="opening-contents">
-      <li><strong>후보일 비교</strong><span>날짜를 최대 다섯 개까지 비교해, 어느 날에 사주 오행과 개업 가점이 함께 반영됐는지 봐요.</span></li>
-      <li><strong>날짜별 풀이</strong><span>각 날짜의 일진, 본인과 동업자의 오행 관계, 손없는 날 반영 여부를 나눠 읽어요.</span></li>
-      <li><strong>개업 일정표</strong><span>계약·가오픈·정식 개업 날짜를 배치해 준비 기간과 먼저 확인할 일을 살펴봐요.</span></li>
+      <li><button type="button" data-opening-jump="opening-excerpt-title"><strong>01 · 먼저 볼 날짜</strong><span>가상 후보 세 날에서 점수가 갈리는 이유를 읽어요.</span></button></li>
+      <li><button type="button" data-opening-jump="opening-calendar-title"><strong>02 · 날짜의 근거</strong><span>일진 오행, 행사 기준, 손없는 날을 나눠 읽어요.</span></button></li>
+      <li><button type="button" data-opening-jump="opening-partner-title"><strong>03 · 동업자의 오행</strong><span>같은 날도 두 사람에게 다르게 읽힐 때 살필 기준이에요.</span></button></li>
+      <li><button type="button" data-opening-jump="opening-backup-title"><strong>04 · 대체 후보</strong><span>첫 후보를 놓쳤을 때 실제로 며칠을 확보할지 봐요.</span></button></li>
+      <li><button type="button" data-opening-jump="opening-schedule-title"><strong>05 · 개업 일정표</strong><span>계약·가오픈·정식 개업을 어디에 놓을지 살펴봐요.</span></button></li>
+      <li><button type="button" data-opening-jump="opening-edition-title"><strong>06 · 날짜 확정 전</strong><span>전체 리포트에 담긴 점검 사항과 열람 방법이에요.</span></button></li>
     </ol>
   </section>
   <section class="opening-excerpt" aria-labelledby="opening-excerpt-title">
-    <figure class="opening-film">
-      <video controls playsinline muted preload="none" poster="assets/giyun-opening-ledger.webp" width="1280" height="720" aria-label="기윤의 개업 준비 리포트 영상">
-        <source src="assets/giyun-opening-dawn.mp4" type="video/mp4">
-      </video>
+    <figure class="opening-scene">
+      <reading-film class="reading-art opening-film" data-film-src="/assets/giyun-opening-dawn.mp4" aria-hidden="true">
+        <reading-frame><img src="/assets/giyun-opening-ledger.webp" width="1080" height="608" alt="" loading="lazy" decoding="async"></reading-frame>
+      </reading-film>
       <figcaption>개업을 앞둔 한옥 상점 · 드리미나로 제작한 장면</figcaption>
     </figure>
     <div class="opening-editorial">
@@ -472,8 +475,41 @@
       </dl>
       <p>15일까지 준비가 어렵다면 29일까지는 14일이 더 있어요. 두 날 모두 상생으로 풀이됐으니, 이 예시에서는 추가 가점과 준비에 필요한 시간을 저울질해 볼 수 있어요.</p>
       <p>22일은 신축일로, 날의 금 기운이 예시 대표자의 일간 오행과 상극으로 반영됐어요. 22일만 가능한 상황이라면 계약, 장비 점검, 첫 영업을 모두 한날에 몰아넣지 않을 수 있는지부터 봐요.</p>
-      <div class="opening-example" data-opening-report-example></div>
     </div>
+  </section>
+  <section class="opening-editorial opening-chapter" aria-labelledby="opening-calendar-title">
+    <p class="opening-kicker">날짜의 근거</p>
+    <h2 id="opening-calendar-title">상생인 두 날의 점수가 갈린 이유</h2>
+    <p>5월 15일은 갑오일, 29일은 무신일이에요. 리포트는 그날의 위쪽 글자인 천간을 기준으로 15일의 갑목과 29일의 무토를 대표자의 일간 오행과 견줘요. 두 날 모두 이 대표자에게 상생으로 반영됐어요.</p>
+    <p>차이가 난 곳은 개업이라는 행사 유형과 민속 기준이에요. 15일에 반영된 목 기운은 개업 유형 가점에 해당하고, 음력 10일이라 손없는 날 가점도 붙었어요. 29일은 상생 점수를 얻었고 두 가점은 없었어요.</p>
+    <p class="opening-insight">점수표에서 먼저 볼 칸은 내 오행과 후보일의 관계예요. 그 관계가 같으면 나머지 가점 중 내 일정에서 중요하게 여길 기준을 고를 수 있어요.</p>
+    <h3>100점과 0점 사이에는 어떤 차이가 있나요?</h3>
+    <p>이 가상 비교에서 15일은 100점, 29일은 64점, 22일은 0점이에요. 점수는 입력한 날짜들의 계산값을 나란히 보고 읽기 쉽게 표시한 값이에요. 후보를 바꾸면 순위와 표시 점수도 다시 비교돼요.</p>
+    <p>22일의 점수가 낮아도 어떤 조건 때문인지 볼 수 있어요. 이 예시에서는 대표자의 오행과 상극으로 반영된 데다 두 가점도 붙지 않았어요. 22일을 꼭 써야 한다면 정식 개업 전에 경험이 필요한 일을 한 번 연습할 수 있는지를 살펴보는 편이 구체적이에요.</p>
+  </section>
+  <section class="opening-editorial opening-chapter" aria-labelledby="opening-partner-title">
+    <p class="opening-kicker">동업자의 오행</p>
+    <h2 id="opening-partner-title">두 사람이 함께 문을 열 때</h2>
+    <p>동업자의 생년월일을 함께 입력하면 한 후보일에 대한 두 사람의 오행 관계가 나란히 나와요. 본인에게 상생이고 동업자에게 상극인 날과, 두 사람 모두 같은 기운으로 읽힌 날은 평균 점수가 비슷해도 준비할 일이 달라요.</p>
+    <p>가령 첫날 손님 응대는 한 사람이 맡고 물건 인수는 다른 사람이 맡는다면, 두 역할이 같은 시각에 겹쳐도 되는지부터 봐요. 날짜별 점수 근거를 펼치면 누구에게 어떤 관계가 반영됐는지 확인할 수 있어요.</p>
+    <h3>두 사람의 일정부터 맞춰야 한다면</h3>
+    <p>한 사람만 참석할 수 있는 날과 둘 다 참석할 수 있는 날을 구분해 보세요. 이름을 올리거나 첫날 운영을 인계하는 등 두 사람이 함께 해야 하는 일이 있다면, 둘 다 가능한 날을 후보로 남겨 비교하기 쉬워요.</p>
+  </section>
+  <figure class="reading-art opening-detail-art" aria-hidden="true"><reading-frame><img src="/assets/giyun-opening-threshold.webp" width="1080" height="608" alt="" loading="lazy" decoding="async"></reading-frame></figure>
+  <section class="opening-editorial opening-chapter" aria-labelledby="opening-backup-title">
+    <p class="opening-kicker">대체 후보</p>
+    <h2 id="opening-backup-title">개업을 14일 미루면 달라지는 일</h2>
+    <p>이 예시에서는 15일에서 29일로 옮기면 14일을 더 확보해요. 집기가 21일에 들어오는 가상의 일정이라면 29일 쪽에는 집기를 받은 뒤 8일이 남아요. 그동안 정식 영업 전에 한 번 손님을 받아보고 동선을 바꿀 수 있어요.</p>
+    <p>반대로 이미 공지를 했거나 함께 일하는 사람의 일정이 15일에만 맞는다면, 날짜를 바꾸는 비용도 함께 생각해야 해요. 후보일의 순위와 바꾸기 어려운 일정을 옆에 두고 읽어보세요.</p>
+  </section>
+  <section class="opening-editorial opening-chapter" aria-labelledby="opening-schedule-title">
+    <p class="opening-kicker">개업 일정표</p>
+    <h2 id="opening-schedule-title">계약일·가오픈일·정식 개업일을 나눠 놓으면</h2>
+    <p>가상 예시처럼 15일에 계약하고, 22일에 가오픈한 뒤, 29일에 정식 개업하면 각 단계 사이가 7일씩이에요. 계약 뒤 첫 일주일은 공간을 인도받고 기본 설비를 확인하는 기간이고, 가오픈 뒤 일주일은 실제 운영에서 발견한 부분을 손보는 기간이에요.</p>
+    <p>후보일이 두 개라면 계약과 가오픈에 같은 날을 골라볼 수 있어요. 일정표는 그 경우를 따로 알려줘요. 계약과 실제 공간 인도 사이가 길다면 가오픈 시간도 함께 다시 잡아보세요.</p>
+    <h3>가오픈을 생략하는 경우</h3>
+    <p>가오픈 칸은 비워두고 계약과 정식 개업만 넣어도 간격을 볼 수 있어요. 매장을 잠깐 열 기회가 없다면 소규모 예약 한 건이나 시험 주문 하나로 고객이 처음 이용하는 과정을 따라가 보세요. 온라인이라면 모바일에서 상품을 담고 주문 확인을 받는 데까지 이어지는지 살필 수 있어요.</p>
+    <div class="opening-example" data-opening-report-example></div>
   </section>
   <section class="opening-edition-preview opening-editorial" aria-labelledby="opening-edition-title">
     <p class="opening-kicker">전체 리포트에서 읽는 내용</p>
@@ -488,10 +524,13 @@
     <h2 id="opening-next-title">이미 정해둔 날짜가 있나요?</h2>
     <p>후보 두 날짜의 기본 결과는 무료예요. 날짜별 해석과 일정표가 포함된 전체 리포트는 <strong>3,900원</strong>이며, 정밀 택일 쿠폰으로도 열 수 있어요.</p>
     <div class="opening-actions">
-      <button type="button" class="btn btn-primary" data-opening-compare data-open-date-comparison data-direct-date-comparison>내 후보일 무료로 비교하기</button>
+      <button type="button" class="sr-primary" data-opening-compare data-open-date-comparison data-direct-date-comparison>내 후보일 무료로 비교하기</button>
       <button type="button" class="btn opening-secondary" onclick="goTo('tool','개업')">후보일 찾아보기</button>
     </div>
   </section>
+  <div class="opening-quick" data-opening-quick hidden>
+    <button type="button" class="sr-primary" data-opening-jump="opening-next-title">전체 리포트 열기 · 3,900원 또는 쿠폰</button>
+  </div>
 </section>
 
 <!-- ============ CONTRACT ============ -->

@@ -268,6 +268,7 @@
       row.append(head,node('p',`${candidate.ganji}(${candidate.hanja}) · ${candidate.element} 기운${lunarDay}`,'date-report-day-meta'),cues);
       if (!moving) row.append(node('p',analysis.main,'date-report-day-reading'));
       row.append(interpretation,details);
+      if (opening) row.append(window.TaekilOpeningReport.dayPassage(candidate,index));
       dates.append(row);
     });
     box.append(node('h4','후보일별 풀이'),dates);
@@ -283,6 +284,12 @@
     } else {
       box.append(node('h4','날짜를 확정하기 전에'),checklist);
       if (opening) {
+        const handoff = node('div','','opening-handoff');
+        handoff.append(node('h5','첫 영업 전에 한 번만 실제로 따라 해 볼 것'),
+          node('p','손님이 들어올 때부터 나갈 때까지 주문·결제·문의 중 우리 방식으로 확인할 일을 하나 정해요. 가오픈 날에 직접 해본 뒤, 가장 오래 걸린 단계에 정식 개업 전 시간을 따로 배정해 보세요.'),
+          node('p',report.withPartner ? '동업자와 날짜를 공유할 때는 각자 맡는 일과 함께 있어야 하는 시각을 적어두세요. 날짜에 대한 해석이 달랐던 부분도 함께 다시 볼 수 있어요.' :
+            '혼자 준비한다면 같은 날에 인수·공지·손님 응대를 모두 넣지 않았는지 봐요. 당일 반드시 해야 하는 일 옆에 미리 마쳐도 되는 일을 한 가지씩 적어보세요.'));
+        box.append(handoff);
         const basis = node('details','','date-report-day-basis');
         basis.append(node('summary','계산 기준과 풀이 범위'),method);
         box.append(basis);
@@ -290,7 +297,7 @@
     }
     const top=report.candidates[0];
     const motif=window.TaekilReportGuide.dailyMotif({element:top?.element,source:top&&dayLabel(top.day)+' 후보일',theme:'date',heading:'h4'});
-    if(motif && !moving)box.append(motif);
+    if(motif && !moving && !opening)box.append(motif);
     const index=window.TaekilReportGuide.documentIndex([...box.querySelectorAll(':scope > h4, :scope > section > h4')],{
       '개업까지, 세 번의 결정':'후보에 계약·가오픈·정식 개업을 배치하고 준비 기간을 살펴봐요.',
       '가장 높은 후보와 비교하기':'표시 점수를 가른 오행과 가점을 나란히 확인해요.',
@@ -517,7 +524,7 @@
       catch(error) { status.textContent = error.message; }
       finally { included.disabled = false; }
     });
-    const buy = action(opening?'3,900원 · 개업 리포트 구매':'3,900원 · 정밀 비교 구매',async () => {
+    const buy = action(opening?(accountStore.owner()?'':'로그인 후 ')+'3,900원 결제하기':'3,900원 · 정밀 비교 구매',async () => {
       window.TaekilCampaign?.activity('buy_date');
       if (!accountStore.owner()) { client.openOfferLogin('tool',comparison); return; }
       try {
@@ -529,13 +536,26 @@
           return submit(true);
         });
       } catch(error) { status.textContent = error.message; }
-    },'btn btn-primary');
+    },opening?'sr-primary':'btn btn-primary');
     buy.setAttribute('data-checkout-action','');
     if(recordPreview)window.TaekilCampaign?.activity('preview_date');
-    if(!adminPreview)card.append(paused,checkout.statusNote());
-    if(!adminPreview)card.append(buy);
-    card.append(included);
-    if(!adminPreview && accountStore.owner())card.append(window.TaekilReportCouponUse.control('taekilso_date_report',passId=>submit(false,false,passId)));
+    const methods=opening?node('section','','sr-access-methods'):card;
+    if(opening){
+      const gate=node('section','','sr-gate opening-report-gate');
+      gate.append(node('h3','전체 리포트로 이어 읽기'));
+      const price=node('p','','sr-payment-note report-offer-price');
+      price.append(node('strong','3,900원'),node('span',client.retentionNotice+' · 자동 갱신 없음'));
+      if(!adminPreview){price.dataset.checkoutAction='';gate.append(price);}
+      methods.append(node('h4',adminPreview?'관리자 열람':'결제 또는 쿠폰 사용'));
+      gate.append(methods);
+      card.append(gate);
+    }
+    if(!adminPreview)methods.append(paused,checkout.statusNote(),buy);
+    if(!opening) methods.append(included);
+    if(!adminPreview && accountStore.owner())methods.append(window.TaekilReportCouponUse.control('taekilso_date_report',passId=>submit(false,false,passId)));
+    else if(opening && !adminPreview) methods.append(action('로그인하고 리포트 쿠폰 사용',()=>client.openOfferLogin('tool',comparison),'sr-secondary'));
+    if(opening) methods.append(included);
+    methods.append(status);
     const example=offerExample(comparison.event);
     const back=action('내 후보일의 정밀 비교로 돌아가기',()=>{
       const heading=card.querySelector('h3');
@@ -543,7 +563,19 @@
       heading.focus({preventScroll:true});
       heading.scrollIntoView({block:'start',behavior:'instant'});
     },'date-report-text-button');
-    card.append(status,example,back);
+    card.append(example,back);
+    if(opening){
+      const quick=node('div','','opening-quick opening-offer-quick');
+      quick.append(action(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 3,900원 또는 쿠폰',()=>window.TaekilOpeningReport.jump(methods,'center'),'sr-primary'));
+      card.append(quick);
+      if(window.IntersectionObserver){
+        const observer=new IntersectionObserver(([entry])=>{
+          if(!methods.isConnected){observer.disconnect();return;}
+          quick.hidden=entry.isIntersecting;
+        },{threshold:.1});
+        observer.observe(methods);
+      }
+    }
     displayedOffer={card,comparison};
     return card;
   }

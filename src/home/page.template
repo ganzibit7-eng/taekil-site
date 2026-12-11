@@ -351,7 +351,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="newyear-consultation.css?v=annual-personal-coupon-dec07">
 <link rel="stylesheet" href="report-pages-preview.css?v=reader-masks-dec07">
 <script src="report-pages-preview.js?v=reader-masks-dec07"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
-<script src="report-art.js?v=annual-pan-dec07"></script>
+<script src="report-art.js?v=opening-motion-dec11"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
 <script src="newyear-consultation.js?v=annual-personal-route-dec07"></script><script src="newyear-example.js?v=annual-personal-route-dec07"></script>
@@ -375,9 +375,9 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="date-comparison.css?v=date-edition-dec07">
 <script src="account-report-client.js?v=report-start-dec07"></script>
 <script src="report-decision-core.js?v=feedback-local-dec07"></script>
-<link rel="stylesheet" href="opening-report.css?v=opening-dec11">
-<script src="opening-report.js?v=opening-dec11"></script>
-<script src="date-report.js?v=opening-dec11"></script>
+<link rel="stylesheet" href="opening-report.css?v=opening-edition-dec11">
+<script src="opening-report.js?v=opening-edition-dec11"></script>
+<script src="date-report.js?v=opening-edition-dec11"></script>
 <script src="date-comparison.js?v=date-edition-dec07"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>

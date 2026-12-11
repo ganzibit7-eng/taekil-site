@@ -67,6 +67,7 @@
       '.annual-trial-chapter > h3',
       '.annual-manuscript :is(.report-sheet > h2,.annual-report-month-title,.annual-report-area > h3)',
       '.relationship-reading :is(.relationship-chapters > h4,.relationship-chapter > h5)',
+      '#view-opening :is(.opening-editorial,.opening-next) > h2, #view-opening .opening-excerpt h2',
       '.date-report-result :is(.moving-report-cover,h4,.date-report-day-head h5)',
       '#sajuInsightResult :is(.sir-title,h3,h4)'
     ].join(',');
@@ -100,7 +101,7 @@
         observer.unobserve(part);
       }
     });
-    document.querySelectorAll('#seohwaReportBody,#view-newyear,#view-relationship-report,#relationshipLibraryList,#view-moving,#view-tool,#dateReportList,#plansDate,#sajuInsightResult').forEach(root => {
+    document.querySelectorAll('#seohwaReportBody,#view-newyear,#view-relationship-report,#relationshipLibraryList,#view-moving,#view-opening,#view-tool,#dateReportList,#plansDate,#sajuInsightResult').forEach(root => {
       scan(root);
       updates.observe(root,{childList:true,subtree:true});
     });
@@ -124,7 +125,7 @@
           video.setAttribute('aria-hidden', 'true');
           video.addEventListener('playing', () => video.classList.add('playing'));
           video.addEventListener('error', () => video.classList.remove('playing'));
-          video.src = poster.src.replace(/\.webp$/, '.mp4');
+          video.src = this.dataset.filmSrc || poster.src.replace(/\.webp$/, '.mp4');
           poster.after(video);
         }
         video.play().catch(() => {});
