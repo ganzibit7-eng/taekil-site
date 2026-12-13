@@ -190,5 +190,129 @@
     });
     observer.observe(details);
   }
-  window.TaekilReportGuide={chart,chapter,comparison,explainer,readGanZhi,basisLine,birthDate,dailyMotif,documentIndex,openExampleWhenVisible};
+  function splitParagraph(node){
+    if(node.tagName!=='P'||node.childElementCount||node.id||node.textContent.length<370)return [node];
+    const pieces=[];
+    let rest=node.textContent;
+    while(rest.length>310){
+      const line=rest.slice(0,290);
+      const sentence=line.search(/[.!?。](?=\s)[^.!?。]*$/);
+      const space=line.lastIndexOf(' ');
+      const cut=sentence>=150?sentence+1:space>=150?space:290;
+      const piece=node.cloneNode(false);
+      piece.textContent=rest.slice(0,cut).trim();
+      pieces.push(piece);
+      rest=rest.slice(cut).trimStart();
+    }
+    node.textContent=rest;
+    return [...pieces,node];
+  }
+  function continuation(section,label){
+    const page=section.cloneNode(false);
+    for(const attribute of ['id','aria-labelledby','data-newyear-section','data-report-month','data-edition-label','tabindex'])page.removeAttribute(attribute);
+    page.classList.add('edition-leaf-continuation');
+    page.append(el('p',label+' · 계속','edition-continuation-label'));
+    return page;
+  }
+  function sheet(section,label,{split=true,budget=690,measured=false}={}){
+    section.classList.add('edition-leaf');
+    if(!split)return [section];
+    const width=section.getBoundingClientRect().width;
+    if(measured){
+      section.dataset.editionLabel=label;
+      if(width>0)return fitSheets(section,label,width);
+    }
+    const capacity=width>600?Math.max(budget,1080):width>0&&width<440?Math.min(budget,430+Math.max(0,width-320)*3):budget;
+    const nodes=[...section.children].flatMap(splitParagraph);
+    if(nodes.length<2)return [section];
+    const pages=[];
+    let page=section,used=0;
+    section.replaceChildren();
+    for(const [i,node] of nodes.entries()){
+      const isHeading=/^H[2-6]$/.test(node.tagName);
+      const next=nodes[i+1];
+      const weight=leafWeight(node);
+      const needed=weight+(isHeading&&next?Math.min(leafWeight(next),125):0);
+      if(used>125&&used+needed>capacity&&!node.matches('button,details')){
+        page=continuation(section,label);
+        pages.push(page);
+        used=43;
+      }
+      page.append(node);
+      used+=weight;
+    }
+    section.after(...pages);
+    return [section,...pages];
+  }
+  function fitSheets(section,label,width){
+    const month=section.matches('.annual-report-month');
+    if(month){
+      // Keep the reading and its action together for a typical month. Folded
+      // calculation notes are supplementary and don't count toward this limit.
+      const prose=[...section.children].filter(node=>node.matches('p:not([class]),.annual-practice'));
+      const readingLength=prose.reduce((length,node)=>length+node.textContent.length,0);
+      if(readingLength<=465)return [section];
+    }
+    const groups=[];
+    const heading='h2,h3,h4,.annual-month-transition,.annual-book-chapter-label,.annual-quarter-title';
+    const attachment='details,button,.annual-field-action,.annual-practice,.annual-month-controls';
+    let carry=[];
+    for(const node of [...section.children].flatMap(splitParagraph)){
+      if(node.matches(heading)){carry.push(node);continue;}
+      if(!carry.length&&groups.length&&node.matches(attachment))groups.at(-1).push(node);
+      else groups.push([...carry,node]);
+      carry=[];
+    }
+    if(carry.length)groups.push(carry);
+    if(groups.length<2)return [section];
+    const paperHeight=width*297/210;
+    const compact=width<580;
+    const roomier=month||section.matches('.annual-owner-record');
+    const extra=roomier?Math.min(260,paperHeight*.5):Math.min(190,paperHeight*.36);
+    const limit=paperHeight+(compact?extra:32);
+    const footerRoom=36;
+    const pages=[section];
+    let page=section,filled=0;
+    section.replaceChildren();
+    for(const [index,group] of groups.entries()){
+      page.append(...group);
+      const last=group.at(-1);
+      const bottom=last.getBoundingClientRect().bottom-page.getBoundingClientRect().top;
+      const used=bottom+(parseFloat(getComputedStyle(last).marginBottom)||0)+
+        (parseFloat(getComputedStyle(page).paddingBottom)||0)+footerRoom;
+      const lastBlock=index===groups.length-1;
+      const tailRoom=compact&&lastBlock&&bottom-filled<(month?240:155)?(month?165:90):0;
+      if(filled>=paperHeight*.46&&used>limit+tailRoom){
+        const next=continuation(section,label);
+        page.after(next);
+        next.append(...group);
+        pages.push(next);
+        page=next;
+        filled=last.getBoundingClientRect().bottom-page.getBoundingClientRect().top;
+      }else filled=bottom;
+    }
+    return pages;
+  }
+  function leafWeight(node){
+    const size=node.textContent.trim().length;
+    if(node.matches('.reading-art,figure,img,video'))return 155+Math.min(size,300);
+    if(node.matches('details'))return 62;
+    if(node.matches('nav,table'))return Math.max(120,Math.min(size,350));
+    return size+(node.tagName==='P'?22:64);
+  }
+  function numberSheets(book){
+    book.classList.add('edition-book');
+    book.querySelectorAll('.edition-leaf').forEach((page,index)=>{
+      page.querySelector(':scope > .edition-page-number')?.remove();
+      page.append(el('div',String(index+1).padStart(2,'0'),'edition-page-number'));
+    });
+    for(const link of book.querySelectorAll(':is(.newyear-report-contents,.annual-example-toc) [aria-controls]')){
+      const target=document.getElementById(link.getAttribute('aria-controls'));
+      const number=target?.closest('.edition-leaf')?.querySelector(':scope > .edition-page-number');
+      if(!number)continue;
+      link.querySelector('.edition-index-page')?.remove();
+      link.append(el('small',Number(number.textContent)+'쪽','edition-index-page'));
+    }
+  }
+  window.TaekilReportGuide={chart,chapter,comparison,explainer,readGanZhi,basisLine,birthDate,dailyMotif,documentIndex,openExampleWhenVisible,sheet,numberSheets};
 })();

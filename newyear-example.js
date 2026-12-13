@@ -11,6 +11,16 @@
     return element;
   }
   const section=make('section',null,'newyear-example annual-public-reading');
+  const cover=make('header',null,'annual-report-cover edition-cover edition-cover-annual');
+  const coverImage=make('img');
+  coverImage.src='/assets/annual-book-cover-2027.jpg';coverImage.alt='';coverImage.decoding='async';
+  const coverText=make('div',null,'annual-report-cover-text');
+  const mark=make('img',null,'edition-emblem');
+  mark.src='/assets/brand-emblem-transparent.png';mark.alt='택일소';mark.width=54;mark.height=54;
+  const coverTitle=make('h2');
+  coverTitle.append(make('span','2027','edition-cover-year'),' ',make('span','신년운세'));
+  coverText.append(mark,make('p','연우의 사주 리포트','annual-report-label'),coverTitle,make('strong','무료 예시'));
+  cover.append(coverImage,coverText);
   const header=make('header',null,'annual-paper-heading');
   const title=make('h2','한 사람의 2027년을 읽어볼까요');
   title.id='annual-example-title';
@@ -51,7 +61,8 @@
   header.append(make('p','아래에서는 한 사람의 세 달을 무료로 읽어요. 내 전체 리포트에서는 같은 고민이 봄과 가을에 어떻게 달라지는지, 내 생년월일로 열두 달을 나란히 살펴볼 수 있어요.','annual-offer-intro'),links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
-  section.append(header,window.TaekilReportArt('yeonwoo',true),body);
+  header.append(window.TaekilReportArt('yeonwoo',true));
+  section.append(cover,header,body);
   view.querySelector('.newyear-account').before(section);
   function addText(parent,text){
     for(const p of window.TaekilAnnualLayout.paragraphs(text))parent.append(make('p',p,'annual-reading-paragraph'));
@@ -168,13 +179,18 @@
   function exampleToc(items){
     const nav=make('nav',null,'annual-example-toc');
     nav.setAttribute('aria-label','무료 예시 목차');
+    nav.append(make('h3','무료 예시 목차'));
+    const list=make('ol');
     for(const {label,target} of items){
       const item=make('button',label,'annual-toc-link');
       item.type='button';
       item.setAttribute('aria-controls',target.id);
       item.addEventListener('click',()=>focusSection(target));
-      nav.append(item);
+      const row=make('li');
+      row.append(item);
+      list.append(row);
     }
+    nav.append(list);
     return nav;
   }
   function monthIndex(months,readings){
@@ -243,10 +259,8 @@
     year.append(monthIndex(report.months,headings));
     markSpread(details,'annual-example-spread-months','월별 상세 풀이');
     sections.push(year,details);
-    header.querySelector('.annual-example-toc')?.remove();
-    if(tocItems.length>1)header.append(exampleToc(tocItems));
-    if(report.seasons?.length)details.append(window.TaekilPaidPageSample.lockedSpread('newyear'));
-    else sections.push(window.TaekilPaidPageSample('newyear'));
+    if(tocItems.length>1)sections.unshift(exampleToc(tocItems));
+    if(!report.seasons?.length)sections.push(window.TaekilPaidPageSample('newyear'));
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
     access.append(make('p','앞에서 읽은 세 달은 같은 사람의 사주에서도 선택할 때와 기다릴 때가 달라지는 예시예요. 내 리포트를 열면 한 해 총평에 이어 일·재물·관계·생활을 읽고, 궁금한 달을 골라 다시 펼쳐볼 수 있어요.'));
     const purchaseLink=make('button','내 열두 달 전체 풀이 · 6,900원','annual-personal-entry annual-personal-entry-bottom');
@@ -257,8 +271,24 @@
     bottomTrial.addEventListener('click',startPersonalFlow);
     bindTrialLabel(bottomTrial);
     bottomTrial.className='annual-trial-secondary';
+    if(report.seasons?.length)access.append(window.TaekilPaidPageSample.lockedSpread('newyear'));
     access.append(purchaseLink,bottomTrial);
     body.replaceChildren(...sections,access);
+    const {sheet,numberSheets}=window.TaekilReportGuide;
+    sheet(header,'무료 예시',{split:false});
+    details.classList.add('edition-leaf-group');
+    const monthPages=[...details.querySelectorAll(':scope > .annual-sample-month')];
+    if(monthPages.length)monthPages[0].prepend(...details.querySelectorAll(':scope > p,:scope > h3'));
+    for(const month of monthPages){
+      sheet(month,month.querySelector('.annual-month-label').textContent+' 풀이');
+    }
+    for(const page of sections){
+      if(page===details)continue;
+      const heading=page.querySelector('h3');
+      sheet(page,heading?.textContent||'무료 예시',{split:page!==year&&!page.matches('nav')});
+    }
+    sheet(access,'내 사주로 이어서 읽기',{split:false});
+    numberSheets(section);
     observeReading(...section.querySelectorAll('.annual-reading-paragraph:not(details p)'));
   }
   let loaded=false,failed=false,pending=null,controller=null;

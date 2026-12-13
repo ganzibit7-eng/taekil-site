@@ -3,6 +3,7 @@
   display:block; position:relative; isolation:isolate; overflow:hidden;
   width:100%; aspect-ratio:2 / 1; margin:clamp(1rem,4vw,2rem) 0;
 }
+
 .reading-art reading-frame, .reading-art reading-frame > :is(img,video) {
   display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
 }
@@ -53,6 +54,7 @@
   border:0; border-radius:0; box-shadow:0 4px 24px #20171020;
   overflow-wrap:anywhere; word-break:keep-all;
 }
+
 .seohwa-report-dialog[data-advisor] #seohwaReportBody:has(> .sr-reader) {
   --wealth-paper:var(--folio-paper); --wealth-ink:var(--folio-ink); --wealth-rule:var(--folio-rule);
   padding:0;
@@ -426,7 +428,7 @@ body:has(#view-newyear.visible) #tmTop {display:none;}
 #view-newyear.has-report .newyear-report-contents button.annual-report-resume {background:transparent;color:var(--annual-plum);padding-inline:0}
 #view-newyear.has-report .annual-manuscript .annual-report-overview {padding-block:32px}
 #view-newyear.has-report .annual-report-overview>h2+p {background:none;border:0;padding:0;color:#49342e;font:600 clamp(18px,4vw,22px)/1.75 var(--serif)}
-#view-newyear.has-report .annual-report-month>.btn {display:inline-block;width:auto;min-height:44px;padding:6px 0;border:0;background:none;color:#714740;text-decoration:underline;text-underline-offset:4px}
+#view-newyear.has-report .annual-month-controls>.btn {display:inline-block;width:auto;min-height:44px;padding:5px 0;border:0;background:none;color:#714740;text-decoration:underline;text-underline-offset:4px}
 #view-newyear.has-report .annual-report-month-title span {color:#824d46;letter-spacing:.025em}
 #view-newyear .annual-calendar :is(button:focus-visible) {outline:2px solid #80534c;outline-offset:-2px}
 #view-newyear .annual-public-reading [tabindex="-1"] {scroll-margin-top:92px}
@@ -486,7 +488,6 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   width:100%;max-width:340px;margin-top:14px;min-height:48px;
 }
 #view-newyear .annual-paper-heading .annual-offer-intro,
-#view-newyear .annual-choice-description {max-width:42em;color:var(--annual-ink);font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
 #view-newyear .annual-trial-secondary {display:block;width:fit-content;padding:12px 0;color:var(--annual-plum);text-underline-offset:4px}
 #view-newyear .annual-trial-secondary[hidden] {display:none}
 #view-newyear .annual-trial-continuation {margin:1.4rem 0;padding:1rem 0;border-block:1px solid var(--annual-rule);color:var(--annual-ink)}
@@ -701,4 +702,302 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
     font-size:15px;
     padding:9px 10px;
   }
+}
+
+/* A bound edition on screen. The covers and ruled sheets grow with their contents. */
+.edition-cover {
+  --edition-foil:#d3b784;
+  --edition-navy:#161e2c;
+}
+.edition-cover::before {
+  content:"";position:absolute;z-index:1;inset:9px;pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--edition-foil) 72%,transparent);
+  outline:1px solid color-mix(in srgb,var(--edition-foil) 31%,transparent);outline-offset:3px;
+}
+#view-newyear .annual-report-cover.edition-cover-annual {
+  align-items:flex-start;justify-content:center;
+  width:100%;min-height:0;aspect-ratio:210 / 297;padding:clamp(70px,23cqw,215px) 22px 46px;
+  background:var(--edition-navy);text-align:center;
+}
+#view-newyear .edition-cover-annual::before {display:none}
+#view-newyear .edition-cover-annual > img {
+  inset:0;width:100%;height:100%;object-fit:fill;
+}
+#view-newyear .annual-report-cover.edition-cover-annual::after {
+  background:none;
+}
+#view-newyear .edition-cover-annual .annual-report-cover-text {position:relative;max-width:100%;color:#f8ead5}
+#view-newyear .edition-cover-annual .annual-report-cover-text::before {
+  content:"";position:absolute;z-index:-1;top:61px;left:50%;width:clamp(174px,54cqw,365px);
+  aspect-ratio:1;border:1px solid #d3b7847a;border-radius:50%;transform:translateX(-50%);
+  mask-image:linear-gradient(#000,transparent 77%);pointer-events:none;
+}
+#view-newyear .edition-cover-annual .edition-emblem {
+  position:static;width:clamp(42px,12cqw,70px);height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto 8px;
+}
+#view-newyear .edition-cover-annual .annual-report-label {color:#e9d3a7}
+#view-newyear .edition-cover-annual :is(h1,h2) {
+  margin:13px 0 16px;color:#fff6e5;font:600 clamp(36px,9vw,64px)/1.22 var(--annual-title-face);
+  text-wrap:balance;
+}
+#view-newyear .edition-cover-annual :is(h1,h2) span {display:block}
+#view-newyear .edition-cover-annual .edition-cover-year {
+  color:#ecd5aa;font-size:.77em;letter-spacing:.06em;font-variant-numeric:lining-nums;
+}
+#view-newyear.has-report .newyear-content,
+#seohwaReportBody:has(> .sr-reader),
+.report-reading-shell.report-sheet.edition-bound {
+  --folio-paper:#f8f1e6;--folio-ink:#302724;--folio-muted:#66554b;--folio-rule:#ded0bd;
+  --edition-spread:#f1e5d5;
+}
+#view-newyear.has-report .newyear-content {--annual-paper:var(--folio-paper);--annual-ink:var(--folio-ink);--annual-rule:var(--folio-rule)}
+#view-newyear.has-report .annual-owner-record.edition-paper {
+  padding-block:23px;background:var(--edition-spread);border-color:var(--folio-rule);
+}
+#view-newyear .edition-paper h2 {
+  margin:0 0 8px;color:var(--folio-ink);font:600 clamp(21px,5vw,27px)/1.42 "Maru Buri",var(--serif);
+}
+#view-newyear.has-report .annual-manuscript > .newyear-report-contents {
+  padding:clamp(26px,6vw,44px) var(--folio-gutter);border-color:var(--folio-rule);
+}
+#view-newyear.has-report .annual-manuscript > :is(.report-sheet,.newyear-areas,.annual-report-guide),
+#seohwaReportBody .sr-reader-paid > :is(.sr-paid-opening,.sr-summary,.sr-toc),
+#seohwaReportBody .sr-reader-paid .sr-book > :is(.sr-paper,.sr-paid-first) {border-block-start:1px solid var(--folio-rule)}
+#view-newyear.has-report .annual-manuscript :is(.edition-summary,.edition-opportunity,.edition-caution,.edition-colophon) {
+  border-inline-start:0;
+}
+#view-newyear.has-report .annual-manuscript :is(.newyear-report-section > h2,.newyear-areas > h2,.newyear-months > h2,.newyear-report-contents > h3),
+#seohwaReportBody .sr-reader .sr-paper > h3 {
+  font-family:"Maru Buri",var(--serif);text-wrap:balance;
+}
+#view-newyear.has-report .newyear-areas > h2 {margin:26px 0 0;padding:0 var(--folio-gutter)}
+#view-newyear.has-report .annual-report-quarter {padding-block:19px 2px}
+#view-newyear.has-report .annual-report-quarter .annual-quarter-title {
+  margin:0;padding:9px 0;color:#69513c;border-block-start:1px solid #bda78a;
+  font:700 .86rem/1.45 var(--sans);
+}
+#view-newyear.has-report .annual-report-month-title {
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;
+}
+#view-newyear.has-report .annual-report-month-title > span {
+  min-width:3em;padding:3px 7px;text-align:center;background:#e9dcc7;color:#65452f;
+  border:1px solid #d2bd9d;font-size:.82rem;
+}
+#seohwaReportBody .sr-reader-paid .sr-book > .sr-paper > .report-folio {
+  display:inline-block;padding:3px 8px;border-block:1px solid var(--folio-rule);color:var(--wealth-gold);
+}
+#seohwaReportBody .sr-reader-paid .sr-book > .sr-paper {padding-block:clamp(28px,6vw,52px)}
+#view-newyear .annual-public-reading .annual-paper-heading {
+  background:#efe2ce;border-block:1px solid #d9c8ac;
+  padding-block:clamp(26px,7vw,42px) 16px;
+}
+#view-newyear .annual-public-reading .annual-paper-heading h2 {font-family:"Maru Buri",var(--serif)}
+#view-newyear .annual-public-reading .annual-example-toc {
+  margin:0;padding:12px var(--folio-gutter,clamp(18px,5vw,36px));
+  border-bottom:0;background:#f8f1e6;
+}
+#view-newyear .annual-public-reading .annual-sample-spread > h3 {font-family:"Maru Buri",var(--serif)}
+#view-newyear .annual-public-reading .annual-sample-spread {border-block-start-color:#d7c6ac}
+
+#view-newyear .annual-purchase-choices.report-access-folio {
+  --access-ink:#332b2c;
+  --access-muted:#5e4f48;
+  padding:clamp(24px,5.5vw,40px) var(--folio-gutter,clamp(18px,5vw,36px));
+  background:#efe1c9;color:var(--access-ink);border-block-start:1px solid #caae89;
+}
+#view-newyear .annual-trial-offer .report-access-folio {margin-top:18px;padding-inline:clamp(14px,4vw,26px)}
+#view-newyear .report-access-folio .annual-offer-contents {margin:0 0 16px;padding:0;list-style:none}
+#view-newyear .report-access-folio .annual-offer-contents li {
+  display:grid;gap:3px;padding:10px 0;border-bottom:1px solid #d2b994;
+  font:.89rem/1.65 var(--sans);word-break:keep-all;
+}
+#view-newyear .report-access-folio :is(.annual-offer-contents span,.report-access-account) {color:var(--access-muted)}
+#view-newyear .report-access-folio .annual-choice-price {
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;color:var(--access-muted);
+}
+#view-newyear .report-access-folio .annual-choice-price strong {
+  color:var(--access-ink);font:730 1.65rem/1.25 var(--sans);font-variant-numeric:tabular-nums;
+}
+
+@font-face {
+  font-family:"Annual Maru Buri";
+  src:url("/assets/annual-maru-buri-semibold.woff2") format("woff2");
+  font-style:normal;
+  font-weight:600;
+  font-display:swap;
+}
+#view-newyear {
+  --annual-title-face:"Annual Maru Buri","Maru Buri","Batang","AppleMyungjo",var(--serif);
+}
+#view-newyear .annual-trial-reading {
+  color:#302724;
+  background:radial-gradient(ellipse at top,#fff8ec 0%,#f4eadd 85%);
+}
+#view-newyear .annual-trial-reading :is(h2,h3,.annual-trial-month),
+#view-newyear .annual-trial-reflection h3 {
+  font-family:var(--annual-title-face);
+  font-weight:600;
+  text-wrap:balance;
+}
+#view-newyear.has-report .edition-book :is(.newyear-report-contents li button,.annual-month-controls > .btn) {
+  min-height:44px;
+}
+
+/* The annual reader keeps one scrolling column with physical page boundaries. */
+#view-newyear .edition-book {
+  --book-board:#211e20;
+  --book-paper:#f5ebd9;
+  --book-edge:#b68e61;
+  --folio-paper:var(--book-paper);
+  --book-gutter:clamp(25px,8cqw,64px);
+  --book-gap:clamp(9px,2.3vw,15px);
+  container-type:inline-size;
+  background:var(--book-board);
+}
+#view-newyear:not(.has-report) .newyear-content.edition-book {background:transparent;container-type:normal}
+#view-newyear .edition-book :is(.annual-manuscript,.newyear-example-body,.newyear-areas,.annual-report-guide,.newyear-months,.edition-leaf-group) {
+  background:transparent;border:0;box-shadow:none;
+}
+#view-newyear .edition-book :is(.newyear-months,.annual-report-quarter,.edition-leaf-group) {padding:0}
+#view-newyear.has-report .edition-book .newyear-months {padding:0}
+#view-newyear .edition-book :is(.edition-leaf,.annual-report-cover.edition-cover-annual) {
+  margin-block:0 var(--book-gap);
+}
+#view-newyear :is(.newyear-content,.newyear-example).edition-book .edition-leaf {
+  position:relative;display:flex;flex-direction:column;box-sizing:border-box;
+  isolation:isolate;min-inline-size:0;min-block-size:calc(100cqw * 297 / 210);
+  padding:var(--book-gutter) var(--book-gutter) calc(var(--book-gutter) + 14px);
+  border:1px solid var(--book-edge);border-radius:0;
+  background:linear-gradient(90deg,transparent 3%,#fffaf05c 20%,#fffaf05c 80%,transparent 98%),
+    url('/assets/annual-book-paper-2027.jpg') center / 100% 100% no-repeat,var(--book-paper);
+  color:#302724;
+}
+#view-newyear .edition-book .edition-leaf > * {flex-shrink:0}
+#view-newyear .edition-book .report-reveal-once {animation:none}
+#view-newyear .edition-book .edition-leaf::before,
+#view-newyear .edition-book .edition-leaf::after {display:none}
+#view-newyear .edition-book :is(.edition-leaf > h2,.edition-leaf > h3,.edition-leaf > h4) {
+  margin:0 0 15px;color:#3a2c27;font-family:var(--annual-title-face);font-weight:600;text-wrap:balance;
+}
+#view-newyear .edition-book :is(.edition-summary,.edition-opportunity,.edition-caution,.edition-colophon,.annual-owner-record,.newyear-report-contents,.annual-calendar-leaf) > :is(h2,h3) {
+  padding-bottom:12px;border-bottom:1px solid #be9c73;text-align:center;
+}
+#view-newyear .edition-book .annual-report-area > h3 {
+  padding-block-end:12px;border-block-end:1px solid #b49372;text-align:center;
+  font-size:clamp(24px,5vw,35px);
+}
+#view-newyear .edition-book :is(.annual-field-lead,.annual-field-action) {
+  margin:1px 0 18px;padding:12px 15px;border-inline-start:2px solid #a07854;
+  background:#ddc2a540;color:#352821;
+}
+#view-newyear .edition-book .annual-field-action {
+  border-inline-start-color:#768268;background:#dfe2ce65;
+}
+#view-newyear .edition-book :is(.annual-field-lead,.annual-field-action) strong {
+  display:block;margin:0 0 4px;color:#60442b;font:650 .82rem/1.5 var(--sans);
+}
+#view-newyear .edition-book :is(.annual-field-lead,.annual-field-action) p {margin:0}
+#view-newyear .edition-book .annual-field-lead p {font-weight:650}
+#view-newyear .edition-book :is(.annual-report-month,.newyear-report-section,.annual-sample-spread,.annual-sample-month) p:not([class]) {
+  color:#302923;font-size:clamp(15px,3.9vw,17px);line-height:1.83;
+}
+#view-newyear.has-report .edition-book .annual-decade-timeline {margin:0 0 14px;padding-inline-start:14px;border-inline-start:1px solid #a88159}
+#view-newyear.has-report .edition-book .annual-decade-timeline li {
+  position:relative;padding:0 0 12px;margin:0 0 12px;border-block-end:1px solid #ccb59c;
+}
+#view-newyear .edition-book .annual-decade-timeline li::before {
+  content:"";position:absolute;inset-inline-start:-18px;inset-block-start:8px;width:7px;height:7px;
+  border:1px solid #96704d;border-radius:50%;background:#f8ebdc;
+}
+#view-newyear .edition-book .annual-decade-timeline li p {margin:4px 0 5px}
+#view-newyear .edition-book .annual-overview-landscape {
+  display:block;width:100%;height:auto;aspect-ratio:3 / 1;object-fit:cover;object-position:50% 86%;
+  margin:0 0 18px;border:1px solid #bf9e75;
+}
+#view-newyear .edition-book .annual-report-area[data-annual-field*="관계"] .annual-field-lead {
+  background:#efd1c44d;border-color:#a36e62;
+}
+#view-newyear .edition-book .annual-report-area[data-annual-field*="수입"] .annual-field-lead {
+  background:#ebd5a24d;border-color:#a88048;
+}
+#view-newyear .edition-book .edition-leaf :is(h2,h3,h4):only-of-type {scroll-margin-top:96px}
+#view-newyear .edition-book .edition-leaf :is(.report-folio,.annual-rubric,.annual-quarter-title,.edition-continuation-label) {
+  border:0;padding:0;margin:0 0 9px;color:#705136;font:650 .84rem/1.55 var(--sans);
+}
+#view-newyear.has-report .edition-book .annual-report-area > .annual-book-chapter-label {
+  align-self:center;margin:0 0 8px;color:#745439;font:650 .86rem/1.5 var(--sans);
+}
+#view-newyear.has-report .edition-book .annual-decision-spread > section > h2 {
+  color:#4f6341;
+}
+#view-newyear.has-report .edition-book .annual-decision-spread > .edition-caution > h2 {color:#803f38}
+#view-newyear.has-report .edition-book .annual-month-controls {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 10px;
+  margin-top:5px;border-top:1px solid #ccb598;
+}
+#view-newyear.has-report .annual-month-controls > :is(details,.btn) {margin:0}
+#view-newyear.has-report .annual-month-controls details > summary {
+  min-height:44px;padding:8px 0;font:600 .82rem/1.5 var(--sans);
+}
+#view-newyear.has-report .annual-month-controls details[open] {grid-column:1 / -1}
+#view-newyear.has-report .annual-month-controls > .btn {grid-column:2;white-space:nowrap;font-size:.82rem}
+#view-newyear .edition-book .edition-leaf :is(.annual-month-label,.annual-month-transition) {color:#704831}
+#view-newyear .edition-book .edition-leaf .edition-page-number {
+  align-self:center;margin-top:auto;padding-top:19px;
+  color:#71543a;font:650 .79rem/1.4 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.12em;
+  text-align:center;
+}
+#view-newyear .edition-book .edition-page-number::before,
+#view-newyear .edition-book .edition-page-number::after {
+  content:"";display:inline-block;width:18px;margin-inline:8px;vertical-align:middle;border-top:1px solid #b99569;
+}
+#view-newyear .edition-book .annual-example-toc {
+  display:grid;align-content:start;gap:0;
+}
+#view-newyear .edition-book .annual-example-toc .annual-toc-link {
+  display:flex;justify-content:space-between;gap:8px;width:100%;
+  border:0;border-radius:0;background:transparent;text-align:start;
+}
+#view-newyear.has-report .edition-book .newyear-report-contents li button {
+  grid-template-columns:2.25em minmax(0,1fr) max-content;
+}
+#view-newyear .edition-book .edition-index-page {
+  color:#725942;font:550 .77rem/1.5 var(--sans);white-space:nowrap;
+}
+#view-newyear .edition-book .annual-example-toc ol {margin:0;padding-inline-start:24px;color:#705136}
+#view-newyear .edition-book .annual-example-toc li {border-block-end:1px solid #d9c8ac}
+#view-newyear .edition-book .annual-calendar-leaf .newyear-month-index {margin:0}
+#view-newyear .edition-book :is(.newyear-areas > h2,.annual-report-quarter > .annual-quarter-title,.newyear-months > .reading-report-ask) {
+  box-sizing:border-box;margin:0 0 var(--book-gap);padding:12px var(--book-gutter);
+  background:var(--book-paper);color:#5a402c;
+}
+#view-newyear .edition-book .edition-opportunity > h2 {border-color:#788163}
+#view-newyear .edition-book .edition-caution > h2 {border-color:#a77563}
+#view-newyear .newyear-content.edition-book .edition-colophon {
+  padding-block-start:clamp(49px,16cqw,140px);text-align:center;
+  background:linear-gradient(#13213835,#13213855),url('/assets/annual-book-cover-2027.jpg') center / 100% 100% no-repeat,#172438;
+}
+#view-newyear.has-report .edition-book .edition-colophon :is(h2,p,.edition-page-number,.reading-report-ask) {color:#fff1dc}
+#view-newyear .edition-book > :is(.newyear-muted,.reading-muted,.reading-report-note,.newyear-calculation,.annual-report-back,.annual-report-follow-up) {
+  background:var(--book-paper);color:#58443a;
+}
+@media screen and (min-width:900px) {
+  html:not(.admin-exclusive-mode):has(#view-newyear.visible:is(.has-report,.annual-public-preview)) {
+    --reader-width:calc(210mm + 48px);
+  }
+  #view-newyear:is(.has-report,.annual-public-preview) .edition-book {
+    width:210mm;max-width:100%;margin-inline:auto;
+  }
+}
+@page annual-book {size:A4 portrait;margin:0}
+@media print {
+  html:has(#view-newyear.visible .edition-book) body > :is(.topbar,#bottomTabbar,#tmTop) {display:none!important}
+  #view-newyear.visible:has(.edition-book) :is(.newyear-shell,.newyear-account) {margin:0;padding:0;max-width:none}
+  #view-newyear .edition-book {width:210mm;max-width:none;margin:0;background:none;page:annual-book}
+  #view-newyear .edition-book :is(.edition-cover,.edition-leaf) {
+    width:210mm;min-height:296mm;margin:0;padding:16mm;
+    break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  #view-newyear .edition-book :is(h2,h3,h4) {break-after:avoid}
+  #view-newyear .edition-book p {orphans:3;widows:3}
 }
