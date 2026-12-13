@@ -1195,7 +1195,7 @@
       record.append(...chart.children);
       chart.remove();
     }
-    paginate(record,'출생 정보와 사주표');
+    sheet(record,'출생 정보와 사주표',{split:false});
     sheet(contents,'리포트 목차',{split:false});
     sheet(calendarLeaf,'월별 풀이 목차',{split:false});
     if(introduction)for(const page of [...introduction.children]){

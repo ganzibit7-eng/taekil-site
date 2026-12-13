@@ -114,7 +114,12 @@
    current=i;currentMonth=match?month:null;interacted=true;save();
    h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:'instant'});
   };
-  if(data.access)sections.forEach(s=>{const title=s.querySelector('h2').textContent;s.append(btn('이 부분을 연우에게 물어보기',()=>ask('신년 리포트의 「'+title+'」 내용을 제 상황에 어떻게 적용하면 좋을까요?'),'reading-report-ask'));});
+  if(data.access)sections.forEach(section=>{
+   const title=section.querySelector('h2').textContent;
+   const leaves=section.querySelectorAll(':scope > .annual-report-area-grid > .annual-report-area,:scope > .annual-report-quarter > .annual-report-month');
+   const lastLeaf=leaves[leaves.length-1]||section;
+   lastLeaf.append(btn('이 부분을 연우에게 물어보기',()=>ask('신년 리포트의 「'+title+'」 내용을 제 상황에 어떻게 적용하면 좋을까요?'),'reading-report-ask'));
+  });
   const previous=read().positions?.[key];if(Number.isInteger(previous?.section)&&sections[previous.section])nav.prepend(btn('읽던 부분 이어보기',()=>jump(previous.section,previous.month),'annual-report-resume'));
   const note=el('details',null,'reading-report-note');note.append(el('summary','올해의 실천 메모'));editNote(note,key,'내가 선택한 계획');content.append(note,el('p',data.access?'메모와 읽던 위치는 이 기기에 저장됩니다. 이어 묻기는 질문을 입력창에 준비하며, 전송할 때 현재 상담 이용 한도가 적용됩니다.':'메모와 읽던 위치는 이 기기에 저장됩니다.','reading-muted'));
   let current=previous?.section||0,currentMonth=previous?.month??null,interacted=false;

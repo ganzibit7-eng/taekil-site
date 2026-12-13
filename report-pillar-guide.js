@@ -267,12 +267,18 @@
     if(groups.length<2)return [section];
     const paperHeight=width*297/210;
     const compact=width<580;
-    const roomier=month||section.matches('.annual-owner-record');
+    if(section.matches('.annual-report-area')){
+      const sheetTop=section.getBoundingClientRect().top;
+      const contentEnd=section.lastElementChild.getBoundingClientRect().bottom-sheetTop;
+      const footer=parseFloat(getComputedStyle(section).paddingBottom)+36;
+      if(contentEnd+footer<=paperHeight*(compact?1.45:1.14))return [section];
+    }
+    const roomier=month;
     const extra=roomier?Math.min(260,paperHeight*.5):Math.min(190,paperHeight*.36);
     const limit=paperHeight+(compact?extra:32);
     const footerRoom=36;
     const pages=[section];
-    let page=section,filled=0;
+    let page=section,filled=0,groupsOnPage=0;
     section.replaceChildren();
     for(const [index,group] of groups.entries()){
       page.append(...group);
@@ -281,7 +287,10 @@
       const used=bottom+(parseFloat(getComputedStyle(last).marginBottom)||0)+
         (parseFloat(getComputedStyle(page).paddingBottom)||0)+footerRoom;
       const lastBlock=index===groups.length-1;
-      const tailRoom=compact&&lastBlock&&bottom-filled<(month?240:155)?(month?165:90):0;
+      const groupHeight=bottom-filled;
+      // A short closing paragraph can stay with its chapter if the panel can grow a little.
+      const shortEnding=lastBlock&&groupHeight<=Math.min(180,paperHeight*.3);
+      const tailRoom=shortEnding?Math.min(165,paperHeight*.26):0;
       if(filled>=paperHeight*.46&&used>limit+tailRoom){
         const next=continuation(section,label);
         page.after(next);
@@ -289,8 +298,13 @@
         pages.push(next);
         page=next;
         filled=last.getBoundingClientRect().bottom-page.getBoundingClientRect().top;
-      }else filled=bottom;
+        groupsOnPage=1;
+      }else {
+        filled=bottom;
+        groupsOnPage++;
+      }
     }
+    if(page!==section&&groupsOnPage<=2)page.classList.add('edition-compact-leaf');
     return pages;
   }
   function leafWeight(node){
@@ -338,15 +352,14 @@
         continue;
       }
       if(node.matches('.relationship-chapters')){
-        const intro=el('section',null,'edition-leaf');
-        intro.append(...node.querySelectorAll(':scope > h4,:scope > p'));
-        for(const scene of node.children)scene.classList.add('edition-leaf');
-        node.prepend(intro);
+        const scenes=node.querySelectorAll(':scope > .relationship-chapter');
+        for(const scene of scenes)scene.classList.add('edition-leaf');
+        scenes[0]?.prepend(...node.querySelectorAll(':scope > h4,:scope > p'));
         page=null;
         continue;
       }
       if(node.matches('section,nav,h4')||!page){
-        page=el('section',null,'edition-leaf');
+        page=el('section',null,'edition-leaf edition-compact-leaf');
         node.before(page);
       }
       page.append(node);
