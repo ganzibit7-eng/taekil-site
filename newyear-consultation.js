@@ -80,7 +80,7 @@
     dockButton.textContent=trialResult?'전체 풀이 보기':dockLabel;
     const guestEntrance=!trialOpen&&!loggedIn()&&!content.firstElementChild&&
       !view.matches('.has-report,.is-generating')&&!new URLSearchParams(location.search).has('annualOrder');
-    dockEligible=active&&!view.matches('.annual-intake,.annual-personal-checkout')&&(trialResult||!!target||guestEntrance);
+    dockEligible=active&&!view.matches('.annual-intake,.annual-personal-checkout')&&(!!target||guestEntrance);
     view.classList.toggle('has-purchase-dock',dockEligible);
     syncReaderLayout();
     if(dockTarget!==target){
@@ -90,7 +90,7 @@
     }
     updateDockVisibility();
   }
-  new MutationObserver(syncDock).observe(content,{childList:true,subtree:true,attributes:true,attributeFilter:['data-annual-purchase-target']});
+  new MutationObserver(syncDock).observe(content,{childList:true,subtree:true,attributes:true,attributeFilter:['data-annual-purchase-target','hidden']});
   reader.addEventListener('scroll',scheduleDockUpdate,{passive:true});
   window.addEventListener('scroll',()=>{if(active&&dockEligible)scheduleDockUpdate();},{passive:true});
   window.addEventListener('resize',syncDock,{passive:true});
