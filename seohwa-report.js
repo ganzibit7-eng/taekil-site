@@ -173,12 +173,11 @@
       el('p',metadata.join(' · '),'sr-cover-metadata'));
     const birth=window.TaekilReportGuide.birthDate(profile);
     if(birth)title.append(birth);
-    const navigation=el(paidYear?'div':'nav',null,paidYear?'sr-cover-nav':'sr-cover-nav sr-free-questions');
-    if(paidYear){
-      navigation.append(button(reading.id==='dogyeom'?'올해 총평 읽기':'본편 바로 읽기','sr-personal-jump',()=>jumpToChapter(1)));
-      navigation.append(button('목차 바로가기','sr-cover-toc',jumpToContents));
-    }else navigation.setAttribute('aria-label','궁금한 질문부터 읽기');
-    title.append(navigation);
+    if(!paidYear){
+      const navigation=el('nav',null,'sr-cover-nav sr-free-questions');
+      navigation.setAttribute('aria-label','궁금한 질문부터 읽기');
+      title.append(navigation);
+    }
     if(paidYear){
       head.classList.add('edition-cover','edition-cover-advisor');
       image.src='/assets/report-editorial-'+reading.id+'.webp';
@@ -212,23 +211,23 @@
     heading?.focus({preventScroll:true});
     heading?.scrollIntoView({block:'start',behavior:'instant'});
   }
-  function trackPaidPosition(id,reading,owner,cover,book){
+  function trackPaidPosition(id,reading,owner,menu,contents){
     if(!owner?.owner||!id)return;
     const key='taekilso_paid_chapter_v1_'+reading.id+'_'+id;
-    const anchors=[...book.querySelectorAll('.sr-paper[id],.sr-wealth-month-detail .sr-period-entry[id]')].reverse();
+    const anchors=[...contents.querySelectorAll('.sr-paper[id],.sr-wealth-month-detail .sr-period-entry[id]')].reverse();
     let last=accountStore.getItem(key),frame=0;
     const saved=anchors.find(anchor=>anchor.id===last);
     if(saved){
       const month=/^(?:wealth|topic)-month-(\d+)$/.exec(saved.id);
       const index=Number(saved.id.split('-').at(-1));
-      cover.querySelector('.sr-cover-nav').prepend(button((month?month[1]+'월 풀이':(index+1)+'장')+' 이어 읽기','sr-resume-reading',()=>{
+      menu.querySelector('h3').after(button((month?month[1]+'월 풀이':(index+1)+'장')+' 이어 읽기','sr-resume-reading',()=>{
         if(month){if(!openReportMonth(Number(month[1])))jumpPeriod(saved.id);}
         else jumpToChapter(index);
       }));
     }
     function record(){
       frame=0;
-      if(!book.isConnected||!dialog.open||!accountStore.current(owner))return;
+      if(!contents.isConnected||!dialog.open||!accountStore.current(owner))return;
       const line=toolbar.getBoundingClientRect().bottom+Math.min(128,dialog.clientHeight/4);
       const anchor=anchors.find(node=>{
         const rect=node.getBoundingClientRect();return rect.top<=line&&rect.bottom>line;
@@ -554,14 +553,17 @@
     };
     for(const [title,description] of [
       topicBenefit[reading.id],
-      ['개인 사주 풀이 6장',reading.id==='dogyeom'?'열어본 리포트는 내 기록에서 다시 읽을 수 있어요.':'무료 첫 장과 함께 사주표 읽기 안내 2장까지 내 기록에서 다시 읽을 수 있어요.'],
+      ['개인 풀이 6개 장',reading.id==='dogyeom'?'열어본 리포트는 내 기록에서 다시 읽을 수 있어요.':'무료 첫 장과 함께 사주표 읽기 안내 2장까지 내 기록에서 다시 읽을 수 있어요.'],
       [withName(reading)+' 채팅 상담 3회','리포트 열람 기간 동안 마음에 남은 대목을 이어서 물어볼 수 있어요.']
     ]){
       const benefit=el('li');
       benefit.append(el('strong',title),el('span',description));
       benefits.append(benefit);
     }
-    gate.append(el('h3','전체 리포트로 이어 읽기'),benefits);
+    const length=el('p',null,'report-offer-length');
+    length.append(el('strong','A4 기준 약 '+(reading.id==='dogyeom'?35:30)+'쪽'),
+      ' · 표지와 목차 포함, 개인 풀이에 따라 달라요.');
+    gate.append(el('h3','전체 리포트로 이어 읽기'),length,benefits);
     if(!adminPreview)gate.append(paymentNote);
     const methods=el('section',null,'sr-access-methods');
     methods.tabIndex=-1;
@@ -1659,7 +1661,7 @@
       if(ask)page.append(ask);
       if(index===0){
         const first=el('details',null,'sr-paid-first');
-        first.append(el('summary','첫 장 다시 읽기 · '+chapter.title),page);book.append(first);
+        first.append(el('summary','첫 장 다시 읽기 · '+chapter.title),page);natalChart.append(first);
       }else {
         book.append(page);
         const monthDetail=page.querySelector('.sr-wealth-month-detail');
@@ -1673,13 +1675,13 @@
     const cover=header(reading,report.choice,report.day||natal.pillars?.day,natal.known,paidWealth?report.calendar.year:true,report.profile);
     if(result.adminPreview)cover.querySelector('.sr-kicker').textContent+=' · 관리자용';
     const expiry=client.expiryNote(result.expiresAtMs);
-    if(expiry)cover.querySelector('.sr-cover-nav').before(expiry);
+    if(expiry)cover.querySelector('.sr-cover-text').append(expiry);
     show([cover,contents],{menu});
     bindPaidBook(contents,book,menu);
     const title=cover.querySelector('h2');
     title.tabIndex=-1;
     title.focus({preventScroll:true});
-    trackPaidPosition(result.id,reading,owner,cover,book);
+    trackPaidPosition(result.id,reading,owner,menu,contents);
   }
 
   function bindPaidBook(contents,book,menu){
@@ -1695,8 +1697,6 @@
     for(const month of book.querySelectorAll('.sr-wealth-month-detail > .sr-period-entry')){
       guide.sheet(month,month.querySelector('h4,h5,h6').textContent,{split:false});
     }
-    // The already-read first chapter remains a disclosure so it doesn't delay the next chapter.
-    guide.sheet(book.querySelector('.sr-paid-first'),'첫 장 다시 읽기',{split:false});
     guide.numberSheets(contents);
     const entries=contents.querySelectorAll('.sr-paper[id]');
     for(const [index,link] of [...menu.querySelectorAll('ol .sr-jump')].entries()){

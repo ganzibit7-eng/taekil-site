@@ -94,7 +94,6 @@
   box-shadow:none;color:#fff2e1;font:600 .94rem/1.5 var(--sans);
   text-decoration:underline;text-decoration-color:#bea991;text-underline-offset:.34em;
 }
-#seohwaReportBody .sr-cover-nav .sr-cover-toc {color:#eaded2;font-weight:450;}
 #seohwaReportBody .sr-cover-nav button:focus-visible {outline:2px solid #ffe5be;outline-offset:3px;}
 #seohwaReportBody .sr-reader .sr-toc .sr-jump {
   display:block;min-height:44px;height:auto;padding:8px 0;border:0;border-radius:0;
@@ -762,7 +761,7 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 }
 #view-newyear.has-report .annual-manuscript > :is(.report-sheet,.newyear-areas,.annual-report-guide),
 #seohwaReportBody .sr-reader-paid > :is(.sr-paid-opening,.sr-summary,.sr-toc),
-#seohwaReportBody .sr-reader-paid .sr-book > :is(.sr-paper,.sr-paid-first) {border-block-start:1px solid var(--folio-rule)}
+#seohwaReportBody .sr-reader-paid .sr-book > .sr-paper {border-block-start:1px solid var(--folio-rule)}
 #view-newyear.has-report .annual-manuscript :is(.edition-summary,.edition-opportunity,.edition-caution,.edition-colophon) {
   border-inline-start:0;
 }
@@ -1075,11 +1074,9 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   font:600 clamp(27px,7.7cqw,59px)/1.33 var(--book-title);text-wrap:balance;
 }
 #seohwaReportBody .edition-cover-advisor :is(.sr-kicker,.sr-cover-metadata,.report-birth-date,.report-expiry-note) {color:#fff0d9}
-#seohwaReportBody .edition-cover-advisor .sr-cover-nav {
-  justify-content:center;column-gap:14px;padding:0;margin-block:8px 0;
-}
-#seohwaReportBody .edition-cover-advisor .sr-cover-nav button {
-  padding-inline:5px;background:#171219b8;color:#fff3e0;
+#seohwaReportBody > .edition-cover-advisor::before {display:none}
+#seohwaReportBody .edition-cover-advisor :is(.sr-cover-metadata,.report-birth-date,.report-expiry-note) {
+  text-shadow:0 1px 3px #171219b8;
 }
 #seohwaReportBody .sr-bound-reader {--folio-gutter:clamp(17px,7cqw,56px);background:transparent}
 #seohwaReportBody .sr-bound-reader :is(.sr-book,.sr-wealth-month-detail) {
@@ -1124,9 +1121,16 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 #seohwaReportBody .sr-bound-reader .sr-toc .edition-index-page {
   min-width:max-content;color:var(--book-accent);font-size:.8rem;
 }
-#seohwaReportBody .sr-bound-reader .sr-paid-first:not([open]) {min-height:0;padding-block:14px}
-#seohwaReportBody .sr-bound-reader .sr-paid-first > .edition-page-number {display:none}
-#seohwaReportBody .sr-bound-reader .sr-paid-first[open] > .edition-page-number {display:block}
+#seohwaReportBody .sr-bound-reader .report-guide-chapter > .sr-paid-first {
+  margin-block:12px 0;padding:0;border:0;border-block-start:1px solid var(--folio-rule);
+  background:transparent;
+}
+#seohwaReportBody .sr-bound-reader .sr-paid-first > summary {
+  padding-block:10px;color:var(--book-accent);
+}
+#seohwaReportBody .sr-bound-reader .sr-paid-first .sr-paper {
+  background:transparent;color:var(--folio-ink);
+}
 #seohwaReportBody .sr-bound-reader .sr-period-entry {scroll-margin-top:0}
 #seohwaReportBody .sr-bound-reader .reading-art :is(img,video) {display:block;width:100%;max-width:100%}
 #seohwaReportBody .sr-bound-reader :is(button,summary,select):focus-visible {
@@ -1153,8 +1157,16 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   outline:2px solid #664638;outline-offset:3px;
 }
 #seohwaReportBody .edition-cover-advisor .report-birth-date {
-  width:max-content;max-width:100%;margin:9px auto;justify-content:center;
-  border-color:#e2cf9c88;background:#211c239e;
+  width:100%;max-width:100%;box-sizing:border-box;
+  margin:10px 0 0;padding:0;border:0;border-radius:0;background:transparent;
+  justify-content:center;gap:3px 8px;
+}
+#seohwaReportBody .edition-cover-advisor .report-birth-value {justify-content:center}
+#seohwaReportBody .edition-cover-advisor :is(.report-birth-label,.report-birth-calendar,.report-expiry-note) {color:#f5e3cb}
+#seohwaReportBody .sr-bound-reader .sr-toc .sr-resume-reading {
+  align-self:flex-start;min-height:44px;margin:1px 0 9px;padding:6px 0;
+  border:0;border-radius:0;background:transparent;color:var(--book-accent);
+  text-align:start;text-decoration:underline;text-underline-offset:4px;
 }
 #seohwaReportBody .sr-bound-reader .edition-leaf {
   background:linear-gradient(90deg,color-mix(in srgb,var(--book-paper),transparent 25%) 0%,var(--book-paper) 15%,
@@ -1396,3 +1408,11 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   padding:12px;row-gap:4px;
 }
 #view-newyear.has-report .edition-book .annual-owner-record .report-element-distribution dl {gap:4px}
+
+
+.report-offer-length {
+  margin-block:8px 14px;
+  color:inherit;font:400 .875rem/1.65 var(--sans);
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+.report-offer-length strong {color:inherit;font-weight:700;font-variant-numeric:tabular-nums}

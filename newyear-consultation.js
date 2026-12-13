@@ -498,7 +498,9 @@
     const heading=el(headingTag,'나의 열두 달 이어 읽기');
     heading.id='annual-purchase-title';
     choices.setAttribute('aria-labelledby',heading.id);
-    choices.append(heading);
+    const length=el('p',null,'report-offer-length');
+    length.append(el('strong','A4 기준 약 30쪽'),' · 표지와 목차 포함, 개인 풀이에 따라 달라요.');
+    choices.append(heading,length);
     if(view.classList.contains('annual-personal-checkout'))appendConfirmedBirth(choices);
     const benefits=el('ul',null,'annual-offer-contents');
     for(const [label,description] of [
