@@ -229,6 +229,7 @@
     (scenePicker||comparison).after(index);
     if (!example) {
       card.append(consultationButton('본인 ' + label(report.people[0]) + ' · 상대방 ' + label(report.people[1])));
+      window.TaekilReportGuide.bindComparisonBook(card,'relationship','relationship-report-couple.webp');
     }
     return card;
   }

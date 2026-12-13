@@ -315,6 +315,9 @@
       consult.addEventListener('click', () =>
         window.TaekilGuidedConsultation.fromDates(consult, report.event, report.candidates));
       box.append(consult);
+      window.TaekilReportGuide.bindComparisonBook(box,opening?'opening':moving?'moving':'date',
+        opening?'giyun-opening-ledger.webp':moving?'moving-date-courtyard.webp':
+          report.event==='계약체결'?'topic-contract-prep-scene.webp':'sodam-date-comparison.jpg');
     }
     return box;
   }

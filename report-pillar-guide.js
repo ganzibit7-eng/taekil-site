@@ -314,5 +314,45 @@
       link.append(el('small',Number(number.textContent)+'쪽','edition-index-page'));
     }
   }
-  window.TaekilReportGuide={chart,chapter,comparison,explainer,readGanZhi,basisLine,birthDate,dailyMotif,documentIndex,openExampleWhenVisible,sheet,numberSheets};
+  function bindComparisonBook(book,theme,art){
+    book.classList.add('edition-comparison');
+    book.dataset.bookTheme=theme;
+    const cover=el('header',null,'edition-comparison-cover edition-cover');
+    const image=el('img',null,'edition-comparison-art');
+    image.src='/assets/'+art;image.alt='';image.decoding='async';
+    const title=el('div',null,'edition-comparison-title');
+    const emblem=el('img',null,'edition-comparison-emblem');
+    emblem.src='/assets/brand-emblem-transparent.png';emblem.alt='택일소';emblem.width=54;emblem.height=54;
+    title.append(emblem,...book.querySelectorAll(':scope > :is(.report-folio,h3,.report-expiry-note,.moving-report-scope,.opening-report-scope)'));
+    cover.append(image,title);
+    const nodes=[...book.children];
+    let page;
+    for(const node of nodes){
+      if(node.matches('ol.date-report-ranked')){
+        for(const day of node.children)day.classList.add('edition-leaf');
+        if(page?.childElementCount===1&&page.firstElementChild.matches('h4')&&node.firstElementChild){
+          node.firstElementChild.prepend(page.firstElementChild);
+          page.remove();
+        }
+        page=null;
+        continue;
+      }
+      if(node.matches('.relationship-chapters')){
+        const intro=el('section',null,'edition-leaf');
+        intro.append(...node.querySelectorAll(':scope > h4,:scope > p'));
+        for(const scene of node.children)scene.classList.add('edition-leaf');
+        node.prepend(intro);
+        page=null;
+        continue;
+      }
+      if(node.matches('section,nav,h4')||!page){
+        page=el('section',null,'edition-leaf');
+        node.before(page);
+      }
+      page.append(node);
+    }
+    book.prepend(cover);
+    numberSheets(book);
+  }
+  window.TaekilReportGuide={chart,chapter,comparison,explainer,readGanZhi,basisLine,birthDate,dailyMotif,documentIndex,openExampleWhenVisible,sheet,numberSheets,bindComparisonBook};
 })();

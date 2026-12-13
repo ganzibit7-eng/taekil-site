@@ -179,6 +179,15 @@
       navigation.append(button('목차 바로가기','sr-cover-toc',jumpToContents));
     }else navigation.setAttribute('aria-label','궁금한 질문부터 읽기');
     title.append(navigation);
+    if(paidYear){
+      head.classList.add('edition-cover','edition-cover-advisor');
+      image.src='/assets/report-editorial-'+reading.id+'.webp';
+      image.width=768;image.height=512;
+      const emblem=el('img',null,'edition-advisor-emblem');
+      emblem.src='/assets/brand-emblem-transparent.png';
+      emblem.alt='택일소';emblem.width=52;emblem.height=52;
+      title.prepend(emblem);
+    }
     head.append(title);
     return head;
   }
@@ -1508,7 +1517,7 @@
     const {report}=result;
     displayTitle(reading);
     const now={id:result.id,host,owner,reading};active=now;
-    const contents=el('div',null,'sr-reader sr-reader-paid'), book=el('div',null,'sr-book');
+    const contents=el('div',null,'sr-reader sr-reader-paid sr-bound-reader'), book=el('div',null,'sr-book');
     const balance=el('p',Number.isInteger(result.questionsLeft)?reading.name+' 상담 '+result.questionsLeft+'회 남음':withName(reading)+' 후속 상담','sr-balance');
     const paidWealth=reading.id==='dogyeom'&&report.calendar?.rows?.length&&report.calendar?.ranking?.opportunity?.length&&report.calendar?.ranking?.expense?.length;
     const openingLine=report.body.find(chapter=>chapter?.highlight)?.highlight||report.first.highlight;
@@ -1651,21 +1660,53 @@
       if(index===0){
         const first=el('details',null,'sr-paid-first');
         first.append(el('summary','첫 장 다시 읽기 · '+chapter.title),page);book.append(first);
-      }else book.append(page);
+      }else {
+        book.append(page);
+        const monthDetail=page.querySelector('.sr-wealth-month-detail');
+        if(monthDetail)book.append(monthDetail);
+      }
     }
     const motif=window.TaekilReportGuide.dailyMotif({pair:natal.pillars?.day,theme:reading.topic});
     if(motif)contents.append(motif);
     const menu=toc({...reading,chapters:report.body.map(chapter=>chapter.title)},report.first,false,choiceSection?.heading);
-    natalChart.before(menu);
+    opening.after(menu);
     const cover=header(reading,report.choice,report.day||natal.pillars?.day,natal.known,paidWealth?report.calendar.year:true,report.profile);
     if(result.adminPreview)cover.querySelector('.sr-kicker').textContent+=' · 관리자용';
     const expiry=client.expiryNote(result.expiresAtMs);
     if(expiry)cover.querySelector('.sr-cover-nav').before(expiry);
     show([cover,contents],{menu});
+    bindPaidBook(contents,book,menu);
     const title=cover.querySelector('h2');
     title.tabIndex=-1;
     title.focus({preventScroll:true});
     trackPaidPosition(result.id,reading,owner,cover,book);
+  }
+
+  function bindPaidBook(contents,book,menu){
+    const guide=window.TaekilReportGuide;
+    const front=contents.querySelectorAll(':scope > :is(.sr-paid-opening,.sr-summary,.sr-toc,.report-guide-chapter,.report-personal-motif)');
+    for(const section of front){
+      const heading=section.querySelector('h3,h4');
+      guide.sheet(section,heading?.textContent||'읽기 안내',{split:false});
+    }
+    for(const chapter of book.querySelectorAll(':scope > .sr-paper')){
+      guide.sheet(chapter,chapter.querySelector('h3').textContent,{measured:true});
+    }
+    for(const month of book.querySelectorAll('.sr-wealth-month-detail > .sr-period-entry')){
+      guide.sheet(month,month.querySelector('h4,h5,h6').textContent,{split:false});
+    }
+    // The already-read first chapter remains a disclosure so it doesn't delay the next chapter.
+    guide.sheet(book.querySelector('.sr-paid-first'),'첫 장 다시 읽기',{split:false});
+    guide.numberSheets(contents);
+    const entries=contents.querySelectorAll('.sr-paper[id]');
+    for(const [index,link] of [...menu.querySelectorAll('ol .sr-jump')].entries()){
+      const target=entries[index];
+      const page=target?.closest('.edition-leaf');
+      const number=page?.querySelector(':scope > .edition-page-number')?.textContent;
+      if(!number)continue;
+      link.setAttribute('aria-controls',target.id);
+      link.append(el('small',Number(number)+'쪽','edition-index-page'));
+    }
   }
 
   async function renderPurchased(result,host,owner,autoGenerate,reading) {

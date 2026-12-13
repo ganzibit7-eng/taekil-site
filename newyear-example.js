@@ -11,16 +11,6 @@
     return element;
   }
   const section=make('section',null,'newyear-example annual-public-reading');
-  const cover=make('header',null,'annual-report-cover edition-cover edition-cover-annual');
-  const coverImage=make('img');
-  coverImage.src='/assets/annual-book-cover-2027.jpg';coverImage.alt='';coverImage.decoding='async';
-  const coverText=make('div',null,'annual-report-cover-text');
-  const mark=make('img',null,'edition-emblem');
-  mark.src='/assets/brand-emblem-transparent.png';mark.alt='택일소';mark.width=54;mark.height=54;
-  const coverTitle=make('h2');
-  coverTitle.append(make('span','2027','edition-cover-year'),' ',make('span','신년운세'));
-  coverText.append(mark,make('p','연우의 사주 리포트','annual-report-label'),coverTitle,make('strong','무료 예시'));
-  cover.append(coverImage,coverText);
   const header=make('header',null,'annual-paper-heading');
   const title=make('h2','한 사람의 2027년을 읽어볼까요');
   title.id='annual-example-title';
@@ -62,7 +52,7 @@
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
   header.append(window.TaekilReportArt('yeonwoo',true));
-  section.append(cover,header,body);
+  section.append(header,body);
   view.querySelector('.newyear-account').before(section);
   function addText(parent,text){
     for(const p of window.TaekilAnnualLayout.paragraphs(text))parent.append(make('p',p,'annual-reading-paragraph'));
@@ -181,8 +171,11 @@
     nav.setAttribute('aria-label','무료 예시 목차');
     nav.append(make('h3','무료 예시 목차'));
     const list=make('ol');
-    for(const {label,target} of items){
-      const item=make('button',label,'annual-toc-link');
+    for(const [index,{label,target}] of items.entries()){
+      const item=make('button',null,'annual-toc-link');
+      const order=make('span',String(index+1).padStart(2,'0'),'edition-index-order');
+      order.setAttribute('aria-hidden','true');
+      item.append(order,make('span',label,'edition-index-label'));
       item.type='button';
       item.setAttribute('aria-controls',target.id);
       item.addEventListener('click',()=>focusSection(target));
@@ -272,7 +265,10 @@
     bindTrialLabel(bottomTrial);
     bottomTrial.className='annual-trial-secondary';
     if(report.seasons?.length)access.append(window.TaekilPaidPageSample.lockedSpread('newyear'));
-    access.append(purchaseLink,bottomTrial);
+    access.classList.add('annual-access-sheet');
+    const actions=make('div',null,'annual-reading-actions');
+    actions.append(purchaseLink,bottomTrial);
+    access.append(actions);
     body.replaceChildren(...sections,access);
     const {sheet,numberSheets}=window.TaekilReportGuide;
     sheet(header,'무료 예시',{split:false});
