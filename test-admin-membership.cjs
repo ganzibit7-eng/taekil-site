@@ -19,13 +19,47 @@ test('member filtering combines search with the selected activity and reports em
     {dataset:{searchKey:'park',credits:'2',freeUsed:'1',lastSeenMs:String(Date.now())},style:{}},
     {dataset:{searchKey:'kim',credits:'0',freeUsed:'3',lastSeenMs:'0'},style:{}}
   ];
-  const filter = {},result = {};
-  const ctx = mount({document:{getElementById:id => id === 'adminMemberFilter' ? filter : result,querySelectorAll:() => cards}},['filterAdminUserList']);
+  const {ctx,filter,result,list} = memberPages(cards);
   for (const [mode,query,wanted] of [['recent','','park'],['credits','Kim',''],['free_used','kIm','kim']]) {
     filter.value = mode; ctx.filterAdminUserList(query);
-    assert.equal(cards.filter(card => !card.style.display).map(card => card.dataset.searchKey).join(''),wanted);
-    assert.match(result.textContent,wanted ? /2명 중 1명/ : /없어요/);
+    assert.equal(list.children.map(card => card.dataset.searchKey).join(''),wanted);
+    assert.match(result.textContent,wanted ? /1명/ : /없어요/);
   }
+});
+
+function memberPages(cards) {
+  const filter = {value:''},result = {focus(){},scrollIntoView(){}};
+  const pager = {children:[],replaceChildren(){this.children=[]},append(node){this.children.push(node)}};
+  const list = {children:[],contains(){return false},insertBefore(card,next){
+    card.remove();
+    this.children.splice(next ? this.children.indexOf(next) : this.children.length,0,card);
+  }};
+  for (const card of cards) card.remove = () => {
+    const index=list.children.indexOf(card);
+    if(index>=0) list.children.splice(index,1);
+  };
+  const elements={adminMemberFilter:filter,adminMemberFilterResult:result,adminUserList:list,adminMemberPager:pager};
+  const ctx=mount({adminMemberCards:cards,adminMemberPage:1,ADMIN_MEMBER_PAGE_SIZE:10,document:{
+    getElementById:id=>elements[id],createElement:()=>({setAttribute(k,v){this[k]=v},addEventListener(_,fn){this.click=fn}})
+  }},['filterAdminUserList']);
+  return {ctx,filter,result,list,pager};
+}
+
+test('numeric pages show ten members, support more than ten pages, and reset on search', () => {
+  const cards=Array.from({length:103},(_,i)=>({dataset:{searchKey:'person '+(i+1)}}));
+  const {ctx,result,list,pager}=memberPages(cards);
+  ctx.filterAdminUserList('');
+  assert.equal(list.children.length,10);
+  assert.deepEqual(pager.children.slice(1,-1).map(b=>b.textContent),['1','2','3','4','5','6','7','8','9','10']);
+  pager.children.find(b=>b.textContent==='10').click();
+  pager.children.at(-1).click();
+  assert.deepEqual(list.children.map(card=>card.dataset.searchKey),['person 101','person 102','person 103']);
+  assert.equal(pager.children.at(-1).disabled,true);
+  assert.match(result.textContent,/101~103번째 · 11\/11/);
+  ctx.filterAdminUserList('person 103');
+  assert.equal(list.children.length,1);
+  assert.match(result.textContent,/1\/1/);
+  assert.equal(pager.hidden,true);
 });
 
 function fakeElement() {

@@ -680,8 +680,9 @@
           </select>
         </div>
         <div id="adminMembersStatus" class="admin-data-status" role="status" aria-live="polite"></div>
-        <p id="adminMemberFilterResult" class="admin-list-caption" role="status"></p>
+        <p id="adminMemberFilterResult" class="admin-list-caption" role="status" tabindex="-1"></p>
         <div id="adminUserList" class="usecase-list"></div>
+        <nav id="adminMemberPager" class="admin-member-pager" aria-label="회원 목록 페이지" hidden></nav>
 
 
   </div>

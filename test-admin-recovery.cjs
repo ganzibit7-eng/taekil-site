@@ -12,9 +12,9 @@ function fixture(){
   const ctx={console:{warn(){},error(){}},document:{addEventListener(){},removeEventListener(){},getElementById:get,createElement:element,createTextNode:v=>v},window:{addEventListener(){},removeEventListener(){},dispatchEvent(){}},accountStore:{snapshot:()=>({owner:'admin',generation:0}),current:()=>valid},isAdmin:()=>valid,
     AbortController,setTimeout:(fn,ms)=>{const id=++sequence;timers.set(id,{fn,ms});return id},clearTimeout:id=>timers.delete(id),
     db:{collection(name){const query={doc:()=>query,where:()=>query,limit:()=>query,get:()=>inquiry,onSnapshot(...args){const [next,error]=args.filter(a=>typeof a==='function');listeners.set(name,{next,error});return ()=>listeners.delete(name)}};return query}},
-    adminStatsUnsub:null,adminUsersUnsub:null,adminDailyVisitsUnsub:null,adminDailyVisitsMidnightTimer:null,adminFunnelUnsub:null,adminMemberSortMode:'recent_signup',
+    adminStatsUnsub:null,adminUsersUnsub:null,adminDailyVisitsUnsub:null,adminDailyVisitsMidnightTimer:null,adminFunnelUnsub:null,adminMemberSortMode:'recent_signup',adminMemberCards:[],adminMemberPage:1,
     getKstDateKey:()=> '2026-11-13',msUntilNextKstMidnight:()=>3600000,loadAdminBanList(){},renderAdminInquiries(){},
-    adminTimestampMs:(v,f=0)=>Number(v)||f,adminRelativeTime:()=> '방금',adminFormatDateTime:()=> '2026-11-13',escapeHtml:String,sortAdminUserListDom(){},filterAdminUserList(){},buildAdminRecentInquiryMap:()=>new Map(),CustomEvent:class{}};
+    adminTimestampMs:(v,f=0)=>Number(v)||f,adminRelativeTime:()=> '방금',adminFormatDateTime:()=> '2026-11-13',escapeHtml:String,sortAdminUserListDom(){get('adminUserList').replaceChildren(...ctx.adminMemberCards)},buildAdminRecentInquiryMap:()=>new Map(),CustomEvent:class{}};
   vm.createContext(ctx);vm.runInContext(source('renderAdmin'),ctx);
   return {ctx,get,listeners,timers,resolveInquiry,invalidate:()=>valid=false};
 }

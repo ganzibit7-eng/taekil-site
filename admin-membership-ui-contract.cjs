@@ -6,7 +6,7 @@ const {createHash} = require('node:crypto');
 module.exports = function normalizeAdminMembership(page) {
   const current = fs.readFileSync('src/home/administrator.js','utf8').replace(/\r\n/g,'\n').trimEnd();
   assert.equal(createHash('sha256').update(current).digest('hex'),
-    'c50fbe998bf59b874fb36f578fedb0b51a09eaa2ddd2d49ec8a60f987ac53fde');
+    '877f6d3bab0f26b14710e73a3032a9bc6f0e82beaa278907f86e3cd31e7ce40e');
   assert.match(current, /mountMemberGrant\(panel, adminPermState\.uid, adminPermState\.label\)/);
   // In exclusive mode the browser can make the whole page inert even for a display:none dialog.
   assert.match(current, /const adminView = document\.getElementById\('view-admin'\);\s*adminView\.appendChild\(dialog\)/);

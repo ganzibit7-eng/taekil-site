@@ -1343,6 +1343,11 @@ footer{padding-bottom:90px}
 #view-home > .home-first-block{position:relative;}
 
 .admin-member-card{align-items:flex-start !important;gap:14px !important;}
+.admin-member-pager:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px 0 4px}
+.admin-member-pager button{min-width:44px;min-height:44px}
+.admin-member-pager button[aria-current="page"]{background:#dfbf8d;color:#29201c;border-color:#dfbf8d}
+.admin-member-pager button:disabled{opacity:.45;cursor:default}
+#adminMemberFilterResult{scroll-margin-top:85px}
 .admin-member-body{min-width:0;flex:1;overflow-wrap:anywhere}
 .admin-member-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
 .admin-member-name{font:500 18px/1.45 var(--serif);color:var(--white)}

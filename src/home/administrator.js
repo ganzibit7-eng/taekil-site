@@ -449,24 +449,63 @@ async function submitAdminPermissionAction(){
   }
 }
 
-function filterAdminUserList(query) {
+const ADMIN_MEMBER_PAGE_SIZE = 10;
+let adminMemberPage = 1;
+let adminMemberCards = [];
+
+function filterAdminUserList(query, page = 1) {
+  if (!adminMemberCards.length) return;
   const q = String(query || '').trim().toLowerCase();
   const mode = document.getElementById('adminMemberFilter').value;
-  const cards = document.querySelectorAll('#adminUserList .admin-member-card');
+  const list = document.getElementById('adminUserList');
+  const pager = document.getElementById('adminMemberPager');
+  const result = document.getElementById('adminMemberFilterResult');
   const recentStart = Date.now() - 7 * 86400000;
-  let count = 0;
-  for (const item of cards) {
-    const data = item.dataset;
+  const matches = adminMemberCards.filter(({dataset:data}) => {
     const matchActivity = (!mode ||
       (mode === 'recent' && Number(data.lastSeenMs) >= recentStart) ||
       (mode === 'credits' && Number(data.credits) > 0) ||
       (mode === 'free_used' && Number(data.freeUsed) >= 3));
-    const match = matchActivity && (!q || data.searchKey.includes(q));
-    item.style.display = match ? '' : 'none';
-    if (match) count++;
-  }
-  const result = document.getElementById('adminMemberFilterResult');
-  result.textContent = cards.length ? (count ? `전체 ${cards.length}명 중 ${count}명 표시` : '조건에 맞는 회원이 없어요.') : '';
+    return matchActivity && (!q || data.searchKey.includes(q));
+  });
+  const pages = Math.ceil(matches.length / ADMIN_MEMBER_PAGE_SIZE);
+  adminMemberPage = Math.max(1, Math.min(page, pages));
+  const start = (adminMemberPage - 1) * ADMIN_MEMBER_PAGE_SIZE;
+  const visible = matches.slice(start, start + ADMIN_MEMBER_PAGE_SIZE);
+  const focus = list.contains(document.activeElement) ? document.activeElement : null;
+  for (const child of [...list.children]) if (!visible.includes(child)) child.remove();
+  visible.forEach((card,index) => {
+    if (list.children[index] !== card) list.insertBefore(card,list.children[index] || null);
+  });
+  if (focus?.isConnected && focus !== document.activeElement) focus.focus({preventScroll:true});
+  result.textContent = visible.length
+    ? `검색 결과 ${matches.length}명 · ${start + 1}~${start + visible.length}번째 · ${adminMemberPage}/${pages} 페이지`
+    : '조건에 맞는 회원이 없어요.';
+  pager.hidden = pages <= 1;
+  pager.replaceChildren();
+  if (pages <= 1) return;
+  const addPage = (target,label,numbered=false) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'aa-btn';
+    button.textContent = label;
+    button.disabled = target < 1 || target > pages;
+    if (numbered) {
+      button.setAttribute('aria-label', target + '페이지');
+      if (target === adminMemberPage) button.setAttribute('aria-current','page');
+    }
+    button.addEventListener('click', () => {
+      if (target === adminMemberPage) return;
+      filterAdminUserList(query,target);
+      result.focus({preventScroll:true});
+      result.scrollIntoView({block:'start',behavior:'instant'});
+    });
+    pager.append(button);
+  };
+  const first = Math.max(1,Math.min(adminMemberPage - 4, pages - 9));
+  addPage(adminMemberPage - 1,'이전');
+  for (let index = first; index <= Math.min(first + 9, pages); index++) addPage(index,String(index),true);
+  addPage(adminMemberPage + 1,'다음');
 }
 
 let adminStatsUnsub = null;
@@ -502,17 +541,11 @@ function setAdminMemberSort(mode) {
     select.value = adminMemberSortMode;
   }
 
-  sortAdminUserListDom();
+  sortAdminUserListDom(1);
 }
 
-function sortAdminUserListDom() {
-  const list = document.getElementById('adminUserList');
-  if (!list) return;
-
-  const cards = Array.from(list.querySelectorAll('.admin-member-card'));
-  if (!cards.length) return;
-
-  cards.sort((a, b) => {
+function sortAdminUserListDom(page = adminMemberPage) {
+  adminMemberCards.sort((a, b) => {
     const aSignup = Number(a.dataset.signupMs || 0);
     const bSignup = Number(b.dataset.signupMs || 0);
     const aSeen = Number(a.dataset.lastSeenMs || 0);
@@ -552,11 +585,7 @@ function sortAdminUserListDom() {
     return bSignup - aSignup || bSeen - aSeen;
   });
 
-  const focused = list.contains(document.activeElement) ? document.activeElement : null;
-  cards.forEach((card, index) => {
-    if (card !== list.children[index]) list.insertBefore(card, list.children[index] || null);
-  });
-  if (focused?.isConnected && document.activeElement !== focused) focused.focus({preventScroll:true});
+  filterAdminUserList(document.getElementById('adminUserSearch').value,page);
 }
 
 async function loadMemberOrderHistory(details, current) {
@@ -595,6 +624,7 @@ async function loadMemberOrderHistory(details, current) {
 
 function renderAdmin() {
   window.__cleanupLegacyAdminViews?.();
+  adminMemberPage = 1;
   const adminToken = accountStore.snapshot();
   let adminViewActive = true;
   const adminCurrent = () => adminViewActive && accountStore.current(adminToken) && isAdmin();
@@ -821,6 +851,9 @@ function renderAdmin() {
     const list = document.getElementById('adminUserList');
     if (qs.empty) {
       memberRows.clear();
+      adminMemberCards = [];
+      document.getElementById('adminMemberPager').hidden = true;
+      document.getElementById('adminMemberPager').replaceChildren();
       document.getElementById('adminMemberFilterResult').textContent = '';
       list.innerHTML = '<div class="empty-note">아직 가입한 회원이 없어요.</div>';
       const signupEl = document.getElementById('statSignups');
@@ -1004,7 +1037,6 @@ function renderAdmin() {
         });
       });
       memberRows.set(doc.id, {item, summary, label});
-      list.appendChild(item);
     });
     const activeCount = docs.filter(doc => {
       const u = doc.data();
@@ -1013,10 +1045,8 @@ function renderAdmin() {
     }).length;
     const activeEl = document.getElementById('statActivePremium');
     if (activeEl) activeEl.textContent = activeCount;
+    adminMemberCards = Array.from(memberRows.values(), row => row.item);
     sortAdminUserListDom();
-
-    const searchBox = document.getElementById('adminUserSearch');
-    if (searchBox) filterAdminUserList(searchBox.value);
   }
   if (adminUsersUnsub) adminUsersUnsub();
   let memberRead = null;
@@ -1051,6 +1081,10 @@ function renderAdmin() {
     }
     latestAdminUsers = null;
     memberRows.clear();
+    adminMemberCards = [];
+    document.getElementById('adminMemberPager').hidden = true;
+    document.getElementById('adminMemberPager').replaceChildren();
+    document.getElementById('adminMemberFilterResult').textContent = '';
     pendingAdminSections.delete('adminMembersStatus');
     adminSectionStatus('adminMembersStatus', '회원 정보를 불러오지 못했습니다.', true);
     document.getElementById('adminUserList').setAttribute('aria-busy', 'false');
@@ -1083,6 +1117,9 @@ function renderAdmin() {
 
   window.__cleanupLegacyAdminViews = () => {
     adminViewActive = false;
+    adminMemberCards = [];
+    document.getElementById('adminMemberPager').hidden = true;
+    document.getElementById('adminMemberPager').replaceChildren();
     window.removeEventListener('pageshow', resumeMemberList);
     window.removeEventListener('online', resumeMemberList);
     document.removeEventListener('visibilitychange', resumeMemberList);
