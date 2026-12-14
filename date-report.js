@@ -571,6 +571,7 @@
     else if(opening && !adminPreview) methods.append(action('로그인하고 리포트 쿠폰 사용',()=>client.openOfferLogin('tool',comparison),'sr-secondary'));
     if(opening) methods.append(included);
     methods.append(status);
+    if(!adminPreview)methods.append(window.TaekilPurchaseFolios(opening?'opening':moving?'moving':'date'));
     const example=offerExample(comparison.event);
     const back=action('내 후보일의 정밀 비교로 돌아가기',()=>{
       const heading=card.querySelector('h3');

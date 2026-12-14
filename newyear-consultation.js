@@ -519,6 +519,7 @@
     const coupon=signedIn?annualCoupon():button('리포트 쿠폰 사용',signInForPurchase);
     coupon.classList.add('report-access-coupon');
     choices.append(purchaseButton(signedIn?'신년운세 결제하기':'로그인 후 '+price.toLocaleString('ko-KR')+'원 결제창 열기',true),pausedNotice(),coupon);
+    choices.append(window.TaekilPurchaseFolios('newyear'));
     return choices;
   }
   function pausedNotice() {
@@ -1055,8 +1056,8 @@
       }
     }
     const spreadArt=el('img',null,'annual-overview-landscape');
-    spreadArt.src='/assets/annual-book-cover-2027.jpg';spreadArt.alt='';
-    spreadArt.width=1055;spreadArt.height=1492;spreadArt.loading='lazy';spreadArt.decoding='async';
+    spreadArt.src='/assets/annual-overview-dawn-2027.webp';spreadArt.alt='';
+    spreadArt.width=1400;spreadArt.height=700;spreadArt.loading='lazy';spreadArt.decoding='async';
     (opening||overview.querySelector('h2')).after(spreadArt);
     const foundation=section('나의 사주와 2027년',r.foundation);
     foundation.append(window.TaekilReportArt('yeonwoo'));

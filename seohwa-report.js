@@ -24,7 +24,7 @@
   let returnAttempt=null;
   let libraryOpen=null;
   let progressTimer=0, statusTimer=0, previewTimer=0;
-  const previewWaitMs=10000;
+  const previewWaitMs=5000;
   let editionAssets, editionAttempt=0;
   const won=new Intl.NumberFormat('ko-KR');
   const withName=reading=>reading.name+(reading===defaultReading?'와':'과');
@@ -590,6 +590,7 @@
     }else if(!adminPreview){
       methods.append(button('로그인하고 리포트 쿠폰 사용','sr-secondary',()=>signInForReport(data)));
     }
+    if(!adminPreview)gate.append(window.TaekilPurchaseFolios(reading.id));
     const cover=header(reading,choice,context.day,context.known,undefined,data.profile);
     const chapter=paper(previewFirst(data),0,null,reading);
     const coverNav=cover.querySelector('.sr-free-questions');
@@ -696,8 +697,7 @@
     bar.value=0;
     bar.className='sr-preview-progress';
     bar.setAttribute('aria-label','무료 미리보기 준비 진행률');
-    copy.append(title,el('p','입력한 출생 정보에 맞춰 사주표와 첫 풀이를 준비해요.','sr-status'),bar,
-      el('p','약 10초 · 내 사주표와 첫 풀이','sr-generation-next'));
+    copy.append(title,el('p','입력한 출생 정보에 맞춰 사주표와 첫 풀이를 준비해요.','sr-status'),bar);
     panel.append(prepareWritingVisual(data.reading),copy);
     show([panel]);
     title.focus({preventScroll:true});

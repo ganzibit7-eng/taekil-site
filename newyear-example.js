@@ -51,9 +51,14 @@
   header.append(make('p','아래에서는 한 사람의 세 달을 무료로 읽어요. 내 전체 리포트에서는 같은 고민이 봄과 가을에 어떻게 달라지는지, 내 생년월일로 열두 달을 나란히 살펴볼 수 있어요.','annual-offer-intro'),links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
-  header.append(window.TaekilReportArt('yeonwoo',true));
+  header.append(exampleFilm('dawn'));
   section.append(header,body);
   view.querySelector('.newyear-account').before(section);
+  function exampleFilm(scene){
+    const film=window.TaekilReportArt('annual-example-'+scene,true);
+    film.dataset.playOnce='';
+    return film;
+  }
   function addText(parent,text){
     for(const p of window.TaekilAnnualLayout.paragraphs(text))parent.append(make('p',p,'annual-reading-paragraph'));
   }
@@ -86,6 +91,7 @@
     action.append(make('strong','이달에 해볼 일'),make('p',month.action));
     const basis=make('details',null,'newyear-calculation-note');
     basis.append(make('summary',month.month+'월을 이렇게 읽은 근거'));addText(basis,month.basis||month.calculationNote);
+    if(featured)block.append(exampleFilm('moonlight'));
     block.append(action,basis);
     if(featured){
       const ask=make('button',month.month+'월 풀이를 연우에게 묻기','directory-preview-action');
@@ -99,7 +105,7 @@
     const block=spread('세 달의 절기',comparison.title);
     if(comparison.opening){
       addText(block,comparison.opening);
-      block.append(window.TaekilAnnualLayout.seasonPlate());
+      block.append(exampleFilm('blossom'));
     }
     const table=make('table',null,'annual-season-table');
     table.setAttribute('role','table');

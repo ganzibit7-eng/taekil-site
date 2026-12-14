@@ -21,6 +21,8 @@
   const libraryButton = field('relationshipLoadLibrary');
   const buyButton = field('buyRelationshipReport');
   const paymentCopy = buyButton.closest('[data-relationship-payment-copy]');
+  const purchaseFolios=window.TaekilPurchaseFolios('relationship');
+  paymentCopy.after(purchaseFolios);
   const adminButton = el('button',client.adminLabel,'btn btn-primary');
   adminButton.type='button';
   const people = ['Mine','Partner'].map(role => ({
@@ -343,6 +345,7 @@
     else pillars.after(consult);
     const adminPreview=client.canPreviewAsAdmin();
     paymentCopy.hidden=adminPreview;
+    purchaseFolios.hidden=adminPreview;
     if(adminPreview)paymentCopy.after(adminButton);
     else adminButton.remove();
     if(!adminPreview && accountStore.owner()){
@@ -366,6 +369,7 @@
 
   function displaySaved(data) {
     paymentCopy.hidden=true;
+    purchaseFolios.hidden=true;
     review.querySelector('.report-coupon-use')?.remove();
     const report=reportCard(data.report,data.expiresAtMs);
     output.replaceChildren(report);

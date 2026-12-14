@@ -352,10 +352,11 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="newyear-consultation.css?v=annual-personal-coupon-dec07">
 <link rel="stylesheet" href="report-pages-preview.css?v=reader-masks-dec07">
 <script src="report-pages-preview.js?v=reader-masks-dec07"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
-<script src="report-art.js?v=prose-fade-dec14"></script>
+<script src="report-art.js?v=annual-films-dec14"></script>
+<script src="report-purchase-folios.js?v=hires-dec14"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=report-endpapers-dec14"></script><script src="newyear-example.js?v=paid-cover-dec13"></script>
+<script src="newyear-consultation.js?v=overview-dawn-dec14"></script><script src="newyear-example.js?v=purchase-folios-dec14"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>
@@ -378,18 +379,18 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="report-decision-core.js?v=feedback-local-dec07"></script>
 <link rel="stylesheet" href="opening-report.css?v=opening-dock-dec11">
 <script src="opening-report.js?v=opening-dock-dec11"></script>
-<script src="date-report.js?v=report-endpapers-dec14"></script>
+<script src="date-report.js?v=purchase-folios-dec14"></script>
 <script src="date-comparison.js?v=result-consult-dec11"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
 <link rel="stylesheet" href="relationship-report.css?v=purchase-paths-dec06">
-<script src="relationship-report.js?v=advisor-book-dec13"></script>
+<script src="relationship-report.js?v=purchase-folios-dec14"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=editorial-covers-dec13">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=reading-dec07"></script>
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
-<script src="seohwa-report.js?v=report-endpapers-dec14"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=prose-fade-dec14">
+<script src="seohwa-report.js?v=purchase-folios-dec14"></script>
+<link rel="stylesheet" href="report-manuscript.css?v=overview-dawn-dec14">
 </body>
 </html>

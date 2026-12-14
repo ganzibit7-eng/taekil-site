@@ -130,7 +130,7 @@
         if (!video) {
           video = document.createElement('video');
           video.muted = true;
-          video.loop = true;
+          video.loop = !this.hasAttribute('data-play-once');
           video.playsInline = true;
           video.setAttribute('aria-hidden', 'true');
           video.addEventListener('playing', () => video.classList.add('playing'));
@@ -138,6 +138,7 @@
           video.src = this.dataset.filmSrc || poster.src.replace(/\.webp$/, '.mp4');
           poster.after(video);
         }
+        if (!video.loop && video.ended) return;
         video.play().catch(() => {});
       };
       const observer = new IntersectionObserver(([entry]) => {
