@@ -478,7 +478,7 @@
         '무료 비교에서는 첫 두 날짜의 점수를 봤어요. 정밀 리포트에서는 선택한 '+comparison.event+' 후보 '+comparison.days.length+'개의 순위와 날짜별 이유를 '+(comparison.partner?'두 사람':'본인')+'의 사주에 비춰 읽을 수 있어요.'),
       node('p',adminPreview?'결제 없이 정밀 비교를 열 수 있어요.':client.retentionNotice,'report-expiry-note'));
     const length=node('p','','report-offer-length');
-    const standardPages=opening?8:moving?6:5;
+    const standardPages=opening?9:moving?7:6;
     length.append(node('strong','A4 기준 약 '+(standardPages+comparison.days.length)+'쪽'),
       ' · 후보일 '+comparison.days.length+'개, 표지와 목차 포함');
     card.append(length);

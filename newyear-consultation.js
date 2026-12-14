@@ -1209,7 +1209,9 @@
       paginate(month.parentElement,month.firstElementChild.textContent+' 풀이');
     }
     for(const chapter of sections){
-      if(chapter!==areas&&chapter!==months)paginate(chapter,chapter.querySelector('h2').textContent);
+      if(chapter===areas||chapter===months)continue;
+      const leaves=paginate(chapter,chapter.querySelector('h2').textContent);
+      if(chapter===closing)leaves.at(-1).classList.add('edition-colophon-art');
     }
     numberSheets(content);
     contents.tabIndex=-1;

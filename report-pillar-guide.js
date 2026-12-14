@@ -328,6 +328,18 @@
       link.append(el('small',Number(number.textContent)+'쪽','edition-index-page'));
     }
   }
+  function backCover(theme){
+    const cover=el('figure',null,'edition-back-cover');
+    cover.setAttribute('aria-hidden','true');
+    const art=el('img',null,'edition-back-cover-art');
+    art.src='/assets/report-back-'+theme+'.webp';
+    art.alt='';art.width=1024;art.height=1536;art.loading='lazy';art.decoding='async';
+    const emblem=el('img',null,'edition-back-cover-emblem');
+    emblem.src='/assets/brand-emblem-transparent.png';
+    emblem.alt='';emblem.width=52;emblem.height=52;emblem.loading='lazy';
+    cover.append(art,emblem);
+    return cover;
+  }
   function bindComparisonBook(book,theme,art){
     book.classList.add('edition-comparison');
     book.dataset.bookTheme=theme;
@@ -365,7 +377,8 @@
       page.append(node);
     }
     book.prepend(cover);
+    book.append(backCover(theme));
     numberSheets(book);
   }
-  window.TaekilReportGuide={chart,chapter,comparison,explainer,readGanZhi,basisLine,birthDate,dailyMotif,documentIndex,openExampleWhenVisible,sheet,numberSheets,bindComparisonBook};
+  window.TaekilReportGuide={chart,chapter,comparison,explainer,readGanZhi,basisLine,birthDate,dailyMotif,documentIndex,openExampleWhenVisible,sheet,numberSheets,backCover,bindComparisonBook};
 })();

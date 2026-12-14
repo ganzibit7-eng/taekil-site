@@ -11,6 +11,11 @@
 .reading-art video.playing {opacity:1}
 @media screen and (prefers-reduced-motion:no-preference) {
   .report-reveal-once { animation:report-heading-arrive 340ms ease-out; }
+  .report-prose-reveal-once { animation:report-prose-arrive 300ms ease-out; }
+  @keyframes report-prose-arrive {
+    from {opacity:.86;transform:translateY(5px);}
+    to {opacity:1;transform:none;}
+  }
   @keyframes report-heading-arrive {
     from {transform:translateY(4px);}
     to {transform:translateY(0);}
@@ -979,11 +984,11 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 #view-newyear .edition-book .annual-calendar-leaf .newyear-month-index {margin:0}
 #view-newyear .edition-book .edition-opportunity > h2 {border-color:#788163}
 #view-newyear .edition-book .edition-caution > h2 {border-color:#a77563}
-#view-newyear .newyear-content.edition-book .edition-colophon {
+#view-newyear .newyear-content.edition-book .edition-colophon-art {
   padding-block-start:clamp(49px,16cqw,140px);text-align:center;
-  background:linear-gradient(#13213835,#13213855),url('/assets/annual-book-cover-2027.jpg') center / 100% 100% no-repeat,#172438;
+  background:linear-gradient(180deg,#10192969 0 69%,#10192929),url('/assets/report-back-annual.webp') center bottom / cover no-repeat,#172438;
 }
-#view-newyear.has-report .edition-book .edition-colophon :is(h2,p,.edition-page-number,.reading-report-ask) {color:#fff1dc}
+#view-newyear.has-report .edition-book .edition-colophon-art :is(h2,p,.edition-page-number,.reading-report-ask) {color:#fff1dc}
 #view-newyear .edition-book > :is(.newyear-muted,.reading-muted,.reading-report-note,.newyear-calculation,.annual-report-back,.annual-report-follow-up) {
   background:var(--book-paper);color:#58443a;
 }
@@ -1375,7 +1380,7 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   margin:14px 0 0;padding:8px 0;min-height:44px;
   background:transparent;color:#664535;text-decoration:underline;text-underline-offset:4px;
 }
-#view-newyear.has-report .edition-book .edition-colophon > .reading-report-ask {color:#fff1dc}
+#view-newyear.has-report .edition-book .edition-colophon-art > .reading-report-ask {color:#fff1dc}
 #seohwaReportBody:has(> .sr-bound-reader),.report-reading-shell.edition-comparison {
   --book-gap:12px;
 }
@@ -1416,3 +1421,21 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   word-break:keep-all;overflow-wrap:anywhere;
 }
 .report-offer-length strong {color:inherit;font-weight:700;font-variant-numeric:tabular-nums}
+
+
+.edition-back-cover {
+  position:relative;isolation:isolate;aspect-ratio:210 / 297;
+  width:100%;margin:0;overflow:hidden;
+  background:var(--book-cloth,var(--comparison-cloth,#1c2328));
+}
+.edition-back-cover .edition-back-cover-art {
+  display:block;position:absolute;inset:0;
+  width:100%;height:100%;object-fit:cover;object-position:center bottom;
+}
+.edition-back-cover .edition-back-cover-emblem {
+  display:block;position:absolute;inset-block-start:29%;inset-inline-start:50%;
+  width:clamp(32px,9cqw,62px);height:auto;transform:translateX(-50%);
+}
+@media print {
+  .edition-back-cover {break-before:page;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}

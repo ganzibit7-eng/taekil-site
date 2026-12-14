@@ -71,6 +71,16 @@
       '.date-report-result :is(.moving-report-cover,h4,.date-report-day-head h5)',
       '#sajuInsightResult :is(.sir-title,h3,h4)'
     ].join(',');
+    const prose = [
+      '.annual-public-reading .annual-reading-paragraph',
+      '.annual-manuscript .edition-leaf > p:not([class])',
+      ':is(.annual-field-lead,.annual-field-action,.annual-practice,.annual-trial-intro,.annual-trial-chapter) > p:not(.annual-rubric)',
+      ':is(.sr-paper,.sr-edition-passage,.sr-period-entry,.sr-free-reading) > :is(p,blockquote):not(.report-folio,.edition-continuation-label)',
+      '.sr-paid-conclusion',
+      '.relationship-reading :is(.relationship-summary,.relationship-chapter > p,.relationship-dialogue blockquote p)',
+      '.date-report-result :is(.date-report-day-reading,.date-report-interpretation p,.opening-day-passage p)'
+    ].join(',');
+    const reading = headings + ',' + prose;
     const pending = new Set();
     const seen = new WeakSet();
     const observer = new IntersectionObserver(entries => {
@@ -79,7 +89,7 @@
         seen.add(target);
         observer.unobserve(target);
         pending.delete(target);
-        if (!reduced.matches) target.classList.add('report-reveal-once');
+        if (!reduced.matches) target.classList.add(target.matches(prose) ? 'report-prose-reveal-once' : 'report-reveal-once');
       }
     },{threshold:.15});
     function observe(part) {
@@ -88,8 +98,8 @@
       observer.observe(part);
     }
     function scan(root) {
-      if (root.matches(headings)) observe(root);
-      root.querySelectorAll(headings).forEach(observe);
+      if (root.matches(reading)) observe(root);
+      root.querySelectorAll(reading).forEach(observe);
     }
     const updates = new MutationObserver(records => {
       for (const {addedNodes} of records) {

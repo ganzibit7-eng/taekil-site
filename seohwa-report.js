@@ -1670,6 +1670,7 @@
     }
     const motif=window.TaekilReportGuide.dailyMotif({pair:natal.pillars?.day,theme:reading.topic});
     if(motif)contents.append(motif);
+    contents.append(window.TaekilReportGuide.backCover(reading.id));
     const menu=toc({...reading,chapters:report.body.map(chapter=>chapter.title)},report.first,false,choiceSection?.heading);
     opening.after(menu);
     const cover=header(reading,report.choice,report.day||natal.pillars?.day,natal.known,paidWealth?report.calendar.year:true,report.profile);
