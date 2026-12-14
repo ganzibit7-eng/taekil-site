@@ -331,7 +331,7 @@
       focus.focus({preventScroll:true});
       if(target.hasAttribute('data-annual-purchase-target')&&view.classList.contains('annual-dock-layout')){
         const top=reader.scrollTop+target.getBoundingClientRect().top-reader.getBoundingClientRect().top;
-        reader.scrollTo({top,behavior});
+        reader.scrollTo({top,behavior:'instant'});
       }else target.scrollIntoView({block:'start',behavior});
     });
   }
