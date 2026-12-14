@@ -502,8 +502,9 @@
     heading.id='annual-purchase-title';
     choices.setAttribute('aria-labelledby',heading.id);
     const length=el('p',null,'report-offer-length');
-    length.append(el('strong','A4 기준 약 30쪽'),' · 표지와 목차 포함, 개인 풀이에 따라 달라요.');
-    choices.append(heading,length);
+    length.append(el('strong','A4 기준 약 30쪽'),' · 개인 풀이에 따라 달라요');
+    const introduction=el('p','내 사주로 일·돈·관계의 흐름을 읽고, 움직이거나 기다릴 달을 살펴봐요.','annual-purchase-intro');
+    choices.append(heading,introduction,length);
     if(view.classList.contains('annual-personal-checkout'))appendConfirmedBirth(choices);
     const benefits=el('ul',null,'annual-offer-contents');
     for(const [label,description] of [
@@ -520,8 +521,11 @@
     choices.append(payment);
     const coupon=signedIn?annualCoupon():button('리포트 쿠폰 사용',signInForPurchase);
     coupon.classList.add('report-access-coupon');
-    choices.append(purchaseButton(signedIn?'신년운세 결제하기':'로그인 후 '+price.toLocaleString('ko-KR')+'원 결제창 열기',true),pausedNotice(),coupon);
-    choices.append(window.TaekilPurchaseFolios('newyear'),benefits);
+    choices.append(purchaseButton(signedIn?'신년운세 결제하기':'로그인 후 결제하기',true),pausedNotice(),coupon);
+    const excerpt=el('figure',null,'annual-purchase-excerpt');
+    excerpt.append(el('figcaption','연우가 전하는 말 · 리포트 발췌'),
+      el('blockquote','당신이 감당한 책임들이 실제로 당신의 기준에서 나온 것인지, 아니면 다른 사람의 기대에 맞추려고 떠안은 것인지 구분할 수 있나요. 그 질문을 판단하기 위해 챙길 정보는 올해 동안 당신이 한 약속들과 그것들을 지키기 위해 사용한 시간과 돈의 기록입니다.'));
+    choices.append(window.TaekilPurchaseFolios('newyear'),excerpt,benefits);
     if(!signedIn)choices.append(el('p','구매한 리포트와 등록한 쿠폰은 로그인한 계정에서 다시 찾을 수 있어요.','report-access-account'));
     return choices;
   }
@@ -1145,8 +1149,14 @@
       month.append(heading);
       const period=data.calculation?.months?.find(period=>period.month===m.month);
       const transition=monthTransition(period?.segments);
-      if(transition)month.append(transition);
-      appendReading(month,m.reading);
+      const paragraphs=typeof m.reading==='string'?window.TaekilAnnualLayout.paragraphs(m.reading):[];
+      const lead=paragraphs[0]?.match(/^.{1,115}?[.!?。](?=\s|$)/u)?.[0];
+      if(lead){
+        month.append(el('p',lead,'annual-month-lead'));
+        const rest=paragraphs[0].slice(lead.length).trimStart();
+        paragraphs.splice(0,1,...(rest?[rest]:[]));
+      }
+      for(const paragraph of paragraphs)month.append(el('p',paragraph));
       if(m.action){
         const practice=el('aside',null,'annual-practice');
         practice.append(el('strong','이달에 해볼 일'),el('p',m.action));
@@ -1155,6 +1165,7 @@
       quarter.append(month);
       monthHeadings.set(m.month,heading);
       const controls=el('div',null,'annual-month-controls');
+      if(transition)controls.append(transition);
       appendCalculationNote(controls,m.calculationNote);
       const changeMonth=button('다른 달 보기',()=>focusReportHeading(monthIndex));
       changeMonth.setAttribute('aria-controls','annual-paid-month-index');

@@ -249,7 +249,7 @@
     if(month){
       // Keep the reading and its action together for a typical month. Folded
       // calculation notes are supplementary and don't count toward this limit.
-      const prose=[...section.children].filter(node=>node.matches('p:not([class]),.annual-practice'));
+      const prose=[...section.children].filter(node=>node.matches('p:not([class]),.annual-month-lead,.annual-practice'));
       const readingLength=prose.reduce((length,node)=>length+node.textContent.length,0);
       if(readingLength<=465)return [section];
     }

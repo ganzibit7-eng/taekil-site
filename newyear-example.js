@@ -48,7 +48,7 @@
   owned.type='button';
   owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
   links.append(personal,owned);
-  header.append(make('p','아래에서는 한 사람의 세 달을 무료로 읽어요. 내 전체 리포트에서는 같은 고민이 봄과 가을에 어떻게 달라지는지, 내 생년월일로 열두 달을 나란히 살펴볼 수 있어요.','annual-offer-intro'),links);
+  header.append(make('p','한 사람의 사주로 읽은 세 달이에요. 궁금한 달부터 펼쳐보세요.','annual-offer-intro'),links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
   header.append(exampleFilm('dawn'));
@@ -79,6 +79,11 @@
     }
     return chart;
   }
+  const monthSummary={
+    3:'새 역할을 맡는다면, 처음 해본 뒤 상의할 사람이 있는 자리부터 골라보세요.',
+    7:'함께할 약속을 정하기 전에 각자 쓰고 싶은 시간부터 이야기해 보세요.',
+    11:'한 번 크게 하는 제안과 꾸준히 할 수 있는 제안이 온다면, 두 번째에도 받아들일 조건을 살펴보세요.'
+  };
   function monthReading(month,featured){
     const block=make('section',null,'annual-sample-month'+(featured?' annual-featured-reading':''));
     const heading=make('h4',month.theme);
@@ -86,13 +91,15 @@
     heading.tabIndex=-1;
     block.setAttribute('aria-labelledby',heading.id);
     block.append(make('p',month.month+'월','annual-month-label'),heading);
+    const summary=monthSummary[month.month];
+    if(summary)block.append(make('p',summary,'annual-month-lead'));
     addText(block,month.reading);
     const action=make('aside',null,'annual-practice');
     action.append(make('strong','이달에 해볼 일'),make('p',month.action));
     const basis=make('details',null,'newyear-calculation-note');
     basis.append(make('summary',month.month+'월을 이렇게 읽은 근거'));addText(basis,month.basis||month.calculationNote);
-    if(featured)block.append(exampleFilm('moonlight'));
     block.append(action,basis);
+    if(featured)block.append(exampleFilm('moonlight'));
     if(featured){
       const ask=make('button',month.month+'월 풀이를 연우에게 묻기','directory-preview-action');
       ask.type='button';ask.setAttribute('data-home-consultation','');
@@ -170,7 +177,9 @@
   function focusSection(target){
     if(!target)return;
     target.focus({preventScroll:true});
-    target.scrollIntoView({block:'start'});
+    const label=target.previousElementSibling;
+    const start=label?.classList.contains('annual-month-label')?label:target;
+    start.scrollIntoView({block:'start',behavior:'instant'});
   }
   function exampleToc(items){
     const nav=make('nav',null,'annual-example-toc');
@@ -191,6 +200,33 @@
     }
     nav.append(list);
     return nav;
+  }
+  function exampleMonths(months,headings,currentMonth){
+    const opening=currentMonth===undefined;
+    const navigation=make('nav',null,opening?'annual-opening-months':'annual-inline-months');
+    navigation.setAttribute('aria-label',opening?'무료 예시 월별 풀이':'다른 달의 무료 풀이');
+    const list=make('ul');
+    const captions={3:'새 역할 고르기',7:'내 뜻 먼저 말하기',11:'해온 일에 값 매기기'};
+    for(const month of months){
+      const target=headings.get(month.month);
+      const item=make('li');
+      const monthLabel=month.month+'월';
+      if(month.month===currentMonth){
+        const current=make('span',monthLabel);
+        current.setAttribute('aria-current','true');
+        item.append(current);
+      }else{
+        const jump=make('button',opening?null:monthLabel);
+        jump.type='button';
+        jump.setAttribute('aria-controls',target.id);
+        if(opening)jump.append(make('span',monthLabel+' 풀이 읽기'),make('strong',captions[month.month]||month.theme));
+        jump.addEventListener('click',()=>focusSection(target));
+        item.append(jump);
+      }
+      list.append(item);
+    }
+    navigation.append(list);
+    return navigation;
   }
   function monthIndex(months,readings){
     const list=make('ol',null,'annual-sample-index');
@@ -239,6 +275,13 @@
       const block=monthReading(month,month===report.featured);
       headings.set(month.month,block.querySelector('h4'));
       details.append(block);
+    }
+    header.querySelector('.annual-opening-months')?.remove();
+    links.before(exampleMonths(months,headings));
+    for(const month of months){
+      const heading=headings.get(month.month);
+      const summary=heading.parentElement.querySelector('.annual-month-lead');
+      (summary||heading).after(exampleMonths(months,headings,month.month));
     }
     if(report.seasonComparison?.rows.every(point=>headings.has(point.month))){
       const seasonBlock=seasonComparison(report.seasonComparison,headings,report.intro);
