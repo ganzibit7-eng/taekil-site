@@ -329,7 +329,10 @@
       if(!active||generation!==version||!accountStore.current(token)||!target?.isConnected)return;
       focus.tabIndex=-1;
       focus.focus({preventScroll:true});
-      target.scrollIntoView({block:'start',behavior});
+      if(target.hasAttribute('data-annual-purchase-target')&&view.classList.contains('annual-dock-layout')){
+        const top=reader.scrollTop+target.getBoundingClientRect().top-reader.getBoundingClientRect().top;
+        reader.scrollTo({top,behavior});
+      }else target.scrollIntoView({block:'start',behavior});
     });
   }
   function setProgress(percent){
@@ -514,12 +517,12 @@
     const payment=el('p',null,'annual-choice-price');
     payment.append(el('strong',price.toLocaleString('ko-KR')+'원'),el('span','1회 결제 · 승인일부터 1년간 열람'));
     const signedIn=loggedIn();
-    choices.append(benefits,payment);
-    if(!signedIn)choices.append(el('p','구매한 리포트와 등록한 쿠폰은 로그인한 계정에서 다시 찾을 수 있어요.','report-access-account'));
+    choices.append(payment);
     const coupon=signedIn?annualCoupon():button('리포트 쿠폰 사용',signInForPurchase);
     coupon.classList.add('report-access-coupon');
     choices.append(purchaseButton(signedIn?'신년운세 결제하기':'로그인 후 '+price.toLocaleString('ko-KR')+'원 결제창 열기',true),pausedNotice(),coupon);
-    choices.append(window.TaekilPurchaseFolios('newyear'));
+    choices.append(window.TaekilPurchaseFolios('newyear'),benefits);
+    if(!signedIn)choices.append(el('p','구매한 리포트와 등록한 쿠폰은 로그인한 계정에서 다시 찾을 수 있어요.','report-access-account'));
     return choices;
   }
   function pausedNotice() {
