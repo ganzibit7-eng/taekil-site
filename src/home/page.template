@@ -352,7 +352,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="newyear-consultation.css?v=annual-personal-coupon-dec07">
 <link rel="stylesheet" href="report-pages-preview.css?v=reader-masks-dec07">
 <script src="report-pages-preview.js?v=reader-masks-dec07"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
-<script src="report-art.js?v=annual-films-dec14"></script>
+<script src="report-art.js?v=annual-example-motion-dec14"></script>
 <script src="report-purchase-folios.js?v=static-dec14"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
@@ -391,6 +391,6 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
 <script src="seohwa-report.js?v=purchase-folios-dec14"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=annual-static-folios-dec14">
+<link rel="stylesheet" href="report-manuscript.css?v=annual-example-motion-dec14">
 </body>
 </html>

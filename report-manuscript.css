@@ -12,6 +12,13 @@
 @media screen and (prefers-reduced-motion:no-preference) {
   .report-reveal-once { animation:report-heading-arrive 340ms ease-out; }
   .report-prose-reveal-once { animation:report-prose-arrive 300ms ease-out; }
+  #view-newyear .annual-public-reading :is(.report-reveal-once,.report-prose-reveal-once) {
+    animation:annual-example-arrive 460ms cubic-bezier(.2,.65,.33,1) both;
+  }
+  @keyframes annual-example-arrive {
+    from {opacity:.72;transform:translateY(7px)}
+    to {opacity:1;transform:none}
+  }
   @keyframes report-prose-arrive {
     from {opacity:.86;transform:translateY(5px);}
     to {opacity:1;transform:none;}

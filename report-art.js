@@ -63,6 +63,7 @@
   if (window.IntersectionObserver) {
     const headings = [
       ':is(.sr-paper,.sr-edition-month,.sr-personal-month,.sr-paid-opening) > :is(h3,h4)',
+      '.annual-public-reading :is(.annual-paper-heading > h2,.annual-example-toc > h3,.annual-case-section > h4)',
       ':is(.annual-sample-spread,.annual-sample-month) > :is(h2,h3,h4)',
       '.annual-trial-chapter > h3',
       '.annual-manuscript :is(.report-sheet > h2,.annual-report-month-title,.annual-report-area > h3)',
@@ -72,7 +73,7 @@
       '#sajuInsightResult :is(.sir-title,h3,h4)'
     ].join(',');
     const prose = [
-      '.annual-public-reading .annual-reading-paragraph',
+      '.annual-public-reading :is(.annual-reading-paragraph,.annual-month-lead,.annual-offer-intro,.annual-season-voice blockquote,.annual-season-table,.annual-access-sheet > p:not([class]))',
       '.annual-manuscript .edition-leaf > p:not([class])',
       ':is(.annual-field-lead,.annual-field-action,.annual-practice,.annual-trial-intro,.annual-trial-chapter) > p:not(.annual-rubric)',
       ':is(.sr-paper,.sr-edition-passage,.sr-period-entry,.sr-free-reading) > :is(p,blockquote):not(.report-folio,.edition-continuation-label)',
