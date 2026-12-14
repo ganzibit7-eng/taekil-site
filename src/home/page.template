@@ -356,7 +356,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="report-purchase-folios.js?v=static-dec14"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=annual-purchase-polish-dec14"></script><script src="newyear-example.js?v=annual-month-layout-dec14"></script>
+<script src="newyear-consultation.js?v=annual-purchase-polish-dec14"></script><script src="newyear-example.js?v=editorial-dec14"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>

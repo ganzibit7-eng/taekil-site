@@ -79,11 +79,6 @@
     }
     return chart;
   }
-  const monthSummary={
-    3:'새 역할을 맡는다면, 처음 해본 뒤 상의할 사람이 있는 자리부터 골라보세요.',
-    7:'함께할 약속을 정하기 전에 각자 쓰고 싶은 시간부터 이야기해 보세요.',
-    11:'한 번 크게 하는 제안과 꾸준히 할 수 있는 제안이 온다면, 두 번째에도 받아들일 조건을 살펴보세요.'
-  };
   function monthReading(month,featured){
     const block=make('section',null,'annual-sample-month'+(featured?' annual-featured-reading':''));
     const heading=make('h4',month.theme);
@@ -91,8 +86,7 @@
     heading.tabIndex=-1;
     block.setAttribute('aria-labelledby',heading.id);
     block.append(make('p',month.month+'월','annual-month-label'),heading);
-    const summary=monthSummary[month.month];
-    if(summary)block.append(make('p',summary,'annual-month-lead'));
+    if(month.summary)block.append(make('p',month.summary,'annual-month-lead'));
     addText(block,month.reading);
     const action=make('aside',null,'annual-practice');
     action.append(make('strong','이달에 해볼 일'),make('p',month.action));
@@ -165,7 +159,7 @@
       voice.append(make('figcaption','연우의 풀이'),quote);
       block.append(voice);
     }
-    addText(block,comparison.reading);
+    if(comparison.reading)addText(block,comparison.reading);
     for(const scene of comparison.scenes||[]){
       const part=make('section',null,'annual-case-section');
       part.append(make('h4',scene.title));
@@ -304,7 +298,7 @@
     if(tocItems.length>1)sections.unshift(exampleToc(tocItems));
     if(!report.seasons?.length)sections.push(window.TaekilPaidPageSample('newyear'));
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
-    access.append(make('p','앞에서 읽은 세 달은 같은 사람의 사주에서도 선택할 때와 기다릴 때가 달라지는 예시예요. 내 리포트를 열면 한 해 총평에 이어 일·재물·관계·생활을 읽고, 궁금한 달을 골라 다시 펼쳐볼 수 있어요.'));
+    access.append(make('p','여기서 읽은 3·7·11월은 예시 속 한 사람에게 눈여겨볼 달이에요. 내 사주로도 어떻게 읽히는지 궁금하다면, 한 달 풀이부터 확인해 보세요.'));
     const purchaseLink=make('button','내 열두 달 전체 풀이 · 6,900원','annual-personal-entry annual-personal-entry-bottom');
     purchaseLink.type='button';
     purchaseLink.addEventListener('click',()=>window.TaekilAnnualReader.openPurchaseEntry());
@@ -346,7 +340,7 @@
       if(embedded){
         example=JSON.parse(embedded);
       }else{
-        const response=await fetch('/content/newyear-example-1990.json?v=season-cases-dec04',{signal});
+        const response=await fetch('/content/newyear-example-1990.json?v=editorial-dec14',{signal});
         if(!response.ok)throw Error();
         example=await response.json();
       }
