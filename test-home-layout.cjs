@@ -91,7 +91,7 @@ test('the directory links straight to the annual report while the Yeonwoo landin
   assert.match(hero, /2027년 신년운세/);
   assert.ok(hero.includes('class="directory-feature-year" href="/#newyear-example" data-newyear-preview'));
   assert.ok(directory.includes('href="/#newyear-example" data-newyear-preview'));
-  assert.equal((directory.match(/data-newyear-preview/g) || []).length, 2);
+  assert.equal((directory.match(/data-newyear-preview/g) || []).length, 3);
   assert.ok(directory.indexOf('data-open-basic-report') < directory.indexOf('id="directoryTopicsTitle"'));
   assert.match(html.slice(adStart), /<button class="btn newyear-home-entry" data-open-newyear>2027 신년운세 알아보기<\/button>/);
 });
@@ -221,6 +221,7 @@ test('report and chat sections identify the format once, with exceptions marked 
   const reports=html.slice(start,chat), chats=html.slice(chat,examples);
   assert.doesNotMatch(reports + chats, /\d[\d,]*원/);
   assert.match(reports, /id="directoryTopicsTitle"[^>]*>사주 리포트</);
+  assert.match(reports, /class="directory-character" href="\/#newyear-example" data-newyear-preview>[\s\S]*?<strong>2027년 신년운세<\/strong>/);
   assert.match(chats, /id="directoryChatTitle"[^>]*>채팅 상담</);
   assert.equal([...reports.matchAll(/data-story-topic=/g)].length, 4);
   assert.equal([...chats.matchAll(/data-story-topic=/g)].length, 18);

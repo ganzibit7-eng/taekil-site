@@ -99,7 +99,7 @@
     let selected = -1;
     const hero = shelf.closest('.directory-hero');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const interval = 5000;
+    const interval = 8000;
     let timer;
     let onScreen = false;
     let holding = false;

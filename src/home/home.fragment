@@ -124,9 +124,13 @@
     <section class="directory-section directory-report-mode" aria-labelledby="directoryTopicsTitle">
       <div class="directory-mode-heading">
         <h2 id="directoryTopicsTitle" tabindex="-1">사주 리포트</h2>
-        <p class="directory-report-note">첫 장 무료 · 구매 시 채팅 3회</p>
+        <p class="directory-report-note">무료 미리보기 · 주제별 리포트 구매 시 채팅 3회</p>
       </div>
-      <div class="directory-characters" role="group" aria-label="고민별 사주 리포트">
+      <div class="directory-characters" role="group" aria-label="사주 리포트 목록">
+        <a class="directory-character" href="/#newyear-example" data-newyear-preview>
+          <span class="directory-portrait"><img src="assets/yeonwoo-reading.jpg" width="1122" height="1402" alt="" loading="lazy" decoding="async"></span>
+          <span class="directory-character-copy"><strong>2027년 신년운세</strong><span>연우</span><small>열두 달 중, 내가 먼저 나설 때는?</small></span>
+        </a>
         <a href="#topic-love" class="directory-character character-love" data-story-topic="love" data-consultation-topic="love" data-consultation-question="제 사주로 볼 때 연애와 관계에서 어떤 패턴이 반복되나요? 제가 먼저 바꿔볼 점을 알려주세요.">
           <span class="directory-portrait"><img src="assets/home-scene-seohwa.jpg" width="480" height="640" alt="" loading="lazy" decoding="async"></span>
           <span class="directory-character-copy"><strong>연애 · 관계</strong><span>서화</span><small>내게 인연이 깊어지는 달은?</small></span>
