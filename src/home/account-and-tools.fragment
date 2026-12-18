@@ -538,128 +538,43 @@
     <div class="container" style="max-width:800px;">
       <div id="adminDenied" style="display:none; text-align:center; color:var(--muted); padding:40px 0;"><p id="adminEntryMessage" role="status">관리자 로그인 상태를 확인하고 있어요.</p><button type="button" id="adminEntryRetry" class="aa-btn" hidden>다시 연결</button></div>
       <div id="adminContent" style="display:none;">
+<div class="admin-desk-heading"><h2>운영 대시보드</h2></div>
+<dl class="admin-desk-summary" aria-label="오늘 운영 요약">
+  <div><dt>오늘 방문</dt><dd id="statTodayVisits">–</dd></div>
+  <div><dt>오늘 접속 회원</dt><dd id="statActiveToday">–</dd></div>
+  <div><dt>답변 대기 문의</dt><dd id="statPendingInquiries">–</dd></div>
+</dl>
 <div class="admin-shortcut-heading">
-  <h2>운영 바로가기</h2>
+  <h2>바로가기</h2>
   <button type="button" id="adminShortcutEdit" aria-controls="adminShortcutPrefs" aria-expanded="false" hidden>고정 메뉴 설정</button>
 </div>
 <fieldset id="adminShortcutPrefs" hidden>
-  <legend>먼저 표시할 메뉴</legend>
+  <legend>상단에 고정할 메뉴</legend>
   <div class="admin-shortcut-options"></div>
-  <small id="adminShortcutSaveNote" role="status">선택한 메뉴는 이 브라우저에서 먼저 보여요.</small>
+  <small id="adminShortcutSaveNote" role="status">이 브라우저에 저장됩니다.</small>
 </fieldset>
 <div class="admin-menu-overview" id="adminShortcutList" role="group" aria-label="관리자 바로가기 목록">
-  <button type="button" data-shortcut-key="analytics" data-aa-overview>기간별 운영 분석</button>
-  <button type="button" data-shortcut-key="reports" data-aa-report-stages>리포트 구매 흐름</button>
-  <button type="button" data-shortcut-key="overview" onclick="openAndGoAdminFold('adminFoldStats')">운영 현황</button>
-  <button type="button" data-shortcut-key="funnel" onclick="openAndGoAdminFold('adminFoldFunnel')">오늘 주요 행동</button>
-  <button type="button" data-shortcut-key="payments" data-aa-payment-details>오늘 결제 상세</button>
-  <button type="button" data-shortcut-key="traffic" onclick="openAdminTrafficMenu()">오늘 유입 경로</button>
-  <button type="button" data-shortcut-key="seo" onclick="openAndGoAdminFold('adminFoldSeo')">SEO 성과</button>
   <button type="button" data-shortcut-key="members" onclick="openAndGoAdminFold('adminFoldMembers')">회원 관리</button>
-  <button type="button" data-shortcut-key="restrictions" onclick="openAndGoAdminFold('adminFoldBans')">재가입 제한</button>
   <button type="button" data-shortcut-key="coupons" onclick="openAndGoAdminFold('adminFoldCoupons')">리포트 쿠폰</button>
   <button type="button" data-shortcut-key="support" onclick="openAndGoAdminFold('adminFoldSupport')">1:1 문의 관리</button>
+  <button type="button" data-shortcut-key="payments" data-aa-payment-details>오늘 결제 상세</button>
+  <button type="button" data-shortcut-key="reports" data-aa-report-stages>리포트 구매 흐름</button>
+  <button type="button" data-shortcut-key="traffic" onclick="openAdminTrafficMenu()">오늘 유입 경로</button>
+  <button type="button" data-shortcut-key="analytics" data-aa-overview>기간별 운영 분석</button>
+  <button type="button" data-shortcut-key="overview" onclick="openAndGoAdminFold('adminFoldStats')">누적 운영 통계</button>
+  <button type="button" data-shortcut-key="funnel" onclick="openAndGoAdminFold('adminFoldFunnel')">오늘 주요 행동</button>
+  <button type="button" data-shortcut-key="seo" onclick="openAndGoAdminFold('adminFoldSeo')">SEO 성과</button>
+  <button type="button" data-shortcut-key="restrictions" onclick="openAndGoAdminFold('adminFoldBans')">재가입 제한</button>
 </div>
 <button type="button" id="adminShortcutMore" aria-controls="adminShortcutList" aria-expanded="false" hidden>전체 메뉴 보기</button>
-<section id="adminAnalytics" hidden aria-label="기간별 운영 분석" tabindex="-1"></section>
-</div>
-
-<div class="admin-fold" id="adminFoldStats">
-  <button type="button" class="admin-fold-toggle" onclick="toggleAdminFold('adminFoldStats')" aria-expanded="false">
-    <span class="admin-fold-title"><small>OVERVIEW</small><b>운영 통계</b></span>
-    <span class="admin-fold-chevron">⌄</span>
-  </button>
-  <div class="admin-fold-body">
-        <div id="adminStatsStatus" class="admin-data-status" role="status" aria-live="polite"></div>
-        <div class="admin-stats">
-          <div class="admin-stat"><small>누적 방문수</small><b id="statVisits">–</b></div>
-          <div class="admin-stat"><small>오늘 방문수 · 00시 초기화</small><b id="statTodayVisits">–</b></div>
-          <div class="admin-stat"><small>총 가입자수</small><b id="statSignups">–</b></div>
-          <div class="admin-stat"><small>카카오 가입자</small><b id="statKakaoMembers">–</b></div>
-          <div class="admin-stat"><small>오늘 접속 회원</small><b id="statActiveToday">–</b></div>
-          <div class="admin-stat"><small>최근 7일 접속</small><b id="statActive7d">–</b></div>
-          <div class="admin-stat"><small>총 구매수</small><b id="statPurchases">–</b></div>
-          <div class="admin-stat"><small>누적 매출</small><b id="statRevenue" style="font-size:20px;">–</b></div>
-          <div class="admin-stat"><small>현재 프리미엄 회원</small><b id="statActivePremium">–</b></div>
-          <div class="admin-stat"><small>기존 프리미엄 구매수</small><b id="statPurchasesPremium">–</b></div>
-          <div class="admin-stat"><small>신년운세 구매수</small><b id="statPurchasesNewyear">–</b></div>
-          <div class="admin-stat"><small>질문권 구매수</small><b id="statPurchasesQuestionPacks">–</b></div>
-          <div class="admin-stat"><small>답변 대기 문의</small><b id="statPendingInquiries" style="color:var(--warn);">–</b></div>
-        </div>
-
-
-  </div>
-</div>
-
-<div class="admin-fold" id="adminFoldFunnel">
-  <button type="button" class="admin-fold-toggle" onclick="toggleAdminFold('adminFoldFunnel')" aria-expanded="false">
-    <span class="admin-fold-title"><small>TODAY FUNNEL · KST</small><b>오늘 주요 행동</b></span>
-    <span class="admin-fold-chevron">⌄</span>
-  </button>
-  <div class="admin-fold-body">
-        <div class="section-head" style="margin-top:40px;">
-          <div>
-            <div class="section-kicker">TODAY FUNNEL · KST</div>
-            <h2 class="section-title" style="font-size:24px;">오늘 주요 행동</h2>
-          </div>
-        </div>
-        <div class="price-note" style="margin:0 0 14px;">
-          한국시간 00:00 기준 · 서로 독립적인 행동 건수이며, 동일 이용자의 단계별 전환율이 아닙니다.
-        </div>
-        <div id="adminFunnelGrid" class="admin-stats" style="margin-bottom:10px;">
-          <div class="admin-stat"><small>방문</small><b id="funnelVisits">0</b><span id="funnelVisitsRate" style="font-size:9px;color:var(--muted-2);">기준</span></div>
-          <div class="admin-stat"><small>오늘의 운세 결과</small><b id="funnelFortune">0</b><span id="funnelFortuneRate" style="font-size:9px;color:var(--muted-2);">0%</span></div>
-          <div class="admin-stat"><small>연우 CTA 클릭</small><b id="funnelAiCta">0</b><span id="funnelAiCtaRate" style="font-size:9px;color:var(--muted-2);">0%</span></div>
-          <div class="admin-stat"><small>신규 가입</small><b id="funnelSignup">0</b><span id="funnelSignupRate" style="font-size:9px;color:var(--muted-2);">0%</span></div>
-          <div class="admin-stat"><small>첫 AI 답변</small><b id="funnelFirstAi">0</b><span id="funnelFirstAiRate" style="font-size:9px;color:var(--muted-2);">0%</span></div>
-          <div class="admin-stat"><small>무료 3회 소진</small><b id="funnelFreeDone">0</b><span id="funnelFreeDoneRate" style="font-size:9px;color:var(--muted-2);">0%</span></div>
-          <div class="admin-stat"><small>결제 완료</small><b id="funnelPurchase">0</b><span id="funnelPurchaseRate" style="font-size:9px;color:var(--muted-2);">0%</span></div>
-        </div>
-        <div id="adminFunnelHint" class="price-note" style="margin:0 0 24px;">오늘 데이터가 쌓이면 가장 큰 이탈 구간을 자동으로 표시합니다.</div>
-
-
-  </div>
-</div>
-
-<div class="admin-fold" id="adminFoldSeo">
-  <button type="button" class="admin-fold-toggle" onclick="toggleAdminFold('adminFoldSeo')" aria-expanded="false">
-    <span class="admin-fold-title"><small>SEO · KST</small><b>SEO 성과</b></span><span class="admin-fold-chevron">⌄</span>
-  </button>
-  <div class="admin-fold-body">
-    <div class="price-note" style="margin:16px 0 12px;">검색 가이드에서 메인 상담으로 넘어온 세션을 익명 집계합니다. 질문·사주·이메일은 저장하지 않습니다.</div>
-    <div id="adminSeoSummary" class="admin-stats" style="margin-bottom:12px;">
-      <div class="admin-stat"><small>SEO 상담 유입</small><b id="seoVisits">0</b></div>
-      <div class="admin-stat"><small>가입</small><b id="seoSignups">0</b></div>
-      <div class="admin-stat"><small>첫 AI 답변</small><b id="seoFirstAi">0</b></div>
-      <div class="admin-stat"><small>무료 3회 소진</small><b id="seoFreeDone">0</b></div>
-      <div class="admin-stat"><small>결제 완료</small><b id="seoPurchases">0</b></div>
-      <div class="admin-stat"><small>SEO→결제</small><b id="seoPurchaseRate">0%</b></div>
-    </div>
-    <div id="adminSeoLandingRows" class="price-note" style="margin:0 0 24px;">SEO 유입 데이터가 쌓이면 랜딩페이지별 성과를 표시합니다.</div>
-  </div>
-</div>
-
-        <div id="adminTrafficMenuAnchor" style="scroll-margin-top:150px"></div>
-        <button id="adminTrafficSourceCard" class="admin-traffic-card" type="button" onclick="toggleAdminTrafficSources()" aria-expanded="false" aria-controls="trafficSourceDetails">
-          <span class="admin-traffic-heading">
-            <span class="admin-fold-title"><small>TODAY TRAFFIC · KST</small><b>오늘 유입 경로 <span id="trafficSourceTotal">—</span></b></span>
-            <span id="trafficSourceChevron" class="admin-fold-chevron" aria-hidden="true">⌄</span>
-          </span>
-        </button>
-        <div id="trafficSourceDetails" style="display:none;">
-          <p id="trafficSourceSummary" role="status">유입 기록을 불러오고 있어요.</p>
-          <dl id="trafficSourceChannels"></dl>
-        </div>
-
+<section class="admin-desk-tools" aria-labelledby="adminDeskToolsTitle">
+  <h2 id="adminDeskToolsTitle">회원과 고객 지원</h2>
 <div class="admin-fold" id="adminFoldMembers">
   <button type="button" class="admin-fold-toggle" onclick="toggleAdminFold('adminFoldMembers')" aria-expanded="false">
     <span class="admin-fold-title"><small>MEMBERS</small><b>회원 관리</b></span>
     <span class="admin-fold-chevron">⌄</span>
   </button>
   <div class="admin-fold-body">
-        <div class="section-head" style="margin-top:40px;">
-          <div><div class="section-kicker">MEMBERS</div><h2 class="section-title" style="font-size:24px;">회원 목록</h2></div>
-        </div>
         <div class="admin-member-tools" style="margin-bottom:14px;">
           <div class="field full" style="margin:0;flex:1;min-width:0;">
             <input type="search" id="adminUserSearch" aria-label="회원 검색" placeholder="이메일, 닉네임 또는 회원 UID" oninput="filterAdminUserList(this.value)">
@@ -683,37 +598,6 @@
         <p id="adminMemberFilterResult" class="admin-list-caption" role="status" tabindex="-1"></p>
         <div id="adminUserList" class="usecase-list"></div>
         <nav id="adminMemberPager" class="admin-member-pager" aria-label="회원 목록 페이지" hidden></nav>
-
-
-  </div>
-</div>
-
-<div class="admin-fold" id="adminFoldBans">
-  <button type="button" class="admin-fold-toggle" onclick="toggleAdminFold('adminFoldBans')" aria-expanded="false">
-    <span class="admin-fold-title"><small>RESTRICTIONS</small><b>재가입 제한</b></span>
-    <span class="admin-fold-chevron">⌄</span>
-  </button>
-  <div class="admin-fold-body">
-        <div id="adminBanSection" class="admin-ban-section">
-          <div class="admin-ban-head">
-            <div>
-              <div class="section-kicker">RESTRICTIONS</div>
-              <h2 class="section-title" style="font-size:22px;margin:3px 0 0;">탈퇴 및 재가입 제한 목록</h2>
-            </div>
-            <button type="button" class="admin-ban-refresh" onclick="loadAdminBanList()">새로고침</button>
-          </div>
-          <div class="price-note" style="margin:10px 0 12px;">
-            직접 탈퇴한 회원은 30일 뒤 자동으로 재가입할 수 있어요. 강제탈퇴한 회원은 관리자가 제한을 해제해야 해요.
-          </div>
-          <form class="admin-restriction-search" onsubmit="event.preventDefault(); loadAdminBanList()">
-            <input type="search" id="adminBanIdentity" aria-label="제한된 회원 검색" placeholder="이메일 전체 또는 회원 UID" maxlength="320" autocomplete="off">
-            <button class="admin-ban-refresh" type="submit">검색</button>
-            <button class="admin-ban-refresh" type="button" onclick="document.getElementById('adminBanIdentity').value='';loadAdminBanList()">전체 보기</button>
-          </form>
-          <div id="adminBanList" class="usecase-list">
-            <div class="empty-note">재가입 제한을 불러오고 있어요.</div>
-          </div>
-        </div>
 
 
   </div>
@@ -760,12 +644,127 @@
     <span class="admin-fold-chevron">⌄</span>
   </button>
   <div class="admin-fold-body">
-        <div class="section-head" style="margin-top:40px;">
-          <div><div class="section-kicker">SUPPORT</div><h2 class="section-title" style="font-size:24px;">1:1 문의 관리</h2></div>
-        </div>
         <div id="adminInquiryList"></div>
   </div>
 </div>
+</section>
+<section id="adminAnalytics" hidden aria-label="기간별 운영 분석" tabindex="-1"></section>
+<details class="admin-desk-extra" id="adminAdditionalTools">
+  <summary>보조 통계와 관리 도구</summary>
+<div class="admin-fold" id="adminFoldStats">
+  <button type="button" class="admin-fold-toggle" onclick="toggleAdminFold('adminFoldStats')" aria-expanded="false">
+    <span class="admin-fold-title"><small>OVERVIEW</small><b>운영 통계</b></span>
+    <span class="admin-fold-chevron">⌄</span>
+  </button>
+  <div class="admin-fold-body">
+        <div id="adminStatsStatus" class="admin-data-status" role="status" aria-live="polite"></div>
+        <div class="admin-stats">
+          <div class="admin-stat"><small>누적 방문수</small><b id="statVisits">–</b></div>
+
+          <div class="admin-stat"><small>총 가입자수</small><b id="statSignups">–</b></div>
+          <div class="admin-stat"><small>카카오 가입자</small><b id="statKakaoMembers">–</b></div>
+
+          <div class="admin-stat"><small>최근 7일 접속</small><b id="statActive7d">–</b></div>
+          <div class="admin-stat"><small>총 구매수</small><b id="statPurchases">–</b></div>
+          <div class="admin-stat"><small>누적 매출</small><b id="statRevenue" style="font-size:20px;">–</b></div>
+          <div class="admin-stat"><small>현재 프리미엄 회원</small><b id="statActivePremium">–</b></div>
+          <div class="admin-stat"><small>기존 프리미엄 구매수</small><b id="statPurchasesPremium">–</b></div>
+          <div class="admin-stat"><small>신년운세 구매수</small><b id="statPurchasesNewyear">–</b></div>
+          <div class="admin-stat"><small>질문권 구매수</small><b id="statPurchasesQuestionPacks">–</b></div>
+
+        </div>
+
+
+  </div>
+</div>
+
+<div class="admin-fold" id="adminFoldFunnel">
+  <button type="button" class="admin-fold-toggle" onclick="toggleAdminFold('adminFoldFunnel')" aria-expanded="false">
+    <span class="admin-fold-title"><small>TODAY FUNNEL · KST</small><b>오늘 주요 행동</b></span>
+    <span class="admin-fold-chevron">⌄</span>
+  </button>
+  <div class="admin-fold-body">
+        <div class="price-note" style="margin:0 0 14px;">
+          한국시간 00:00 기준 · 서로 독립적인 행동 건수이며, 동일 이용자의 단계별 전환율이 아닙니다.
+        </div>
+        <div id="adminFunnelGrid" class="admin-stats" style="margin-bottom:10px;">
+          <div class="admin-stat"><small>방문</small><b id="funnelVisits">0</b></div>
+          <div class="admin-stat"><small>오늘의 운세 결과</small><b id="funnelFortune">0</b></div>
+          <div class="admin-stat"><small>연우 CTA 클릭</small><b id="funnelAiCta">0</b></div>
+          <div class="admin-stat"><small>신규 가입</small><b id="funnelSignup">0</b></div>
+          <div class="admin-stat"><small>첫 AI 답변</small><b id="funnelFirstAi">0</b></div>
+          <div class="admin-stat"><small>무료 3회 소진</small><b id="funnelFreeDone">0</b></div>
+          <div class="admin-stat"><small>결제 완료</small><b id="funnelPurchase">0</b></div>
+        </div>
+
+
+
+  </div>
+</div>
+
+<div class="admin-fold" id="adminFoldSeo">
+  <button type="button" class="admin-fold-toggle" onclick="toggleAdminFold('adminFoldSeo')" aria-expanded="false">
+    <span class="admin-fold-title"><small>SEO · KST</small><b>SEO 성과</b></span><span class="admin-fold-chevron">⌄</span>
+  </button>
+  <div class="admin-fold-body">
+    <div class="price-note" style="margin:16px 0 12px;">검색 가이드에서 메인 상담으로 넘어온 세션을 익명 집계합니다. 질문·사주·이메일은 저장하지 않습니다.</div>
+    <div id="adminSeoSummary" class="admin-stats" style="margin-bottom:12px;">
+      <div class="admin-stat"><small>SEO 상담 유입</small><b id="seoVisits">0</b></div>
+      <div class="admin-stat"><small>가입</small><b id="seoSignups">0</b></div>
+      <div class="admin-stat"><small>첫 AI 답변</small><b id="seoFirstAi">0</b></div>
+      <div class="admin-stat"><small>무료 3회 소진</small><b id="seoFreeDone">0</b></div>
+      <div class="admin-stat"><small>결제 완료</small><b id="seoPurchases">0</b></div>
+      <div class="admin-stat"><small>SEO→결제</small><b id="seoPurchaseRate">0%</b></div>
+    </div>
+    <div id="adminSeoLandingRows" class="price-note" style="margin:0 0 24px;">SEO 유입 데이터가 쌓이면 랜딩페이지별 성과를 표시합니다.</div>
+  </div>
+</div>
+
+        <div id="adminTrafficMenuAnchor" style="scroll-margin-top:150px"></div>
+        <button id="adminTrafficSourceCard" class="admin-traffic-card" type="button" onclick="toggleAdminTrafficSources()" aria-expanded="false" aria-controls="trafficSourceDetails">
+          <span class="admin-traffic-heading">
+            <span class="admin-fold-title"><small>TODAY TRAFFIC · KST</small><b>오늘 유입 경로 <span id="trafficSourceTotal">—</span></b></span>
+            <span id="trafficSourceChevron" class="admin-fold-chevron" aria-hidden="true">⌄</span>
+          </span>
+        </button>
+        <div id="trafficSourceDetails" style="display:none;">
+          <p id="trafficSourceSummary" role="status">유입 기록을 불러오고 있어요.</p>
+          <dl id="trafficSourceChannels"></dl>
+        </div>
+
+<div class="admin-fold" id="adminFoldBans">
+  <button type="button" class="admin-fold-toggle" onclick="toggleAdminFold('adminFoldBans')" aria-expanded="false">
+    <span class="admin-fold-title"><small>RESTRICTIONS</small><b>재가입 제한</b></span>
+    <span class="admin-fold-chevron">⌄</span>
+  </button>
+  <div class="admin-fold-body">
+        <div id="adminBanSection" class="admin-ban-section">
+          <div class="admin-ban-head">
+            <div>
+              <div class="section-kicker">RESTRICTIONS</div>
+              <h2 class="section-title" style="font-size:22px;margin:3px 0 0;">탈퇴 및 재가입 제한 목록</h2>
+            </div>
+            <button type="button" class="admin-ban-refresh" onclick="loadAdminBanList()">새로고침</button>
+          </div>
+          <div class="price-note" style="margin:10px 0 12px;">
+            직접 탈퇴한 회원은 30일 뒤 자동으로 재가입할 수 있어요. 강제탈퇴한 회원은 관리자가 제한을 해제해야 해요.
+          </div>
+          <form class="admin-restriction-search" onsubmit="event.preventDefault(); loadAdminBanList()">
+            <input type="search" id="adminBanIdentity" aria-label="제한된 회원 검색" placeholder="이메일 전체 또는 회원 UID" maxlength="320" autocomplete="off">
+            <button class="admin-ban-refresh" type="submit">검색</button>
+            <button class="admin-ban-refresh" type="button" onclick="document.getElementById('adminBanIdentity').value='';loadAdminBanList()">전체 보기</button>
+          </form>
+          <div id="adminBanList" class="usecase-list">
+            <div class="empty-note">재가입 제한을 불러오고 있어요.</div>
+          </div>
+        </div>
+
+
+  </div>
+</div>
+
+</details>
+      </div>
       </div>
     </div>
   </section>

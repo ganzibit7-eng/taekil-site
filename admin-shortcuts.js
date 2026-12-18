@@ -24,7 +24,12 @@
   }
 
   const more = document.getElementById('adminShortcutMore');
-  const primary = new Set(['analytics','reports','payments','traffic','members','support']);
+  const primary = new Set(['members','coupons','support','payments','reports','traffic']);
+  const additional = document.getElementById('adminAdditionalTools');
+  const supplemental = new Set(['overview','funnel','traffic','seo','restrictions']);
+  list.addEventListener('click', event => {
+    if (supplemental.has(event.target.closest('button')?.dataset.shortcutKey)) additional.open = true;
+  }, true);
   function showShortcuts(expanded) {
     let secondaryCount = 0;
     for (const shortcut of shortcuts) {

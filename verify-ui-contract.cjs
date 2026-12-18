@@ -120,7 +120,8 @@ for(const hook of hooks(originalControls)){if(hook==='onclick="payPremium()"')co
 // Match actual id attributes, not data-id/data-reply-id in dynamic templates.
 const ids=html=>[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
 const currentIds=ids(current);
-const retiredControls = new Set(['profileUpgradeBtn','profilePremiumPriceNote','adminDeletePasswordInput','adminDeletePasswordError','adminDeletePasswordCancel','adminDeletePasswordOk','adminPermGrantTab','adminPermRevokeTab','adminPermCreditDesc']);
+const retiredControls = new Set(['profileUpgradeBtn','profilePremiumPriceNote','adminDeletePasswordInput','adminDeletePasswordError','adminDeletePasswordCancel','adminDeletePasswordOk','adminPermGrantTab','adminPermRevokeTab','adminPermCreditDesc',
+  'funnelVisitsRate','funnelFortuneRate','funnelAiCtaRate','funnelSignupRate','funnelFirstAiRate','funnelFreeDoneRate','funnelPurchaseRate','adminFunnelHint']);
 for(const id of ids(baseline))if(!retiredControls.has(id))assert(currentIds.includes(id),'Missing existing element: '+id);
 assert(current.includes("dialog.id = 'adminWithdrawalDialog'") && current.includes('me.reauthenticateWithPopup(getGoogleProvider())'));
 const segment=(html,start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));

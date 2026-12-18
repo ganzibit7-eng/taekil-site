@@ -60,6 +60,7 @@
   const ratio=(n,d)=>d>0?(100*n/d).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%':'—';
   function bars(rows){const max=Math.max(...rows.map(r=>r.value),1);return rows.map(r=>`<div class="aa-bar-row"><span>${esc(r.name)}</span><strong>${fmt(r.value)}</strong><div class="aa-track"><i style="width:${Math.min(100,r.value/max*100)}%"></i></div></div>`).join('');}
   function table(headers,rows,empty){return `<div class="aa-table-wrap"><table><thead><tr>${headers.map(t=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${row.map((x,i)=>i===0?`<th scope="row">${esc(x)}</th>`:`<td>${esc(x)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}" class="aa-empty">${esc(empty)}</td></tr>`}</tbody></table></div>`;}
+  const needsEntitlementReview=row=>row.status==='승인 · 지급 확인 필요';
   function paymentDetails(rows,available){
     const products=[...new Set(rows.map(row=>row.product))].sort((a,b)=>a.localeCompare(b,'ko'));
     return `<section class="aa-panel" id="aaPaymentDetails" aria-labelledby="aaPaymentTitle"><h3 id="aaPaymentTitle" tabindex="-1">결제 상세</h3>
@@ -85,7 +86,7 @@
     if(product.selectedIndex<0)product.selectedIndex=0;
     review.checked=previous?.querySelector('[data-aa-review]')?.checked||false;
     function update(){
-      const matches=rows.filter(row=>(!product.value||row.product===product.value)&&(!review.checked||row.status==='승인 · 지급 확인 필요'));
+      const matches=rows.filter(row=>(!product.value||row.product===product.value)&&(!review.checked||needsEntitlementReview(row)));
       const pageCount=Math.ceil(matches.length/pageSize);
       page=Math.max(0,Math.min(page,pageCount-1));
       panel.dataset.page=String(page);
@@ -172,17 +173,22 @@
     const {start,end,priorStart,priorEnd}=period(),r=A.aggregate(data,start,end),p=A.aggregate(data,priorStart,priorEnd);
     const expandedDays=root.querySelector('.aa-stage-days')?.open||false;
     const previous=root.querySelector('#aaPaymentDetails');
+    const expandedBreakdown=root.querySelector('.aa-breakdown')?.open||false;
     const paidOK=data.ok.orders,visitsOK=data.ok.visits,funnelOK=data.ok.funnel;
     r.events=r.events.filter(x=>x.name!=='결제 완료 이벤트');r.events.push({name:'테스트 제외 완료 주문',value:r.paid});
     if(start<='2026-11-11')r.seo.forEach(row=>{row.purchases=null;});
     const partial=data.capped?' · 주문 조회 한도에 도달해 일부만 집계됐어요':'';
     status(`${start} — ${end} · 한국시간(KST) · 조회 ${new Date(asOf).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'})}${partial}${data.errors.length?' · 조회 실패: '+data.errors.join(', ')+' (새로고침으로 재시도)':''}`);
     const kpi=(label,value,note)=>`<article class="aa-kpi"><h3>${label}</h3><strong>${value}</strong><p>${esc(note)}</p></article>`;
+    const reviewCount=paidOK?r.transactions.filter(needsEntitlementReview).length:0;
+    const reviewNotice=reviewCount?`<button type="button" class="aa-review-jump" data-aa-review-jump><span>이용권 지급 확인 필요</span><strong>${fmt(reviewCount)}건</strong></button>`:'';
     const b=baselineData?.ok.orders?{revenue:baselineData.orders.filter(A.settledPaid).reduce((n,o)=>n+A.number(o.amount),0),count:baselineData.orders.filter(A.settledPaid).length}:null;
     const correction=b?`테스트 주문 제외 후 조회된 누적 결제 <b>${fmt(b.revenue)}원 · ${fmt(b.count)}건</b>`:baselineData?'주문 기록을 불러오지 못했습니다.':'최근 주문 집계는 오늘 보기에서 확인할 수 있어요.';
     root.querySelector('#aaReport').innerHTML=`<div class="aa-kpis">${kpi('방문 기록',visitsOK?fmt(r.visits):'—',visitsOK?delta(r.visits,p.visits)+' · 방문 집계 기준':'방문 기록 조회 실패')}${kpi('신규 가입 이벤트',funnelOK?fmt(r.signups):'—',funnelOK?delta(r.signups,p.signups):'행동 기록 조회 실패')}${kpi('완료 주문 저장 금액',paidOK?fmt(r.revenue)+'원':'—',paidOK?'주문에 저장된 금액 · 테스트 제외 · 실제 매출 대조 필요'+(data.capped?' · 부분 집계':''):'주문 원장 조회 실패')}${kpi('완료 주문 / 평균 주문금액',paidOK?fmt(r.paid)+'건':'—',paidOK?'완료 주문당 '+(r.aov==null?'계산할 주문 없음':fmt(r.aov)+'원'):'주문 원장 조회 실패')}</div>
+    ${reviewNotice}
     ${reportStages(r.productActivity,start,end)}
     ${paymentDetails(r.transactions,paidOK)}
+    <details class="aa-breakdown"${expandedBreakdown?' open':''}><summary>일별 추이와 유입 상세</summary>
     <aside class="aa-baseline"><span class="aa-eyebrow">테스트 매출 구분</span><p>${correction}</p><small>운영자가 테스트로 확인한 2026년 11월 11일 01:36:26 이전 생성 주문을 제외했습니다.</small></aside>
     <section class="aa-panel"><div class="aa-panel-head"><div><h3>일별 흐름</h3></div><div class="aa-period" role="group" aria-label="추이 지표"><button type="button" data-aa-metric="visits" aria-pressed="${metric==='visits'}">방문</button><button type="button" data-aa-metric="revenue" aria-pressed="${metric==='revenue'}">주문 저장 금액</button></div></div>${data.ok[metric==='visits'?'visits':'orders']?chart(r.series):'<p class="aa-empty">이 지표를 불러오지 못했습니다.</p>'}<details class="aa-daily"><summary>일별 수치 표 보기</summary>${table(['날짜','방문 기록','완료 주문','주문 저장 금액'],r.series.slice().reverse().map(x=>[x.date,visitsOK?fmt(x.visits):'—',paidOK?fmt(x.orders):'—',paidOK?fmt(x.revenue)+'원':'—']),'해당 기간 기록이 없습니다.')}</details></section>
     <div class="aa-two"><section class="aa-panel"><h3>상품별 결제</h3><p>결제 완료 주문 기준 · 테스트 제외</p>${paidOK?table(['상품','주문','금액'],r.products.map(x=>[x.name,fmt(x.count)+'건',fmt(x.revenue)+'원']),'완료된 주문이 없습니다.'):'<p class="aa-empty">주문 원장을 불러오지 못했습니다.</p>'}</section><section class="aa-panel"><h3>유입 경로 상세</h3><p>${data.ok.traffic?'선택한 기간의 유입 합계 '+fmt(r.trafficTotal)+'건':'검색·SNS·직접 방문 유입'}</p>${data.ok.traffic?table(['경로','유입','비중'],r.trafficChannels.map(row=>[row.name,fmt(row.value)+'건',ratio(row.value,r.trafficTotal)]),'선택한 기간에 집계된 유입이 없어요.'):'<p class="aa-empty">유입 기록을 불러오지 못했습니다.</p>'}</section></div>
@@ -197,19 +203,30 @@
     <section class="aa-panel"><h3>상담과 구매로 이어지는 주요 행동</h3><p>각 항목은 기간 내 독립적인 이벤트 건수입니다. 같은 이용자의 순서나 이동을 추적한 전환율이 아니며, 항목 간 차이를 이탈률로 해석하지 않습니다.</p>${funnelOK?bars(r.events):'<p class="aa-empty">행동 기록을 불러오지 못했습니다.</p>'}</section>
     <section class="aa-panel"><h3>무료 기본 리포트에서 연우로</h3><p>이 경로에서 발생한 단계별 기록입니다. 같은 브라우저의 결과 흐름당 각 단계는 한 번만 기록합니다. 가입은 신규 계정만, 첫 상담은 해당 흐름에서 실제 답변을 받은 첫 질문만 셉니다. 기기 간 이용자 추적이나 동일 기간 코호트 전환율은 아닙니다.</p>${!funnelOK?'<p class="aa-empty">행동 기록을 불러오지 못했습니다.</p>':r.reportInstrumented?bars(r.reportEvents):'<p class="aa-empty">선택 기간에 무료 리포트 전환 기록이 없습니다. 신규 집계 필드 수집은 관련 화면과 Firestore 규칙을 함께 적용한 뒤 시작됩니다.</p>'}</section>
     <section class="aa-panel"><h3>검색 가이드 성과</h3><p>가이드에서 상담으로 이어진 기록 · 결제 이벤트, 주문 원장과 집계 기준이 다를 수 있습니다.</p>${data.ok.seo?table(['가이드','상담 유입','가입','첫 답변','결제 이벤트'],r.seo.slice(0,20).map(x=>['/'+x.name+'/',fmt(x.visits),fmt(x.signups),fmt(x.answers),fmt(x.purchases)]),'선택한 기간에 검색 가이드 유입 기록이 없습니다.'):'<p class="aa-empty">검색 가이드 기록을 불러오지 못했습니다.</p>'}${data.seoCapped?'<p>검색 가이드 조회 한도(요청당 2,000건)에 도달해 일부 기록만 집계했어요.</p>':''}</section>
-    <details class="aa-definitions"><summary>집계 기준과 데이터 범위</summary><p>기록이 없는 날짜는 조회가 성공하면 0으로 표시해요. 비교 기간은 ${priorStart} ~ ${priorEnd}예요. 날짜는 한국시간 자정을 기준으로 나눠요.</p><p>결제는 승인 기록을 기준으로 집계해요. 과거 주문에 승인 시각이 없으면 저장된 결제일이나 주문 생성일을 사용해요. 부분환불도 주문 금액 합계에서 제외하며 수수료는 반영되지 않아요.</p><p>주문은 생성일과 승인일 등 조회 기준별로 최대 1,000건을 읽고 중복을 제거해요. 검색 가이드는 요청당 최대 2,000건까지 집계해요. CSV에는 선택 기간의 일별 합계를 담아요.</p></details>`;
+    <details class="aa-definitions"><summary>집계 기준과 데이터 범위</summary><p>기록이 없는 날짜는 조회가 성공하면 0으로 표시해요. 비교 기간은 ${priorStart} ~ ${priorEnd}예요. 날짜는 한국시간 자정을 기준으로 나눠요.</p><p>결제는 승인 기록을 기준으로 집계해요. 과거 주문에 승인 시각이 없으면 저장된 결제일이나 주문 생성일을 사용해요. 부분환불도 주문 금액 합계에서 제외하며 수수료는 반영되지 않아요.</p><p>주문은 생성일과 승인일 등 조회 기준별로 최대 1,000건을 읽고 중복을 제거해요. 검색 가이드는 요청당 최대 2,000건까지 집계해요. CSV에는 선택 기간의 일별 합계를 담아요.</p></details></details>`;
     bindStageDays(r.productActivity,expandedDays);
     if(jumpToStages)goToStages();
     const paymentPanel=root.querySelector('#aaPaymentDetails');
     paymentPanel.dataset.period=start+'/'+end;
     bindPaymentDetails(r.transactions,previous?.dataset.period===paymentPanel.dataset.period?previous:null);
+    root.querySelector('[data-aa-review-jump]')?.addEventListener('click',()=>{
+      const filter=paymentPanel.querySelector('[data-aa-review]');
+      if(!allowed()||!filter)return;
+      paymentPanel.querySelector('[data-aa-product]').value='';
+      filter.checked=true;
+      filter.dispatchEvent(new Event('change',{bubbles:true}));
+      scrollToPayment(paymentPanel);
+    });
     if(jumpToPayment){
       jumpToPayment=false;
-      const title=paymentPanel.querySelector('#aaPaymentTitle');
-      title.focus({preventScroll:true});
-      title.scrollIntoView({block:'start'});
+      scrollToPayment(paymentPanel);
     }
     root.querySelector('[data-aa-export]').disabled=!(visitsOK||paidOK);
+  }
+  function scrollToPayment(panel){
+    const title=panel.querySelector('#aaPaymentTitle');
+    title.focus({preventScroll:true});
+    title.scrollIntoView({block:'start'});
   }
   window.addEventListener('taekilso:paymentSummaryChanged',()=>{
     if(!allowed())return;

@@ -730,7 +730,7 @@ function toggleAdminFold(id){
 }
 function restoreAdminFolds(){
   document.querySelectorAll('.admin-fold').forEach(box=>{
-    let open = box.id === 'adminFoldStats' || box.id === 'adminFoldMembers';
+    let open = box.id === 'adminFoldStats';
     try { const saved=sessionStorage.getItem('taekilso_admin_fold_v2_'+box.id); if(saved!==null) open=saved==='1'; } catch(e) {}
     box.classList.toggle('open',open);
     const btn=box.querySelector('.admin-fold-toggle');
@@ -1116,4 +1116,4 @@ document.addEventListener('DOMContentLoaded',cleanAdminOverviewCards,{once:true}
 
 <!-- UI-only overrides follow the legacy style blocks. -->
 <link rel="stylesheet" href="premium-ui.css?v=home-chat-button-1">
-<link rel="stylesheet" href="admin-analytics.css?v=admin-iphone-dec06">
+<link rel="stylesheet" href="admin-analytics.css?v=admin-desk">

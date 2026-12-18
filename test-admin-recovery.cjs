@@ -50,13 +50,13 @@ test('failed loads show retry, and old callbacks cannot render after cleanup',as
  assert.equal(f.get('adminUserList').innerHTML,before);assert.notEqual(f.get('statVisits').textContent,99);
  assert(!f.listeners.has('users'));assert(!f.listeners.has('stats'));
 });
-test('initial stats and members are expanded, explicit fold choice persists',()=>{
+test('member management stays compact until opened and remembers that choice',()=>{
  const rows=new Map(),folds=['adminFoldStats','adminFoldMembers','adminFoldFunnel'].map(id=>({id,open:false,classList:{},querySelector(){return {setAttribute:(k,v)=>this.aria=v}}}));
  for(const f of folds){f.classList.toggle=(name,v)=>f.open=v;f.classList.contains=()=>f.open;}
  const ctx={document:{querySelectorAll:()=>folds,getElementById:id=>folds.find(f=>f.id===id)},sessionStorage:{getItem:k=>rows.get(k)??null,setItem:(k,v)=>rows.set(k,v)}};
  vm.createContext(ctx);vm.runInContext(source('restoreAdminFolds')+'\n'+source('toggleAdminFold'),ctx);
- ctx.restoreAdminFolds();assert.deepEqual(folds.map(f=>f.open),[true,true,false]);
- ctx.toggleAdminFold('adminFoldMembers');ctx.restoreAdminFolds();assert.deepEqual(folds.map(f=>f.open),[true,false,false]);assert.equal(folds[1].aria,'false');
+ ctx.restoreAdminFolds();assert.deepEqual(folds.map(f=>f.open),[true,false,false]);
+ ctx.toggleAdminFold('adminFoldMembers');ctx.restoreAdminFolds();assert.deepEqual(folds.map(f=>f.open),[true,true,false]);assert.equal(folds[1].aria,'true');
 });
 test('visible admin reconnects after account cleanup even when its container is still visible',()=>{
  const js=fs.readFileSync('admin-analytics.js','utf8');

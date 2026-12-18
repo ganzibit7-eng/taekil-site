@@ -676,7 +676,7 @@
   },
   {
     "before": "    box.classList.remove('open');\n    const btn=box.querySelector('.admin-fold-toggle');\n    if(btn) btn.setAttribute('aria-expanded','false');\n    try{sessionStorage.setItem('taekilso_'+box.id,'0');}catch(e){}",
-    "after": "    let open = box.id === 'adminFoldStats' || box.id === 'adminFoldMembers';\n    try { const saved=sessionStorage.getItem('taekilso_admin_fold_v2_'+box.id); if(saved!==null) open=saved==='1'; } catch(e) {}\n    box.classList.toggle('open',open);\n    const btn=box.querySelector('.admin-fold-toggle');\n    if(btn) btn.setAttribute('aria-expanded',String(open));",
+    "after": "    let open = box.id === 'adminFoldStats';\n    try { const saved=sessionStorage.getItem('taekilso_admin_fold_v2_'+box.id); if(saved!==null) open=saved==='1'; } catch(e) {}\n    box.classList.toggle('open',open);\n    const btn=box.querySelector('.admin-fold-toggle');\n    if(btn) btn.setAttribute('aria-expanded',String(open));",
     "count": 1
   },
   {

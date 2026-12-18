@@ -307,8 +307,8 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <!-- include experience.fragment -->
 <script src="admin-payment-baseline.js?v=payment-traffic-1"></script><script src="admin-analytics-core.js?v=report-visits-dec07"></script>
 <script src="admin-stat-reads.js?v=member-recovery-dec06"></script>
-<script src="admin-analytics.js?v=report-visits-dec07"></script>
-<script src="admin-shortcuts.js?v=admin-iphone-dec06"></script>
+<script src="admin-analytics.js?v=admin-desk"></script>
+<script src="admin-shortcuts.js?v=admin-desk"></script>
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
 <script src="consultation-personas.js?v=20261118-chat-films"></script>
@@ -365,7 +365,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="profile-picker-controls.js?v=20261118-confirmed-delete"></script>
 <link rel="stylesheet" href="consultation-quality.css?v=entry-1129">
 <script src="support-channels.js?v=20261124-inquiry"></script>
-<script src="consultation-quality.js?v=20261117-saved-evidence"></script>
+<script src="consultation-quality.js?v=admin-desk"></script>
 <link rel="stylesheet" href="site-menu.css?v=annual-example-dec07"><script src="site-menu.js?v=annual-example-dec07"></script>
 <link rel="stylesheet" href="interaction-refinement.css?v=home-chat-button-1">
 <script src="account-session.js?v=member-login-1129"></script>

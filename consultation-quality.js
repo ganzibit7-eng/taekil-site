@@ -31,7 +31,7 @@
  async function run(task){if(running||!isAdmin())return;running=true;compare.disabled=annual.disabled=true;try{await task();status.textContent='검사 완료 · '+records.length+'개 결과';}catch(error){status.textContent='검사 중단: '+error.message;}finally{running=false;compare.disabled=annual.disabled=false;}}
  compare.addEventListener('click',()=>run(async()=>{for(const c of cases.filter(c=>selection.value==='all'||c.id===selection.value))for(const variant of ['legacy','grounded']){status.textContent=c.id+' · '+variant+' 생성 중';await call(c,variant);}}));
  annual.addEventListener('click',()=>run(async()=>{status.textContent='1990년 1월 1일 · 상세 신년 리포트 생성 중';await call({id:'newyear-1990',message:'2027년 신년 리포트 예시를 작성해 주세요.'},'newyear-preview');}));
- const copy=make('button','검사 결과 복사');copy.type='button';copy.addEventListener('click',()=>navigator.clipboard.writeText(results.value));panel.append(selection,compare,annual,copy,status,results);admin.append(panel);
+ const copy=make('button','검사 결과 복사');copy.type='button';copy.addEventListener('click',()=>navigator.clipboard.writeText(results.value));panel.append(selection,compare,annual,copy,status,results);(document.getElementById('adminAdditionalTools') || admin).append(panel);
  }
  new MutationObserver(mount).observe(admin,{attributes:true,attributeFilter:['class']});mount();
  const authWatch=setInterval(()=>{mount();if(mounted)clearInterval(authWatch);},1500);
