@@ -109,3 +109,23 @@ test('paid comparisons link distinct months, keep their original actions and cle
   assert.equal(results.children.length,2);
   assert.equal(results.children[0].children[0].textContent,'주제 1');
 });
+
+test('a delayed example cannot push an already requested reading down the screen', () => {
+  let callback;
+  class IntersectionObserver {
+    constructor(fn){callback=fn;}
+    observe(){}
+    disconnect(){}
+  }
+  const window={IntersectionObserver};
+  vm.runInNewContext(fs.readFileSync(require.resolve('./report-pillar-guide.js'),'utf8'),{window,IntersectionObserver});
+  const example={open:false};
+  let readingVisible=false;
+  window.TaekilReportGuide.openExampleWhenVisible(example,()=>!readingVisible);
+  readingVisible=true;
+  callback([{isIntersecting:true}]);
+  assert.equal(example.open,false);
+  window.TaekilReportGuide.openExampleWhenVisible(example);
+  callback([{isIntersecting:true}]);
+  assert.equal(example.open,true);
+});

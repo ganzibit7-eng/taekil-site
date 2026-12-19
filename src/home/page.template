@@ -312,13 +312,13 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
 <script src="consultation-personas.js?v=20261118-chat-films"></script>
-<link rel="stylesheet" href="consultation-stories.css?v=story-scope-1">
+<link rel="stylesheet" href="consultation-stories.css?v=scene-practice-1">
 <script src="consultation-additional-stories.js?v=20261118-questions"></script>
 <!-- story-reading-templates -->
 <script src="seohwa-reading-core.js?v=4"></script>
 <script src="wealth-interactions.js?v=wealth8"></script>
 <script src="featured-report-core.js?v=reading-journey-dec06"></script>
-<script src="consultation-stories.js?v=story-scope-1"></script>
+<script src="consultation-stories.js?v=scene-practice-1"></script>
 <dialog id="seohwaReportDialog" class="seohwa-report-dialog" aria-label="서화의 연애 리포트">
   <div class="sr-toolbar">
     <span tabindex="-1" autofocus>서화의 연애 리포트</span>
@@ -348,7 +348,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 
 <script src="navigation-stability.js?v=20261111-2"></script>
 <link rel="stylesheet" href="report-pillar-guide.css?v=continuous-1126">
-<script src="report-pillar-guide.js?v=annual-month-layout-dec14"></script>
+<script src="report-pillar-guide.js?v=scene-practice-1"></script>
 <link rel="stylesheet" href="newyear-consultation.css?v=annual-personal-coupon-dec07">
 <link rel="stylesheet" href="report-pages-preview.css?v=ink-episode-1">
 <script src="report-pages-preview.js?v=ink-episode-1"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
@@ -380,11 +380,11 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="opening-report.css?v=opening-dock-dec11">
 <script src="opening-report.js?v=reader-continuity-2"></script>
 <script src="date-report.js?v=reader-continuity-2"></script>
-<script src="date-comparison.js?v=result-consult-dec11"></script>
+<script src="date-comparison.js?v=scene-practice-1"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
-<link rel="stylesheet" href="relationship-report.css?v=relationship-hero-width">
-<script src="relationship-report.js?v=reader-continuity-2"></script>
+<link rel="stylesheet" href="relationship-report.css?v=scene-practice-1">
+<script src="relationship-report.js?v=scene-practice-1"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=personal-reading-content">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=reading-dec07"></script>

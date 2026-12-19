@@ -181,12 +181,12 @@
     return row;
   }
 
-  function openExampleWhenVisible(details){
-    if(!('IntersectionObserver' in window)){details.open=true;return;}
+  function openExampleWhenVisible(details,mayOpen=()=>true){
+    if(!('IntersectionObserver' in window)){details.open=mayOpen();return;}
     const observer=new IntersectionObserver(entries=>{
       if(!entries.some(entry=>entry.isIntersecting))return;
       observer.disconnect();
-      details.open=true;
+      if(mayOpen())details.open=true;
     });
     observer.observe(details);
   }

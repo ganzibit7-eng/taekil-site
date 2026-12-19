@@ -404,6 +404,28 @@ html:has(:is(.view[data-story-feature],#view-wedding).visible) #tmTop { bottom: 
 .report-story-landing .consultation-report-comparison :is(h2,h3,p) {color:#362a2b}
 .report-story-landing .consultation-report-comparison :is(.consultation-story-label,.consultation-report-identity) {color:#6f4855}
 .report-story-landing .consultation-report-comparison p {line-height:1.78}
+#relationshipReview .relationship-free-reading,
+#view-tool .date-free-interval {
+  margin:18px 0 20px;padding-top:17px;border-top:1px solid #594e46;
+  word-break:keep-all;overflow-wrap:anywhere
+}
+#relationshipReview .relationship-free-reading {--scene-accent:#f2bec8}
+#view-tool .date-free-interval {--scene-accent:#efd0a3}
+#relationshipReview .relationship-free-reading h3,
+#view-tool .date-free-interval h3 {
+  margin:0 0 8px;color:var(--scene-accent);font:600 clamp(18px,4.6vw,21px)/1.5 var(--serif);
+  text-wrap:balance
+}
+#relationshipReview .relationship-free-reading p,
+#view-tool .date-free-interval p {
+  margin:0;color:#eee6dd;font:400 16px/1.75 var(--sans)
+}
+:is(#relationshipReview,#view-tool) .story-practice:not([hidden]) {
+  margin:18px 0 0;padding-inline-start:14px;border-inline-start:1px solid var(--scene-accent);
+}
+:is(#relationshipReview,#view-tool) .story-practice span {
+  display:block;margin-bottom:6px;color:var(--scene-accent);font:500 14px/1.6 var(--sans)
+}
 .consultation-report-outline .story-first-reading {
   padding-bottom:26px;margin-bottom:24px;border-bottom:1px solid var(--story-rule)
 }

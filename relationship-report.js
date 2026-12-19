@@ -271,21 +271,23 @@
     }
   });
 
-  window.TaekilReportGuide.openExampleWhenVisible(example);
+  // Expanding the example above a personal result can move it down by an entire book.
+  window.TaekilReportGuide.openExampleWhenVisible(example,()=>review.hidden&&!output.childElementCount);
   const sampleTitle=samplePage.querySelector('h3');
   sampleTitle.tabIndex=-1;
   sampleTitle.classList.add('paid-edition-jump-target');
-  const sampleJump=el('button','가상 두 사람의 리포트 예시 읽기','relationship-copy');
+  const sampleJump=el('button','가상 풀이 예시 보기','relationship-copy');
   sampleJump.type='button';
   sampleJump.addEventListener('click',()=>{
     sampleTitle.focus({preventScroll:true});
     sampleTitle.scrollIntoView({block:'start'});
   });
-  field('relationshipPillars').after(sampleJump);
+  const links=el('div','','relationship-copy-controls');
+  field('relationshipPillars').after(links);
   const edit=el('button','입력한 정보 수정','relationship-copy');
   edit.type='button';
   edit.addEventListener('click',()=>openEntry(0));
-  sampleJump.after(edit);
+  links.append(sampleJump,edit);
   function readingStart(label){
     const jump=el('button',label,'btn btn-primary');
     jump.type='button';
@@ -332,6 +334,7 @@
     review.querySelector('.report-coupon-use')?.remove();
     review.querySelector('.relationship-consultation')?.remove();
     field('relationshipPillars').textContent='';
+    review.querySelector('.relationship-free-reading')?.remove();
     review.hidden=true;
     adminButton.remove();
     paymentCopy.hidden=false;
@@ -415,6 +418,23 @@
   guestCoupon.addEventListener('click',()=>{
     if(comparison&&!accountStore.owner())client.openOfferLogin('relationship-report',comparison,true);
   });
+  function freeReading(first,second) {
+    const section=el('section','','relationship-free-reading');
+    const a=ohaengOf(first), b=ohaengOf(second);
+    const shared=a===b, forward=GENERATES[a]===b, back=GENERATES[b]===a;
+    const label=shared?'같은 오행':forward||back?'상생':'상극';
+    const cue=shared
+      ? '비슷한 출발점에서 각자 같은 답을 예상하기 쉬워요. “오늘 안에”가 퇴근 전인지 잠들기 전인지 한 번 더 맞춰 보세요.'
+      : forward||back
+        ? (forward?'본인의 '+a+' 기운이 상대방의 '+b:'상대방의 '+b+' 기운이 본인의 '+a)+' 기운을 북돋는다고 봐요. 한 사람이 아이디어를 내면 다른 사람이 구체적인 시간을 제안해 보세요.'
+        : '서로 속도를 조절해 주는 관계로 읽을 수 있어요. 한쪽이 결론을 서두른다면 먼저 “지금 정할 것과 더 생각할 걸 나눠 볼까?”라고 물어보세요.';
+    section.append(el('h3','두 사람의 일간 · '+label),
+      el('p','태어난 날의 첫 글자를 보면 본인은 '+a+', 상대방은 '+b+' 기운이에요. '+cue));
+    const practice=window.TaekilStoryPractice?.('couple');
+    if(practice)section.append(practice);
+    return section;
+  }
+
   function showComparison(first,second,recordPreview,profile,source=comparison) {
     review.querySelector('.report-coupon-use')?.remove();
     comparison=source && source.first===first && source.second===second ? source : {first,second};
@@ -429,6 +449,8 @@
     const previous=review.querySelector('.relationship-consultation');
     if(previous)previous.replaceWith(consult);
     else pillars.after(consult);
+    review.querySelector('.relationship-free-reading')?.remove();
+    pillars.after(freeReading(first,second));
     const adminPreview=client.canPreviewAsAdmin();
     paymentCopy.hidden=adminPreview;
     purchaseFolios.hidden=adminPreview;
@@ -449,14 +471,17 @@
     }else if(!adminPreview){
       paymentCopy.after(guestCoupon);
     }
+    if(recordPreview||review.hidden)example.open=false;
     review.hidden=false;
     if(recordPreview){
-      field('relationshipReviewTitle').focus({preventScroll:true});
-      review.scrollIntoView({block:'nearest',behavior:'instant'});
+      const heading=field('relationshipReviewTitle');
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'start',behavior:'instant'});
     }
   }
 
   function displaySaved(data) {
+    example.open=false;
     paymentCopy.hidden=true;
     purchaseFolios.hidden=true;
     review.querySelector('.report-coupon-use')?.remove();

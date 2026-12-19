@@ -59,6 +59,25 @@
     return element;
   }
 
+  function dateInterval(comparison) {
+    const [early,late]=comparison.days.slice(0,2).sort();
+    const gap=(Date.parse(late+'T00:00:00Z')-Date.parse(early+'T00:00:00Z'))/86400000;
+    const format=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',...(early.slice(0,4)!==late.slice(0,4)&&{year:'numeric'})});
+    const pair=[early,late].map(day=>format.format(parseDate(day))).join(' → ');
+    const moving=comparison.event==='이사';
+    const section=item('section','','date-free-interval');
+    section.append(item('h3',pair+' · '+gap+'일 차이'));
+    const cue=moving
+      ? gap===1?'두 날 중 하루만 늦어져도 짐을 맡겨야 할 수 있어요. 기존 집을 비우는 시각과 새집 열쇠를 받는 시각을 비교해 보세요.'
+        :'늦은 날을 택하면 지금 집에서 '+gap+'일 더 지낼 수 있나요? 기존 집을 비우는 날부터 새집에 들어가는 날까지 짐을 둘 곳도 확인해 보세요.'
+      : gap===1?'두 날 사이에 온전히 비는 날이 없어요. 앞 날짜에 시험 영업을 한다면, 문을 닫은 뒤 바로 고칠 수 있는 일만 남겨 두세요.'
+        :'앞 날짜에 가오픈하고 뒤 날짜에 정식으로 문을 연다면, 그 사이에 '+(gap-1)+'일이 있어요. 첫날 받은 의견을 반영하고 다시 시험할 시간을 정해 보세요.';
+    section.append(item('p',cue));
+    const practice=window.TaekilStoryPractice?.(moving?'move':'bakery');
+    if(practice)section.append(practice);
+    return section;
+  }
+
   function render(candidates, comparison, recordPreview = true, profile) {
     const moving = comparison.event === '이사';
     const heading = item('h2', moving ? '내 이사 날짜 두 개 비교' : '후보일 비교 결과');
@@ -105,6 +124,7 @@
       item('p', comparison.partner ? '두 사람의 생년월일을 함께 반영했어요.' : '입력한 한 분의 생년월일을 반영했어요.'),
       cards,
       comparisonNote,
+      ...(moving||comparison.event==='개업'?[dateInterval(comparison)]:[]),
       consult,
       window.TaekilDateReport.offer(comparison, recordPreview)
     );

@@ -231,6 +231,7 @@ body:has(.relationship-entry[open]) {overflow:hidden}
     background:#21191d;border-top:1px solid var(--relationship-rule)
   }
   body:has(#view-relationship-report.visible .relationship-dock:not([hidden])) :is(#bottomTabbar,#tmTop) {display:none!important}
+  body:has(#view-relationship-report.visible #relationshipReview:not([hidden])) #tmTop {display:none}
   #view-relationship-report:has(:is(input,select):focus) .relationship-dock {display:none}
 }
 
