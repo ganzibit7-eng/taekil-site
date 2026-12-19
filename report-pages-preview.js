@@ -245,6 +245,110 @@
       ]
     }
   };
+  // Short public examples. No personal input, generation or paid answers here.
+  const situations={
+    seohwa:['답이 늦어지면 어떤 말부터 꺼낼까요?',
+      ['알아가는 사이','“이번 주에 차 한잔할래요? 저는 목요일 저녁이 좋아요.”','한 번의 제안이면 충분해요. 답장의 속도보다 상대도 약속을 구체화하는지 보세요.'],
+      ['오래 만난 사이','“바쁜 날엔 저녁에 연락하겠다고 한마디만 해줄 수 있어?”','기다리며 서운했던 지점을 구체적인 부탁 하나로 바꿔 보세요.']],
+    dogyeom:['같은 30만 원이 들어와도 남는 돈은 다릅니다',
+      ['새로 맡은 일','30만 원에서 준비 비용 8만 원을 빼면 22만 원이에요.','이번에만 필요한 준비물과 다음에도 들 비용을 나눠 보세요. 다음 제안을 받을 기준이 생겨요.'],
+      ['매달 하는 일','한 달에 30만 원씩, 석 달이면 90만 원이에요.','매번 들어가는 시간도 함께 적어 보세요. 일이 익숙해질수록 줄어드는 시간에 다음 기회가 생길 수 있어요.']],
+    ijun:['다시 말을 걸고 싶은 저녁이라면',
+      ['서로 연락해도 될 때','“문득 안부가 궁금했어. 대화해도 괜찮을까?”','안부와 다시 만나고 싶은 마음을 한 메시지에 모두 담을 필요는 없어요. 대화를 이어갈지는 두 사람이 함께 정해요.'],
+      ['거리를 원할 때','보내지 않을 편지에 먼저 적어 보세요.','상대가 연락을 원하지 않거나 이미 답이 없다면 멈춰 주세요. 그리운 장면과 되풀이하고 싶지 않은 일을 한 줄씩 나눠 보세요.']],
+    mujin:['같은 직함, 달라지는 일의 범위',
+      ['지금 팀에 남으면','“앞으로 제가 혼자 결정해도 되는 일은 어디까지인가요?”','일이 늘어날 때 권한도 따라오는지 물어보세요. 다음 평가에 남길 성과도 미리 합의해 두세요.'],
+      ['새 팀에 가면','“처음 석 달에 어떤 결과를 기대하세요?”','직무 소개에서 보이지 않던 일이 드러나는 질문이에요. 답변을 지금 팀에서 가장 잘했던 일과 비교해 보세요.']],
+    relationship:['“주말에 보자”를 다르게 들었다면',
+      ['약속으로 들은 사람','“나는 토요일을 비워뒀어. 너도 그날 괜찮아?”','확정으로 받아들인 날짜를 말해 보세요. 상대가 기억하는 약속의 범위를 확인하기 쉬워져요.'],
+      ['제안으로 들은 사람','“나는 날짜를 더 맞춰 보자는 뜻이었어. 내일 저녁에 정할까?”','애매하게 남은 약속에는 다음에 정할 시간을 붙여 보세요. 기다리는 쪽의 부담도 줄어들어요.']],
+    newyear:['같은 제안에 답하는 두 가지 방식',
+      ['3월의 예시','“제가 맡을 부분부터 정해 볼까요?”','봄 장터에 함께하자는 제안이라면 직접 준비하고 싶은 일 하나를 먼저 고르는 장면이에요.'],
+      ['7월의 예시','“각자 정할 일과 함께 정할 일을 나눠 볼까요?”','엽서를 더 찍을지 정할 때, 각자 맡고 싶은 일과 함께 부담할 인쇄비를 따로 이야기하는 장면이에요.']],
+    date:['후보일의 점수가 비슷하다면',
+      ['시간부터 확인','두 후보일에 같은 시간대를 쓸 수 있나요?','예약 가능한 시각에서 출발해 준비와 이동에 필요한 시간을 거꾸로 세어 보세요. 여유가 남는 날이 보입니다.'],
+      ['사람부터 확인','그날 꼭 함께해야 하는 사람은 누구인가요?','한 사람이라도 빠지면 진행하기 어려운 일정이라면 그 사람의 가능한 날을 먼저 표시해 보세요.']]
+  };
+  function scene(type){
+    const [question,...choices]=situations[type];
+    const part=element('section','reading-scene');
+    const heading=element('h4','reading-scene-title',question);
+    const options=element('div','reading-scene-options');
+    options.setAttribute('role','group');
+    options.setAttribute('aria-label',question);
+    const answer=element('div','reading-scene-answer');
+    answer.setAttribute('aria-live','polite');
+    answer.setAttribute('aria-atomic','true');
+    function choose(i){
+      for(const [j,control] of Array.from(options.children).entries())control.setAttribute('aria-pressed',String(j===i));
+      answer.replaceChildren(element('strong','',choices[i][1]),element('p','',choices[i][2]));
+    }
+    choices.forEach(([label],i)=>{
+      const button=element('button','',label);
+      button.type='button';
+      button.addEventListener('click',()=>choose(i));
+      options.append(button);
+    });
+    choose(0);
+    part.append(element('p','reading-scene-label','상황별 예시'),heading,options,answer);
+    return part;
+  }
+  const advisorScenes={
+    seohwa:[
+      ['waiting','답장을 기다리는 밤','한 번 더 보내면 부담스러울까요?','기다리는 동안 가장 듣고 싶었던 말이 뭐였나요?'],
+      ['after-argument','찻잔이 식을 때까지','먼저 말을 걸면 제가 다 잘못한 것 같아요.','다시 대화하자는 말과 잘못을 인정하는 말은 따로 해도 돼요.'],
+      ['unspoken','괜찮다고 말한 뒤에','사실은 하나도 괜찮지 않았어요.','가장 최근의 일 하나만 골라 볼까요? 그때 바라던 게 무엇인지부터요.']
+    ],
+    dogyeom:[
+      ['opportunity','장부에 없던 새 제안','일을 하나 더 맡으면 그만큼 남을까요?','수입 칸 옆에 그 일 때문에 비워야 하는 시간도 적어 보세요.'],
+      ['late-payment','입금 예정일 다음 날','일은 끝났는데 돈은 아직 안 들어왔어요.','장부에서 약속한 날과 실제로 받은 날을 나눠 볼까요?'],
+      ['joint-expenses','둘이 함께 쓰는 장부','똑같이 나누면 둘 다 편할까요?','어디까지 함께 쓸 돈인지부터 맞춰 보면 각자의 몫이 또렷해져요.']
+    ],
+    ijun:[
+      ['contact','보내지 못한 문장','그냥 잘 지내냐고, 그것만 묻고 싶어요.','답이 오지 않아도 괜찮을지, 상대가 연락을 원했는지부터 돌아봐요.'],
+      ['wait','편지를 접어 두는 밤','조금만 더 기다려 볼까요?','기다리는 동안에도 미루지 않을 내 약속 하나를 정해 봐요.']
+    ],
+    mujin:[
+      ['work-style','같은 일을 맡아도','왜 어떤 팀에선 일이 술술 풀렸을까요?','가장 잘했던 일에서 누구의 결정이 필요했고, 어디까지 내 몫이었는지 떠올려 봐요.'],
+      ['authority','새 직함을 받던 날','책임이 늘면 권한도 따라올까요?','내가 직접 결정할 수 있는 일 하나를 구체적으로 물어보세요.'],
+      ['evaluation','평가를 앞둔 저녁','열심히 한 만큼 알아줄까요?','내가 애쓴 일과 팀이 성과로 보는 일이 어디서 만나는지 살펴봐요.']
+    ]
+  };
+  const comparisonScenes={
+    relationship:['story-walk.webp','늦은 저녁, 찻집을 나서며','오늘은 그냥 내 얘기를 들어주면 안 돼?','“아, 나는 방법을 같이 찾자는 줄 알았어.”'],
+    결혼식:['story-rings.webp','예식장에서 돌아온 저녁','하루 늦추면 우리한테도 달라지는 게 있을까요?','15일과 16일, 두 분의 오행 관계는 그대로예요. 달라지는 건 손없는 날 여부예요.'],
+    이사:['moving-date-courtyard.webp','새집의 문을 여는 날','짐을 뺀 날과 들어가는 날이 다르면요?','비교할 두 후보 모두 새집에 들어가는 날로 맞춰 볼게요.'],
+    개업:['giyun-opening-ledger.webp','불을 켜기 전, 첫 장부','준비하는 날과 첫 손님을 맞는 날이 달라요.','이번에는 손님을 처음 맞는 날끼리 나란히 놓고 볼게요.'],
+    계약체결:['story-signature.webp','서명하기 전날','조건을 정한 날과 서명일 중 어느 날을 볼까요?','두 후보를 같은 기준으로 보려면 서명하는 날끼리 비교해요.']
+  };
+  const prologues={
+    relationship:'coffee', 결혼식:'aisle', 이사:'move', 개업:'bread', 계약체결:'terms'
+  };
+  function panel([file,caption,question,reply],detail,film=false){
+    const figure=element('figure','story-panel');
+    const frame=element(film?'reading-film':'div','reading-art');
+    frame.setAttribute('aria-hidden','true');
+    if(film)frame.dataset.playOnce='';
+    const image=element('img');
+    image.src='/assets/'+file;
+    image.alt='';image.loading='lazy';image.decoding='async';
+    image.addEventListener('error',()=>frame.remove(),{once:true});
+    const plate=element('reading-frame');
+    plate.append(image);frame.append(plate);
+    const strip=element('img','story-insert');
+    strip.alt='';strip.loading='lazy';strip.decoding='async';
+    strip.src='/assets/story-'+detail+'.webp';
+    strip.addEventListener('error',()=>strip.remove(),{once:true});
+    figure.append(element('figcaption','story-caption',caption),strip,
+      element('blockquote','story-line','“'+question+'”'),frame,element('p','story-reply',reply));
+    return figure;
+  }
+  function advisorPanel(id,choice){
+    const cut=advisorScenes[id]?.[choice];
+    if(!cut)return null;
+    const [scene,...copy]=cut;
+    return panel(['consultant-'+id+'-choice-'+scene+'.webp',...copy],id,true);
+  }
   function lockedSpread(type) {
     const {title, intro, topics} = continuations[type];
     const figure = element('figure','paid-page-mask');
@@ -276,7 +380,7 @@
       const md=c=>Number(c.day.slice(5,7))+'월 '+Number(c.day.slice(8))+'일';
       const reading=c=>window.TaekilReportDecision.dateReading(dateSample.event,c);
       return publicEdition(type,{
-        caption:'가상 인물 · '+dateSample.event+' 정밀 택일 예시',
+        event:dateSample.event,caption:'가상 인물 · '+dateSample.event+' 정밀 택일 예시',
         title:label+' 후보로 '+md(first)+'을 먼저 살펴본 이유',
         lead:'화(火) 일간인 가상 인물 한 명이 2027년 5월의 세 토요일을 비교했어요. 본인의 후보를 입력했을 때 어떤 풀이를 읽게 되는지 살펴보세요.',
         summaryLabel:label+' 후보 세 날의 비교 점수',
@@ -316,7 +420,7 @@
         element('h4','',sample.excerpt.title),element('p','',sample.excerpt.text));
       article.append(passage);
     }
-    article.append(lockedSpread(type));
+    article.append(scene(type),lockedSpread(type));
     return article;
   }
   function publicEdition(type, sample = publicEditions[type]) {
@@ -334,15 +438,20 @@
       list.append(row);
     }
     article.append(list);
+    const key=type==='relationship'?type:(sample.event||'결혼식');
+    const spread=comparisonScenes[key];
+    if(spread)article.insertBefore(panel(spread,prologues[key]),article.querySelector('.paid-edition-lead'));
     for (const [title,...paragraphs] of sample.sections) {
       const part = element('section','paid-edition-passage');
       part.append(element('h4','',title));
       for (const paragraph of paragraphs) part.append(element('p','',paragraph));
       article.append(part);
     }
-    article.append(element('p','paid-edition-end',sample.end),lockedSpread(type));
+    article.append(element('p','paid-edition-end',sample.end),scene(type),lockedSpread(type));
     return article;
   }
   window.TaekilPaidPageSample = page;
+  page.scene=scene;
+  page.advisorPanel=advisorPanel;
   window.TaekilPaidPageSample.lockedSpread = lockedSpread;
 })();

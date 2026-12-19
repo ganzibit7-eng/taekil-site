@@ -25,7 +25,7 @@
       const item = node('li');
       const frame = node('span', null, 'purchase-folio-thumb');
       const image = node('img');
-      image.src = src + '-thumb.webp';
+      image.src = src + '-thumb.webp?v=reader-season-1';
       image.alt = label;
       image.loading = 'lazy';
       image.decoding = 'async';

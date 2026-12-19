@@ -78,6 +78,7 @@
       ':is(.annual-field-lead,.annual-field-action,.annual-practice,.annual-trial-intro,.annual-trial-chapter) > p:not(.annual-rubric)',
       ':is(.sr-paper,.sr-edition-passage,.sr-period-entry,.sr-free-reading) > :is(p,blockquote):not(.report-folio,.edition-continuation-label)',
       '.sr-paid-conclusion',
+      '.story-coda,.story-panel > :is(figcaption,blockquote,p,.story-insert),.annual-case-section > :is(.postcard-cut,.story-line),.reading-scene-title',
       '.relationship-reading :is(.relationship-summary,.relationship-chapter > p,.relationship-dialogue blockquote p)',
       '.date-report-result :is(.date-report-day-reading,.date-report-interpretation p,.opening-day-passage p)'
     ].join(',');

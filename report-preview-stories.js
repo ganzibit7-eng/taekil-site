@@ -224,7 +224,7 @@
     }
     const pick=candidates.find(item=>item.echo)||candidates[0];
     if(!pick)return null;
-    return {month:pick.month,pair:pick.pair,label:theme.label,meaning:theme.meaning[pick.top],matchedMonths:candidates.length,
+    return {month:pick.month,pair:pick.pair,label:theme.label,meaning:theme.meaning[pick.top],matchedMonths:candidates.length,signalMonths:candidates.map(item=>item.month),
       reason:'내 일간 '+stem+'에서 보면 이달의 겉기운은 '+pick.top+', 바탕이 되는 기운은 '+pick.inner+'예요. '+(pick.echo?'두 자리에서 모두 '+theme.label+'의 단서가 보여 이 달을 골랐어요.':'이 달을 고른 근거는 겉기운에 있어요. 바탕에는 다른 성향도 함께 작용해요.'),
       fact:'내 일간 '+stem+' · 월간 '+pick.pair[0]+'의 '+pick.top+' · 월지 중심의 '+pick.inner,
       method:'열두 달의 15일을 기준으로, 내 일간에서 본 월의 윗글자가 '+theme.terms.join(' 또는 ')+'인 달을 찾았어요. 아랫글자에도 이 주제가 겹치는 달을 먼저, 조건이 같으면 앞선 달을 골랐어요.'};

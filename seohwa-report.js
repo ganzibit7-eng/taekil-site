@@ -382,7 +382,7 @@
       editionAttempt++;
       editionAssets=Promise.allSettled([
         window.TaekilAdvisorTeaserEdition||import('/advisor-teaser-edition.js?v=seasonal-edition-dec04'+retry),
-        window.TaekilReportPreviewStories||import('/report-preview-stories.js?v=personal-month-count'+retry)
+        window.TaekilReportPreviewStories||import('/report-preview-stories.js?v=reading-calendar'+retry)
       ]).then(()=>{
         if(!window.TaekilAdvisorTeaserEdition||!window.TaekilReportPreviewStories)editionAssets=null;
       });
@@ -478,15 +478,25 @@
     title.tabIndex=-1;title.id='sr-personal-month';
     const basis=el('details',null,'sr-evidence');
     const pair=window.TaekilReportGuide.readGanZhi(pick.pair);
-    basis.append(el('summary','이 달을 고른 기준'),el('p',pick.method),
+    basis.append(el('summary','이달을 고른 기준'),el('p',pick.reason),el('p',pick.method),
       el('p',pair.name+'('+pick.pair+') 월운 · '+pick.fact));
     section.append(el('p','내 사주에서 눈여겨볼 달 · 2027년','sr-edition-label'),title);
+    // The calendar is an index of the calculated selection, not a score.
+    const calendar=el('div',null,'sr-year-strip');
+    calendar.setAttribute('aria-hidden','true');
+    for(let month=1;month<=12;month++){
+      const mark=el('span',String(month));
+      if(month===pick.month)mark.className='sr-year-focus';
+      else if(pick.signalMonths?.includes(month))mark.className='sr-year-match';
+      calendar.append(mark);
+    }
+    section.append(calendar);
     if(pick.matchedMonths){
       const count=el('p',null,'sr-preview-signal-count');
-      count.append(el('strong','12개월 중 '+pick.matchedMonths+'개월'),el('span',pick.label+'의 단서가 보인 달'));
+      count.append(el('strong','12개월 중 '+pick.matchedMonths+'개월'),el('span',pick.signalMonths?.length?pick.signalMonths.map(m=>m+'월').join(' · ')+'에 '+pick.label+'의 단서가 보여요.':pick.label+'의 단서가 보인 달'));
       section.append(count);
     }
-    section.append(el('p',pick.meaning),el('p',pick.reason),basis);
+    section.append(el('p',pick.meaning),basis);
     if(pick.tie)basis.append(el('p',pick.tie));
     const notes=previewNext[data.reading.id];
     if(notes){
@@ -495,7 +505,7 @@
       next.append(el('dt','지금 해볼 일'),el('dd',action),el('dt','전체 리포트에서 이어 읽기'),el('dd',question));
       section.append(next);
     }
-    return {section,link:previewJump(el('a','내 사주에서 짚은 '+pick.month+'월'),title,section)};
+    return {section,link:previewJump(el('a',pick.month+'월 · '+pick.label+' 살펴보기'),title,section)};
   }
   function previewEdition(host,opening,data,coverNav){
     const edition=window.TaekilAdvisorTeaserEdition?.build(data.reading.topic,{...data.context,choice:data.choice});
@@ -537,7 +547,7 @@
       host.append(months.section);
     }
     const personal=personalMonthSection(data);
-    if(personal){opening.before(personal.section);coverNav.append(personal.link);}
+    if(personal){opening.before(personal.section);coverNav.prepend(personal.link);}
     host.hidden=!host.childElementCount;
   }
 
@@ -638,6 +648,8 @@
     opening.append(film);
     const firstPassage=chapter.querySelector('h4 + :is(p,blockquote), h3 ~ p:not([class])');
     (firstPassage||chapter.querySelector('.sr-highlight')||firstHeading).after(opening);
+    const panel=window.TaekilPaidPageSample?.advisorPanel?.(reading.id,choice);
+    if(panel)opening.before(panel);
     const initialGuide=introGuide(reading,context,first);
     const chart=initialGuide.firstElementChild;
     const guide=el('details',null,'sr-evidence sr-wealth-origin');

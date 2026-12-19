@@ -12,7 +12,7 @@
   }
   const section=make('section',null,'newyear-example annual-public-reading');
   const header=make('header',null,'annual-paper-heading');
-  const title=make('h2','한 사람의 2027년을 읽어볼까요');
+  const title=make('h2','같은 제안도, 어느 달에 받느냐에 따라 달라질까요?');
   title.id='annual-example-title';
   title.tabIndex=-1;
   header.append(make('p','2027 신년운세 · 무료 예시','annual-rubric'),title,
@@ -48,10 +48,10 @@
   owned.type='button';
   owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
   links.append(personal,owned);
-  header.append(make('p','한 사람의 사주로 읽은 세 달이에요. 궁금한 달부터 펼쳐보세요.','annual-offer-intro'),links);
+  header.append(make('p','봄에 맡은 일, 여름에 나눈 약속, 겨울에 정한 보상. 세 달의 이야기를 골라 읽어 보세요.','annual-offer-intro'),links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
-  header.append(exampleFilm('dawn'));
+  header.querySelector('.annual-example-profile').after(exampleFilm('dawn'));
   section.append(header,body);
   view.querySelector('.newyear-account').before(section);
   function exampleFilm(scene){
@@ -79,6 +79,12 @@
     }
     return chart;
   }
+  // Keep the scene and the spoken line together when dividing the reading into sheets.
+  const endings={
+    3:['key','“내가 자리를 비우면, 두 장 값은 네가 정해 줘.”'],
+    7:['paint','“난 오늘 이 지붕을 다 그릴 때가 제일 좋았어.”'],
+    11:['clock','“다 접고 나니 한 시간이네. 다음 달엔 이 시간도 값에 넣자.”']
+  };
   function monthReading(month,featured){
     const block=make('section',null,'annual-sample-month'+(featured?' annual-featured-reading':''));
     const heading=make('h4',month.theme);
@@ -87,6 +93,16 @@
     block.setAttribute('aria-labelledby',heading.id);
     block.append(make('p',month.month+'월','annual-month-label'),heading);
     if(month.summary)block.append(make('p',month.summary,'annual-month-lead'));
+    const beat=endings[month.month];
+    if(beat){
+      const scene=make('figure',null,'story-coda');
+      const image=make('img');
+      image.src='/assets/story-'+beat[0]+'.webp';
+      image.alt='';image.width=1016;image.height=502;image.loading='lazy';image.decoding='async';
+      image.addEventListener('error',()=>image.remove(),{once:true});
+      scene.append(image,make('figcaption',beat[1]));
+      block.append(scene);
+    }
     addText(block,month.reading);
     const action=make('aside',null,'annual-practice');
     action.append(make('strong','이달에 해볼 일'),make('p',month.action));
@@ -160,10 +176,25 @@
       block.append(voice);
     }
     if(comparison.reading)addText(block,comparison.reading);
+    const scenes={
+      3:['spring','“두 장 사면 얼마예요?”'],
+      7:['summer','“우리가 좋아하는 일이 서로 달랐네.”'],
+      11:['fall','“봉투를 접는 시간도 계산에 넣었나요?”']
+    };
     for(const scene of comparison.scenes||[]){
       const part=make('section',null,'annual-case-section');
       part.append(make('h4',scene.title));
-      addText(part,scene.reading);
+      const cut=scenes[parseInt(scene.title,10)];
+      if(cut){
+        const picture=make('figure',null,'postcard-cut postcard-'+cut[0]);
+        const print=make('img');
+        print.src='/assets/annual-postcards.webp';
+        print.width=1024;print.height=1536;print.alt='';print.loading='lazy';print.decoding='async';
+        print.addEventListener('error',()=>picture.remove(),{once:true});
+        picture.append(print);
+        part.append(picture,make('blockquote',cut[1],'story-line'));
+      }
+      addText(part,cut&&scene.reading.startsWith(cut[1])?scene.reading.slice(cut[1].length).trim():scene.reading);
       block.append(part);
     }
     return block;
@@ -200,7 +231,7 @@
     const navigation=make('nav',null,opening?'annual-opening-months':'annual-inline-months');
     navigation.setAttribute('aria-label',opening?'무료 예시 월별 풀이':'다른 달의 무료 풀이');
     const list=make('ul');
-    const captions={3:'새 역할 고르기',7:'내 뜻 먼저 말하기',11:'해온 일에 값 매기기'};
+    const captions={3:'역할 고르기',7:'내 뜻 전하기',11:'보상 정하기'};
     for(const month of months){
       const target=headings.get(month.month);
       const item=make('li');
@@ -241,7 +272,7 @@
     return list;
   }
   function paint(report,pillars){
-    title.textContent=report.headline||'한 사람의 2027년을 읽어볼까요';
+    title.textContent=report.headline||'같은 제안도, 어느 달에 받느냐에 따라 달라질까요?';
     const tocItems=[];
     const markSpread=(block,id,label)=>{
       const heading=block.querySelector('h3');
@@ -285,6 +316,7 @@
         seasonHeading.tabIndex=-1;
         tocItems.unshift({label:'세 달의 절기',target:seasonHeading});
       }
+      seasonBlock.append(window.TaekilPaidPageSample.scene('newyear'));
       sections.unshift(seasonBlock);
     }else if(report.intro){
       const intro=make('div',null,'annual-sample-intro');

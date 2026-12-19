@@ -1654,3 +1654,246 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   #view-newyear .annual-purchase-choices .annual-choice-price {margin-bottom:7px}
   #view-newyear .annual-purchase-choices > button.report-access-coupon {margin-block:2px}
 }
+
+/* Reading editions. A single accent on paper, with the same hue on the binding. */
+[data-advisor="seohwa"],[data-sample="seohwa"],[data-sample="relationship"] {--reading-ink:#803f51;--reading-night:#38202d}
+[data-advisor="dogyeom"],[data-sample="dogyeom"] {--reading-ink:#275846;--reading-night:#102f29}
+[data-advisor="ijun"],[data-sample="ijun"] {--reading-ink:#614269;--reading-night:#2e243d}
+[data-advisor="mujin"],[data-sample="mujin"] {--reading-ink:#334f78;--reading-night:#182a42}
+#view-newyear .edition-book,[data-sample="date"] {--reading-ink:#754128}
+#seohwaReportBody > .sr-cover:not(.edition-cover) {
+  background:var(--reading-night,#2c2323);border:0;border-radius:0;
+  padding:clamp(21px,5vw,42px);isolation:isolate;
+}
+#seohwaReportBody > .sr-cover:not(.edition-cover)::after {
+  background:linear-gradient(90deg,var(--reading-night) 5%,color-mix(in srgb,var(--reading-night) 95%,transparent) 37%,transparent 87%),
+    linear-gradient(0deg,var(--reading-night) 0%,transparent 74%);
+}
+#seohwaReportBody > .sr-cover:not(.edition-cover) h2 {color:#fff5e6;text-wrap:balance;max-width:12em;line-height:1.38}
+#seohwaReportBody > .sr-cover:not(.edition-cover) :is(.report-birth-date,.sr-cover-metadata) {
+  color:#fff4e7;text-shadow:0 1px 4px #110c10;margin-block:7px 0;
+}
+#seohwaReportBody .sr-cover .sr-free-questions {margin-top:14px;padding:0;border:0}
+#seohwaReportBody .sr-free-questions a {gap:10px;text-decoration:none;font-size:.92rem;line-height:1.45;text-shadow:0 1px 4px #110c10}
+#seohwaReportBody .sr-free-questions a::before {content:"";width:6px;height:6px;flex:none;background:#edca91;transform:rotate(45deg)}
+#seohwaReportBody .sr-free-questions a:hover {text-decoration:underline}
+#seohwaReportBody .sr-personal-month .sr-year-strip {
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:19px 0 21px;
+  color:#655548;text-align:center;font:550 12px/1.4 var(--sans);font-variant-numeric:tabular-nums;
+  background:linear-gradient(var(--folio-rule),var(--folio-rule)) center 6px / 91.667% 1px no-repeat;
+}
+.sr-year-strip span::before {content:"";display:block;margin:4px auto 12px;width:5px;height:5px;border-radius:50%;background:#a6917f}
+.sr-year-strip :is(.sr-year-match,.sr-year-focus) {font-weight:800;color:var(--reading-ink)}
+.sr-year-strip :is(.sr-year-match,.sr-year-focus)::before {
+  width:11px;height:11px;margin:1px auto 9px;box-sizing:border-box;border:2px solid var(--reading-ink);background:var(--folio-paper,#f7ede4)
+}
+.sr-year-strip .sr-year-focus::before {background:var(--reading-ink);outline:1px solid var(--reading-ink);outline-offset:3px}
+#seohwaReportBody .sr-personal-month :is(.sr-edition-label,h4,.sr-preview-next dt) {color:var(--reading-ink)}
+#seohwaReportBody .sr-personal-month .sr-preview-next dd {line-height:1.8;color:#362c26}
+:is(.paid-page-sample,#view-newyear .edition-book) .reading-scene {
+  margin:2rem 0 1.1rem;padding:1.5rem 0 0;border-top:1px solid #a888634f;color:#302720;
+  word-break:keep-all;overflow-wrap:anywhere;break-inside:avoid;
+}
+:is(.paid-page-sample,#view-newyear .edition-book) .reading-scene .reading-scene-label {
+  font:650 .84rem/1.55 var(--sans);color:var(--reading-ink);margin:0 0 7px;
+}
+:is(.paid-page-sample,#view-newyear .edition-book) .reading-scene h4.reading-scene-title {
+  font:600 clamp(21px,4.7vw,27px)/1.48 var(--serif);text-wrap:balance;color:#33241f;margin:0 0 12px;
+}
+.reading-scene-options {display:flex;flex-wrap:wrap;column-gap:clamp(12px,4vw,28px);border-bottom:1px solid #a8886359}
+:is(.paid-page-sample,#view-newyear .edition-book) .reading-scene-options button {
+  width:auto;min-height:46px;margin:0;padding:6px 0;border:0;border-bottom:2px solid transparent;
+  background:none;box-shadow:none;border-radius:0;color:#62554d;cursor:pointer;
+  font:600 clamp(13px,3.6vw,15px)/1.5 var(--sans);white-space:nowrap;
+}
+:is(.paid-page-sample,#view-newyear .edition-book) .reading-scene-options button[aria-pressed=true] {color:var(--reading-ink);border-color:currentColor;font-weight:750}
+.reading-scene-options button:focus-visible {outline:2px solid var(--reading-ink);outline-offset:2px}
+:is(.paid-page-sample,#view-newyear .edition-book) .reading-scene-answer strong {
+  display:block;font:600 clamp(18px,4.3vw,22px)/1.65 var(--serif);color:var(--reading-ink);margin:20px 0 8px;text-wrap:pretty
+}
+:is(.paid-page-sample,#view-newyear .edition-book) .reading-scene .reading-scene-answer p {
+  color:#392f29;font:450 1rem/1.8 var(--sans);margin:0;text-wrap:pretty
+}
+@media (prefers-reduced-motion:no-preference) {
+  .reading-scene-answer > * {animation:turn-reading .32s ease-out}
+  @keyframes turn-reading {from {opacity:.45;transform:translateY(4px)}}
+}
+:is(.paid-page-sample,#view-newyear .annual-public-reading,#view-newyear .annual-trial-offer) .paid-page-mask {
+  --mask-accent:var(--reading-ink,#694938);--mask-rule:#b794684d;
+  padding:1.7rem 0 .5rem;background:transparent;border-block:1px solid var(--mask-rule);color:#322822;
+}
+.paid-page-sample .paid-page-mask :is(.paid-mask-heading strong,.paid-mask-topic strong) {color:#392a25}
+.paid-page-sample .paid-page-mask :is(.paid-mask-heading .paid-mask-intro,.paid-mask-topic small) {color:#53463e;font-size:.93rem;line-height:1.7}
+.paid-page-sample .paid-page-mask .paid-mask-question {font:600 clamp(21px,4.7vw,27px)/1.48 var(--serif);text-wrap:balance}
+.paid-page-sample .paid-mask-rows .paid-mask-topic strong {font-size:1rem}
+.paid-page-mask .paid-mask-rows li {padding-block:.95rem}
+.paid-page-mask .paid-mask-value {opacity:.35}
+.purchase-folios .purchase-folio-thumb {border-radius:1px 4px 4px 1px;box-shadow:0 1px 2px #36261b3b,0 6px 12px -4px #4128133d}
+.purchase-folios .purchase-folio-thumb img {object-fit:contain;object-position:center;background:#f8efe0}
+
+/* Keep the portrait clear of type, including on small phones. */
+#seohwaReportBody > .sr-cover:not(.edition-cover) > img {
+  width:48%;object-position:50% 20%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 32%)
+}
+#seohwaReportBody > .sr-cover:not(.edition-cover)::after {
+  background:linear-gradient(0deg,var(--reading-night) 0%,color-mix(in srgb,var(--reading-night) 91%,transparent) 30%,transparent 64%);
+}
+#seohwaReportBody > .sr-cover:not(.edition-cover) .sr-cover-text {width:100%;max-width:none}
+#seohwaReportBody > .sr-cover:not(.edition-cover) h2 {
+  width:58%;font:600 clamp(25px,6.7vw,37px)/1.36 "Annual Maru Buri",var(--serif);text-wrap:balance;
+}
+#seohwaReportBody > .sr-cover:not(.edition-cover) .sr-cover-metadata {
+  width:59%;line-height:1.65;word-break:keep-all;text-wrap:pretty;font-size:14px
+}
+#seohwaReportBody > .sr-cover:not(.edition-cover) .report-birth-date {
+  width:auto;max-width:100%;padding:0;border:0;border-radius:0;background:none;color:#ffefda;
+}
+#seohwaReportBody > .sr-cover:not(.edition-cover) .report-birth-date * {color:inherit;background:none}
+#seohwaReportBody > .sr-cover:not(.edition-cover) .sr-free-questions {border-top:1px solid #f1dfc433;padding-top:4px}
+#view-newyear .annual-public-reading .annual-paper-heading .annual-example-profile {margin:0 0 15px;font-size:.85rem;color:#634d3f}
+#view-newyear .annual-public-reading .annual-paper-heading .reading-art {margin:0 0 10px;border:0;box-shadow:none;border-radius:2px}
+#view-newyear .annual-public-reading .annual-paper-heading .annual-offer-intro {margin:10px 0;color:#453128;line-height:1.7;text-wrap:pretty}
+#view-newyear .annual-paper-heading .annual-opening-months ul {gap:4px;margin-bottom:13px;border-block:1px solid #ab896c61}
+#view-newyear .annual-opening-months li button {align-items:center;justify-content:center;text-align:center;gap:3px;min-height:70px}
+#view-newyear .annual-opening-months li span {text-decoration:none;font-size:13px}
+#view-newyear .annual-opening-months li strong {color:#36281f;font:600 clamp(14px,3.8vw,18px)/1.55 var(--annual-title-face)}
+#view-newyear .annual-opening-months li button:hover span {text-decoration:underline}
+
+/* Cloth binding, foil rule and translucent paper. Keep all titles live. */
+#seohwaReportBody > .sr-cover.edition-cover-advisor,
+.report-reading-shell.edition-comparison .edition-comparison-cover {
+  --cloth:var(--book-cloth,var(--comparison-cloth));
+  box-sizing:border-box;border:0;border-radius:0;min-block-size:calc(100cqw * 297 / 210);
+  background:radial-gradient(ellipse at 50% 22%,#ffdcac13,transparent 60%),var(--cloth);
+  padding:clamp(30px,10cqw,72px) clamp(21px,7cqw,60px) clamp(100px,44cqw,356px);
+  aspect-ratio:auto;
+}
+#seohwaReportBody > .sr-cover.edition-cover-advisor > img,
+.report-reading-shell.edition-comparison .edition-comparison-cover > .edition-comparison-art {
+  inset:auto 0 0;width:100%;height:66%;object-fit:cover;
+  mask-image:linear-gradient(transparent,#000 46%);object-position:center 60%;
+}
+#seohwaReportBody > .sr-cover.edition-cover-advisor::after,
+.report-reading-shell.edition-comparison .edition-comparison-cover::after {
+  background:linear-gradient(180deg,transparent 26%,var(--cloth) 32%,color-mix(in srgb,var(--cloth) 78%,transparent) 54%,transparent 78%,#160e1480);
+}
+#seohwaReportBody > .sr-cover.edition-cover-advisor::before,
+.report-reading-shell.edition-comparison .edition-comparison-cover::before {
+  content:"";position:absolute;display:block;inset:clamp(7px,2.5cqw,20px);pointer-events:none;z-index:1;
+  border:1px solid #e3bd7b99;outline:1px solid #e3bd7b4d;outline-offset:3px;
+  background:
+    radial-gradient(circle at 0 0,#f6d391 3px,transparent 3.5px,transparent 10px,#f6d391a3 11px,transparent 12px),
+    radial-gradient(circle at 100% 0,#f6d391 3px,transparent 3.5px,transparent 10px,#f6d391a3 11px,transparent 12px),
+    radial-gradient(circle at 0 100%,#f6d391 3px,transparent 3.5px,transparent 10px,#f6d391a3 11px,transparent 12px),
+    radial-gradient(circle at 100% 100%,#f6d391 3px,transparent 3.5px,transparent 10px,#f6d391a3 11px,transparent 12px);
+}
+#seohwaReportBody .edition-cover-advisor .sr-cover-text h2,
+.report-reading-shell.edition-comparison .edition-comparison-title h3 {
+  color:#ffefd1;letter-spacing:-.035em;line-height:1.36;text-wrap:balance;
+  max-width:100%;margin:clamp(12px,4cqw,30px) auto;text-shadow:0 2px 10px #0d081857;
+}
+#seohwaReportBody .edition-cover-advisor .sr-cover-text h2::after,
+.report-reading-shell.edition-comparison .edition-comparison-title h3::after,
+#view-newyear .edition-cover-annual .annual-report-cover-text h1::after {
+  content:"";display:block;width:45%;height:9px;margin:clamp(11px,4cqw,28px) auto 0;
+  background:radial-gradient(circle,#ffe0a6 2px,transparent 3px),linear-gradient(90deg,transparent,#dcbb7c 40%,transparent 47% 53%,#dcbb7c 60%,transparent) center/100% 1px no-repeat
+}
+#seohwaReportBody .edition-cover-advisor .sr-cover-text .sr-kicker,
+.report-reading-shell.edition-comparison .edition-comparison-title .report-folio {letter-spacing:.065em;color:#efce99;font:550 clamp(13px,3.45cqw,18px)/1.55 var(--sans)}
+#seohwaReportBody .edition-cover-advisor .sr-cover-text .report-expiry-note,
+.report-reading-shell.edition-comparison .edition-comparison-title .report-expiry-note {
+  font:500 clamp(12px,3.2cqw,16px)/1.65 var(--sans);color:#fff3de;text-shadow:0 1px 4px #110712;margin:7px auto 0;text-wrap:balance;
+}
+#seohwaReportBody .sr-bound-reader .edition-leaf > :is(h3,h4,h6),
+.report-reading-shell.edition-comparison .edition-leaf > :is(h3,h4,h5),
+#view-newyear .edition-book .edition-leaf > :is(h2,h3,h4) {
+  word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.03em;line-height:1.45;text-wrap:balance;
+}
+#seohwaReportBody .sr-bound-reader :is(.sr-page-label,.edition-continuation-label) {
+  border:none;padding:0;letter-spacing:.035em;
+}
+#seohwaReportBody .sr-bound-reader .sr-toc ol .sr-jump,
+.report-reading-shell.edition-comparison .edition-leaf .report-document-index li button {
+  min-height:48px;padding-block:10px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+  font:600 clamp(15px,3.8cqw,19px)/1.55 "Annual Maru Buri",var(--serif);text-decoration:none;text-align:left
+}
+#seohwaReportBody .sr-bound-reader .sr-toc ol .sr-jump:hover,
+.report-reading-shell.edition-comparison .edition-leaf .report-document-index li button:hover {text-decoration:underline;text-underline-offset:4px}
+#seohwaReportBody .sr-bound-reader .edition-leaf > .edition-page-number,
+.report-reading-shell.edition-comparison .edition-leaf > .edition-page-number {
+  text-align:center;font-variant-numeric:tabular-nums;color:var(--book-accent,#664a34)
+}
+:is(.sr-bound-reader,.edition-comparison) .edition-page-number::before,
+:is(.sr-bound-reader,.edition-comparison) .edition-page-number::after {
+  content:"";display:inline-block;width:18px;margin:0 10px;vertical-align:middle;border-top:1px solid #b99569
+}
+
+/* Story panels stay in document order. Only the artwork is cropped. */
+:is(#seohwaReportBody .sr-wealth-preview,.paid-page-sample) .story-panel {
+  margin:clamp(26px,6vw,54px) 0 28px;padding:0;border:0;background:none;
+  text-align:center;break-inside:avoid;word-break:keep-all;overflow-wrap:anywhere;
+}
+.story-panel .story-caption {
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  color:var(--reading-ink,#673d29);font:600 .87rem/1.6 var(--sans);letter-spacing:.025em;
+}
+.story-panel .story-caption::before,.story-panel .story-caption::after {
+  content:"";width:24px;height:1px;background:currentColor;opacity:.4;
+}
+:is(#seohwaReportBody .sr-wealth-preview,.paid-page-sample) .story-panel .reading-art,
+#view-newyear .annual-case-section .postcard-cut {
+  display:block;position:relative;width:100%;margin:16px 0;aspect-ratio:2/1;overflow:hidden;
+  border:0;border-radius:3px;box-shadow:none;mask-image:linear-gradient(#000 88%,transparent);
+}
+#seohwaReportBody .sr-wealth-preview .story-panel .reading-art {aspect-ratio:16/9}
+#seohwaReportBody .sr-wealth-preview .story-panel reading-frame {animation:none}
+#view-newyear .annual-case-section .postcard-cut img {
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center 50%;transform:scale(1.014);max-height:none;
+}
+#view-newyear .annual-case-section .postcard-spring img {object-position:center top}
+#view-newyear .annual-case-section .postcard-fall img {object-position:center bottom}
+#seohwaReportBody .sr-wealth-preview .story-panel blockquote.story-line,
+.paid-page-sample .story-panel blockquote.story-line,
+#view-newyear .edition-book .annual-case-section blockquote.story-line {
+  display:block;background:none;border:0;padding:0;margin:18px auto 14px;text-align:center;
+  color:var(--reading-ink,#6d402e);font:600 clamp(19px,4.8vw,26px)/1.55 "Annual Maru Buri",var(--serif);
+  text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;
+}
+#seohwaReportBody .sr-wealth-preview .story-panel p.story-reply,
+.paid-page-sample .story-panel p.story-reply {
+  max-width:28em;margin:0 auto;text-align:center;line-height:1.8;color:#392d27;text-wrap:balance;font-size:1rem
+}
+
+@media screen and (max-height:680px) {
+  #view-newyear .annual-public-reading .annual-paper-heading .reading-art {order:1;margin-top:16px}
+  #view-newyear .annual-public-reading .annual-paper-heading .edition-page-number {order:2}
+}
+
+/* A quiet establishing shot, the question, then the speaker's reply. */
+:is(#seohwaReportBody .sr-wealth-preview,.paid-page-sample) .story-panel img.story-insert {
+  display:block;width:100%;height:auto;max-height:none;aspect-ratio:4/1;object-fit:cover;
+  margin:18px auto 0;border:none;border-radius:2px;
+  mask-image:linear-gradient(to bottom, #000 80%, transparent);
+}
+:is(#seohwaReportBody .sr-wealth-preview,.paid-page-sample) .story-panel .story-line {
+  padding:0 .35em;margin:clamp(12px,4vw,24px) auto;line-height:1.6
+}
+:is(#seohwaReportBody .sr-wealth-preview,.paid-page-sample) .story-panel p.story-reply {
+  font:500 clamp(17px,4.3vw,21px)/1.72 "Annual Maru Buri",var(--serif);
+  color:#392722;max-width:24em;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;
+}
+#view-newyear .annual-public-reading .story-coda {
+  display:block;margin:22px 0 26px;padding:0;break-inside:avoid;background:none;border:0
+}
+#view-newyear .annual-public-reading .story-coda img {
+  display:block;width:100%;height:auto;border-radius:3px;mask-image:linear-gradient(#000 88%,transparent)
+}
+#view-newyear .annual-public-reading .story-coda figcaption {
+  margin:14px auto 0;font:600 clamp(18px,4.6vw,24px)/1.64 "Annual Maru Buri",var(--serif);
+  text-align:center;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;color:#743d25;
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .story-panel .story-insert.report-prose-reveal-once {animation:story-light 600ms ease-out both}
+  @keyframes story-light {from {opacity:.62;clip-path:inset(0 0 7%)} to {opacity:1;clip-path:inset(0)}}
+}
