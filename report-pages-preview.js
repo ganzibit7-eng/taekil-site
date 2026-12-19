@@ -339,8 +339,28 @@
     strip.alt='';strip.loading='lazy';strip.decoding='async';
     strip.src='/assets/story-'+detail+'.webp';
     strip.addEventListener('error',()=>strip.remove(),{once:true});
-    figure.append(element('figcaption','story-caption',caption),strip,
-      element('blockquote','story-line','“'+question+'”'),frame,element('p','story-reply',reply));
+    const captions={
+      seohwa:['서화','화면을 켰다가 다시 내려놓았다.'],
+      dogyeom:['도겸','장부의 마지막 칸을 비워 두었다.'],
+      ijun:['이준','서랍을 닫으려다 사진 한 장에 손이 멈췄다.'],
+      mujin:['무진','사무실의 불이 하나둘 꺼졌다.'],
+      coffee:['상대방','찻잔이 식을 때까지 같은 이야기가 맴돌았다.'],
+      aisle:['소담','예약할 수 있는 토요일과 일요일이 나란히 남았다.'],
+      move:['담원','달력에 동그라미가 두 개 생겼다.'],
+      bread:['기윤','첫 빵을 굽는 날과 문을 여는 날.'],
+      terms:['계약 택일','계약서 맨 아래, 날짜만 비어 있었다.']
+    };
+    const [speaker,narration]=captions[detail];
+    figure.append(element('figcaption','story-caption',caption),strip,element('p','episode-note',narration));
+    if(film){
+      const portrait=element('img','story-portrait');
+      portrait.loading='lazy';portrait.decoding='async';portrait.alt='';portrait.width=552;portrait.height=692;
+      portrait.src='/assets/episode-'+detail+'.webp';
+      portrait.addEventListener('error',()=>portrait.remove(),{once:true});
+      figure.append(portrait);
+    }
+    figure.append(element('blockquote','episode-balloon',question),frame,
+      element('span','story-speaker',speaker),element('p','story-reply',reply));
     return figure;
   }
   function advisorPanel(id,choice){

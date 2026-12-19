@@ -83,7 +83,7 @@
   const endings={
     3:['key','“내가 자리를 비우면, 두 장 값은 네가 정해 줘.”'],
     7:['paint','“난 오늘 이 지붕을 다 그릴 때가 제일 좋았어.”'],
-    11:['clock','“다 접고 나니 한 시간이네. 다음 달엔 이 시간도 값에 넣자.”']
+    11:['clock','“매달 빼 둘 한 시간, 이제 얼마인지 알겠다.”']
   };
   function monthReading(month,featured){
     const block=make('section',null,'annual-sample-month'+(featured?' annual-featured-reading':''));
@@ -121,7 +121,7 @@
   function seasonComparison(comparison,headings,intro){
     const block=spread('세 달의 절기',comparison.title);
     if(comparison.opening){
-      addText(block,comparison.opening);
+      addText(block,'세 장면의 주인공은 같은 사람이에요. 이제 각 달의 절기를 기준으로, 결정하기 전에 던질 질문이 어떻게 달라졌는지 볼게요.');
       block.append(exampleFilm('blossom'));
     }
     const table=make('table',null,'annual-season-table');
@@ -176,28 +176,60 @@
       block.append(voice);
     }
     if(comparison.reading)addText(block,comparison.reading);
-    const scenes={
-      3:['spring','“두 장 사면 얼마예요?”'],
-      7:['summer','“우리가 좋아하는 일이 서로 달랐네.”'],
-      11:['fall','“봉투를 접는 시간도 계산에 넣었나요?”']
-    };
-    for(const scene of comparison.scenes||[]){
-      const part=make('section',null,'annual-case-section');
-      part.append(make('h4',scene.title));
-      const cut=scenes[parseInt(scene.title,10)];
-      if(cut){
-        const picture=make('figure',null,'postcard-cut postcard-'+cut[0]);
-        const print=make('img');
-        print.src='/assets/annual-postcards.webp';
-        print.width=1024;print.height=1536;print.alt='';print.loading='lazy';print.decoding='async';
-        print.addEventListener('error',()=>picture.remove(),{once:true});
-        picture.append(print);
-        part.append(picture,make('blockquote',cut[1],'story-line'));
-      }
-      addText(part,cut&&scene.reading.startsWith(cut[1])?scene.reading.slice(cut[1].length).trim():scene.reading);
-      block.append(part);
-    }
     return block;
+  }
+  // A continuous prologue before the paginated interpretation. The three direct
+  // month links still land on the detailed readings, including for deep links.
+  function postcardStory(comparison,headings){
+    const beats={
+      3:['spring','첫 손님','두 장 사면 얼마예요?','엽서 한 장 값은 정해 뒀다. 그런데 두 장은?','친구가 돌아오려면 아직 십 분. 연필 끝이 가격표 위에서 멈췄다.','내가 정해도 되는 걸까?','경칩을 지나며 이 사람에게 생긴 질문은 ‘어떤 일을 맡을까’에서 ‘어디까지 내가 정할까’로 바뀌어요.'],
+      7:['summer','비가 그칠 때까지','다음엔 두 배로 찍을까?','친구가 꺼낸 건 지난달에 다 팔린 엽서였다.','가방 속엔 아직 보여 주지 못한 한옥 지붕 스케치가 있었다.','난 이번엔 이 지붕에 색을 입혀 보고 싶어.','소서 무렵에는 같이하는 일을 늘리기 전에 혼자 쓰고 싶은 시간을 말해 두는 게 중요해져요.'],
+      11:['fall','열 장의 무게','매달 열 장씩 맡겨 주실래요?','첫 손님 앞에서 대답을 망설이던 봄이 생각났다.','이번에는 대답하기 전에 봉투를 꺼냈다. 열 장을 다 포장하고 시계를 보니 한 시간이 흘러 있었다.','포장 시간까지 넣어서 알려 드릴게요.','입동 뒤에는 한 번 할 수 있는 일과 매달 이어갈 수 있는 일을 나눠 봐요. 봄에 망설였던 가격을 이제 스스로 정할 수 있어요.']
+    };
+    const story=make('section',null,'postcard-story');
+    story.setAttribute('aria-label','엽서 한 장의 계절 · 가상 인물 이야기');
+    const start=make('header');
+    const title=make('h3','엽서 한 장의 계절');
+    title.id='annual-postcard-story';title.tabIndex=-1;
+    start.append(make('span','연우의 세 달 이야기'),title,make('p','“이번 토요일, 네 그림도 장터에 놓아 볼래?”'));
+    story.append(start);
+    for(const point of comparison.rows){
+      const m=point.month;
+      if(!beats[m]||!headings.has(m))continue;
+      const [season,name,question,note,aside,answer,reading]=beats[m];
+      const part=make('section',null,'annual-case-section');
+      part.dataset.season=season;
+      const heading=make('h4',name);
+      heading.id='postcard-'+season;
+      heading.tabIndex=-1;
+      const label=make('span',m+'월 · '+point.term,'story-season');
+      heading.prepend(label);
+      const picture=make('figure',null,'postcard-cut postcard-'+season);
+      const print=make('img');
+      print.src='/assets/annual-postcards.webp';
+      print.width=1024;print.height=1536;print.alt='';print.loading='lazy';print.decoding='async';
+      print.addEventListener('error',()=>picture.remove(),{once:true});
+      picture.append(print);
+      const portrait=make('img',null,'story-portrait');
+      portrait.width=504;portrait.height=1016;portrait.alt='';portrait.loading='lazy';portrait.decoding='async';
+      portrait.src='/assets/episode-'+season+'.webp';
+      portrait.addEventListener('error',()=>portrait.remove(),{once:true});
+      const link=make('button',m+'월 풀이 읽기','episode-link');
+      link.type='button';
+      link.setAttribute('aria-controls',headings.get(m).id);
+      link.addEventListener('click',()=>focusSection(headings.get(m)));
+      const voice=make('footer');
+      voice.append(make('strong','연우의 풀이'),make('p',reading,'annual-reading-paragraph'),link);
+      part.append(heading,picture,make('blockquote',question,'episode-balloon'),make('p',note,'episode-note'),
+        make('p',aside,'episode-narration'),portrait,make('blockquote',answer,'episode-balloon episode-answer'),voice);
+      story.append(part);
+      const chapter=headings.get(m).parentElement;
+      const back=make('button',m+'월 이야기로 돌아가기','episode-link episode-back');
+      back.type='button';back.setAttribute('aria-controls',heading.id);
+      back.addEventListener('click',()=>focusSection(heading));
+      chapter.append(back);
+    }
+    return story;
   }
   function focusSection(target){
     if(!target)return;
@@ -274,6 +306,7 @@
   function paint(report,pillars){
     title.textContent=report.headline||'같은 제안도, 어느 달에 받느냐에 따라 달라질까요?';
     const tocItems=[];
+    let story;
     const markSpread=(block,id,label)=>{
       const heading=block.querySelector('h3');
       if(heading){heading.id=id;heading.tabIndex=-1;tocItems.push({label,target:heading});}
@@ -309,6 +342,7 @@
       (summary||heading).after(exampleMonths(months,headings,month.month));
     }
     if(report.seasonComparison?.rows.every(point=>headings.has(point.month))){
+      story=postcardStory(report.seasonComparison,headings);
       const seasonBlock=seasonComparison(report.seasonComparison,headings,report.intro);
       const seasonHeading=seasonBlock.querySelector('h3');
       if(seasonHeading){
@@ -344,7 +378,18 @@
     const actions=make('div',null,'annual-reading-actions');
     actions.append(purchaseLink,bottomTrial);
     access.append(actions);
-    body.replaceChildren(...sections,access);
+    if(story){
+      const toc=sections.find(item=>item.matches('.annual-example-toc'));
+      if(toc){
+        const target=toc.querySelector('h3');
+        target.id='annual-example-index';target.tabIndex=-1;
+        const skip=make('button','풀이 목차로 바로 가기','episode-link');
+        skip.type='button';skip.setAttribute('aria-controls',target.id);
+        skip.addEventListener('click',()=>focusSection(target));
+        story.querySelector('header').append(skip);
+      }
+    }
+    body.replaceChildren(...(story?[story]:[]),...sections,access);
     const {sheet,numberSheets}=window.TaekilReportGuide;
     sheet(header,'무료 예시',{split:false});
     details.classList.add('edition-leaf-group');
