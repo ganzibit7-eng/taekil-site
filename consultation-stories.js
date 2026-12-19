@@ -675,6 +675,42 @@
     return section;
   }
 
+  const reportContents = {
+    love: [
+      ['내가 마음을 여는 방식','호감이 생겼을 때 보내는 신호와 가까워진 뒤 원하는 거리감을 읽어요.'],
+      ['2027년의 연애·관계 흐름','새 인연과 이미 가까운 사이를 나누어, 달마다 달라지는 흐름을 살펴봐요.'],
+      ['서운한 뒤 다시 건넬 말','어긋난 대화를 꺼낼 때 어떤 말부터 해볼지 정리해요.']
+    ],
+    wealth: [
+      ['돈을 벌고 남기는 방식','수입을 만드는 장면과 돈을 쓸 때 반복되는 판단 습관을 읽어요.'],
+      ['수입과 지출을 살필 달','수입 기회를 살필 달과 새 지출을 점검할 달을 나누어 읽어요.'],
+      ['앞으로의 재물 흐름','지금 세운 계획을 3년·5년·10년 흐름과 함께 살펴봐요.']
+    ],
+    reunion: [
+      ['헤어진 뒤 되풀이되는 대화','끝난 대화에 마음이 머물 때 무엇을 다시 확인하고 싶은지 살펴봐요.'],
+      ['말을 건넬 때와 기다릴 때','먼저 물어볼 만한 때와 내 일상에 집중할 때를 나누어 읽어요.'],
+      ['상대의 답에 맞춘 다음 행동','답이 늦거나 다시 대화가 이어질 때 내가 정할 수 있는 선택을 살펴봐요.']
+    ],
+    career: [
+      ['내가 역량을 쓰기 좋은 환경','혼자 판단할 때와 역할을 나눌 때, 어느 쪽에서 강점이 드러나는지 읽어요.'],
+      ['남을 때와 옮길 때의 기준','현재 자리에서 바꿀 조건과 이직을 검토할 때 확인할 조건을 나누어요.'],
+      ['2027년의 일과 진로 흐름','지원, 제안, 역할 조정을 생각할 달과 준비에 집중할 달을 살펴봐요.']
+    ]
+  };
+
+  function reportOutline(key) {
+    const section=make('section','','consultation-report-outline');
+    section.append(make('h2','전체 리포트에서 읽을 내용'));
+    const list=make('ol');
+    for(const [title,description] of reportContents[key]){
+      const item=make('li');
+      item.append(make('h3',title),make('p',description));
+      list.append(item);
+    }
+    section.append(list);
+    return section;
+  }
+
   function makeChapter(chapter, feature, chapterMotion) {
     const section = make('section', '', 'consultation-story-chapter');
     section.append(make('p', chapter.label, 'consultation-story-label'), make('h2', chapter.title));
@@ -868,7 +904,10 @@
 
     const report = featureReport(key);
     const hero = make('header', '', 'consultation-story-hero');
-    if (report) hero.classList.add('report-story-hero');
+    if (report) {
+      hero.classList.add('report-story-hero');
+      view.classList.add('report-story-landing');
+    }
     const frame = make('figure', '', 'consultation-story-film yeonwoo-video-frame');
     const storyIntro = 'assets/consultant-' + feature.media + '-story';
     addFilm(frame, feature.storyIntro ? storyIntro + '.jpg' : advisor.portrait,
@@ -891,7 +930,8 @@
     const body = make('div', '', 'consultation-story-body');
     const [opening, reading, closing] = feature.chapters;
     body.append(makeScene(feature));
-    if (report && comparativeReadings[key]) body.append(compareReportProfiles(key));
+    const reportExample=report&&comparativeReadings[key]?compareReportProfiles(key):null;
+    if (reportExample) body.append(reportExample);
     body.append(makeChapter(opening), makeChapter(reading, feature, advisor.motion?.chapter));
 
     const sampleTemplate = document.getElementById('story-reading-' + key);
@@ -904,7 +944,7 @@
       const question = make('p', sampleTemplate.dataset.question, 'consultation-example-question');
       quote.append(answerTitle, question, copy);
       body.append(quote);
-      actions.append(makeAnswerJump(answerTitle,quote.children));
+      if(!report||!reportExample)actions.append(makeAnswerJump(answerTitle,quote.children));
     }
 
     const entry = make('section', '', 'consultation-story-entry');
@@ -927,6 +967,18 @@
     dockInner.append(dockContext,start);
     dock.append(dockInner);
     const legend = addChoices(entry, feature, key, question, start, context);
+    if(report){
+      const read=make('button','내 무료 첫 장 읽기','report-story-read');
+      read.type='button';
+      read.addEventListener('click',()=>start.click());
+      actions.prepend(read);
+      if(reportExample){
+        const heading=reportExample.querySelector('h2');
+        heading.tabIndex=-1;
+        addJump(actions,'가상 풀이 예시 읽기',reportExample,heading);
+      }
+      if(reportContents[key])body.append(reportOutline(key));
+    }
     addJump(actions, '내 상황 먼저 고르기', entry, legend);
     if (key === 'wealth') addWealthReportFilm(intro, actions, entry, legend);
     if (key === 'move-planning') {

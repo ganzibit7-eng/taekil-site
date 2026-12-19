@@ -1278,6 +1278,11 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   color:var(--comparison-ink);font-family:var(--comparison-title);line-height:1.5;text-wrap:balance;
 }
 .report-reading-shell.edition-comparison .edition-leaf > :is(p,.report-document-index) {overflow-wrap:anywhere}
+.relationship-reading.report-reading-shell.edition-comparison[data-book-theme="relationship"] .edition-leaf {
+  --comparison-paper:#f8eee7;--comparison-edge:#bd9d96;--comparison-ink:#38282b;
+  background:linear-gradient(120deg,#f5e7df,#faf2eb 34%,#faf2eb 76%,#f5e7df);
+  line-height:1.8
+}
 .report-reading-shell.edition-comparison .edition-leaf > .report-document-index {margin:0;padding:0;border:0;background:transparent}
 .report-reading-shell.edition-comparison .edition-leaf > .edition-page-number {
   align-self:stretch;margin-top:auto;padding-top:20px;color:#705340;text-align:center;

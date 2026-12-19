@@ -388,3 +388,44 @@ html:has(:is(.view[data-story-feature],#view-wedding).visible) #tmTop { bottom: 
   [data-story-feature] .consultation-story-film :is(img,video) { object-position: 50% 45%; }
   [data-story-feature] .consultation-story-intro h1 { font-size: clamp(28px,8vw,40px); }
 }
+.report-story-landing {
+  background:radial-gradient(ellipse at 70% 0%,color-mix(in srgb,var(--story-tone) 15%,#1c181d),#1c181d 38%);
+}
+.report-story-landing[data-story-feature] .report-story-hero {
+  grid-template-columns:minmax(0,1fr) minmax(240px,.85fr);gap:clamp(22px,6vw,72px);
+}
+.report-story-landing[data-story-feature] .consultation-story-intro {grid-column:1;grid-row:1}
+.report-story-landing[data-story-feature] .consultation-story-film {
+  grid-column:2;max-width:390px;aspect-ratio:4/5;border-radius:5px;
+}
+.report-story-landing .consultation-story-intro h1 {max-width:13em;text-wrap:balance}
+.report-story-landing .report-story-hero .consultation-story-actions {display:flex;flex-wrap:wrap;gap:6px 14px}
+.report-story-landing .consultation-story-actions button {white-space:nowrap}
+.report-story-landing .report-story-hero .consultation-story-actions button.report-story-read {
+  display:inline-flex;flex:none;align-items:center;justify-content:center;min-height:46px;
+  padding:10px 17px;border:0;border-radius:5px;background:var(--story-tone);
+  color:#231d24;font-weight:700;text-decoration:none;cursor:pointer
+}
+.report-story-landing .consultation-report-comparison {
+  --story-rule:#d0bbb5;background:color-mix(in srgb,var(--story-tone) 8%,#faf1e9);
+  padding-inline:clamp(18px,5vw,52px);color:#362a2b;
+  scroll-margin-block-start:86px
+}
+.report-story-landing .consultation-report-comparison :is(h2,h3,p) {color:#362a2b}
+.report-story-landing .consultation-report-comparison :is(.consultation-story-label,.consultation-report-identity) {color:#6f4855}
+.report-story-landing .consultation-report-comparison p {line-height:1.78}
+.consultation-report-outline ol {list-style:none;padding:0;margin:0}
+.consultation-report-outline li {padding:13px 0;border-top:1px solid var(--story-rule)}
+.consultation-report-outline h3 {margin:0 0 5px;color:var(--story-tone);font:600 16px/1.5 var(--sans)}
+.consultation-report-outline p {margin:0;color:#e3d9d9;font:400 16px/1.65 var(--sans)}
+@media (max-width:700px) {
+  .report-story-landing[data-story-feature] .report-story-hero {grid-template-columns:minmax(0,1fr);gap:16px}
+  .report-story-landing[data-story-feature] .consultation-story-film {
+    grid-area:2/1;max-width:390px;aspect-ratio:1.12
+  }
+  .report-story-landing[data-story-feature] .consultation-story-film :is(img,video) {object-position:center top}
+  .report-story-landing :is(.consultation-story-actions,.consultation-story-dock) button {
+    white-space:nowrap;font-size:clamp(14px,4.15vw,16px)
+  }
+  .report-story-landing .consultation-story-dock .btn {padding-inline:8px}
+}

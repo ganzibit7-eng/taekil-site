@@ -1,4 +1,10 @@
-.relationship-view { background:#1c1a1c; color:#f0ebe1; }
+.relationship-view {
+  --relationship-rose:#efc4bd;
+  --relationship-paper:#f6ebe2;
+  --relationship-ink:#342627;
+  --relationship-rule:#694d50;
+  background:#21191d;color:#f7eae6;
+}
 .relationship-hero,.relationship-content { width:min(calc(100% - 40px), 850px); margin-inline:auto; }
 .relationship-hero {
   display:grid;
@@ -6,7 +12,7 @@
   align-items:center;
   gap:clamp(24px,5vw,58px);
   padding:54px 0 34px;
-  border-bottom:1px solid #584e51;
+  border-bottom:1px solid var(--relationship-rule);
 }
 .relationship-hero h1,.relationship-content h2,.relationship-reading h3 {
   font:600 clamp(28px,5vw,46px)/1.42 var(--serif);
@@ -26,15 +32,39 @@
 .relationship-hero-photo {
   display:block;
   width:100%;
-  aspect-ratio:4/5;
+  aspect-ratio:1;
   height:auto;
-  max-height:350px;
+  max-height:410px;
   object-fit:cover;
-  object-position:center 8%;
-  border-radius:8px;
+  object-position:center;
+  border-radius:4px;
 }
+.relationship-hero h1 {font-size:clamp(34px,6vw,56px);line-height:1.22;letter-spacing:-.05em}
+.relationship-hero .relationship-hero-lead {max-width:31em;color:#ecdbd8}
+.relationship-hero p.payment-eyebrow {color:var(--relationship-rose)}
+.relationship-hero-meta {
+  grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;
+  gap:8px 24px;padding-top:14px;border-top:1px solid var(--relationship-rule)
+}
+.relationship-hero .relationship-hero-meta p {margin:0;font-size:14px}
+.relationship-hero-actions,.relationship-form-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin-block:18px}
+#view-relationship-report :is(.relationship-hero-actions,.relationship-dock) .btn {
+  min-height:48px;background:var(--relationship-rose);color:#39272d;border:0;border-radius:5px;font-weight:700;white-space:nowrap;
+}
+.relationship-story {
+  background:var(--relationship-paper);color:var(--relationship-ink);
+  padding:clamp(24px,6vw,54px);margin:8px 0 clamp(20px,5vw,38px);
+}
+.relationship-story .relationship-story-note {margin:0;color:#774d57;font-size:14px;font-weight:700}
+.relationship-story h2 {color:var(--relationship-ink);font-size:clamp(27px,5vw,41px);line-height:1.32}
+.relationship-story > p:last-child {max-width:38em;color:#4d3b38;margin:0}
+.relationship-voices {margin:22px 0}
+.relationship-voices blockquote {margin:0;padding:12px 0;border-top:1px solid #d6bcb5}
+.relationship-voices blockquote:last-child {border-bottom:1px solid #d6bcb5}
+.relationship-voices p {margin:0;color:#5e3846;font:600 clamp(16px,3.6vw,21px)/1.6 var(--serif)}
+.relationship-story p,.relationship-hero-actions button {word-break:keep-all}
 .relationship-content { padding:24px 0 80px; }
-.relationship-example,.relationship-form,.relationship-review,.relationship-reading {
+.relationship-example,.relationship-review,.relationship-reading {
   border-bottom:1px solid #4c4447;
   padding:24px 0;
 }
@@ -45,16 +75,57 @@
   font-size:16px;
   cursor:pointer;
 }
-.relationship-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:24px 0; }
+.relationship-fields { margin:20px 0 10px; }
 .relationship-fields fieldset {
   min-width:0;
   display:grid;
   gap:8px;
-  border:1px solid #584e51;
-  border-radius:8px;
-  padding:16px;
+  margin:0;
+  border:0;
+  padding:0;
 }
-.relationship-fields legend { padding:0 5px; color:#e0c59a; font-weight:600; }
+.relationship-entry [hidden] {display:none}
+.relationship-form .relationship-form-step {margin:0;color:var(--relationship-rose);font-weight:700;font-variant-numeric:tabular-nums}
+.relationship-example {scroll-margin-top:86px}
+.relationship-dock {display:none}
+.relationship-entry {
+  box-sizing:border-box;position:fixed;inset:0;width:100%;max-width:none;
+  height:100%;height:100dvh;max-height:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;
+  border:0;background:#20181c;color:#fff1ec
+}
+.relationship-entry::backdrop {background:#20181c}
+body:has(.relationship-entry[open]) {overflow:hidden}
+.relationship-entry .relationship-form {min-height:100%;display:grid;grid-template-rows:auto 1fr}
+.relationship-entry-bar {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(7px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 7px max(18px,env(safe-area-inset-left,0px));
+  border-block-end:1px solid #f2c4bb40;background:#21171b;color:#fff3eb;font:600 14px/1.4 var(--sans)
+}
+.relationship-entry-bar button {font-size:14px;white-space:nowrap}
+.relationship-entry-body {
+  display:grid;align-content:end;min-width:0;max-width:660px;width:100%;box-sizing:border-box;margin-inline:auto;
+  padding:clamp(112px,28vh,280px) clamp(18px,6vw,48px) calc(18px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,#21171b14 0%,#21171b30 18%,#21171bf5 46%,#21171b 65%),
+    url('/assets/relationship-report-couple.webp') center top / 100% auto no-repeat
+}
+.relationship-entry-body > h2 {
+  margin:8px 0 0;color:#fff3eb;font:600 clamp(25px,6vw,38px)/1.35 var(--serif);word-break:keep-all;text-wrap:balance
+}
+.relationship-entry-body > h2:focus {outline:none}
+.relationship-entry-body :is(label,.relationship-fields p,.relationship-scope) {
+  color:#f2ded8;font:500 15px/1.6 var(--sans);word-break:keep-all
+}
+.relationship-entry-body .relationship-scope {margin:3px 0 0}
+.relationship-entry .relationship-form-actions {display:flex;gap:8px;margin:16px 0 0}
+.relationship-entry .relationship-form-actions .btn {
+  min-height:52px;flex:1;min-width:0;padding:10px 14px;border:0;border-radius:6px;
+  background:var(--relationship-rose);color:#302129;font-weight:700;white-space:nowrap
+}
+.relationship-entry .relationship-form-actions .relationship-copy {min-width:58px}
+.relationship-entry-summary {margin:0;display:grid;color:#fff3eb}
+.relationship-entry-summary div {display:grid;grid-template-columns:4em 1fr;gap:8px;border-top:1px solid #a8787c;padding:12px 0}
+.relationship-entry-summary dt {color:var(--relationship-rose)}
+.relationship-entry-summary dd {margin:0}
 .relationship-fields .relationship-date-input,.relationship-fields select {
   box-sizing:border-box;
   color-scheme:dark;
@@ -98,7 +169,6 @@
 .relationship-reading details { margin-top:18px; }
 .relationship-library-list>details { margin-top:12px; border-bottom:1px solid #4c4447; }
 #relationshipReportOutput,#relationshipReviewTitle { scroll-margin-top:96px; }
-.relationship-hero p.relationship-sale-status { font-size:15px; color:#e0c59a; }
 .relationship-form p.relationship-scope { font-size:15px; }
 .relationship-reading h4[tabindex="-1"] { scroll-margin-top:98px; }
 .relationship-copy {
@@ -141,12 +211,23 @@
 .relationship-chapter > p, .relationship-chapter > .relationship-dialogue { margin:8px 4px 14px; }
 .relationship-chapter .relationship-scene-basis { margin:0 4px 9px; }
 .relationship-chapter .relationship-next-step strong { color:#e0c59a; margin-right:5px; }
-@media screen, (max-width: 540px) {
-  .relationship-hero,.relationship-fields { grid-template-columns:minmax(0,1fr); }
+@media (max-width: 620px) {
+  .relationship-hero { grid-template-columns:minmax(0,1fr); }
   .relationship-hero { padding-top:28px; gap:16px; }
-  .relationship-hero-photo { aspect-ratio:1.1; max-height:420px; }
-  .relationship-fields { gap:12px; }
+  .relationship-hero-photo { aspect-ratio:1.16; max-height:420px;object-position:center top; }
+  .relationship-hero-actions {column-gap:12px}
+  .relationship-hero-actions .btn {padding-inline:12px}
+  #view-relationship-report :is(.relationship-hero-actions,.relationship-dock,.relationship-review) .btn {
+    padding-inline:10px;white-space:nowrap;font-size:clamp(14px,4.15vw,16px);
+  }
   .relationship-content .btn { width:100%; }
+  .relationship-dock:not([hidden]) {
+    display:grid;position:fixed;z-index:94;inset:auto 0 0;
+    padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));
+    background:#21191d;border-top:1px solid var(--relationship-rule)
+  }
+  body:has(#view-relationship-report.visible .relationship-dock:not([hidden])) :is(#bottomTabbar,#tmTop) {display:none!important}
+  #view-relationship-report:has(:is(input,select):focus) .relationship-dock {display:none}
 }
 
 .relationship-pillar-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -165,6 +246,12 @@
 .relationship-reading.report-reading-shell :is(.relationship-pillar-pair b,.relationship-pillar-pair strong,.relationship-next-step strong,.relationship-agreement strong) {color:#654c46}
 .relationship-reading.report-reading-shell p.relationship-summary {padding:0;border:0;background:transparent;margin:1rem 0 1.4rem;color:#553c43;font:600 clamp(1.13rem,3.5vw,1.38rem)/1.65 var(--serif);word-break:keep-all;text-wrap:pretty}
 .relationship-reading.report-sheet.report-reading-shell {--report-paper:var(--folio-paper,#f8f6f3);border:0;border-radius:0;box-shadow:none;background:var(--report-paper);padding:clamp(18px,3.2vw,30px) clamp(12px,3vw,28px);}
+.relationship-reading.report-reading-shell {
+  --folio-paper:#f8eee7;--folio-ink:#372a2a;--folio-rule:#d1b9ad;
+  font:400 16px/1.8 var(--sans);
+}
+.relationship-reading.report-reading-shell :is(p,dd,li) {line-height:1.78}
+.relationship-reading.report-reading-shell .relationship-dialogue blockquote p {color:#493138}
 .relationship-reading.report-sheet.report-reading-shell::before {display:none;}
 .relationship-reading.report-reading-shell .report-document-index {margin-top:12px}
 .relationship-reading.report-reading-shell .report-document-index summary {padding-block:10px}

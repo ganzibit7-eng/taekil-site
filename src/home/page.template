@@ -312,13 +312,13 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
 <script src="consultation-personas.js?v=20261118-chat-films"></script>
-<link rel="stylesheet" href="consultation-stories.css?v=compact-dock-dec07">
+<link rel="stylesheet" href="consultation-stories.css?v=story-report-pages">
 <script src="consultation-additional-stories.js?v=20261118-questions"></script>
 <!-- story-reading-templates -->
 <script src="seohwa-reading-core.js?v=4"></script>
 <script src="wealth-interactions.js?v=wealth8"></script>
 <script src="featured-report-core.js?v=reading-journey-dec06"></script>
-<script src="consultation-stories.js?v=scene-label-dec11"></script>
+<script src="consultation-stories.js?v=story-report-pages"></script>
 <dialog id="seohwaReportDialog" class="seohwa-report-dialog" aria-label="서화의 연애 리포트">
   <div class="sr-toolbar">
     <span tabindex="-1" autofocus>서화의 연애 리포트</span>
@@ -383,14 +383,14 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="date-comparison.js?v=result-consult-dec11"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
-<link rel="stylesheet" href="relationship-report.css?v=purchase-paths-dec06">
-<script src="relationship-report.js?v=relationship-price-4900"></script>
+<link rel="stylesheet" href="relationship-report.css?v=relationship-guided-entry">
+<script src="relationship-report.js?v=relationship-guided-entry"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=editorial-covers-dec13">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=reading-dec07"></script>
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
 <script src="seohwa-report.js?v=free-reading-first"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=annual-personal-opening">
+<link rel="stylesheet" href="report-manuscript.css?v=relationship-paper">
 </body>
 </html>

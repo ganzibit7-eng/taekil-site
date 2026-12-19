@@ -8,7 +8,17 @@
   const decision = window.TaekilReportDecision;
   const pendingKey = 'taekilso_pending_relationship_report';
   const view = field('view-relationship-report');
+  const entry = field('relationshipEntry');
   const form = field('relationshipReportForm');
+  const formTitle = form.querySelector('h2');
+  const formStep = form.querySelector('.relationship-form-step');
+  const formSubmit = form.querySelector('[type="submit"]');
+  const formBack = form.querySelector('[data-relationship-back]');
+  const entryNote = form.querySelector('[data-relationship-entry-note]');
+  const screens = [...form.querySelectorAll('[data-relationship-screen]')];
+  const entryTitles = ['내 생일은 양력인가요, 음력인가요?','내 생년월일을 알려주세요',
+    '상대방의 생일은 양력인가요, 음력인가요?','상대방의 생년월일을 알려주세요','두 분의 정보를 확인해 주세요'];
+  const dateSteps = [1,3];
   const review = field('relationshipReview');
   const output = field('relationshipReportOutput');
   const formError = field('relationshipFormError');
@@ -31,6 +41,7 @@
     leap:field('relationship'+role+'Leap')
   }));
   let comparison = null;
+  let entryStep = 0;
   let owner = accountStore.owner();
   let listVersion = 0;
 
@@ -273,23 +284,48 @@
     sampleTitle.scrollIntoView({block:'start'});
   });
   field('relationshipPillars').after(sampleJump);
+  const edit=el('button','입력한 정보 수정','relationship-copy');
+  edit.type='button';
+  edit.addEventListener('click',()=>openEntry(0));
+  sampleJump.after(edit);
   function readingStart(label){
-    const jump=el('button',label,'btn');
+    const jump=el('button',label,'btn btn-primary');
     jump.type='button';
     jump.addEventListener('click',()=>{
-    const heading=comparison?field('relationshipReviewTitle'):form.querySelector('h2');
-    heading.tabIndex=-1;
-    heading.focus({preventScroll:true});
-    heading.scrollIntoView({block:'start'});
+      if(!comparison){openEntry(entryStep);return;}
+      const heading=field('relationshipReviewTitle');
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'start'});
     });
     return jump;
   }
-  const formJump=readingStart('두 사람의 일주 무료로 확인하기');
-  view.querySelector('.relationship-hero .report-offer-price').after(formJump);
+  const freeLabel='두 사람 일주 무료로 보기';
+  const formJump=readingStart(freeLabel);
+  const dock=view.querySelector('[data-relationship-dock]');
+  const dockJump=readingStart(freeLabel);
+  view.querySelector('[data-relationship-hero-actions]').prepend(formJump);
+  dock.append(dockJump);
+  view.querySelector('[data-relationship-example-jump]').addEventListener('click',()=>{
+    example.open=true;
+    const heading=example.querySelector('summary');
+    heading.focus({preventScroll:true});
+    example.scrollIntoView({block:'start'});
+  });
+  if('IntersectionObserver' in window){
+    const inView=new Set();
+    const observer=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        if(isIntersecting)inView.add(target);
+        else inView.delete(target);
+      }
+      dock.hidden=inView.size>0;
+    });
+    for(const target of [review,output])observer.observe(target);
+  }
 
   function resetPreview() {
     comparison=null;
-    formJump.textContent='두 사람의 일주 무료로 확인하기';
+    formJump.textContent=dockJump.textContent=freeLabel;
     review.querySelector('.report-coupon-use')?.remove();
     review.hidden=true;
     adminButton.remove();
@@ -316,24 +352,61 @@
       if (person.calendar.value !== 'lunar') person.leap.checked=false;
     });
   }
-  form.addEventListener('input',resetPreview);
+  function showEntryStep(step) {
+    entryStep=step;
+    for (const [index,screen] of screens.entries()) screen.hidden=index!==step;
+    const confirm=step===screens.length-1;
+    formStep.textContent=(confirm?'입력 확인':step<2?'본인':'상대방')+' · '+(step+1)+' / '+screens.length;
+    formTitle.textContent=entryTitles[step];
+    formSubmit.textContent=confirm?'무료로 일주 확인하기':'다음';
+    formBack.hidden=step===0;
+    entryNote.textContent=dateSteps.includes(step)?'만 14세 미만 아동의 정보는 입력하지 마세요.'
+      :'태어난 날의 일주만 확인해요. 두 분의 출생시간은 필요하지 않아요.';
+    if(confirm){
+      const summaries=form.querySelectorAll('[data-relationship-confirm]');
+      for(const [index,person] of people.entries()){
+        const date=window.TaekilDateEntry.parse(person.birth.value).iso.replaceAll('-','.');
+        const calendar=person.calendar.value==='solar'?'양력':person.leap.checked?'음력 윤달':'음력';
+        summaries[index].textContent=calendar+' '+date;
+      }
+    }
+    formError.textContent='';
+    formTitle.focus({preventScroll:true});
+    entry.scrollTop=0;
+  }
+  function openEntry(step){
+    if(!entry.open)entry.showModal();
+    showEntryStep(step);
+  }
+  form.querySelector('[data-relationship-close]').addEventListener('click',()=>entry.close());
+  formBack.addEventListener('click',()=>showEntryStep(entryStep-1));
+  form.addEventListener('input',()=>{formError.textContent='';});
+  new MutationObserver(()=>{
+    if(entry.open&&!view.classList.contains('visible'))entry.close();
+  }).observe(view,{attributes:true,attributeFilter:['class']});
   form.addEventListener('submit', event => {
     event.preventDefault();
-    resetPreview();
-    const [first,second]=people.map(dayIndex);
-    if (first == null || second == null) {
-      formError.textContent='두 분의 날짜와 양력·음력 선택을 다시 확인해 주세요. 만 14세 미만 아동의 정보는 사용할 수 없어요.';
-      return;
-    }
-    const mine=people[0];
-    showComparison(first,second,true,{date:window.TaekilDateEntry.parse(mine.birth.value).iso,
-      calType:mine.calendar.value,isLeap:mine.leap.checked});
+    const dateIndex=dateSteps.indexOf(entryStep);
+    const last=entryStep===screens.length-1;
+    if(last){
+      const days=people.map(dayIndex);
+      const invalid=days.indexOf(null);
+      if(invalid!==-1){showEntryStep(dateSteps[invalid]);return;}
+      const mine=people[0];
+      entry.close();
+      resetPreview();
+      showComparison(...days,true,{date:window.TaekilDateEntry.parse(mine.birth.value).iso,
+        calType:mine.calendar.value,isLeap:mine.leap.checked});
+    }else if(dateIndex!==-1&&dayIndex(people[dateIndex])==null){
+      formError.textContent='생년월일과 양력·음력 선택을 확인해 주세요. 만 14세 미만 아동의 정보는 사용할 수 없어요.';
+      people[dateIndex].birth.focus();
+    }else showEntryStep(entryStep+1);
   });
 
   function showComparison(first,second,recordPreview,profile) {
     review.querySelector('.report-coupon-use')?.remove();
     comparison={first,second};
-    formJump.textContent='입력한 두 사람의 리포트 구매로 돌아가기';
+    formJump.textContent=dockJump.textContent='입력한 두 사람의 풀이 다시 보기';
     if(recordPreview)window.TaekilCampaign?.activity('preview_relationship');
     const pillars=field('relationshipPillars');
     const summary=`본인 ${ganjiFull(first)} · 상대방 ${ganjiFull(second)}`;
