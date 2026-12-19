@@ -922,9 +922,32 @@
     ]
   };
 
-  function reportOutline(key) {
+  const firstReadingFocus = {
+    love:'내 사주에 드러난 애정 표현과 마음이 놓이는 조건을 읽고, 이 장면에서 건넬 말을 찾아봐요.',
+    wealth:'수입을 만드는 힘과 돈을 남기는 습관을 내 사주에서 따로 짚어봐요.',
+    reunion:'그 사람에게 전하고 싶은 말과 내가 기다리는 대답을 내 사주에 비춰 살펴봐요.',
+    career:'내가 일을 잘해 온 방식을 사주에서 읽고, 새 팀에 물어볼 질문을 골라봐요.'
+  };
+
+  function reportOutline(key,report,entry,legend) {
     const section=make('section','','consultation-report-outline');
-    section.append(make('h2','전체 리포트에서 읽을 내용'));
+    const lead=make('div','','story-first-reading');
+    const line=make('div','','story-reading-meta');
+    line.append(make('span','무료 첫 장 · 로그인 없이'));
+    addJump(line,'고민 바꾸기',entry,legend);
+    const title=make('h2');
+    const options=Array.from(entry.querySelectorAll('input[type="radio"]'));
+    function showFocus(){
+      const choice=options.findIndex(input=>input.checked);
+      title.textContent=report.stories[choice]?.title || report.cover;
+    }
+    entry.querySelector('.consultation-story-choices').addEventListener('change',showFocus);
+    showFocus();
+    lead.append(line,title,make('p',firstReadingFocus[key]));
+    const full=make('div','','story-reading-meta');
+    full.append(make('span','전체 6장 · '+report.PRICE.toLocaleString('ko-KR')+'원'),
+      make('span','채팅 상담 3회 포함'));
+    section.append(lead,full,make('h2','전체 리포트에서 읽을 내용'));
     const list=make('ol');
     for(const [title,description] of reportContents[key]){
       const item=make('li');
@@ -1293,7 +1316,7 @@
         heading.tabIndex=-1;
         addJump(episode?entry:actions,'가상 풀이 예시 읽기',reportExample,heading);
       }
-      if(reportContents[key])body.append(reportOutline(key));
+      if(reportContents[key])body.append(reportOutline(key,report,entry,legend));
     }
     addJump(actions, '내 상황 먼저 고르기', entry, legend);
     if (key === 'wealth') addWealthReportFilm(intro, episode ? entry : actions, entry, legend);
@@ -1310,7 +1333,8 @@
       }
     }
     body.append(makeChapter(closing));
-    if(!episode)body.append(entry);
+    if(episode)addJump(body,'웹툰 처음으로',document.documentElement,title).classList.add('story-return');
+    else body.append(entry);
     if (report) entry.append(share);
     view.replaceChildren(hero, body, dock);
     if(episode){
