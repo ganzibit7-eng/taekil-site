@@ -318,7 +318,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="seohwa-reading-core.js?v=4"></script>
 <script src="wealth-interactions.js?v=wealth8"></script>
 <script src="featured-report-core.js?v=reading-journey-dec06"></script>
-<script src="consultation-stories.js?v=ink-episode-1"></script>
+<script src="consultation-stories.js?v=service-serial-1"></script>
 <dialog id="seohwaReportDialog" class="seohwa-report-dialog" aria-label="서화의 연애 리포트">
   <div class="sr-toolbar">
     <span tabindex="-1" autofocus>서화의 연애 리포트</span>
@@ -356,7 +356,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="report-purchase-folios.js?v=reader-type-2"></script>
 <script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=annual-trial-reading-first"></script><script src="newyear-example.js?v=serial-journey-2"></script>
+<script src="newyear-consultation.js?v=annual-trial-reading-first"></script><script src="newyear-example.js?v=postcard-debut"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>
@@ -384,13 +384,13 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
 <link rel="stylesheet" href="relationship-report.css?v=relationship-hero-width">
-<script src="relationship-report.js?v=relationship-three-steps"></script>
+<script src="relationship-report.js?v=relationship-prologue"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=personal-reading-content">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=reading-dec07"></script>
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
 <script src="seohwa-report.js?v=serial-reader-2"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=ink-episode-1">
+<link rel="stylesheet" href="report-manuscript.css?v=service-serial-1">
 </body>
 </html>

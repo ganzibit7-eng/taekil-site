@@ -698,16 +698,71 @@
     }
   });
 
-  function makeSerial(key, personal = false) {
-    const serial = serials[key];
-    const {feature,tone} = stories[key];
-    const name = personas.forTopic(key).name;
+  // Prologues use fictional scenes. Their choices never change the reader's birth data or dates.
+  const serviceStories = {
+    couple: {
+      view:'relationship-report', anchor:'.relationship-story', start:'[data-relationship-hero-actions] .btn-primary',
+      title:'답장이 늦었던 저녁', tone:'#ffc4cd', action:'두 사람 일주 무료로 보기',
+      scenes:[
+        ['저녁 일곱 시 · 창가 자리','식어 버린 커피가 두 잔. 늦게 도착한 그는 미안하다는 말부터 꺼냈어요. 그런데 맞은편에서 돌아온 말은 조금 달랐죠.','“내가 기다린 건 미안하다는 말이 아니었어.”','비 내리는 강변 카페에서 마주 앉은 두 사람'],
+        ['비가 그치는 동안','두 사람은 잠시 강 쪽을 바라봤어요. 그가 한참 만에 휴대폰을 내밀었어요. 쓰다 만 긴 답장이 남아 있었죠.','“제대로 설명하고 싶었어. 다 쓰면 너무 늦을 줄도 모르고.”','벤치에 나란히 둔 두 우산 너머로 일렁이는 강물'],
+        ['유리창에 비친 얼굴','그녀는 유리창에 비친 자기 얼굴을 보며, 오늘 몇 번이나 약속 장소에서 일어날까 고민했는지 떠올렸어요.','“일곱 시에 올지 여덟 시에 올지만 알면, 나도 서점에 다녀올 수 있잖아.”','창가에 앉아 다리의 불빛을 바라보는 여자'],
+        ['돌아가는 길','두 사람은 다음에 늦게 될 때 보낼 문장을 함께 골랐어요. 사정을 다 쓰기 전에, 일단 이 한 줄부터.','“한 시간쯤 늦어. 서점에 있으면 내가 그쪽으로 갈게.”','젖은 강변 산책로를 함께 걷는 두 사람']
+      ],
+      reading:'한 사람에게 필요한 건 시간을 정할 여유였고, 다른 한 사람은 오해 없이 설명할 기회를 기다렸어요.',
+      turn:'약속이 어긋날 때, 나는 어떤 말부터 듣고 싶나요?',
+      choices:[
+        ['언제 만날 수 있는지','“도착할 시간만 먼저 알려줄래?” 기다리는 동안 내 시간을 어떻게 쓸지 정할 수 있어요.'],
+        ['무슨 일이 있었는지','“왜 늦었는지 천천히 듣고 싶어.” 재촉한다고 느끼지 않게, 둘 다 편할 때 이야기를 꺼내 보세요.']
+      ],
+      bridge:'우리 두 사람은 어떤 순간에 말이 엇갈릴까요? 두 사람의 일주를 나란히 놓고 살펴보세요.'
+    },
+    move: {
+      view:'moving', anchor:'.moving-report-intro', start:'.moving-date-intro [data-direct-date-comparison]',
+      title:'열쇠가 오는 시간', advisor:'damwon', tone:'#c2e1bc', action:'내 이삿날 무료로 비교하기',
+      scenes:[
+        ['이사 한 달 전 · 토요일','5월 15일과 29일. 두 장의 견적서에 적힌 금액은 같았어요. 손없는 날인 15일에 동그라미를 치려던 순간, 전화가 왔죠.','“잠깐만요. 열쇠는 몇 시에 받으세요?”','이삿짐 사이에서 두 장의 견적서를 비교하는 사람'],
+        ['먼저 옮기고 싶은 것','이 집에서 세 번이나 겨울을 난 올리브나무. 새집에 도착하면 제일 먼저 볕 좋은 창가에 놓고 싶었어요.','“첫 차에 실으면 아침 햇살을 받겠네.”','햇빛과 바람이 드는 새집의 상자와 올리브나무'],
+        ['관리실에서 온 전화','15일에 짐을 올릴 수 있는 건 오후 두 시까지. 그런데 잔금을 치르고 열쇠를 받으면 벌써 세 시예요.','“짐차가 도착했을 때, 문을 열 수 있는 날부터 볼까요?”','통화하며 입주 시각을 다시 확인하는 모습'],
+        ['새집의 첫 아침','29일에는 열쇠를 아침에 받고, 짐차는 한 시간 뒤에 오기로 했어요. 상자를 풀기도 전에 커튼부터 활짝 열었죠.','“여기가 네 자리야.”','올리브나무 옆에서 새집 커튼을 활짝 여는 모습']
+      ],
+      reading:'두 번째 견적서를 다시 펼쳤어요. 29일에는 오전에 엘리베이터를 쓸 수 있었어요. 남은 건 열쇠를 받는 시각 하나였죠.',
+      turn:'내 이사에서 먼저 정해진 건 무엇인가요?',
+      choices:[
+        ['열쇠 받는 시각','열쇠를 받은 뒤 빈집을 한 번 둘러볼 시간을 남겨 보세요. 그다음부터 짐을 올릴 수 있는지 관리실에 물어보세요.'],
+        ['짐차 도착 시각','짐차가 도착할 때부터 거꾸로 짚어 보세요. 잔금 확인이 늦어지면 어디서 기다릴 수 있을지도 확인해 두면 좋아요.']
+      ],
+      bridge:'그렇다면 15일과 29일의 택일 점수는 왜 8점 차이가 났을까요? 아래에서 두 날의 풀이를 펼쳐 보세요.'
+    },
+    bakery: {
+      view:'opening', anchor:'.opening-editorial', start:'.opening-cover [data-opening-compare]',
+      title:'첫 손님이 오기 전', advisor:'giyun', tone:'#ffd29c', action:'내 개업일 무료로 비교하기',
+      scenes:[
+        ['가오픈 첫날 · 새벽 다섯 시','골목에 불이 하나 켜졌어요. 계약서에 서명한 지 한 달, 오늘은 처음으로 이곳에서 손님을 맞는 날이에요.','“여덟 시에 맞춰 첫 판을 꺼내면 돼.”','이른 새벽, 초록 앞치마를 두른 제빵사가 가게 문을 여는 모습'],
+        ['오전 여덟 시 정각','첫 판이 나오고 문 위의 종이 울렸어요. 그런데 갓 구운 빵을 식힐 선반 위에 포장 봉투가 잔뜩 놓여 있었죠.','“어디에 내려놓지?”','노릇하게 구워진 소금빵과 아침 햇살이 드는 빵집'],
+        ['두 번째 판이 익는 동안','한 손으로 봉투를 옮기다 보니 다음 판을 꺼낼 시간이 됐어요. 어제 기윤이 던진 질문이 문득 떠올랐죠.','“첫 손님이 오고 나서 딱 십 분, 손이 몇 번 멈췄나요?”','다음 빵이 익는 오븐을 바라보는 제빵사'],
+        ['정식 개업일 · 같은 시각','봉투는 계산대 아래로 옮겼고 첫 판은 십 분 일찍 구웠어요. 오늘은 종이 울리자 손님을 보며 먼저 인사를 건넸죠.','“어서 오세요. 이제 딱 드시기 좋아요.”','아침 빛이 가득한 매장에서 손님에게 빵 봉투를 건네는 모습']
+      ],
+      reading:'가오픈과 정식 개업 사이에 하루를 비워 둔 덕분에, 계산대에서 오븐까지 다시 걸어 볼 수 있었어요.',
+      turn:'내 가게라면 어떤 순간을 먼저 연습해 볼까요?',
+      choices:[
+        ['첫 주문을 받을 때','처음 온 사람이 설명 없이도 주문할 수 있는지 지켜보세요. 두 번 물어본 내용이 있다면 그 답을 메뉴 옆에 적어 두세요.'],
+        ['주문이 한꺼번에 올 때','주문 세 건을 붙여서 받아 보세요. 응대와 작업이 겹치는 순간을 찾으면 첫날 몇 건까지 받을지 정하기 쉬워져요.']
+      ],
+      bridge:'계약부터 가오픈, 정식 개업까지. 어느 날 시작하면 손볼 시간이 남을지 후보일을 비교해 보세요.'
+    }
+  };
+
+  function makeSerial(key, personal = false, service = null) {
+    const serial = service || serials[key];
+    const {feature,tone} = service || stories[key];
+    const speaker = service ? service.advisor && personas.get(service.advisor) : personas.forTopic(key);
     const book = make('article','','reading-serial');
     book.dataset.serial = key;
     book.style.setProperty('--story-tone',tone);
     book.setAttribute('aria-label',serial.title+' · 가상 인물 이야기');
     if(personal)book.append(make('h4',serial.title,'serial-heading'),make('p',serial.hook,'serial-intro'));
-    const base = '/assets/serial-'+feature.media;
+    const base = '/assets/serial-'+(feature?.media || key);
     for (const [i,[time,copy,line,alt]] of serial.scenes.entries()) {
       const scene = make('section','','serial-scene');
       const plate = make(i===1?'reading-film':'figure','','serial-art');
@@ -722,15 +777,16 @@
       const words = make('blockquote',line,'serial-line');
       const heading = make(personal?'h5':'h2',time,'serial-time');
       if(i===0)heading.tabIndex=-1;
-      if(i===2) {
+      if(i===2 && speaker) {
         const voice=make('div','','serial-voice');
         const avatar=make('img');
-        avatar.alt='';avatar.loading='lazy';avatar.src=personas.forTopic(key).portrait;
-        voice.append(avatar,make('span',name),words);
+        avatar.alt='';avatar.loading='lazy';avatar.src=speaker.portrait;
+        voice.append(avatar,make('span',speaker.name),words);
         scene.append(heading,note,plate,voice,make('p',serial.reading,'serial-note'));
-      } else if(i===3) scene.append(heading,note,plate,words);
+      } else if(i===2) scene.append(heading,note,plate,words,make('p',serial.reading,'serial-note'));
+      else if(i===3) scene.append(heading,note,plate,words);
       else scene.append(heading,plate,words,note);
-      if(i===1 && !personal){
+      if(i===1 && !personal && !service){
         const detail=storyDetails[key];
         const inset=make('figure','','serial-inset');
         const strip=make('img');
@@ -743,7 +799,7 @@
       book.append(scene);
     }
     const turn=make('p',serial.turn,'serial-turn');
-    if(!personal){
+    if(!personal && !service){
       turn.dataset.serialEnd=key;
       serialEndObserver?.observe(turn);
     }
@@ -974,6 +1030,58 @@
       observer.unobserve(entry.target);
     }
   }, {rootMargin: '0px 0px -104px 0px'}) : null;
+
+  function addServiceStories() {
+    for (const [key, story] of Object.entries(serviceStories)) {
+      const view = document.getElementById('view-'+story.view);
+      const anchor = view?.querySelector(story.anchor);
+      if (!anchor) continue;
+      const wrap = make('div','','report-comic');
+      const book = makeSerial(key,false,story);
+      const intro = make('header','','serial-preface');
+      intro.append(make('p','가상 이야기 · AI 삽화와 영상'),make('h2',story.title));
+      book.prepend(intro);
+      const reply = make('p','','serial-note serial-reply');
+      reply.setAttribute('role','status');
+      const pick = make('div','','serial-pick');
+      pick.setAttribute('role','group');
+      pick.setAttribute('aria-label',story.turn);
+      for (const [label, text] of story.choices) {
+        const option = make('button',label);
+        option.type='button';
+        option.setAttribute('aria-pressed','false');
+        option.addEventListener('click',()=>{
+          for (const other of pick.children) other.setAttribute('aria-pressed',String(other===option));
+          reply.textContent=text;
+        });
+        pick.append(option);
+      }
+      const jump = make('button',story.action,'serial-action');
+      jump.type='button';
+      jump.addEventListener('click',()=>view.querySelector(story.start)?.click());
+      book.append(pick,reply,make('p',story.bridge,'serial-note serial-bridge'),jump);
+      wrap.append(book);
+      if (key==='couple') {
+        view.querySelector('.relationship-hero').after(wrap);
+        view.querySelector('.relationship-content').prepend(view.querySelector('.relationship-hero-meta'));
+        anchor.remove();
+      } else anchor.before(wrap);
+      view.classList.add('has-service-story');
+      observeStory(book);
+    }
+  }
+
+  function observeStory(body) {
+    if (!readingObserver) return;
+    const readingText = body.querySelectorAll(
+      ':is(.consultation-story-scene,.consultation-story-chapter,.consultation-story-example) > :is(h2,p,blockquote,.consultation-story-aside), .consultation-story-example > figure, [data-story-still], .reading-serial :is(.serial-note,.serial-line,.serial-art,.serial-inset,.serial-turn)'
+    );
+    for (const element of readingText) {
+      element.dataset.storyReveal = 'waiting';
+      readingObserver.observe(element);
+    }
+  }
+  addServiceStories();
 
   function makeAnswerJump(heading, reveal = []) {
     const jump = make('button', '실제 답변 먼저 보기', 'consultation-story-answer-link');
@@ -1209,15 +1317,7 @@
       new MutationObserver(requestPlacement).observe(view,{attributes:true,attributeFilter:['class']});
       requestPlacement();
     }
-    if (readingObserver) {
-      const readingText = body.querySelectorAll(
-        ':is(.consultation-story-scene,.consultation-story-chapter,.consultation-story-example) > :is(h2,p,blockquote,.consultation-story-aside), .consultation-story-example > figure, [data-story-still], .reading-serial :is(.serial-note,.serial-line,.serial-art,.serial-inset,.serial-turn)'
-      );
-      for (const element of readingText) {
-        element.dataset.storyReveal = 'waiting';
-        readingObserver.observe(element);
-      }
-    }
+    observeStory(body);
     const focusTitle = () => {
       if (route.classList.contains('visible') && !route.contains(document.activeElement)) {
         title.focus({preventScroll:true});

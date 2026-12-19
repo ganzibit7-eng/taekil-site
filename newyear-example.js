@@ -48,10 +48,17 @@
   owned.type='button';
   owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
   links.append(personal,owned);
-  header.append(make('p','봄에 맡은 일, 여름에 나눈 약속, 겨울에 정한 보상. 세 달의 이야기를 골라 읽어 보세요.','annual-offer-intro'),links);
+  header.append(make('p','친구의 권유로 시작한 작은 장터. 그날의 제안은 세 계절을 지나며 어떻게 달라졌을까요?','annual-offer-intro'),links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
-  header.querySelector('.annual-example-profile').after(exampleFilm('dawn'));
+  const invitationCut=make('figure',null,'annual-first-cut');
+  const artist=make('img');
+  artist.src='/assets/annual-invitation.webp';
+  artist.width=1080;artist.height=608;artist.decoding='async';
+  artist.alt='봄볕이 드는 작업실에서 직접 그린 한옥 엽서를 들고 고개를 든 작가';
+  artist.addEventListener('error',()=>invitationCut.replaceWith(exampleFilm('dawn')),{once:true});
+  invitationCut.append(artist,make('figcaption','“이번 토요일, 네 그림도 장터에 놓아 볼래?”'));
+  header.querySelector('.annual-example-profile').after(invitationCut);
   section.append(header,body);
   view.querySelector('.newyear-account').before(section);
   function exampleFilm(scene){
@@ -191,7 +198,7 @@
     const start=make('header');
     const title=make('h3','엽서 한 장의 계절');
     title.id='annual-postcard-story';title.tabIndex=-1;
-    start.append(make('span','연우의 세 달 이야기'),title,make('p','“이번 토요일, 네 그림도 장터에 놓아 볼래?”'));
+    start.append(make('span','연우의 세 달 이야기'),title,make('p','그렇게 처음으로, 내 그림에 가격표를 붙이는 날이 왔어요.'));
     story.append(start);
     for(const point of comparison.rows){
       const m=point.month;
@@ -385,7 +392,7 @@
       tryMonth.addEventListener('click',startPersonalFlow);
       bindTrialLabel(tryMonth);
       invitation.append(make('p','내 사주에서 눈여겨볼 달은 언제일까요?'),tryMonth);
-      story.append(invitation);
+      story.append(exampleFilm('dawn'),invitation);
       const toc=sections.find(item=>item.matches('.annual-example-toc'));
       if(toc){
         const target=toc.querySelector('h3');

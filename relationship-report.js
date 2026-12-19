@@ -303,6 +303,11 @@
   const dockJump=readingStart(freeLabel);
   view.querySelector('[data-relationship-hero-actions]').prepend(formJump);
   dock.append(dockJump);
+  const storyJump=view.querySelector('.serial-action');
+  function setReadingLabel(label) {
+    formJump.textContent=dockJump.textContent=label;
+    if(storyJump)storyJump.textContent=label;
+  }
   view.querySelector('[data-relationship-example-jump]').addEventListener('click',()=>{
     example.open=true;
     const heading=example.querySelector('summary');
@@ -317,13 +322,13 @@
         else inView.delete(target);
       }
       dock.hidden=inView.size>0;
-    });
-    for(const target of [review,output])observer.observe(target);
+    },{rootMargin:'-70px 0px -70px'});
+    for(const target of [review,output,formJump,storyJump])if(target)observer.observe(target);
   }
 
   function resetPreview() {
     comparison=null;
-    formJump.textContent=dockJump.textContent=freeLabel;
+    setReadingLabel(freeLabel);
     review.querySelector('.report-coupon-use')?.remove();
     review.hidden=true;
     adminButton.remove();
@@ -403,7 +408,7 @@
   function showComparison(first,second,recordPreview,profile) {
     review.querySelector('.report-coupon-use')?.remove();
     comparison={first,second};
-    formJump.textContent=dockJump.textContent='입력한 두 사람의 풀이 다시 보기';
+    setReadingLabel('입력한 두 사람의 풀이 다시 보기');
     if(recordPreview)window.TaekilCampaign?.activity('preview_relationship');
     const pillars=field('relationshipPillars');
     const summary=`본인 ${ganjiFull(first)} · 상대방 ${ganjiFull(second)}`;
