@@ -456,10 +456,10 @@ body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden])
   margin:0 0 9px;color:var(--annual-ink);font:600 clamp(19px,4.4vw,23px)/1.5 var(--serif);word-break:keep-all;
 }
 
-#view-newyear:not(.is-generating):has(.annual-purchase-choices) .newyear-account {
+#view-newyear:not(.is-generating):has(.annual-purchase-choices,.annual-trial-reading) .newyear-account {
   background:var(--annual-paper);color:var(--annual-ink);
 }
-#view-newyear:not(.is-generating):has(.annual-purchase-choices) .newyear-account > :is(.newyear-status,.newyear-muted,[data-year-refresh]) {
+#view-newyear:not(.is-generating):has(.annual-purchase-choices,.annual-trial-reading) .newyear-account > :is(.newyear-status,.newyear-muted,[data-year-refresh]) {
   margin-inline:var(--folio-gutter,clamp(18px,5vw,36px));color:var(--annual-muted);
 }
 #view-newyear .annual-trial-offer {

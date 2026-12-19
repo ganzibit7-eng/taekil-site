@@ -509,10 +509,10 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   padding-inline:0;
   padding-top:0;
 }
-#view-newyear:is(.annual-public-preview,.has-entry-reading,.is-trial):not(.has-report):not(.is-generating) .newyear-account:not(:has(.annual-purchase-choices)) {
+#view-newyear:is(.annual-public-preview,.has-entry-reading,.is-trial):not(.has-report):not(.is-generating) .newyear-account:not(:has(.annual-purchase-choices,.annual-trial-reading)) {
   padding-inline:var(--folio-gutter,18px);
 }
-#view-newyear:is(.annual-public-preview,.has-entry-reading,.is-trial):not(.has-report):not(.is-generating) .newyear-account:has(.annual-purchase-choices) {
+#view-newyear:is(.annual-public-preview,.has-entry-reading,.is-trial):not(.has-report):not(.is-generating) .newyear-account:has(.annual-purchase-choices,.annual-trial-reading) {
   padding-top:20px;
 }
 #view-newyear .annual-paper-heading {scroll-margin-top:calc(78px + env(safe-area-inset-top,0px))}
@@ -661,10 +661,10 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
     padding-inline:0;
     padding-top:0;
   }
-  #view-newyear:not(.has-report):not(.is-generating) .newyear-account:not(:has(.annual-purchase-choices)) {
+  #view-newyear:not(.has-report):not(.is-generating) .newyear-account:not(:has(.annual-purchase-choices,.annual-trial-reading)) {
     padding-inline:var(--folio-gutter,18px);
   }
-  #view-newyear:not(.has-report):not(.is-generating) .newyear-account:has(.annual-purchase-choices) {
+  #view-newyear:not(.has-report):not(.is-generating) .newyear-account:has(.annual-purchase-choices,.annual-trial-reading) {
     padding-top:20px;
   }
 }
