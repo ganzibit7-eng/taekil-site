@@ -100,6 +100,8 @@
   const loginReturnKey='taekilso_annual_checkout_login';
   const payLoginKey='taekilso_annual_pay_login_v1';
   const trialLoginKey='taekilso_annual_trial_login';
+  const libraryLoginKey='taekilso_annual_library_login_v1';
+  const loginKeys=[loginReturnKey,payLoginKey,trialLoginKey,libraryLoginKey];
   const entryReading=view.querySelector('[data-annual-entry-reading]');
   const entryNext=entryReading.querySelector('[data-entry-next]');
   const entryKey='taekilso_annual_birth_entry_v1';
@@ -286,7 +288,7 @@
   function signInFrom(key){
     if(enteredProfile&&!enteredBy)rememberEntry(key);
     try{
-      for(const other of [loginReturnKey,payLoginKey,trialLoginKey])if(other!==key)sessionStorage.removeItem(other);
+      for(const other of loginKeys)if(other!==key)sessionStorage.removeItem(other);
       sessionStorage.setItem(key,String(Date.now()));
     }catch{}
     openAuthModal();
@@ -295,12 +297,12 @@
   const authOverlay=document.getElementById('authOverlay');
   if(authOverlay)new MutationObserver(()=>{
     if(authOverlay.style.display!=='none'||loggedIn())return;
-    try{sessionStorage.removeItem(loginReturnKey);sessionStorage.removeItem(payLoginKey);sessionStorage.removeItem(trialLoginKey);}catch{}
+    try{for(const key of loginKeys)sessionStorage.removeItem(key);}catch{}
   }).observe(authOverlay,{attributes:true,attributeFilter:['style']});
   function awaitingAnnualReturn(){
     if(new URLSearchParams(location.search).has('annualOrder'))return true;
     try{
-      return [loginReturnKey,payLoginKey,trialLoginKey].some(key=>{
+      return loginKeys.some(key=>{
         const time=Number(sessionStorage.getItem(key)),age=Date.now()-time;
         return time>0&&age>=0&&age<15*60*1000;
       });
@@ -327,7 +329,7 @@
     const token=accountStore.snapshot(),generation=version;
     requestAnimationFrame(()=>{
       if(!active||generation!==version||!accountStore.current(token)||!target?.isConnected)return;
-      focus.tabIndex=-1;
+      if(focus.tabIndex<0&&!focus.hasAttribute('tabindex'))focus.tabIndex=-1;
       focus.focus({preventScroll:true});
       if(target.matches('.annual-trial-reading')){
         scrollReaderToTop();
@@ -631,7 +633,7 @@
     else content.append(el('p','리포트 작성은 일반 질문 횟수에서 차감하지 않습니다. 작성 후에는 같은 계정에서 다시 읽을 수 있어요.','newyear-muted'));
   }
 
-  async function openFullAccount(){
+  async function openFullAccount(showOwnership=false){
     intakeMode(false);
     const actor=accountStore.snapshot();
     trialOpen=false;clearTimeout(timer);++version;
@@ -641,6 +643,7 @@
     await pending;
     if(!active||version!==expected||!accountStore.current(actor))return;
     if(content.querySelector('.annual-report-cover'))return;
+    if(showOwnership){revealLibraryStatus();return;}
     const target=content.querySelector('.newyear-progress,h2')||status;
     reveal(target);
   }
@@ -1355,8 +1358,17 @@
       }
       if(token===version&&active){
         const resumePayment=takeLoginReturn(payLoginKey);
-        if(resumePayment||takeLoginReturn(loginReturnKey)){intakeMode(false);revealPurchaseWhenReady=true;}
+        const resumeCoupon=takeLoginReturn(loginReturnKey);
+        const resumeLibrary=takeLoginReturn(libraryLoginKey);
+        if(resumePayment||resumeCoupon||resumeLibrary)intakeMode(false);
+        if(resumePayment)revealPurchaseWhenReady=true;
         render(data,keepPlace);
+        if(resumeLibrary)revealLibraryStatus();
+        if(resumeCoupon){
+          revealPurchaseWhenReady=false;
+          if(content.querySelector('.report-coupon-use'))couponEntry=accountStore.snapshot();
+          else if(!content.querySelector('.annual-report-cover'))reveal(content,content.querySelector('h2')||status);
+        }
         if(couponEntry){
           if(accountStore.current(couponEntry)&&!content.querySelector('.annual-report-cover')){
             const coupon=content.querySelector('.report-coupon-use');
@@ -1407,7 +1419,20 @@
     account.scrollIntoView({block:'start',behavior:'instant'});
   }
   view.querySelector('[data-year-example-jump]').addEventListener('click',()=>goTo('newyear-example'));
-  view.querySelector('[data-year-account-jump]').addEventListener('click',openFullAccount);
+  function revealLibraryStatus(){
+    if(content.querySelector('.annual-report-cover'))return;
+    const offer=content.querySelector('[data-annual-purchase-target]');
+    if(!offer){reveal(account,status);return;}
+    const note=el('p','이 계정에서 열 수 있는 2027 신년운세가 없어요. 결제하셨다면 구매한 계정인지 확인해 주세요.','annual-ownership-message');
+    note.setAttribute('role','status');
+    offer.querySelector('.annual-ownership-message')?.remove();
+    offer.prepend(note);
+    reveal(offer,note);
+  }
+  view.querySelector('[data-year-account-jump]').addEventListener('click',()=>{
+    if(!loggedIn()){signInFrom(libraryLoginKey);return;}
+    void openFullAccount(true);
+  });
   purchaseEntry?.addEventListener('click',openPurchaseEntry);
   document.querySelectorAll('[data-year-account-entry]').forEach(entry=>{
     entry.addEventListener('click',()=>{intakeMode(false);openYear();jumpToAccount();});

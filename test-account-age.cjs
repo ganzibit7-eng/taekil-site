@@ -128,3 +128,20 @@ test('unverified account on a returning device confirms once within the same sig
   assert.equal(f.state.writes,1);assert.equal(f.state.user.uid,'google-1');
   assert(await f.ensure());assert.equal(f.state.opens,1);
 });
+test('coupon choice stays with one comparison across popup or redirect sign-in',()=>{
+  const {gate}=fixture();
+  const offer={route:'relationship-report',comparison:{first:0,second:4},coupon:true};
+  gate.setLoginOffer(offer);
+  assert.equal(gate.takeCouponIntent('tool',offer.comparison),false);
+  assert.equal(gate.takeCouponIntent(offer.route,{...offer.comparison}),false);
+  assert.equal(gate.takeCouponIntent(offer.route,offer.comparison),true);
+  assert.equal(gate.takeCouponIntent(offer.route,offer.comparison),false);
+  gate.setLoginOffer(offer);
+  gate.rememberRedirect('login-1','login',offer.route);
+  assert.equal(gate.returnRoute('login-1'),offer.route);
+  const saved=gate.takeReturnedOffer(offer.route);
+  assert.equal(gate.takeCouponIntent(offer.route,saved),true);
+  assert.equal(gate.takeCouponIntent(offer.route,saved),false);
+  gate.setLoginOffer({...offer,coupon:false});
+  assert.equal(gate.takeCouponIntent(offer.route,offer.comparison),false);
+});

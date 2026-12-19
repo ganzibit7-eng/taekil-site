@@ -297,7 +297,7 @@
     });
     return jump;
   }
-  const freeLabel='두 사람 일주 무료로 보기';
+  const freeLabel='두 사람 일주 무료 보기';
   const formJump=readingStart(freeLabel);
   const dock=view.querySelector('[data-relationship-dock]');
   const dockJump=readingStart(freeLabel);
@@ -330,6 +330,8 @@
     comparison=null;
     setReadingLabel(freeLabel);
     review.querySelector('.report-coupon-use')?.remove();
+    review.querySelector('.relationship-consultation')?.remove();
+    field('relationshipPillars').textContent='';
     review.hidden=true;
     adminButton.remove();
     paymentCopy.hidden=false;
@@ -356,6 +358,9 @@
     });
   }
   function showEntryStep(step) {
+    // Only resume at a step if all earlier answers are still present and valid.
+    const missing=people.slice(0,step).findIndex(person=>dayIndex(person)==null);
+    if(missing!==-1)step=missing;
     entryStep=step;
     for (const [index,screen] of screens.entries()) screen.hidden=index!==step;
     const confirm=step===screens.length-1;
@@ -405,9 +410,15 @@
     }else showEntryStep(entryStep+1);
   });
 
-  function showComparison(first,second,recordPreview,profile) {
+  const guestCoupon=el('button','로그인 후 쿠폰 사용','btn report-guest-coupon');
+  guestCoupon.type='button';
+  guestCoupon.addEventListener('click',()=>{
+    if(comparison&&!accountStore.owner())client.openOfferLogin('relationship-report',comparison,true);
+  });
+  function showComparison(first,second,recordPreview,profile,source=comparison) {
     review.querySelector('.report-coupon-use')?.remove();
-    comparison={first,second};
+    comparison=source && source.first===first && source.second===second ? source : {first,second};
+    guestCoupon.remove();
     setReadingLabel('입력한 두 사람의 풀이 다시 보기');
     if(recordPreview)window.TaekilCampaign?.activity('preview_relationship');
     const pillars=field('relationshipPillars');
@@ -434,6 +445,9 @@
         review.querySelector('.report-coupon-use')?.remove();
         displaySaved(data);
       }));
+      client.resumeCoupon('relationship-report',comparison,review.querySelector('.report-coupon-use'));
+    }else if(!adminPreview){
+      paymentCopy.after(guestCoupon);
     }
     review.hidden=false;
     if(recordPreview){
@@ -609,14 +623,17 @@
     const saved=window.TaekilAccountAge.takeReturnedOffer('relationship-report');
     if (!view.classList.contains('visible') || !saved ||
         ![saved.first,saved.second].every(index=>Number.isInteger(index)&&index>=0&&index<60)) return;
-    showComparison(saved.first,saved.second,false);
+    showComparison(saved.first,saved.second,false,null,saved);
     review.scrollIntoView({block:'center',behavior:'instant'});
   },{once:true});
   window.addEventListener('taekilso:authChanged',() => {
     const next=accountStore.owner();
     if (next===owner) return;
     if (owner) {
+      if(entry.open)entry.close();
       form.reset();
+      entryStep=0;
+      form.querySelectorAll('[data-relationship-confirm]').forEach(node=>{node.textContent='';});
       people.forEach(person=>{person.leap.closest('label').hidden=true;});
       resetPreview();
     }else if(next && comparison){

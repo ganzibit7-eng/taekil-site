@@ -44,6 +44,9 @@
   for(const button of document.querySelectorAll('[data-opening-compare]')){
     button.addEventListener('click',()=>goTo('tool','개업'));
   }
+  document.querySelector('[data-opening-range]')?.addEventListener('click',()=>{
+    document.querySelector('#view-tool [data-date-mode="range"]')?.click();
+  });
   function jump(target,position='start') {
     if(!target)return;
     target.tabIndex=-1;
@@ -58,8 +61,8 @@
     // Ignore the strip that is covered by the dock itself.
     const observer = new IntersectionObserver(([entry])=>{
       if(!quick.isConnected){observer.disconnect();return;}
-      quick.hidden=entry.intersectionRatio>=.75;
-    },{threshold:.75,rootMargin:'0px 0px -80px'});
+      quick.hidden=entry.isIntersecting;
+    },{threshold:0,rootMargin:'-72px 0px -80px'});
     observer.observe(inlineAction);
   }
   const quick = document.querySelector('[data-opening-quick]');

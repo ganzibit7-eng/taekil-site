@@ -46,9 +46,20 @@
     return data;
   }
 
-  function openOfferLogin(route, comparison) {
+  function openOfferLogin(route, comparison, coupon = false) {
     openAuthModal();
-    window.TaekilAccountAge.setLoginOffer({route,comparison});
+    window.TaekilAccountAge.setLoginOffer({route,comparison,coupon});
+  }
+
+  function resumeCoupon(route, comparison, panel) {
+    if (!window.TaekilAccountAge.takeCouponIntent(route, comparison)) return;
+    const token = accountStore.snapshot();
+    requestAnimationFrame(() => {
+      if (!panel?.isConnected || !panel.closest('.view.visible') || !accountStore.current(token)) return;
+      panel.open = true;
+      panel.querySelector('summary')?.focus({preventScroll:true});
+      panel.scrollIntoView({block:'start',behavior:'instant'});
+    });
   }
 
   function pay(data, { price, name, payAppName = name, pendingKey, returnFlag, returnPath, memo, metricTopic }) {
@@ -119,5 +130,5 @@
     report.scrollIntoView({block:'start',behavior:'instant'});
   }
 
-  window.TaekilAccountReport = {request,revealReportStart,openOfferLogin,pay,showResume,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
+  window.TaekilAccountReport = {request,revealReportStart,openOfferLogin,resumeCoupon,pay,showResume,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
 })();

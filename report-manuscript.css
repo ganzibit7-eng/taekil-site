@@ -2171,10 +2171,6 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 .has-service-story .opening-cover {min-height:clamp(380px,62vw,490px)}
 #view-opening.has-service-story {background:#241e1a}
 .has-service-story .report-comic .reading-serial {padding-bottom:46px}
-.report-comic .serial-preface {text-align:center;padding:40px 18px 0}
-.report-comic .serial-preface p {margin:0 0 8px;color:var(--story-tone);font:500 13px/1.6 var(--sans);letter-spacing:.065em}
-.report-comic .serial-preface h2 {margin:0;color:#fff2df;font:600 clamp(26px,6vw,36px)/1.4 var(--book-face);text-wrap:balance}
-.has-service-story .report-comic .serial-scene:first-of-type .serial-time {padding-top:20px}
 .report-comic .serial-pick {
   display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin:-16px auto 0;padding:0 14px;
 }
@@ -2208,23 +2204,68 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 }
 #view-newyear .postcard-story > .reading-art {width:100%;max-width:100%;display:block;border:0;margin:0;mask-image:linear-gradient(transparent,#000 6%,#000 95%,transparent)}
 #view-newyear .postcard-story .postcard-invitation {padding-top:20px}
-.has-service-story .opening-cover::after {background:linear-gradient(0deg,#241e1a,#241e1ae6 32%,#241e1a82 82%,#241e1a44)}
-.has-service-story .opening-cover>div {text-shadow:0 1px 6px #170d09}
-#view-relationship-report.has-service-story .relationship-hero {padding-block:28px 0}
-#view-relationship-report.has-service-story .relationship-hero-actions {margin:14px 0 0}
-#view-relationship-report.has-service-story .relationship-hero-meta {margin:0 auto 20px;max-width:640px}
-#view-relationship-report.has-service-story .relationship-hero-meta p {margin:0;font-size:14px}
-#view-moving.has-service-story .moving-date-hero {padding-block:22px 0}
-#view-moving.has-service-story .moving-date-intro h1 {margin:10px 0 12px}
-#view-moving.has-service-story .moving-date-intro .hero-actions {margin-top:15px}
-#view-moving.has-service-story .moving-date-intro .moving-range-action {
-  background:none;border:0;padding:4px 0;min-height:44px;color:#dcc9b5;text-underline-offset:5px;text-decoration:underline
+/* A short introduction that leaves space for the opening panel. */
+:is(#view-moving,#view-opening,#view-relationship-report).has-service-story > .story-lead {
+  display:block;width:100%;max-width:640px;margin:0 auto;min-height:0;
+  padding:clamp(28px,6vw,46px) clamp(20px,6vw,44px) 0;
+  background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--story-tone) 8%,transparent),transparent 72%);
+  border:0;text-align:left;
 }
-.has-service-story .report-comic .serial-preface {padding-top:28px}
-.has-service-story .report-comic .serial-preface + .serial-scene .serial-time {padding:10px 10px 16px}
+#view-moving.has-service-story .story-lead .hero-inner.moving-date-layout {display:block;width:100%;padding:0}
+.has-service-story .story-lead.opening-cover > img,.has-service-story .story-lead.opening-cover::after {display:none}
+.has-service-story .story-lead .story-intro {display:block;min-width:0;max-width:none;margin:0;padding:0;text-shadow:none}
+:is(#view-moving,#view-opening,#view-relationship-report) .story-intro > :is(.opening-kicker,.payment-eyebrow,.eyebrow) {
+  display:flex;align-items:center;justify-content:space-between;margin:0;gap:6px;
+  font:600 14px/1.55 var(--sans);color:var(--story-tone);letter-spacing:.025em;
+}
+.has-service-story .story-intro .eyebrow::before,.has-service-story .story-intro .eyebrow::after {display:none}
+:is(#view-moving,#view-opening,#view-relationship-report).has-service-story .story-intro > h1 {
+  margin:14px 0 12px;font:600 clamp(30px,7.6vw,43px)/1.37 "Annual Maru Buri",var(--serif);
+  color:#fff4e6;letter-spacing:-.035em;word-break:keep-all;
+}
+:is(#view-moving,#view-opening,#view-relationship-report) .story-intro > h1 + p {
+  margin:0;color:#e2d9d1;font:400 clamp(15px,3.8vw,17px)/1.75 var(--sans);
+  max-width:27em;text-wrap:pretty;word-break:keep-all;
+}
+:is(#view-moving,#view-opening,#view-relationship-report).has-service-story .story-intro .story-choices {
+  display:flex;align-items:center;justify-content:flex-start;flex-flow:row wrap;gap:5px 18px;margin:20px 0 8px;
+}
+:is(#view-moving,#view-opening,#view-relationship-report).has-service-story .story-choices button {
+  min-height:46px;min-width:0;width:auto;max-width:100%;padding:10px 0;
+  border:0;background:none;color:var(--story-tone);font:500 15px/1.5 var(--sans);
+  text-underline-offset:5px;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 58%,transparent);white-space:normal;
+}
+:is(#view-moving,#view-opening,#view-relationship-report).has-service-story .story-choices .btn-primary {
+  padding-inline:18px;border-radius:6px;color:#241c21;background:var(--story-tone);text-decoration:none;font-weight:700;
+}
+.has-service-story .story-lead :focus-visible {outline:2px solid var(--story-tone);outline-offset:4px}
+.has-service-story .report-comic .serial-scene:first-child .serial-time {
+  font:500 15px/1.6 "Annual Maru Buri",var(--serif);letter-spacing:.04em;padding:28px 10px 16px;
+}
+.has-service-story .report-comic .serial-credit {
+  margin:-9px auto 0;text-align:center;color:#c5bcb7;font:400 13px/1.55 var(--sans);
+}
+.has-service-story .report-comic .serial-voice .serial-line {word-break:keep-all;overflow-wrap:anywhere}
+.has-service-story .report-comic .serial-reply:not(:empty) {
+  text-align:left;color:#fff5e8;background:linear-gradient(90deg,transparent,#fff1df09,transparent);
+  padding-block:12px;
+}
 .has-service-story .report-comic .reading-serial p.serial-bridge {text-align:center;margin:28px auto 10px}
 .has-service-story .report-comic .reading-serial p.serial-reply:empty {margin:0}
-
+#view-relationship-report.has-service-story .relationship-hero-meta {margin:0 auto 20px;max-width:640px}
+#view-relationship-report.has-service-story .relationship-hero-meta p {margin:0;font-size:14px}
+#view-relationship-report .relationship-review .report-guest-coupon,
+#view-tool .date-report-offer button.report-guest-coupon {
+  background:none;border:0;text-decoration:underline;text-underline-offset:5px;
+  color:inherit;min-height:46px;font:600 15px/1.5 var(--sans);
+}
+#view-opening .opening-next h2,.opening-report-offer .sr-access-methods h4,
+#view-relationship-report #relationshipReviewTitle,.view details.report-coupon-use {scroll-margin-top:calc(82px + env(safe-area-inset-top,0px))}
+@media (max-width:370px) {
+  :is(#view-moving,#view-opening,#view-relationship-report).has-service-story .story-intro .story-choices {gap:0 12px;margin:14px 0 0}
+  :is(#view-moving,#view-opening,#view-relationship-report).has-service-story .story-choices button {font-size:14px}
+  :is(#view-moving,#view-opening,#view-relationship-report).has-service-story .story-choices .btn-primary {padding-inline:13px}
+}
 @media screen and (max-height:760px) {
   #view-newyear.annual-public-preview .annual-public-reading .annual-paper-heading {display:flex;flex-direction:column;padding-top:14px}
   #view-newyear.annual-public-preview .annual-paper-heading :is(.annual-offer-intro,.annual-opening-months) {order:1}

@@ -240,14 +240,14 @@
 <section id="view-relationship-report" class="view relationship-view">
   <header class="relationship-hero">
     <div>
-      <p class="payment-eyebrow">두 사람 관계 리포트 <small class="report-visit-count" data-report-visit-count="relationship" hidden></small></p>
+      <p class="payment-eyebrow">두 사람 궁합 · 관계 리포트 <small class="report-visit-count" data-report-visit-count="relationship" hidden></small></p>
       <h1>같은 마음인데,<br>왜 다르게 들릴까요?</h1>
-      <p class="relationship-hero-lead">가까운 사이일수록 말 한마디가 오래 남아요. 두 사람의 일주를 나란히 놓고, 잘 맞는 순간과 대화가 어긋나는 순간을 살펴봅니다.</p>
+      <p class="relationship-hero-lead">두 사람의 일주로 서로 편한 순간과 말이 엇갈리는 이유를 읽어보세요.</p>
       <div class="relationship-hero-actions" data-relationship-hero-actions>
         <button type="button" class="relationship-copy" data-relationship-example-jump>풀이 예시 읽기</button>
       </div>
     </div>
-    <img src="/assets/relationship-report-couple.webp" width="432" height="432" alt="" class="relationship-hero-photo" decoding="async">
+    <img src="/assets/relationship-report-couple.webp" width="432" height="432" alt="" loading="lazy" class="relationship-hero-photo" decoding="async">
     <div class="relationship-hero-meta">
       <p class="report-offer-price"><strong>4,900원</strong><span>리포트 1건 · 결제 승인일부터 1년간 열람·보관</span></p>
       <p class="report-offer-length"><strong>A4 기준 약 20쪽</strong> · 두 사람의 풀이에 따라 달라요.</p>
@@ -426,10 +426,10 @@
       <div class="moving-date-intro">
         <div class="eyebrow">담원 · 이사 택일 리포트 <small class="report-visit-count" data-report-visit-count="date" hidden></small></div>
         <h1>두 이삿날 중,<br>내게 맞는 날은?</h1>
-        <p class="hero-copy">생년월일과 가능한 날짜 두 개를 넣으면, 내 일간의 오행과 손없는 날 기준에서 무엇이 다른지 알려드려요.</p>
+        <p class="hero-copy">두 날짜를 나란히 놓고 내 사주에 맞는 오행과 손없는 날을 함께 살펴보세요.</p>
         <div class="hero-actions">
-          <button type="button" class="btn btn-primary" data-open-date-comparison data-direct-date-comparison onclick="goTo('tool','이사')">내 이사 날짜 무료로 비교하기</button>
-          <button type="button" class="btn moving-range-action" onclick="goTo('tool','이사');document.querySelector('[data-date-mode=range]').click()">아직 날짜를 못 골랐어요</button>
+          <button type="button" class="btn btn-primary" data-open-date-comparison data-direct-date-comparison onclick="goTo('tool','이사')">두 날짜 무료 비교</button>
+          <button type="button" class="btn moving-range-action" onclick="goTo('tool','이사');document.querySelector('[data-date-mode=range]').click()">기간으로 찾기</button>
         </div>
       </div>
       <figure class="moving-date-scene yeonwoo-video-frame">
@@ -471,10 +471,10 @@
     <img src="assets/consultant-giyun-choice-before-opening.webp" width="960" height="540" alt="" loading="lazy" decoding="async">
     <div>
       <p class="opening-kicker">기윤의 개업 준비 리포트</p>
-      <h1>첫 문을 열기까지,<br>세 번의 결정</h1>
-      <p>대표자의 사주로 개업 후보일을 비교하고, 계약부터 가오픈과 정식 개업까지 필요한 준비를 차례로 살펴보세요.</p>
+      <h1>처음 문을 여는 날,<br>언제가 좋을까요?</h1>
+      <p>내 사주로 개업일을 비교하고 계약과 가오픈 사이에 며칠을 남길지 정해 보세요.</p>
       <div class="opening-actions">
-        <button type="button" class="btn btn-primary" data-opening-compare data-open-date-comparison data-direct-date-comparison>내 후보일 무료로 비교하기</button>
+        <button type="button" class="btn btn-primary" data-opening-compare data-open-date-comparison data-direct-date-comparison>개업일 무료 비교</button>
         <button type="button" class="btn opening-secondary" data-opening-example-jump>무료 예시 읽기</button>
       </div>
     </div>
@@ -559,7 +559,7 @@
     <p>후보 두 날짜의 기본 결과는 무료예요. 날짜별 해석과 일정표가 포함된 전체 리포트는 <strong>3,900원</strong>이며, 정밀 택일 쿠폰으로도 열 수 있어요.</p>
     <div class="opening-actions">
       <button type="button" class="sr-primary" data-opening-compare data-open-date-comparison data-direct-date-comparison>내 후보일 무료로 비교하기</button>
-      <button type="button" class="btn opening-secondary" onclick="goTo('tool','개업')">후보일 찾아보기</button>
+      <button type="button" class="btn opening-secondary" data-opening-range onclick="goTo('tool','개업')">후보일 찾아보기</button>
     </div>
   </section>
   <div class="opening-quick" data-opening-quick hidden>

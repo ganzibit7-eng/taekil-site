@@ -1038,21 +1038,39 @@
       if (!anchor) continue;
       const wrap = make('div','','report-comic');
       const book = makeSerial(key,false,story);
-      const intro = make('header','','serial-preface');
-      intro.append(make('p','가상 이야기 · AI 삽화와 영상'),make('h2',story.title));
-      book.prepend(intro);
+      const first = book.querySelector('.serial-scene');
+      const caption = make('p','가상 이야기 · AI 삽화와 영상','serial-credit');
+      first.querySelector('.serial-note').after(caption);
+      const hero = view.querySelector(':scope > header');
+      hero.classList.add('story-lead');
+      hero.style.setProperty('--story-tone',story.tone);
+      const intro = hero.querySelector('.relationship-hero > div, .moving-date-intro, .opening-cover > div');
+      intro.classList.add('story-intro');
+      const actions = intro.querySelector('.relationship-hero-actions, .hero-actions, .opening-actions');
+      actions.classList.add('story-choices');
+      // Keep an uninterrupted first panel while the reader scrolls into the episode.
+      const heading = first.querySelector('.serial-time');
+      heading.textContent = story.title;
+      heading.setAttribute('aria-label',story.title+' · '+story.scenes[0][0]);
       const reply = make('p','','serial-note serial-reply');
       reply.setAttribute('role','status');
       const pick = make('div','','serial-pick');
       pick.setAttribute('role','group');
       pick.setAttribute('aria-label',story.turn);
+      reply.id='serial-response-'+key;
       for (const [label, text] of story.choices) {
         const option = make('button',label);
         option.type='button';
         option.setAttribute('aria-pressed','false');
+        option.setAttribute('aria-controls',reply.id);
         option.addEventListener('click',()=>{
           for (const other of pick.children) other.setAttribute('aria-pressed',String(other===option));
-          reply.textContent=text;
+          if(reply.textContent!==text)reply.textContent=text;
+          requestAnimationFrame(()=>{
+            if(!reply.isConnected || !view.classList.contains('visible'))return;
+            const limit=(window.visualViewport?.height||innerHeight)-90;
+            if(reply.getBoundingClientRect().bottom>limit)pick.scrollIntoView({block:'center',behavior:'instant'});
+          });
         });
         pick.append(option);
       }

@@ -567,8 +567,13 @@
     }
     if(!adminPreview)methods.append(paused,checkout.statusNote(),buy);
     if(!opening) methods.append(included);
-    if(!adminPreview && accountStore.owner())methods.append(window.TaekilReportCouponUse.control('taekilso_date_report',passId=>submit(false,false,passId)));
-    else if(opening && !adminPreview) methods.append(action('로그인하고 리포트 쿠폰 사용',()=>client.openOfferLogin('tool',comparison),'sr-secondary'));
+    if(!adminPreview && accountStore.owner()){
+      const coupon=window.TaekilReportCouponUse.control('taekilso_date_report',passId=>submit(false,false,passId));
+      methods.append(coupon);
+      client.resumeCoupon('tool',comparison,coupon);
+    }else if(!adminPreview){
+      methods.append(action('로그인 후 쿠폰 사용',()=>client.openOfferLogin('tool',comparison,true),opening?'sr-secondary':'btn report-guest-coupon'));
+    }
     if(opening) methods.append(included);
     methods.append(status);
     if(!adminPreview)methods.append(window.TaekilPurchaseFolios(opening?'opening':moving?'moving':'date'));
@@ -582,9 +587,9 @@
     card.append(example,back);
     if(opening){
       const quick=node('div','','opening-quick opening-offer-quick');
-      quick.append(action(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 3,900원 또는 쿠폰',()=>window.TaekilOpeningReport.jump(methods,'center'),'sr-primary'));
+      quick.append(action(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 3,900원 또는 쿠폰',()=>window.TaekilOpeningReport.jump(methods.querySelector('h4')),'sr-primary'));
       card.append(quick);
-      window.TaekilOpeningReport.trackDock(quick,included);
+      window.TaekilOpeningReport.trackDock(quick,adminPreview?included:methods);
     }
     displayedOffer={card,comparison};
     return card;

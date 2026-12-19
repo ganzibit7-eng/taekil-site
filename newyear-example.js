@@ -53,6 +53,7 @@
   const body=make('div',null,'newyear-example-body');
   const invitationCut=make('figure',null,'annual-first-cut');
   const artist=make('img');
+  artist.loading='lazy';
   artist.src='/assets/annual-invitation.webp';
   artist.width=1080;artist.height=608;artist.decoding='async';
   artist.alt='봄볕이 드는 작업실에서 직접 그린 한옥 엽서를 들고 고개를 든 작가';

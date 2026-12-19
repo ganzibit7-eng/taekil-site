@@ -90,8 +90,15 @@
   function takeReturnedOffer(route) {
     if (returnedOffer?.route !== route) return null;
     const {comparison} = returnedOffer;
+    loginOffer = returnedOffer.coupon ? returnedOffer : null;
     returnedOffer = null;
     return comparison;
+  }
+  // A coupon request follows only the comparison that initiated this sign-in.
+  function takeCouponIntent(route, comparison) {
+    if (!loginOffer?.coupon || loginOffer.route !== route || loginOffer.comparison !== comparison) return false;
+    loginOffer = null;
+    return true;
   }
   function rememberRedirect(state, intent, route) {
     sessionStorage.setItem(redirectKey, JSON.stringify({state,intent,route,
@@ -216,6 +223,6 @@
     job.promise = verify(job,ref).finally(() => { if (lookup === job) lookup = null; });
     return job.promise;
   }
-  window.TaekilAccountAge = {entry,open,sync,beginProvider,endProvider,connect,setLoginOffer,takeReturnedOffer,rememberRedirect,returnRoute,takeRedirect,observe,ensure,
+  window.TaekilAccountAge = {entry,open,sync,beginProvider,endProvider,connect,setLoginOffer,takeReturnedOffer,takeCouponIntent,rememberRedirect,returnRoute,takeRedirect,observe,ensure,
     confirmed:() => !!verifiedUid && verifiedUid === uidNow()};
 })();
