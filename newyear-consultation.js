@@ -684,7 +684,7 @@
   function loadTrialBook(){
     if(!trialBookLoad){
       // Browsers can cache a failed import for the life of the page.
-      const edition='?v=annual-trial-cases-dec04'+(trialBookAttempt?'&retry='+trialBookAttempt:'');
+      const edition='?v=trial-guide-1'+(trialBookAttempt?'&retry='+trialBookAttempt:'');
       const context=window.TaekilAnnualTrialContext?Promise.resolve():import('/annual-trial-context.js'+edition);
       trialBookLoad=context.then(()=>import('/annual-trial-reader.js'+edition))
         .catch(()=>{trialBookLoad=null;trialBookAttempt++;});
@@ -771,6 +771,7 @@
     }
     article.append(intro,film);
     const book=el('div');article.append(book);
+    appendTrialReflection(article,r.topic);
     if(chapters===null&&r.pillars?.day&&period.monthGanZhi){
       const retry=el('button','상세 풀이 불러오기','annual-trial-retry');retry.type='button';
       const note=el('p','상세 풀이를 아직 불러오지 못했어요.','annual-trial-retry-note');
@@ -786,15 +787,43 @@
         const start=article.querySelector('.annual-trial-case,.annual-trial-index');reveal(start,start.querySelector('h3'));
       });
     }else if(chapters?.length)appendTrialChapters(book,chapters);
-    appendTrialReflection(article,r.topic);
     return article;
   }
   function appendTrialChapters(article,chapters){
+    const index=el('nav',null,'annual-trial-index'),indexTitle=el('h3','이달의 목차');
+    indexTitle.id='annual-trial-index-title';indexTitle.tabIndex=-1;
+    index.setAttribute('aria-labelledby',indexTitle.id);
+    const list=el('ol');
+    index.append(indexTitle,list);
+    article.append(index);
+    function register(page,heading,chapter={}){
+      const item=el('li'),jump=el('button');
+      jump.type='button';jump.setAttribute('aria-controls',heading.id);
+      if(chapter.starts){
+        const timing=chapter.starts+(chapter.starts.endsWith('분')?' 무렵':'부터')+(chapter.selected?' · 첫 풀이의 시기':'');
+        jump.append(el('span',timing,'trial-timing'));
+      }
+      jump.append(el('span',heading.textContent));
+      jump.addEventListener('click',()=>{
+        index.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        jump.setAttribute('aria-current','location');
+        reveal(page,heading);
+      });
+      item.append(jump);list.append(item);
+      const line=el('div',null,'trial-chapter-line');
+      const number=String(list.children.length).padStart(2,'0');
+      line.append(el('span',number+'  ·  '+(chapter.label||'나의 질문')));
+      const back=el('button','목차');
+      back.type='button';back.setAttribute('aria-controls',indexTitle.id);
+      back.setAttribute('aria-label','이달의 목차로 돌아가기');
+      back.addEventListener('click',()=>reveal(index,indexTitle));
+      line.append(back);heading.before(line);
+    }
     const scene=chapters.find(chapter=>chapter.type==='choice-case');
     if(scene){
       const page=el('section',null,'annual-trial-chapter annual-trial-case'),heading=el('h3',scene.title);
       heading.id='annual-trial-case-title';heading.tabIndex=-1;page.setAttribute('aria-labelledby',heading.id);
-      page.append(el('p',scene.label,'annual-rubric'),heading);
+      page.append(heading);register(page,heading,scene);
       appendReading(page,scene.paragraphs[0]);page.append(window.TaekilAnnualLayout.seasonPlate());
       appendReading(page,scene.paragraphs[1]);
       for(const choice of scene.choices){
@@ -804,26 +833,20 @@
       }
       appendReading(page,scene.closing);article.append(page);
     }
-    const index=el('nav',null,'annual-trial-index');
-    index.setAttribute('aria-label','한 달 풀이 목차');
-    const list=el('ol');index.append(el('h3','이달의 목차'),list);article.append(index);
     chapters.filter(chapter=>chapter!==scene).forEach((chapter,i)=>{
       const page=el('section',null,'annual-trial-chapter'),heading=el('h3',chapter.title);
       heading.id='annual-trial-chapter-'+(i+1);heading.tabIndex=-1;
       page.setAttribute('aria-labelledby',heading.id);
-      if(chapter.label)page.append(el('p',chapter.label,'annual-rubric'));
-      page.append(heading);
+      page.append(heading);register(page,heading,chapter);
       for(const paragraph of chapter.paragraphs)appendReading(page,paragraph);
       if(chapter.basis){
         const note=el('details',null,'annual-trial-basis');
         note.append(el('summary','이렇게 읽은 근거'),el('p',chapter.basis));page.append(note);
       }
-      const jump=el('button',chapter.title);
-      jump.type='button';jump.setAttribute('aria-controls',heading.id);
-      jump.addEventListener('click',()=>reveal(page,heading));
-      const item=el('li');item.append(jump);list.append(item);
       article.append(page);
     });
+    const reflection=article.parentElement.querySelector('.annual-trial-reflection');
+    if(reflection)register(reflection,reflection.querySelector('h3'));
   }
   async function renderTrial(data,completed=false){
     if(data.access||data.paymentCheckRequired||['pending','review'].includes(data.paymentState))intakeMode(false);
@@ -867,7 +890,11 @@
           bridge.append(el('p',selectedMonth?'2027년의 나머지 열한 달':'내 사주로 열두 달 이어 읽기','annual-rubric'),
             el('p',questions[r.topic]||'내가 먼저 움직일 달과 조금 기다릴 달은 어떻게 다를까요?'),
             button('열두 달 풀이와 가격 보기',openPurchaseEntry));
-          result.querySelector('.annual-trial-film').after(bridge);
+          // Don't insert a late offer above a chapter the reader has already reached.
+          const film=result.querySelector('.annual-trial-film');
+          const top=view.classList.contains('annual-dock-layout')?reader.getBoundingClientRect().top:0;
+          if(film.getBoundingClientRect().bottom>top)film.after(bridge);
+          else result.append(bridge);
         }
         offer.hidden=false;
       }).catch(()=>{

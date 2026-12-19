@@ -419,14 +419,36 @@ body:has(#view-newyear.visible) #tmTop {display:none;}
   margin:26px 0 0;padding:18px 0 12px;border-block:1px solid var(--annual-rule)
 }
 #view-newyear .annual-trial-index h3 {margin:0 0 4px;font:600 19px/1.5 var(--serif);color:var(--annual-ink)}
-#view-newyear .annual-trial-index ol {margin:0;padding-inline-start:1.55em}
+#view-newyear :is(.annual-trial-index,.annual-trial-reflection) {scroll-margin-top:calc(88px + env(safe-area-inset-top,0px))}
+#view-newyear .annual-trial-index ol {margin:8px 0 0;list-style:decimal-leading-zero;padding-inline-start:1.75em}
+#view-newyear .annual-trial-index li+li {border-block-start:1px solid #ddcdb96b}
+#view-newyear .annual-trial-index .trial-timing {
+  display:block;color:#785238;font:500 14px/1.5 var(--sans);margin-bottom:2px
+}
+#view-newyear .trial-chapter-line {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  font:500 14px/1.55 var(--sans);color:#714353;word-break:keep-all;
+}
+#view-newyear .trial-chapter-line button {
+  color:#694539;min-width:44px;min-height:44px;padding:0;white-space:nowrap;
+  font:500 14px/1.55 var(--sans);text-align:right;cursor:pointer;background:none;border:none;
+  text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a58069
+}
+#view-newyear .annual-trial-reading h3[tabindex="-1"]:focus {outline:none}
+@media print {#view-newyear .trial-chapter-line button {display:none}}
 #view-newyear .annual-trial-index li::marker {color:#826956;font:500 14px/1 var(--serif)}
 #view-newyear .annual-trial-index button {
   display:block;width:100%;min-height:44px;height:auto;padding:7px 0 7px 2px;
   color:var(--annual-plum);background:none;border:0;border-radius:0;
   text-align:start;font:500 16px/1.5 var(--sans);word-break:keep-all;white-space:normal;overflow-wrap:anywhere;cursor:pointer
 }
-#view-newyear .annual-trial-index button:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+#view-newyear .annual-trial-index button,
+#view-newyear .annual-trial-index button span {font-weight:400;letter-spacing:-.018em}
+#view-newyear .annual-trial-index button span:last-child {display:block;text-wrap:balance}
+#view-newyear .annual-trial-index button[aria-current="location"] {
+  color:#4f253d;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#aa8e7c
+}
+@media (hover:hover) {#view-newyear .annual-trial-index button:hover {text-decoration:underline;text-underline-offset:4px}}
 #view-newyear .annual-trial-retry-note {margin:20px 0 0;color:#665346;font-size:15px}
 #view-newyear .annual-trial-retry {
   min-height:44px;padding:6px 0;border:0;background:transparent;color:#714535;
@@ -526,6 +548,7 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 #view-newyear .annual-trial-secondary {display:block;width:fit-content;padding:12px 0;color:var(--annual-plum);text-underline-offset:4px}
 #view-newyear .annual-trial-secondary[hidden] {display:none}
 #view-newyear .annual-trial-continuation {margin:1.4rem 0;padding:1rem 0;border-block:1px solid var(--annual-rule);color:var(--annual-ink)}
+#view-newyear .annual-trial-continuation + div > .annual-trial-index {border-top:0;margin-top:0;padding-top:0}
 #view-newyear .annual-trial-continuation p {margin:0 0 .4rem}
 #view-newyear .annual-trial-continuation button {padding:8px 0;min-height:44px;border:0;background:transparent;color:var(--annual-plum);font:600 15px/1.5 var(--sans);text-decoration:underline;text-underline-offset:4px}
 #view-newyear .annual-public-links > :focus-visible {
@@ -585,7 +608,8 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   #view-newyear.annual-dock-layout .annual-purchase-choices .purchase-folios {margin-block-end:1.25rem}
   #view-newyear.visible.annual-dock-layout :is(
     .newyear-shell [tabindex="-1"],.newyear-workspace,.newyear-status,
-    .annual-trial-reading,.annual-purchase-choices,.annual-pending-methods
+    .annual-trial-reading,.annual-trial-index,.annual-trial-chapter,.annual-trial-reflection,
+    .annual-purchase-choices,.annual-pending-methods
   ) {scroll-margin-top:0}
 }
 #view-newyear .annual-entry-next-note {
@@ -1956,11 +1980,11 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 
 /* Use one complete Korean family for text, including the numbers in a sentence.
    The webfont used on the landing pages is split into independently loaded subsets. */
-:is(#view-newyear .edition-book,#seohwaReportBody,.report-reading-shell,.paid-page-sample,.report-story-landing) {
+:is(#view-newyear .edition-book,#view-newyear .annual-trial-reading,#seohwaReportBody,.report-reading-shell,.paid-page-sample,.report-story-landing) {
   --sans:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR","Noto Sans KR",sans-serif;
   font-synthesis:none;
 }
-:is(#view-newyear .edition-book,#seohwaReportBody,.report-reading-shell,.paid-page-sample)
+:is(#view-newyear .edition-book,#view-newyear .annual-trial-reading,#seohwaReportBody,.report-reading-shell,.paid-page-sample)
   :where(p,li,td,dd,button,summary) {font-family:var(--sans)}
 #view-newyear .edition-book :is(.annual-example-toc,.newyear-report-contents) li button,
 #seohwaReportBody .sr-bound-reader .sr-toc ol .sr-jump,

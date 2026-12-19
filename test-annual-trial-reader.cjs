@@ -58,3 +58,12 @@ test('each topic offers two choices, with the time and reading tied to the saved
   const qi=build({...saved,evidence:'상관'}).find(chapter=>chapter.type==='choice-case');
   assert.match(qi.paragraphs[1],/아랫글자의 중심 기운.*상관/);
 });
+
+test('the trial index identifies both local start dates and highlights only the saved window', () => {
+  const early={...saved,period:{from:'2027-07-01 00:00:00 KST',untilExclusive:'2027-07-07 16:37:03 KST',yearGanZhi:'丁未',monthGanZhi:'丙午'}};
+  for (const [record,selected] of [[early,0],[saved,1]]) {
+    const periods=build(record).filter(chapter=>chapter.starts);
+    assert.deepEqual(periods.map(chapter=>chapter.starts),['7월 1일','7월 7일 16시 37분']);
+    assert.deepEqual(periods.map(chapter=>chapter.selected),[selected===0,selected===1]);
+  }
+});

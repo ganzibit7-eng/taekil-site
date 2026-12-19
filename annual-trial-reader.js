@@ -201,7 +201,8 @@
     const after=dateLabel(change.from)+' 무렵, '+change.term+' 이후에는 '+p.name+'('+p.monthGanZhi+')월로 바뀌어요.';
     const explanation=' 내 일간 '+c.dayStemName+'('+c.dayStem+')에서 월간 '+p.stemName+'('+p.stem+')의 작용을 읽으면 '+p.relation+'의 관계가 나와요. '+role.month;
     const [title,scene]=topic.scenes[p.relation];
-    return {label,title,paragraphs:[(i===0?before:after)+explanation,scene]};
+    const starts=i===0?c.month+'월 1일':dateLabel(change.from);
+    return {label,title,starts,selected:p.selected,paragraphs:[(i===0?before:after)+explanation,scene]};
   }
   const contactReadings={
     '육합':{
