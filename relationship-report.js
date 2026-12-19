@@ -16,9 +16,7 @@
   const formBack = form.querySelector('[data-relationship-back]');
   const entryNote = form.querySelector('[data-relationship-entry-note]');
   const screens = [...form.querySelectorAll('[data-relationship-screen]')];
-  const entryTitles = ['내 생일은 양력인가요, 음력인가요?','내 생년월일을 알려주세요',
-    '상대방의 생일은 양력인가요, 음력인가요?','상대방의 생년월일을 알려주세요','두 분의 정보를 확인해 주세요'];
-  const dateSteps = [1,3];
+  const entryTitles = ['내 생년월일을 알려주세요','상대방의 생년월일을 알려주세요','두 분의 정보를 확인해 주세요'];
   const review = field('relationshipReview');
   const output = field('relationshipReportOutput');
   const formError = field('relationshipFormError');
@@ -356,12 +354,12 @@
     entryStep=step;
     for (const [index,screen] of screens.entries()) screen.hidden=index!==step;
     const confirm=step===screens.length-1;
-    formStep.textContent=(confirm?'입력 확인':step<2?'본인':'상대방')+' · '+(step+1)+' / '+screens.length;
+    formStep.textContent=(confirm?'입력 확인':step===0?'본인':'상대방')+' · '+(step+1)+' / '+screens.length;
     formTitle.textContent=entryTitles[step];
     formSubmit.textContent=confirm?'무료로 일주 확인하기':'다음';
     formBack.hidden=step===0;
-    entryNote.textContent=dateSteps.includes(step)?'만 14세 미만 아동의 정보는 입력하지 마세요.'
-      :'태어난 날의 일주만 확인해요. 두 분의 출생시간은 필요하지 않아요.';
+    entryNote.textContent=confirm?'태어난 날의 일주만 확인해요. 두 분의 출생시간은 필요하지 않아요.'
+      :'만 14세 미만 아동의 정보는 입력하지 마세요.';
     if(confirm){
       const summaries=form.querySelectorAll('[data-relationship-confirm]');
       for(const [index,person] of people.entries()){
@@ -386,20 +384,19 @@
   }).observe(view,{attributes:true,attributeFilter:['class']});
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const dateIndex=dateSteps.indexOf(entryStep);
     const last=entryStep===screens.length-1;
     if(last){
       const days=people.map(dayIndex);
       const invalid=days.indexOf(null);
-      if(invalid!==-1){showEntryStep(dateSteps[invalid]);return;}
+      if(invalid!==-1){showEntryStep(invalid);return;}
       const mine=people[0];
       entry.close();
       resetPreview();
       showComparison(...days,true,{date:window.TaekilDateEntry.parse(mine.birth.value).iso,
         calType:mine.calendar.value,isLeap:mine.leap.checked});
-    }else if(dateIndex!==-1&&dayIndex(people[dateIndex])==null){
+    }else if(dayIndex(people[entryStep])==null){
       formError.textContent='생년월일과 양력·음력 선택을 확인해 주세요. 만 14세 미만 아동의 정보는 사용할 수 없어요.';
-      people[dateIndex].birth.focus();
+      people[entryStep].birth.focus();
     }else showEntryStep(entryStep+1);
   });
 
