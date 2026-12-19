@@ -1975,3 +1975,178 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   :is(.postcard-story,.story-panel) img.story-portrait.report-prose-reveal-once {animation:episode-arrive .55s cubic-bezier(.22,.68,.34,1) both}
   @keyframes episode-arrive {from{opacity:.62;translate:0 10px}to{opacity:1;translate:0 0}}
 }
+
+/* Use one complete Korean family for text, including the numbers in a sentence.
+   The webfont used on the landing pages is split into independently loaded subsets. */
+:is(#view-newyear .edition-book,#seohwaReportBody,.report-reading-shell,.paid-page-sample,.report-story-landing) {
+  --sans:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR","Noto Sans KR",sans-serif;
+  font-synthesis:none;
+}
+:is(#view-newyear .edition-book,#seohwaReportBody,.report-reading-shell,.paid-page-sample)
+  :where(p,li,td,dd,button,summary) {font-family:var(--sans)}
+#view-newyear .edition-book :is(.annual-example-toc,.newyear-report-contents) li button,
+#seohwaReportBody .sr-bound-reader .sr-toc ol .sr-jump,
+.report-reading-shell.edition-comparison .edition-leaf .report-document-index li button {
+  font-family:var(--sans);font-weight:400;letter-spacing:-.018em;line-height:1.58;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+#view-newyear .edition-book :is(.annual-example-toc,.newyear-report-contents) li button {
+  grid-template-columns:1.65em minmax(0,1fr) max-content;
+}
+:is(.edition-book,.sr-bound-reader,.edition-comparison) .edition-index-label {font:inherit}
+
+/* Short fiction on the public landing and in the guest's first chapter. */
+.reading-serial[data-serial=love] {--night:#2b1923;--dusk:#462735}
+.reading-serial[data-serial=wealth] {--night:#142822;--dusk:#263e34}
+.reading-serial[data-serial=reunion] {--night:#221e34;--dusk:#3a304d}
+.reading-serial[data-serial=career] {--night:#152133;--dusk:#2b3850}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial {
+  --edge:clamp(20px,6vw,54px);--book-face:"Annual Maru Buri","AppleMyungjo","Batang",serif;
+  display:flow-root;max-width:640px;margin-inline:auto;
+  background:linear-gradient(180deg,transparent 0%,var(--night) 12%,var(--dusk) 64%,var(--night) 85%,transparent);
+  color:#f7eee5;scroll-margin-top:76px;word-break:keep-all;overflow-wrap:anywhere;
+  text-align:start;font-family:var(--sans);
+}
+.report-story-landing > .consultation-story-body {max-width:640px}
+.report-story-landing .reading-serial + .consultation-story-entry {scroll-margin-top:80px}
+.report-story-landing .serial-hint {margin:20px 0 8px;font:400 15px/1.75 var(--sans);color:#e2d9cc}
+.report-story-landing .reading-serial + .consultation-story-entry .consultation-story-choice {
+  border:0;border-radius:0;border-bottom:1px solid #544b4b;padding:14px 2px;background:none;
+}
+.report-story-landing .reading-serial + .consultation-story-entry .consultation-story-choice:has(input:checked) {color:var(--story-tone)}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial .serial-scene {
+  margin:0;padding:0 0 28px;border:0;background:none;
+}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial .serial-time {
+  display:flex;align-items:center;justify-content:center;gap:14px;padding:32px 10px 22px;
+  margin:0;color:var(--story-tone);font:500 14px/1.6 var(--sans);letter-spacing:.05em;
+  text-align:center;text-wrap:balance;border:0;outline:none;
+}
+.reading-serial .serial-time::before,.reading-serial .serial-time::after {content:"";width:24px;height:1px;background:currentColor;opacity:.55}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial .serial-art {
+  display:block;position:relative;aspect-ratio:1.74;width:100%;margin:0;padding:0;border:0;
+  overflow:hidden;mask-image:linear-gradient(transparent,#000 6%,#000 92%,transparent);
+}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial reading-film.serial-art {aspect-ratio:4/3}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial .serial-art :is(img,video) {
+  display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border:0;border-radius:0;
+  margin:0;max-width:100%;mask:none;
+}
+.reading-serial video {opacity:0;transition:opacity .32s ease}
+.reading-serial video.playing {opacity:1}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial :is(p.serial-note,p.serial-intro) {
+  max-width:26em;padding:0 var(--edge);margin:22px auto 26px;color:#f3e9e2;
+  font:400 clamp(16px,4vw,18px)/1.94 var(--sans);letter-spacing:-.012em;text-align:left;
+}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial .serial-art + blockquote.serial-line {
+  position:relative;max-width:76%;width:fit-content;margin:-16px 7% 24px auto;padding:13px 19px;
+  background:#fff7ef;border:0;border-radius:22px 4px 22px 22px;
+  color:#302329;font:600 clamp(16px,4.4vw,20px)/1.62 var(--book-face);text-wrap:balance;
+  box-shadow:0 8px 24px #140a151c;
+}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial .serial-scene:nth-of-type(2) .serial-line {
+  margin-left:7%;margin-right:auto;border-radius:4px 22px 22px 22px;
+}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial .serial-voice {
+  display:grid;grid-template-columns:48px 1fr;gap:4px 15px;align-items:center;
+  margin:24px auto 8px;padding-inline:var(--edge);max-width:28em;color:var(--story-tone);
+}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial .serial-voice img {
+  display:block;width:48px;height:56px;grid-row:1/3;border-radius:50%;object-fit:cover;object-position:50% 20%;margin:0;
+}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial .serial-voice .serial-line {
+  background:none;border:0;margin:0;padding:0;color:#fff3de;font:600 19px/1.64 var(--book-face);text-align:left;
+}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial .serial-scene:last-of-type .serial-line {
+  width:auto;max-width:19em;margin:26px auto 0;padding:0 22px;
+  background:none;box-shadow:none;color:#fff0db;text-align:center;font:600 clamp(18px,4.8vw,22px)/1.84 var(--book-face);
+}
+:is(#seohwaReportBody,.report-story-landing) .reading-serial p.serial-turn {
+  margin:0 auto;padding:16px 24px 32px;font:400 16px/1.75 var(--sans);
+  max-width:22em;text-wrap:balance;text-align:center;color:var(--story-tone);
+}
+.reading-serial p.serial-turn::before {content:"";display:block;margin:0 auto 26px;width:5px;height:5px;background:currentColor;transform:rotate(45deg)}
+#seohwaReportBody .serial-afterword {margin:26px 0 36px}
+#seohwaReportBody .serial-afterword details {border:0;background:none;margin:0;padding:0}
+#seohwaReportBody .serial-afterword summary {
+  font:500 15px/1.65 var(--sans);padding:14px 0;color:var(--reading-ink,#563a31);
+  cursor:pointer;background:transparent;text-underline-offset:4px;
+}
+#seohwaReportBody .serial-afterword .serial-heading {
+  font:600 25px/1.55 var(--book-face);text-align:center;padding:32px 14px 0;margin:0;color:#fff0d8;
+}
+#seohwaReportBody .serial-afterword p.serial-after-label {font:500 14px/1.6 var(--sans);margin:28px 0 8px;color:var(--reading-ink,#563a31)}
+#seohwaReportBody .serial-afterword p.serial-echo {font:600 19px/1.78 "Annual Maru Buri",var(--serif);margin:0;color:#332a27;word-break:keep-all}
+#seohwaReportBody .sr-access-methods p.sr-account-hint {font:400 15px/1.75 var(--sans);color:inherit;margin:6px 0 16px;word-break:keep-all}
+@media(max-width:660px){
+  :is(#seohwaReportBody,.report-story-landing) .consultation-story-body > .reading-serial {margin-inline:-20px;max-width:none}
+}
+
+.report-story-landing .consultation-story-hero.serial-hero {max-width:600px}
+.serial-hero .serial-byline {display:grid;grid-template-columns:54px 1fr;gap:1px 14px;align-items:center;margin-bottom:20px}
+.report-story-landing .serial-byline .consultation-story-film {
+  grid-row:1/3;width:54px;height:60px;aspect-ratio:auto;border-radius:50%;overflow:hidden;
+}
+.report-story-landing .serial-byline .consultation-story-label {margin:0;font-weight:500;align-self:end}
+.report-story-landing .serial-byline small {margin:0;align-self:start;color:#cdc3c1;font:400 13px/1.5 var(--sans)}
+.report-story-landing .serial-hero .consultation-story-intro h1 {
+  font:600 clamp(29px,8.5vw,43px)/1.45 "Annual Maru Buri","AppleMyungjo",serif;letter-spacing:-.04em;margin:0 0 12px;
+}
+.report-story-landing .serial-hero .consultation-story-actions {border:none;padding:0;margin:8px 0 0;gap:18px}
+.report-story-landing .serial-hero .consultation-story-actions button {
+  color:var(--story-tone);font:500 15px/1.6 var(--sans);text-underline-offset:5px;
+}
+.report-story-landing .serial-hero + .consultation-story-body {padding-block-start:0}
+.report-story-landing .reading-serial + .consultation-story-entry > .consultation-story-jump {
+  background:none;border:0;padding:6px 0;min-height:44px;margin-right:16px;color:var(--story-tone);
+  text-decoration:underline;text-underline-offset:4px;font:400 15px/1.6 var(--sans);cursor:pointer;
+}
+#seohwaReportBody .serial-afterword .reading-serial {
+  background:linear-gradient(180deg,var(--night),var(--dusk) 60%,var(--night));border-radius:8px;
+}
+#seohwaReportBody .serial-afterword .reading-serial .serial-note {font-size:16px}
+#seohwaReportBody .serial-afterword .reading-serial .serial-scene:last-of-type {padding-bottom:8px}
+
+#seohwaReportBody .serial-afterword button.serial-next {
+  display:inline-block;min-height:44px;padding:8px 0;margin:10px 0 0;background:none;border:0;
+  color:var(--reading-ink,#563a31);text-underline-offset:5px;text-decoration:underline;
+  font:500 15px/1.5 var(--sans);cursor:pointer;
+}
+#seohwaReportBody .sr-wealth-preview .sr-toc {scroll-margin-top:64px}
+
+/* Place the action in the pause after the opening beat. Keep its footprint on scroll. */
+
+.report-story-landing .serial-start-slot {height:60px;margin:-20px auto 18px}
+.report-story-landing .serial-start-slot .consultation-story-dock {
+  display:flex;align-items:center;justify-content:center;background:transparent;border:0;
+  padding:6px 14px;box-sizing:border-box;
+}
+.report-story-landing .serial-start-slot .consultation-story-dock:not(.serial-docked) {position:static}
+.report-story-landing .serial-start-slot .serial-docked {
+  padding-bottom:calc(9px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(transparent,#1c1a1cfa 32%);padding-top:23px;
+  pointer-events:none;
+}
+.report-story-landing .serial-start-slot .consultation-story-dock-inner {width:auto;max-width:100%}
+.report-story-landing .serial-start-slot .consultation-story-dock .btn {
+  pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  width:fit-content;max-width:100%;min-height:48px;margin:auto;padding:9px clamp(14px,5vw,30px);
+  background:var(--story-tone);background:color-mix(in srgb,var(--story-tone) 72%,#eee5dc);
+  border:none;box-shadow:none;border-radius:7px;color:#231d20;
+  font:600 clamp(14px,3.9vw,16px)/1.45 var(--sans);letter-spacing:-.025em;
+}
+#view-newyear.annual-public-preview .annual-paper-heading .annual-public-links {
+  order:0;align-items:center;justify-content:center;gap:0 18px;margin:10px auto 0;flex-wrap:wrap;
+}
+#view-newyear.annual-public-preview .annual-paper-heading .annual-public-links > :is(.annual-personal-entry,button) {
+  box-sizing:border-box;width:auto;min-height:44px;padding:8px 0;color:#694235;
+  background:transparent;border:none;font:500 clamp(13px,3.6vw,15px)/1.6 var(--sans);
+  text-decoration:underline;text-decoration-color:#a88872;text-underline-offset:5px;
+}
+#view-newyear .postcard-story .postcard-invitation {padding:30px 15px 36px;text-align:center;background:#f6ede0}
+#view-newyear .postcard-story .postcard-invitation:has(a[hidden]) {display:none}
+#view-newyear .postcard-story .postcard-invitation p {
+  margin:0 auto 17px;font:600 clamp(17px,4.5vw,21px)/1.6 "Annual Maru Buri",var(--serif);
+  text-wrap:balance;color:#432d24;word-break:keep-all;
+}
+#view-newyear .postcard-story .postcard-invitation a {background:#62413b;color:#fff9f1;border:none;padding:12px 24px;min-height:48px}

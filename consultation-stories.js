@@ -596,6 +596,124 @@
     }
   }
 
+  // The examples use the same two fictional profiles as comparativeReadings.
+  // The selected concern stays on the existing radio group throughout intake.
+  const serials = {
+    love: {
+      title:'비가 그치기 전에', hook:'“나중에 얘기하자.” 그 나중은 언제일까. 다온은 오늘도 같은 자리에 찻잔 두 개를 놓았다.',
+      scenes:[
+        ['저녁 일곱 시, 창가','어제 다투고 그가 먼저 일어선 자리다. 내가 늦을 때면 그가 따뜻한 차를 시켜 두곤 했다. 오늘은 내가 그러고 싶었다.','어제, 십 분 늦는다고만 해 줬어도.','빗속 찻집 창가에서 혼자 기다리는 다온'],
+        ['일곱 시 십 분, 읽음 표시','어제 보낸 마지막 말은 “넌 항상 그래”였다. 늦었다고 화를 냈지만 사실은 비 오는 길에 무슨 일이 생긴 줄 알았다.','걱정했다고 쓰면, 또 재촉하는 것처럼 들릴까?','찻잔 두 개 너머로 빗물이 흘러내리는 창문'],
+        ['보내기 직전','답장 칸에 쓴 사과를 지웠다. “괜찮아”도 지웠다. 그 말을 보내면 내일은 차마 괜찮지 않았다고 할 수 없을 것 같았다.','제일 듣고 싶은 한마디가 뭐였어요?','휴대전화 불빛을 바라보는 다온의 눈'],
+        ['우산을 펼 때','“어젠 걱정돼서 말이 세게 나왔어. 오늘은 먼저 갈게. 내일 저녁에 잠깐 통화할 수 있을까?” 두 번째 차를 포장해 들고 밖으로 나왔다.','비는 아직 오고 있었다. 이번엔 우산을 펴는 데 답장이 필요하지 않았다.','분홍 우산을 쓰고 불빛이 비친 거리를 걷는 다온']
+      ],
+      reading:'다온에게는 함께 마시던 차가 먼저 떠올랐어요. 임신(壬申) 일주의 다온에게 편인은 남들이 지나친 장면에 자기만의 뜻을 붙이는 기질로 읽혀요. 그 사람이 차를 미리 시켜 둔 일을 다온은 “널 기다리고 있어”라는 말로 기억한 거예요.',
+      turn:'같은 자리에 내가 앉아 있었다면 어떤 말이 먼저 떠올랐을까요?',
+      echoes:['도착하면 한 줄만 남겨 줄래? 그럼 나도 내 저녁을 편하게 보낼 수 있어.','어제 일은 아직 마음에 남아 있어. 우리 조금 쉬고 아홉 시에 다시 얘기할까?','지금은 웃고 넘길 수 있지만, 다음에도 그러면 서운할 것 같아.']
+    },
+    wealth: {
+      title:'마흔 번째 찻잔', hook:'“이 잔, 마흔 개도 될까요?” 가람이 손님에게 덤으로 건넨 찻잔 하나가 공방에서 가장 큰 주문이 됐다.',
+      scenes:[
+        ['월요일, 가마를 연 아침','지난달 찻집에 화병을 보내며 남은 흙으로 빚은 작은 잔을 끼워 넣었다. 손님은 그 잔에 매실차를 내기 시작했다고 했다.','다음 주 금요일까지 가능할까요?','햇살이 비치는 공방에서 비취빛 찻잔을 살피는 가람'],
+        ['선반 한 칸','한 번에 스무 개. 가마를 두 번만 돌리면 됐다. 그런데 장부를 넘기니 두 번째 가마를 쓰기로 한 사람의 이름이 보였다.','금요일은 수강생들 첫 작품을 굽는 날인데.','빛을 받아 반짝이는 공방 선반 위의 찻잔들'],
+        ['밤 열한 시, 장부의 빈칸','가람은 처음으로 자기 밤에도 값을 매겼다. 밤새 포장할 시간과 다른 공방의 가마를 빌리는 비용. 주문 금액 아래 두 줄을 더하니 남는 돈이 달라졌다.','그날 꼭 필요한 잔은 몇 개래요?','불을 켜고 남은 시간과 비용을 다시 적는 가람'],
+        ['두 번의 금요일','“첫날은 스무 분만 오세요. 나머지는 그다음 주에 주셔도 돼요.” 가람은 첫 상자를 건넸다. 돌아와 연 가마에는 수강생이 빚은 삐뚤빼뚤한 꽃병이 있었다.','마흔 개를 다 팔았고, 금요일도 지켰다.','첫 상자를 들고 공방 마당을 나서는 가람']
+      ],
+      reading:'병인 일주 가람의 사주에는 사화 속에 편재인 경금이 숨어 있어요. 익숙한 솜씨가 예상 밖의 수입으로 이어지는 장면으로 읽어 볼 수 있죠. 이 이야기의 단서는 큰 주문이 오기 전, 남은 흙으로 잔을 빚은 순간에 있었어요.',
+      turn:'내 장부에도 빠져 있는 한 줄이 있을까요?',
+      echoes:['이 주문을 받으면 어떤 일을 미뤄야 하지? 그 일의 값까지 빼고도 남을까?','재료를 사는 날과 잔금을 받는 날 사이에, 내 돈이 며칠 동안 묶일까?','가마를 같이 쓴다면 비용은 횟수로 나눌까, 차지한 칸으로 나눌까?']
+    },
+    reunion: {
+      title:'사진 뒷면의 약속', hook:'헤어진 지 한 달. 서랍 밑에서 사람은 하나도 없는데 둘이 선명하게 떠오르는 사진이 나왔다.',
+      scenes:[
+        ['밤 열 시, 책상 서랍','필름을 찾다가 강변 사진 한 장을 발견했다. 뒷면에는 익숙한 글씨로 짧게 적혀 있었다.','라일락 필 때 여기서 다시 찍자.','서랍 속 편지지 아래 숨겨졌던 강변 사진'],
+        ['창가에 놓아 둔 사진','다온은 달력을 열었다. 그때 미뤘던 약속이 이번 토요일이었다. 채팅창에는 한 달 전 마지막 인사가 그대로 남아 있었다.','잘 지내? 그 길에 벌써 꽃이 폈대.','창가의 편지 봉투와 달빛이 닿은 사진'],
+        ['전송하지 않은 밤','문장을 다 쓰고 나서야 생각났다. 그날 먼저 카메라를 사자고 한 건 나였다. 헤어진 뒤 카메라를 서랍에 넣은 것도 나였다.','다시 하고 싶은 일이 하나 더 있었네요.','창문 앞에서 사진을 가만히 들여다보는 다온'],
+        ['토요일, 같은 길','혼자 걸어 보니 예전 사진에 담기지 않은 게 보였다. 길 가장자리, 강 쪽으로 기울어진 작은 나무 한 그루. 다온은 한 걸음 뒤로 물러나 셔터를 눌렀다.','이번 사진 뒷면에는 오늘 날짜와 내 이름을 적었다.','보랏빛 꽃이 핀 강변을 카메라와 함께 걷는 다온']
+      ],
+      reading:'다온의 사주에서 태어난 달에 드러나는 편인은 오래된 기억을 지금의 눈으로 다시 읽는 힘으로 볼 수 있어요. 그리움에 사진을 찍던 자기 모습도 들어 있다는 걸 발견했죠. 사진 한 장으로 상대의 마음까지 알 수는 없어요.',
+      turn:'그리운 날, 내 마음에서 먼저 확인할 것은 무엇인가요?',
+      echoes:['그 사람이 원한 거리를 지키고 있을까? 답이 오지 않아도 두 번째 연락을 멈출 수 있을까?','답을 기다리느라 비워 둔 토요일에 내가 다시 해 보고 싶은 일은 뭘까?']
+    },
+    career: {
+      title:'명함 뒷면의 질문', hook:'금요일 아침, 새 팀의 제안에 답할 시간이 한 시간 남았다. 명함 앞면에 적힌 직함은 마음에 쏙 들었다.',
+      scenes:[
+        ['오전 여덟 시, 올라가는 동안','엘리베이터가 열아홉 층을 지났다. 가람은 새 직함을 소리 없이 읽었다. 기획팀장. 입사하고 여덟 해 동안 한 번쯤 꼭 불려 보고 싶었던 이름이다.','이제 내가 정할 수 있는 거겠지?','도심을 내려다보는 유리 승강기 속 가람'],
+        ['비어 있는 회의실','지난겨울이 떠올랐다. 출시 하루 전 오류를 발견했지만 일정을 미룰 수 있는 사람은 출장 중이었다. 고객에게 사과하는 전화는 가람이 받았다.','그날 내게 딱 한 가지 권한이 있었다면.','아침 햇살이 비치는 회의실의 명함과 만년필'],
+        ['명함을 뒤집다','연봉과 출근일은 이미 물었다. 메모한 질문 다섯 개에 줄을 긋고 명함 뒤에 지난겨울의 일을 한 문장으로 옮겼다.','그날로 돌아간다면 무엇을 바꾸고 싶어요?','명함을 뒤집어 보고 생각에 잠긴 가람'],
+        ['아홉 시, 첫 질문','“출시 전날 문제가 보이면 제가 일정을 미룰 수 있나요?” 잠깐의 침묵 끝에 면접관이 지난달 실제로 출시를 늦춘 얘기를 꺼냈다.','그제야 명함 앞면의 네 글자가 무슨 일을 하는지 보였다.','회의실에서 마주 앉아 직접 질문하는 가람']
+      ],
+      reading:'병인 일주 가람의 예시에는 자기 판단을 뜻하는 비견과 역할의 기준을 뜻하는 정관이 같은 기둥에 있어요. 가람이 궁금했던 건 책임을 맡을 때 그에 맞는 결정도 내릴 수 있는지였죠. 그래서 직함보다 지난겨울의 하루가 더 좋은 질문을 줬어요.',
+      turn:'다음 면접에서 내 명함 뒷면에는 어떤 질문을 적을까요?',
+      echoes:['일이 가장 잘 풀렸던 주에는 내가 시간을 어떻게 나눠 썼지? 새 팀에서도 가능할까?','책임자가 자리를 비우면 어디까지 내가 정하고, 무엇을 나중에 보고하면 될까?','첫 석 달 뒤 어떤 결과를 보고 나를 잘 뽑았다고 느끼실까요?']
+    }
+  };
+
+  const finishedStories = new Set();
+  const serialEndObserver = window.IntersectionObserver && new IntersectionObserver(entries => {
+    for (const {isIntersecting,target} of entries) {
+      if (!isIntersecting) continue;
+      finishedStories.add(target.dataset.serialEnd);
+      serialEndObserver.unobserve(target);
+    }
+  });
+
+  function makeSerial(key, personal = false) {
+    const serial = serials[key];
+    const {feature,tone} = stories[key];
+    const name = personas.forTopic(key).name;
+    const book = make('article','','reading-serial');
+    book.dataset.serial = key;
+    book.style.setProperty('--story-tone',tone);
+    book.setAttribute('aria-label',serial.title+' · 가상 인물 이야기');
+    if(personal)book.append(make('h4',serial.title,'serial-heading'),make('p',serial.hook,'serial-intro'));
+    const base = '/assets/serial-'+feature.media;
+    for (const [i,[time,copy,line,alt]] of serial.scenes.entries()) {
+      const scene = make('section','','serial-scene');
+      const plate = make(i===1?'reading-film':'figure','','serial-art');
+      const image = make('img');
+      image.alt=alt;
+      image.loading='lazy';
+      image.decoding='async';
+      image.src=base+['-0','','-1','-2'][i]+'.webp';
+      if(i===1)plate.dataset.playOnce='';
+      plate.append(image);
+      const note = make('p',copy,'serial-note');
+      const words = make('blockquote',line,'serial-line');
+      const heading = make(personal?'h5':'h2',time,'serial-time');
+      if(i===0)heading.tabIndex=-1;
+      if(i===2) {
+        const voice=make('div','','serial-voice');
+        const avatar=make('img');
+        avatar.alt='';avatar.loading='lazy';avatar.src=personas.forTopic(key).portrait;
+        voice.append(avatar,make('span',name),words);
+        scene.append(heading,note,plate,voice,make('p',serial.reading,'serial-note'));
+      } else if(i===3) scene.append(heading,note,plate,words);
+      else scene.append(heading,plate,words,note);
+      book.append(scene);
+    }
+    const turn=make('p',serial.turn,'serial-turn');
+    if(!personal){
+      turn.dataset.serialEnd=key;
+      serialEndObserver?.observe(turn);
+    }
+    book.append(turn);
+    return book;
+  }
+
+  window.TaekilSerialPreview = (topic,choice) => {
+    const serial=serials[topic];
+    if(!serial?.echoes[choice])return null;
+    const wrap=make('div','','serial-afterword');
+    const rewind=make('details');
+    const label=make('summary','가상 이야기 · '+serial.title);
+    rewind.append(label,makeSerial(topic,true));
+    rewind.open=!finishedStories.has(topic);
+    wrap.append(rewind,make('p','내 상황에 대입해 볼 한마디','serial-after-label'),
+      make('p',serial.echoes[choice],'serial-echo'));
+    return wrap;
+  };
+
   function makeScene(feature) {
     const scene = make('section', '', 'consultation-story-scene');
     scene.append(make('h2', feature.heading), make('p', '가상의 상황 예시', 'consultation-story-scene-note'));
@@ -628,7 +746,7 @@
       question: '“다음에 또 볼까요?” 마음이 놓이는 순간은 왜 다를까요?',
       entries: [
         ['내가 고른 약속일 때', '병인 일주의 가람에게 태어난 달의 병화는 비견이에요. 나란히 선 불처럼 각자의 뜻을 갖는 관계로 읽어요. 달의 아랫글자 자수에는 약속과 기준을 뜻하는 정관도 들어 있어요. 그래서 누군가 일정을 전부 잡아 주는 것보다, 내가 고른 시간이 둘의 약속으로 지켜질 때 마음을 더 놓는 쪽이에요.'],
-        ['지난 이야기가 다음 만남으로 이어질 때', '임신 일주의 다온에게 태어난 달의 경금은 편인이에요. 상대가 무심코 건넨 말의 뜻을 곱씹는 쪽으로 읽어요. 지난번 좋아한다고 했던 음악을 기억하고 “같이 들으러 갈래요?”라고 묻는다면, 약속을 얼마나 일찍 잡았는지보다 그 제안에 담긴 기억이 더 깊이 닿을 수 있어요.']
+        ['지난 이야기가 다음 만남으로 이어질 때', '임신(壬申) 일주의 다온에게 태어난 달의 경금은 편인이에요. 상대가 무심코 건넨 말의 뜻을 곱씹는 쪽으로 읽어요. 지난번 좋아한다고 했던 음악을 기억하고 “같이 들으러 갈래요?”라고 묻는다면, 약속을 얼마나 일찍 잡았는지보다 그 제안에 담긴 기억이 더 깊이 닿을 수 있어요.']
       ],
       takeaway: '가람에게는 내가 낸 의견이 약속에 남았는지가, 다온에게는 지난 대화가 다음 만남에 남았는지가 단서예요.'
     },
@@ -636,7 +754,7 @@
       question: '누군가 다시 나를 찾았다면, 어디에서 돈이 될까요?',
       entries: [
         ['한 번 익힌 솜씨의 다른 쓰임', '병인 일주의 가람에게 경금은 새로운 재물 기회를 뜻하는 편재예요. 이 글자는 태어난 해의 아랫글자 사화 속에 숨어 있어요. 눈앞에 제시된 값보다 평소 쓰던 재주가 뜻밖의 쓰임을 만나는 순간을 눈여겨봐요. 남는 재료로 만들어 준 물건을 보고 “그걸 따로 구할 수 있어요?”라고 묻는 장면처럼요.'],
-        ['여러 번 되풀이되는 필요', '임신 일주의 다온에게 정화는 꾸준히 다루는 재물을 뜻하는 정재예요. 이 예시에서는 태어난 달의 아랫글자 오화에 들어 있어요. 비슷한 부탁이 다시 왔을 때 무엇 때문에 이 일을 계속 찾는지 짚어 보는 쪽이에요. 한 번 크게 호응한 사람보다 작아도 같은 이유로 돌아오는 사람이 실마리가 돼요.']
+        ['여러 번 되풀이되는 필요', '임신(壬申) 일주의 다온에게 정화는 꾸준히 다루는 재물을 뜻하는 정재예요. 이 예시에서는 태어난 달의 아랫글자 오화에 들어 있어요. 비슷한 부탁이 다시 왔을 때 무엇 때문에 이 일을 계속 찾는지 짚어 보는 쪽이에요. 한 번 크게 호응한 사람보다 작아도 같은 이유로 돌아오는 사람이 실마리가 돼요.']
       ],
       takeaway: '두 사람에게 똑같이 두 번째 부탁이 와도, 가람은 처음 발견한 쓰임을, 다온은 되풀이되는 쓰임을 먼저 살펴요.'
     },
@@ -644,7 +762,7 @@
       question: '문득 생각난 사람, 다시 만나고 싶은 걸까요?',
       entries: [
         ['마음에 걸리는 약속이 있을 때', '가람의 사주에서 태어난 날과 달의 윗글자는 똑같은 병화예요. 이 관계를 비견이라고 해요. 내 뜻을 세우는 힘으로 읽는 비견 곁에, 달의 아랫글자에는 약속과 기준을 뜻하는 정관도 있어요. 가람이 헤어진 뒤 어떤 약속을 떠올린다면, 다시 만나고 싶은 건지 그때 전하지 못한 내 입장을 말하고 싶은 건지 먼저 짚어 봐요.'],
-        ['지난 기억의 뜻이 새로워질 때', '임신 일주의 다온은 태어난 달에 편인이 드러나요. 예전에는 흘려들었던 한마디를 지금의 경험으로 다시 이해하는 쪽이에요. 상대가 그립다고 느낀 날, 함께 가던 길 자체가 그리웠는지 이제야 이해한 말을 들려주고 싶었는지를 가려보면 내가 기다리는 대화가 선명해져요.']
+        ['지난 기억의 뜻이 새로워질 때', '임신(壬申) 일주의 다온은 태어난 달에 편인이 드러나요. 예전에는 흘려들었던 한마디를 지금의 경험으로 다시 이해하는 쪽이에요. 상대가 그립다고 느낀 날, 함께 가던 길 자체가 그리웠는지 이제야 이해한 말을 들려주고 싶었는지를 가려보면 내가 기다리는 대화가 선명해져요.']
       ],
       takeaway: '같은 그리움 속에서도 풀리지 않은 약속과 새로 이해한 기억은 달라요. 내 사주로 읽는 첫 장은 내가 다시 연락하고 싶은 이유에서 출발해요.'
     },
@@ -652,7 +770,7 @@
       question: '같은 일을 제안받아도, 무엇을 물어야 내가 보일까요?',
       entries: [
         ['내가 정할 수 있는 일의 범위', '병인 일주의 가람은 태어난 달에 자기 판단을 상징하는 비견이 드러나고, 같은 기둥 안에 역할의 기준을 뜻하는 정관이 있어요. “이 일을 맡으시겠어요?”라는 제안 앞에서 중요한 건 직함 하나가 아니에요. 결과를 내가 책임진다면 어떤 부분을 내 판단으로 바꿀 수 있는지를 물을 때, 그 자리가 내게 맞는지 보이기 시작해요.'],
-        ['배운 것을 다시 써 볼 자리', '임신 일주의 다온에게는 배우고 새로 해석하는 힘인 편인이 태어난 달의 윗글자에 드러나요. 같은 제안 앞에서도 남들이 답을 내지 못한 문제를 자기 방식으로 풀어 볼 여지가 있는지가 눈에 들어와요. 앞선 사람이 남긴 기록을 읽고 직접 시험한 뒤 더 나은 방법을 제안할 수 있다면 그 일에서 배울 것이 생겨요.']
+        ['배운 것을 다시 써 볼 자리', '임신(壬申) 일주의 다온에게는 배우고 새로 해석하는 힘인 편인이 태어난 달의 윗글자에 드러나요. 같은 제안 앞에서도 남들이 답을 내지 못한 문제를 자기 방식으로 풀어 볼 여지가 있는지가 눈에 들어와요. 앞선 사람이 남긴 기록을 읽고 직접 시험한 뒤 더 나은 방법을 제안할 수 있다면 그 일에서 배울 것이 생겨요.']
       ],
       takeaway: '가람이 먼저 묻는 건 “여기까지 제가 결정해도 될까요?”, 다온이 먼저 묻는 건 “더 나은 방법을 찾아서 시험해도 될까요?”예요.'
     }
@@ -758,7 +876,7 @@
       const clip = scene && makeChoiceScene(scene, feature.media);
       if (clip) scenes.push(clip.figure);
       const apply = () => {
-        question.textContent = featureReport(key)?label:text;
+        question.textContent = serials[key]?.echoes[index] || (featureReport(key)?label:text);
         start.dataset.storyQuestion = text;
         context.textContent = label;
         if (currentScene === clip) return;
@@ -778,7 +896,7 @@
       choices.append(option);
     });
     question.setAttribute('aria-live', 'polite');
-    entry.append(choices, ...scenes, make('p', featureReport(key)?'리포트에서 먼저 살펴볼 고민':'이 질문으로 상담을 시작해요', 'consultation-story-question-label'), question);
+    entry.append(choices, ...scenes, make('p', serials[key]?'내 상황에 대입해 볼 한마디':featureReport(key)?'리포트에서 먼저 살펴볼 고민':'이 질문으로 상담을 시작해요', 'consultation-story-question-label'), question);
     return legend;
   }
 
@@ -914,25 +1032,35 @@
       feature.storyIntro ? storyIntro + '.mp4' : advisor.motion?.entry);
     frame.setAttribute('aria-hidden', 'true');
 
-    const title = make('h1', story.title);
+    const serial = report && serials[key];
+    const title = make('h1', serial ? serial.title : story.title);
     title.id = 'story-title-' + key;
     title.tabIndex = -1;
     view.setAttribute('aria-labelledby', title.id);
     const intro = make('div', '', 'consultation-story-intro');
-    intro.append(make('p', report ? report.title : advisor.name + ' · ' + advisor.specialty, 'consultation-story-label'), title, make('p', story.scene));
-    intro.append(make('small', 'AI 상담사'));
+    intro.append(make('p', report ? report.title : advisor.name + ' · ' + advisor.specialty, 'consultation-story-label'), title, make('p', serial ? serial.hook : story.scene));
+    intro.append(make('small', serial ? 'AI 상담사 · 가상 인물 이야기' : 'AI 상담사'));
     const actions = make('div', '', 'consultation-story-actions');
     intro.append(actions);
     const share = makeShareControl(key, report ? '리포트 링크 복사' : '상담 링크 복사');
     if (!report) intro.append(share);
     hero.append(intro, frame);
+    if(serial){
+      hero.classList.add('serial-hero');
+      const byline=make('div','','serial-byline');
+      byline.append(frame,intro.querySelector('.consultation-story-label'),intro.querySelector('small'));
+      intro.prepend(byline);
+    }
 
     const body = make('div', '', 'consultation-story-body');
     const [opening, reading, closing] = feature.chapters;
-    body.append(makeScene(feature));
+    const episode = serial && makeSerial(key);
+    if(episode)body.append(episode);
+    else body.append(makeScene(feature));
     const reportExample=report&&comparativeReadings[key]?compareReportProfiles(key):null;
     if (reportExample) body.append(reportExample);
-    body.append(makeChapter(opening), makeChapter(reading, feature, advisor.motion?.chapter));
+    if(!episode)body.append(makeChapter(opening));
+    body.append(makeChapter(reading, feature, advisor.motion?.chapter));
 
     const sampleTemplate = document.getElementById('story-reading-' + key);
     const sample = sampleTemplate?.content.querySelector('figure');
@@ -968,19 +1096,25 @@
     dock.append(dockInner);
     const legend = addChoices(entry, feature, key, question, start, context);
     if(report){
-      const read=make('button','내 무료 첫 장 읽기','report-story-read');
-      read.type='button';
-      read.addEventListener('click',()=>start.click());
-      actions.prepend(read);
+      if(episode){
+        episode.after(entry);
+        addJump(actions,'웹툰 첫 장면',episode,episode.querySelector('h2'));
+        entry.append(make('p','선택한 고민을 바탕으로 내 사주 첫 장을 로그인 없이 읽을 수 있어요.','serial-hint'));
+      } else {
+        const read=make('button','내 무료 첫 장 읽기','report-story-read');
+        read.type='button';
+        read.addEventListener('click',()=>start.click());
+        actions.prepend(read);
+      }
       if(reportExample){
         const heading=reportExample.querySelector('h2');
         heading.tabIndex=-1;
-        addJump(actions,'가상 풀이 예시 읽기',reportExample,heading);
+        addJump(episode?entry:actions,'가상 풀이 예시 읽기',reportExample,heading);
       }
       if(reportContents[key])body.append(reportOutline(key));
     }
     addJump(actions, '내 상황 먼저 고르기', entry, legend);
-    if (key === 'wealth') addWealthReportFilm(intro, actions, entry, legend);
+    if (key === 'wealth') addWealthReportFilm(intro, episode ? entry : actions, entry, legend);
     if (key === 'move-planning') {
       const dates = make('a', '담원의 이사 날짜 비교', 'btn');
       dates.href = '#moving';
@@ -993,12 +1127,35 @@
         dateJump.classList.add('consultation-story-date-jump');
       }
     }
-    body.append(makeChapter(closing), entry);
+    body.append(makeChapter(closing));
+    if(!episode)body.append(entry);
     if (report) entry.append(share);
     view.replaceChildren(hero, body, dock);
+    if(episode){
+      // One action, in the reading flow until its space moves past the header.
+      const slot=make('div','','serial-start-slot');
+      episode.querySelector('.serial-scene').after(slot);
+      slot.append(dock);
+      let scheduled=false;
+      const placeStart=()=>{
+        scheduled=false;
+        if(!view.classList.contains('visible'))return;
+        const edge=document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0;
+        dock.classList.toggle('serial-docked',slot.getBoundingClientRect().bottom<=Math.max(0,edge));
+      };
+      const requestPlacement=()=>{
+        if(scheduled||!view.classList.contains('visible'))return;
+        scheduled=true;
+        requestAnimationFrame(placeStart);
+      };
+      window.addEventListener('scroll',requestPlacement,{passive:true});
+      window.addEventListener('resize',requestPlacement);
+      new MutationObserver(requestPlacement).observe(view,{attributes:true,attributeFilter:['class']});
+      requestPlacement();
+    }
     if (readingObserver) {
       const readingText = body.querySelectorAll(
-        ':is(.consultation-story-scene,.consultation-story-chapter,.consultation-story-example) > :is(h2,p,blockquote,.consultation-story-aside), .consultation-story-example > figure, [data-story-still]'
+        ':is(.consultation-story-scene,.consultation-story-chapter,.consultation-story-example) > :is(h2,p,blockquote,.consultation-story-aside), .consultation-story-example > figure, [data-story-still], .reading-serial :is(.serial-note,.serial-line,.serial-art,.serial-turn)'
       );
       for (const element of readingText) {
         element.dataset.storyReveal = 'waiting';

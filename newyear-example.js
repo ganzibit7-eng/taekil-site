@@ -379,6 +379,13 @@
     actions.append(purchaseLink,bottomTrial);
     access.append(actions);
     if(story){
+      const invitation=make('div',null,'postcard-invitation');
+      const tryMonth=make('a',null,'annual-personal-entry');
+      tryMonth.href=personal.href;
+      tryMonth.addEventListener('click',startPersonalFlow);
+      bindTrialLabel(tryMonth);
+      invitation.append(make('p','내 사주에서 눈여겨볼 달은 언제일까요?'),tryMonth);
+      story.append(invitation);
       const toc=sections.find(item=>item.matches('.annual-example-toc'));
       if(toc){
         const target=toc.querySelector('h3');

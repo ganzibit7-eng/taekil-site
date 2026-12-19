@@ -616,6 +616,9 @@
     methods.append(el('h4',methodTitle),pay,status);
     gate.append(methods);
     if(!adminPreview)methods.append(paused,checkout.statusNote());
+    if(!adminPreview&&!accountStore.owner()){
+      methods.querySelector('h4').after(el('p','첫 장은 로그인 없이 읽을 수 있어요. 로그인 후 결제하거나 쿠폰을 쓰면 같은 계정에서 전체 리포트를 다시 볼 수 있어요.','sr-account-hint'));
+    }
     if(!adminPreview && accountStore.owner()){
       methods.append(window.TaekilReportCouponUse.control('taekilso_'+reading.id+'_story_report',async(passId,owner)=>{
         const samePreview=()=>active===data&&accountStore.current(owner)&&data.host.closest('.view')?.classList.contains('visible');
@@ -649,7 +652,11 @@
     const firstPassage=chapter.querySelector('h4 + :is(p,blockquote), h3 ~ p:not([class])');
     (firstPassage||chapter.querySelector('.sr-highlight')||firstHeading).after(opening);
     const panel=window.TaekilPaidPageSample?.advisorPanel?.(reading.id,choice);
-    if(panel)opening.before(panel);
+    if(panel){
+      opening.before(panel);
+      const follow=window.TaekilSerialPreview?.(reading.topic,choice);
+      if(follow)panel.after(follow);
+    }
     const initialGuide=introGuide(reading,context,first);
     const chart=initialGuide.firstElementChild;
     const guide=el('details',null,'sr-evidence sr-wealth-origin');
@@ -663,6 +670,15 @@
     }
     const tocTopic=topicContent?.topics[reading.id];
     const menu=toc(tocTopic?{...reading,chapters:tocTopic.chapters}:reading,first,true);
+    const note=chapter.querySelector('.serial-afterword');
+    if(note){
+      const toMenu=button('전체 리포트 목차 보기','serial-next',()=>{
+        menu.tabIndex=-1;
+        menu.focus({preventScroll:true});
+        menu.scrollIntoView({block:'start',behavior:'instant'});
+      });
+      note.append(toMenu);
+    }
     function showMethods(){
       methods.focus({preventScroll:true});
       methods.scrollIntoView({block:'center',behavior:'instant'});
