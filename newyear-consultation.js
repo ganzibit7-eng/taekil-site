@@ -329,7 +329,9 @@
       if(!active||generation!==version||!accountStore.current(token)||!target?.isConnected)return;
       focus.tabIndex=-1;
       focus.focus({preventScroll:true});
-      if(target.hasAttribute('data-annual-purchase-target')&&view.classList.contains('annual-dock-layout')){
+      if(target.matches('.annual-trial-reading')){
+        scrollReaderToTop();
+      }else if(target.hasAttribute('data-annual-purchase-target')&&view.classList.contains('annual-dock-layout')){
         const top=reader.scrollTop+target.getBoundingClientRect().top-reader.getBoundingClientRect().top;
         reader.scrollTo({top,behavior:'instant'});
       }else target.scrollIntoView({block:'start',behavior});
@@ -729,34 +731,40 @@
     for(const [question,guide] of prompts[topic])list.append(el('dt',question),el('dd',guide));
     section.append(title,list);article.append(section);
   }
-  function trialArticle(r,chapters){
+  function trialArticle(r,chapters,month){
     const article=el('article',null,'annual-trial-reading');
-    const header=el('header'),title=el('h2',r.title||'나의 한 달 풀이');
+    const header=el('header',null,'annual-trial-opening'),title=el('h2',r.title||'나의 한 달 풀이');
     title.id='annual-trial-title';article.setAttribute('aria-labelledby',title.id);
-    header.append(el('p',['나의 한 달 풀이',r.topic].filter(Boolean).join(' · '),'annual-rubric'));
-    if(r.month)header.append(el('p',r.month+'월','annual-trial-month'));
+    if(r.topic)header.append(el('p',r.topic,'annual-rubric'));
+    if(month)header.append(el('p',month+'월','annual-trial-month'));
     header.append(title);article.append(header);
-    const span=readingWindow(r.period);
-    if(span)header.append(el('p','이 풀이가 가리키는 때 · '+span,'annual-reading-window'));
-
-    const intro=el('div',null,'annual-trial-intro');
-    if(r.reading)appendReading(intro,r.reading);
-    article.append(intro,window.TaekilReportArt('yeonwoo',true));
-    if(r.action){
-      const practice=el('aside',null,'annual-practice');
-      practice.append(el('strong','이달에 해볼 일'),el('p',r.action));article.append(practice);
-    }
     const period=r.period||{};
-    const facts=[r.pillars?.day&&'일주 '+r.pillars.day,period.monthGanZhi&&'월운 '+period.monthGanZhi,r.evidence].filter(Boolean);
-    if(facts.length){
-      const basis=el('details',null,'annual-trial-basis');
-      basis.append(el('summary','이 달을 고른 사주 근거'),el('p',facts.join(' · ')));
-      if(period.from&&period.untilExclusive){
-        const stamp=t=>t.slice(0,19).replace('T',' ');
-        basis.append(el('p',stamp(period.from)+'부터 '+stamp(period.untilExclusive)+' 직전까지 (한국시간)'));
-      }
-      article.append(basis);
+    const span=readingWindow(period);
+    if(span)header.append(el('p',span,'annual-trial-window'));
+    const facts=[r.pillars?.day&&'내 일주 '+r.pillars.day,period.monthGanZhi&&'절기 월운 '+period.monthGanZhi,r.evidence].filter(Boolean);
+    if(facts.length||r.action){
+      const notes=el('dl',null,'annual-trial-notes');
+      if(facts.length)notes.append(el('dt','사주에서 본 근거'),el('dd',facts.join(' · ')));
+      if(r.action)notes.append(el('dt','이달에 해볼 일'),el('dd',r.action));
+      header.append(notes);
     }
+
+    const film=window.TaekilReportArt('yeonwoo',true);
+    film.classList.add('annual-trial-film');
+    film.dataset.filmSrc='/assets/yeonwoo-reading.mp4';
+    film.setAttribute('data-play-once','');
+    film.querySelector('img').src='/assets/yeonwoo-reading.jpg';
+    article.append(film);
+
+    const intro=el('section',null,'annual-trial-intro');
+    if(r.reading){
+      const introTitle=el('h3',month?month+'월, 이렇게 읽었어요':'이달의 풀이');
+      introTitle.id='annual-trial-intro-title';
+      intro.setAttribute('aria-labelledby',introTitle.id);
+      intro.append(introTitle);
+      appendReading(intro,r.reading);
+    }
+    article.append(intro);
     const book=el('div');article.append(book);
     if(chapters===null&&r.pillars?.day&&period.monthGanZhi){
       const retry=el('button','상세 풀이 불러오기','annual-trial-retry');retry.type='button';
@@ -823,17 +831,19 @@
       const chapters=await trialChapters(r);
       if(!active||!trialOpen||expected!==version||!accountStore.current(actor))return;
       stopProgress();
-      if(!completed){
-        entryReading.hidden=true;
-        view.classList.remove('has-entry-reading');
-      }
+      entryReading.hidden=true;
+      view.classList.remove('has-entry-reading');
       message(completed?'나의 2027 신년운세 · 한 달 체험':'이 계정에 저장된 한 달 무료풀이');
-      const result=trialArticle(r,chapters);
+      const month=Number(r.month);
+      const selectedMonth=Number.isInteger(month)&&month>=1&&month<=12?month:null;
+      const result=trialArticle(r,chapters,selectedMonth);
       const offer=el('section',null,'annual-trial-offer');
       offer.id='annual-trial-offer';
       offer.hidden=true;
       offer.append(el('h3','내 사주로 열두 달 이어 보기'),
-        el('p','2027년 1월부터 12월까지, 매달 눈여겨볼 일과 시기를 읽을 수 있어요.'));
+        el('p',selectedMonth
+          ? selectedMonth+'월 풀이에서 살펴본 선택을 다른 달과 비교해 보세요. 일·돈·관계·생활에서 달마다 무엇이 달라지는지 읽을 수 있어요.'
+          : '2027년 1월부터 12월까지 일·돈·관계·생활의 흐름과 달마다 살펴볼 선택을 읽을 수 있어요.'));
       content.replaceChildren(result,offer);
       reveal(result,result.querySelector('h2'));
       void request('status').then(saved=>{
@@ -849,8 +859,7 @@
             '가족·건강관리':'가족과 일정을 맞출 때와 내 생활 리듬을 돌볼 때는 어떻게 다를까요?'
           };
           const bridge=el('aside',null,'annual-trial-continuation');
-          const month=Number(r.month);
-          bridge.append(el('p',Number.isInteger(month)&&month>=1&&month<=12?month+'월을 읽은 뒤, 남은 열한 달은?':'내 사주로 열두 달 이어 읽기','annual-rubric'),
+          bridge.append(el('p',selectedMonth?'2027년의 나머지 열한 달':'내 사주로 열두 달 이어 읽기','annual-rubric'),
             el('p',questions[r.topic]||'내가 먼저 움직일 달과 조금 기다릴 달은 어떻게 다를까요?'),
             button('열두 달 풀이와 가격 보기',openPurchaseEntry));
           result.querySelector('.annual-trial-intro').after(bridge);

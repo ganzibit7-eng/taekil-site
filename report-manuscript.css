@@ -390,6 +390,30 @@ body:has(#view-newyear.visible) #tmTop {display:none;}
 #view-newyear .annual-trial-reading h2 {
   margin:0 0 20px;color:var(--annual-ink);font:600 clamp(26px,6vw,36px)/1.4 var(--serif);letter-spacing:-.035em
 }
+#view-newyear.is-trial:has(.annual-trial-reading) :is(.newyear-heading,.newyear-example) {display:none}
+#view-newyear.is-trial .newyear-account:has(.annual-trial-reading) {padding-block-start:0}
+#view-newyear.is-trial .newyear-content:has(.annual-trial-reading) {padding-block-start:0}
+#view-newyear.is-trial .newyear-account:has(.annual-trial-reading) > .newyear-status {
+  margin:0;padding:10px var(--folio-gutter,24px);min-height:0;background:#ebe0d2;
+  color:#554235;font:600 14px/1.5 var(--sans)
+}
+#view-newyear .annual-trial-opening > h2 {margin:0 0 10px;line-height:1.32}
+#view-newyear .annual-trial-opening > .annual-rubric {margin:0;font-size:14px}
+#view-newyear .annual-trial-opening > .annual-trial-month {
+  margin:10px 0 4px;font-size:clamp(36px,9vw,54px);line-height:1.15;letter-spacing:-.045em
+}
+#view-newyear .annual-trial-window {margin:0;color:#64564e;font:500 14px/1.6 var(--sans)}
+#view-newyear .annual-trial-notes {margin:clamp(18px,4vw,28px) 0 0;border-block:1px solid #d5c4b4}
+#view-newyear .annual-trial-notes > dt {
+  margin:0;padding-top:10px;color:#6a4255;font:700 14px/1.45 var(--sans)
+}
+#view-newyear .annual-trial-notes > dt:not(:first-child) {border-top:1px solid #dfd1c2}
+#view-newyear .annual-trial-notes > dd {
+  margin:0;padding:3px 0 10px;color:#362b27;font:500 clamp(15px,3.8vw,17px)/1.65 var(--sans)
+}
+#view-newyear .annual-trial-intro > h3 {
+  margin:0 0 .5em;color:var(--annual-ink);font:600 clamp(23px,5vw,30px)/1.5 var(--annual-title-face)
+}
 #view-newyear .annual-trial-intro>p,#view-newyear .annual-trial-chapter>p:not(.annual-rubric) {margin:0 0 .9em}
 #view-newyear .annual-trial-index {
   margin:26px 0 0;padding:18px 0 12px;border-block:1px solid var(--annual-rule)
@@ -1367,6 +1391,10 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 .report-reading-shell.edition-comparison .reading-art :is(img,video) {
   filter:saturate(.86) sepia(.08);
 }
+#view-newyear .annual-trial-reading .annual-trial-film {
+  max-width:420px;aspect-ratio:4/5;margin:clamp(22px,5vw,34px) auto
+}
+#view-newyear .annual-trial-film :is(img,video) {object-position:center top}
 #view-newyear .edition-book .annual-overview-landscape,
 #seohwaReportBody .sr-bound-reader .sr-paid-opening::after {
   border:0;border-radius:clamp(6px,1.5vw,11px);
