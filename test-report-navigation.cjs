@@ -61,3 +61,51 @@ test('a slow previous report or its error cannot replace the last selected repor
     assert.equal(library.status.text,message);
   }
 });
+
+// The comparison must use the supplied reading only, without credentials or a network.
+function annualComparison() {
+  const window={};
+  const document={createElement:tag=>({
+    tag, children:[], attrs:{}, events:{}, dataset:{},
+    append(...nodes){this.children.push(...nodes);},
+    prepend(...nodes){this.children.unshift(...nodes);},
+    replaceChildren(...nodes){this.children=nodes;},
+    addEventListener(type,fn){this.events[type]=fn;},
+    setAttribute(key,val){this.attrs[key]=val;}
+  })};
+  vm.runInNewContext(fs.readFileSync(require.resolve('./annual-reading-layout.js'),'utf8'),{window,document,Intl});
+  return window.TaekilAnnualLayout.comparison;
+}
+test('public month choices never introduce an unreleased month or a duplicate',()=>{
+  const compare=annualComparison();
+  const {report}=require('./content/newyear-example-1990.json');
+  const months=[report.featured,...report.seasons];
+  const pair=compare(months,{sample:true});
+  const [controls,results]=pair.children.slice(-2);
+  const [left,,right]=controls.children;
+  assert.deepEqual(left.children.map(o=>o.value),['3','7','11']);
+  assert.equal(right.value,'11');
+  left.value='11';left.events.change();
+  assert.equal(right.value,'3');
+  assert.equal(results.children[0].children[1].textContent,months.find(m=>m.month===11).summary);
+  assert.equal(results.children[0].children.at(-1).attrs['aria-controls'],'annual-example-month-11');
+  assert.equal(compare([months[0],months[0]],{sample:true}),null);
+});
+test('paid comparisons link distinct months, keep their original actions and clear the topic on manual edits',()=>{
+  const months=[1,4,8].map(month=>({month,theme:'주제 '+month,action:'실천 '+month}));
+  const areas=[{title:'일',windows:[8,8,7,4].map(month=>({month,theme:'관심 '+month})),action:'분야 조언'}];
+  let chosen;
+  const pair=annualComparison()(months,{areas,go:m=>{chosen=m;}});
+  const [topic,controls,results]=pair.children.slice(-3);
+  const select=topic.children[0];
+  select.selectedIndex=1;select.events.change();
+  assert.equal(results.children[0].children[1].textContent,'실천 4');
+  assert.equal(results.children[1].children[0].textContent,'관심 8');
+  results.children[1].children.at(-1).events.click();
+  assert.equal(chosen,8);
+  assert.equal(results.children.at(-1).children[1].textContent,'분야 조언');
+  controls.children[0].value='1';controls.children[0].events.change();
+  assert.equal(select.selectedIndex,0);
+  assert.equal(results.children.length,2);
+  assert.equal(results.children[0].children[0].textContent,'주제 1');
+});

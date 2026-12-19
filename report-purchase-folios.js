@@ -25,7 +25,7 @@
       const item = node('li');
       const frame = node('span', null, 'purchase-folio-thumb');
       const image = node('img');
-      image.src = src + '-thumb.webp?v=reader-type-2';
+      image.src = src + '-thumb.webp?v=' + (report==='newyear'?'annual-pair-1':'reader-type-2');
       image.alt = label;
       image.loading = 'lazy';
       image.decoding = 'async';

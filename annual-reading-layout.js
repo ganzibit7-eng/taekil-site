@@ -56,6 +56,93 @@
     section.append(ranges,list);
     return section;
   }
+  // Work entirely from the open report. A reader can revisit a month without a new request.
+  function comparison(months,{sample=false,areas=[],go}){
+    const byMonth=new Map();
+    for(const item of months){
+      if(Number.isInteger(item.month)&&item.month>=1&&item.month<=12&&(item.action||item.summary||item.theme))
+        byMonth.set(item.month,item);
+    }
+    if(byMonth.size<2)return null;
+    const numbers=[...byMonth.keys()].sort((a,b)=>a-b);
+    const suggestions=[];
+    for(const area of areas){
+      const pair=[...new Set((area.windows||[]).map(w=>w.month).filter(m=>byMonth.has(m)))].slice(0,2);
+      if(pair.length===2&&area.title)suggestions.push({area,pair:pair.sort((a,b)=>a-b)});
+    }
+    const panel=node('section',null,'annual-pair');
+    const title=node(sample?'h4':'h2',sample?'같은 제안, 다른 대답':'두 달 나란히 읽기');
+    title.tabIndex=-1;
+    const intro=node('p',sample?'가상 인물의 3월·7월·11월 풀이예요. 달을 바꾸면 연우의 조언도 바뀌어요.':'달을 바꿔 가며 그때 해볼 일을 비교해 보세요.','pair-intro');
+    if(suggestions.length)intro.textContent='관심 분야를 고르면 내 사주에서 눈여겨볼 두 달이 펼쳐져요.';
+    panel.append(title,intro);
+    const preset=node('select');
+    if(suggestions.length){
+      const label=node('label','관심 분야','pair-topic');
+      preset.append(node('option','직접 고르기'));
+      for(const item of suggestions)preset.append(node('option',item.area.title));
+      label.append(preset);panel.append(label);
+    }
+    const controls=node('div',null,'pair-choices');
+    const results=node('div',null,'pair-results');
+    results.setAttribute('aria-live','polite');
+    results.setAttribute('aria-atomic','true');
+    const selects=['먼저 볼 달','함께 볼 달'].map(label=>{
+      const select=node('select');
+      select.setAttribute('aria-label',label);
+      for(const number of numbers){
+        const option=node('option',number+'월');
+        option.value=String(number);select.append(option);
+      }
+      return select;
+    });
+    const divider=node('span','◇');
+    divider.setAttribute('aria-hidden','true');
+    controls.append(selects[0],divider,selects[1]);
+    panel.append(controls,results);
+    let pair;
+    function draw(next,area){
+      pair=next;
+      results.replaceChildren();
+      pair.forEach((number,i)=>{
+        selects[i].value=String(number);
+        const item=byMonth.get(number);
+        const row=node('div',null,'pair-month');
+        const jump=node('button',number+'월 본문 읽기');
+        jump.type='button';
+        if(!sample)jump.dataset.newyearMonth=String(number);
+        jump.setAttribute('aria-controls',(sample?'annual-example-month-':'annual-report-month-')+number);
+        jump.addEventListener('click',()=>go(number));
+        const text=sample?item.summary||item.action:item.action||item.summary;
+        const subject=area?.windows.find(w=>w.month===number)?.theme||item.theme;
+        const heading=node('strong',subject||'이달에 해볼 일');
+        heading.prepend(node('span',number+'월'));
+        row.append(heading);
+        if(text&&text!==item.theme)row.append(node('p',text));
+        row.append(jump);results.append(row);
+      });
+      if(area?.action){
+        const advice=node('div',null,'pair-guidance');
+        advice.append(node('strong',area.title+' · 함께 생각할 점'),node('p',area.action));
+        results.append(advice);
+      }
+    }
+    selects.forEach((select,i)=>select.addEventListener('change',()=>{
+      const next=pair.slice();
+      const number=Number(select.value);
+      if(number===pair[1-i])next[1-i]=pair[i];
+      next[i]=number;
+      preset.selectedIndex=0;
+      draw(next);
+    }));
+    preset.addEventListener('change',()=>{
+      const choice=suggestions[preset.selectedIndex-1];
+      if(choice)draw(choice.pair,choice.area);
+      else {draw(pair);selects[0].focus();}
+    });
+    draw([numbers[0],sample?numbers.at(-1):numbers[1]]);
+    return panel;
+  }
   function seasonPlate(){
     const image=node('img',null,'annual-season-plate');
     image.loading='lazy';image.decoding='async';image.width=1080;image.height=720;
@@ -63,5 +150,5 @@
     image.src='/assets/report-editorial-season.webp';
     return image;
   }
-  window.TaekilAnnualLayout={paragraphs,calendar,seasonPlate};
+  window.TaekilAnnualLayout={paragraphs,calendar,comparison,seasonPlate};
 })();

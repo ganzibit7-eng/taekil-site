@@ -48,7 +48,7 @@
   owned.type='button';
   owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
   links.append(personal,owned);
-  header.append(make('p','친구의 권유로 시작한 작은 장터. 그날의 제안은 세 계절을 지나며 어떻게 달라졌을까요?','annual-offer-intro'),links);
+  header.append(make('p','봄엔 대답을 망설였어요. 겨울에 같은 제안이 왔을 때는 어땠을까요?','annual-offer-intro'),links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
   const invitationCut=make('figure',null,'annual-first-cut');
@@ -188,10 +188,11 @@
   }
   // A continuous prologue before the paginated interpretation. The three direct
   // month links still land on the detailed readings, including for deep links.
+  const monthReturns=new WeakMap();
   function postcardStory(comparison,headings){
     const beats={
       3:['spring','첫 손님','두 장 사면 얼마예요?','엽서 한 장 값은 정해 뒀다. 그런데 두 장은?','친구가 돌아오려면 아직 십 분. 연필 끝이 가격표 위에서 멈췄다.','내가 정해도 되는 걸까?','경칩을 지나며 이 사람에게 생긴 질문은 ‘어떤 일을 맡을까’에서 ‘어디까지 내가 정할까’로 바뀌어요.'],
-      7:['summer','비가 그칠 때까지','다음엔 두 배로 찍을까?','친구가 꺼낸 건 지난달에 다 팔린 엽서였다.','가방 속엔 아직 보여 주지 못한 한옥 지붕 스케치가 있었다.','난 이번엔 이 지붕에 색을 입혀 보고 싶어.','소서 무렵에는 같이하는 일을 늘리기 전에 혼자 쓰고 싶은 시간을 말해 두는 게 중요해져요.'],
+      7:['summer','비가 그칠 때까지','다음엔 두 배로 찍어 볼까?','친구가 꺼낸 건 지난달에 다 팔린 엽서였다.','가방 속엔 아직 보여 주지 못한 한옥 지붕 스케치가 있었다.','난 이번엔 이 지붕에 색을 입혀 보고 싶어.','소서 무렵에는 같이하는 일을 늘리기 전에 혼자 쓰고 싶은 시간을 말해 두는 게 중요해져요.'],
       11:['fall','열 장의 무게','매달 열 장씩 맡겨 주실래요?','첫 손님 앞에서 대답을 망설이던 봄이 생각났다.','이번에는 대답하기 전에 봉투를 꺼냈다. 열 장을 다 포장하고 시계를 보니 한 시간이 흘러 있었다.','포장 시간까지 넣어서 알려 드릴게요.','입동 뒤에는 한 번 할 수 있는 일과 매달 이어갈 수 있는 일을 나눠 봐요. 봄에 망설였던 가격을 이제 스스로 정할 수 있어요.']
     };
     const story=make('section',null,'postcard-story');
@@ -199,7 +200,7 @@
     const start=make('header');
     const title=make('h3','엽서 한 장의 계절');
     title.id='annual-postcard-story';title.tabIndex=-1;
-    start.append(make('span','연우의 세 달 이야기'),title,make('p','그렇게 처음으로, 내 그림에 가격표를 붙이는 날이 왔어요.'));
+    start.append(make('span','연우의 세 달 이야기'),title,make('p','토요일 아침, 친구의 가판대 한쪽에 내 엽서 열 장을 펼쳤다.'));
     story.append(start);
     for(const point of comparison.rows){
       const m=point.month;
@@ -234,13 +235,21 @@
       const chapter=headings.get(m).parentElement;
       const back=make('button',m+'월 이야기로 돌아가기','episode-link episode-back');
       back.type='button';back.setAttribute('aria-controls',heading.id);
-      back.addEventListener('click',()=>focusSection(heading));
+      back.dataset.storyTarget=heading.id;
+      back.dataset.storyLabel=back.textContent;
+      back.addEventListener('click',()=>focusSection(document.getElementById(back.getAttribute('aria-controls'))));
+      monthReturns.set(headings.get(m),back);
       chapter.append(back);
     }
     return story;
   }
-  function focusSection(target){
+  function focusSection(target,fromPair=false){
     if(!target)return;
+    const back=monthReturns.get(target);
+    if(back){
+      back.setAttribute('aria-controls',fromPair?'annual-example-pair':back.dataset.storyTarget);
+      back.textContent=fromPair?'두 달 비교로 돌아가기':back.dataset.storyLabel;
+    }
     target.focus({preventScroll:true});
     const label=target.previousElementSibling;
     const start=label?.classList.contains('annual-month-label')?label:target;
@@ -392,8 +401,24 @@
       tryMonth.href=personal.href;
       tryMonth.addEventListener('click',startPersonalFlow);
       bindTrialLabel(tryMonth);
-      invitation.append(make('p','내 사주에서 눈여겨볼 달은 언제일까요?'),tryMonth);
-      story.append(exampleFilm('dawn'),invitation);
+      invitation.append(make('p','내가 먼저 나설 달은 언제일까요?'),tryMonth);
+      const ending=make('section',null,'postcard-winter');
+      const finalTitle=make('h4','가격표 뒷면에 적은 말');
+      ending.append(make('span','마지막 장면 · 겨울 아침','story-season'),finalTitle,
+        make('p','친구에게서 또 문자가 왔다.','winter-voice'),
+        make('blockquote','“이번 토요일에도 같이 나갈래?”'),
+        exampleFilm('dawn'),
+        make('p','수첩을 펼치자 봄에 쓰던 가격표가 툭 떨어졌다. 두 장 값도 정하지 못해 연필만 굴리던 날의 것이었다.'),
+        make('p','뒷면에 이번 주에 그릴 수 있는 엽서 수와 포장할 시간을 적었다. 토요일 아침 한 칸은 비워 두었다.'),
+        make('blockquote','“응. 열 장 가져갈게. 오전엔 그림을 그리고 싶어. 점심에 만나자.”','winter-answer'),
+        make('p','답장을 보내고, 그리다 만 기와지붕 위에 첫눈을 얹었다.','winter-last'));
+      story.append(ending);
+      const pair=window.TaekilAnnualLayout.comparison(months,{sample:true,go:m=>focusSection(headings.get(m),true)});
+      if(pair){
+        pair.querySelector('h4').id='annual-example-pair';
+        story.append(pair);
+      }
+      story.append(invitation);
       const toc=sections.find(item=>item.matches('.annual-example-toc'));
       if(toc){
         const target=toc.querySelector('h3');

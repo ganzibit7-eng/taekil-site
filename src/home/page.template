@@ -353,10 +353,10 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="report-pages-preview.css?v=ink-episode-1">
 <script src="report-pages-preview.js?v=ink-episode-1"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
 <script src="report-art.js?v=webtoon-3"></script>
-<script src="report-purchase-folios.js?v=reader-type-2"></script>
-<script src="annual-reading-layout.js?v=extended-preview-dec04"></script>
+<script src="report-purchase-folios.js?v=annual-pair-1"></script>
+<script src="annual-reading-layout.js?v=annual-pair-1"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=reader-continuity-2"></script><script src="newyear-example.js?v=reader-continuity-2"></script>
+<script src="newyear-consultation.js?v=annual-pair-1"></script><script src="newyear-example.js?v=annual-pair-1"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>
@@ -391,6 +391,6 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
 <script src="seohwa-report.js?v=serial-reader-2"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=reader-continuity-2">
+<link rel="stylesheet" href="report-manuscript.css?v=annual-pair-1">
 </body>
 </html>

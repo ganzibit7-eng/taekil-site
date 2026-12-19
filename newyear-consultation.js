@@ -507,13 +507,13 @@
     choices.setAttribute('aria-labelledby',heading.id);
     const length=el('p',null,'report-offer-length');
     length.append(el('strong','A4 기준 약 30쪽'),' · 개인 풀이에 따라 달라요');
-    const introduction=el('p','내 사주로 일·돈·관계의 흐름을 읽고, 움직이거나 기다릴 달을 살펴봐요.','annual-purchase-intro');
+    const introduction=el('p','내 사주로 열두 달을 읽고, 궁금한 두 달을 골라 비교해 보세요.','annual-purchase-intro');
     choices.append(heading,introduction,length);
     if(view.classList.contains('annual-personal-checkout'))appendConfirmedBirth(choices);
     const benefits=el('ul',null,'annual-offer-contents');
     for(const [label,description] of [
       ['한 해의 총평','내 사주에서 2027년에 달라지는 흐름을 일·돈·관계·생활로 나눠 읽어요.'],
-      ['1월부터 12월까지','한 달씩 펼치며 어디서 먼저 움직일지, 언제 속도를 늦출지 살펴봐요.']
+      ['열두 달 풀이와 두 달 비교','이사나 이직처럼 시기가 고민될 때, 두 달을 골라 각각 무엇을 준비하면 좋을지 나란히 읽어요.']
     ]){
       const item=el('li');
       item.append(el('strong',label),el('span',description));
@@ -1053,6 +1053,10 @@
     emblem.alt='택일소';emblem.width=56;emblem.height=56;
     coverText.append(emblem,el('p',data.adminPreview?'연우 · 관리자용':'연우의 사주 리포트','annual-report-label'),reportTitle,
       el('strong',profile.name?profile.name+'님의 한 해':'나의 한 해'));
+    const moonArc=el('div',null,'annual-moon-arc');
+    moonArc.setAttribute('aria-hidden','true');
+    for(let phase=0;phase<5;phase++)moonArc.append(el('span'));
+    reportTitle.after(moonArc);
     const record=el('section',null,'annual-owner-record edition-paper report-guide-chapter');
     record.append(el('h2','이 리포트에 담긴 사주'));
     const birth=window.TaekilReportGuide.birthDate(profile);
@@ -1102,6 +1106,10 @@
     });
     const months=el('section',null,'newyear-months report-sheet');months.append(el('h2','열두 달, 나의 흐름'));
     const monthHeadings=new Map();
+    const pair=window.TaekilAnnualLayout.comparison(r.months,{
+      areas:data.decisionGuide?.areas||[],go:m=>focusReportHeading(monthHeadings.get(m))
+    });
+    if(pair)pair.classList.add('newyear-report-section','report-sheet');
     const guide=data.decisionGuide?decisionGuide(data.decisionGuide,data.year,monthHeadings):null;
     const opportunities=section('기회를 살리는 방법',r.opportunities);
     opportunities.classList.add('edition-opportunity');
@@ -1112,8 +1120,9 @@
     const closing=section('연우가 전하는 말',r.closing);
     closing.classList.add('edition-colophon');
     const motif=window.TaekilReportGuide.dailyMotif({pair:data.calculation?.pillars?.day,theme:'newyear',heading:'h2'});
-    const sections=[overview,foundation,areas,months,...(guide?[guide.focus,guide.decade]:[]),opportunities,cautions,...(motif?[motif]:[]),closing];
-    sections.forEach((section,position)=>{
+    const sections=[overview,foundation,areas,...(pair?[pair]:[]),months,...(guide?[guide.focus,guide.decade]:[]),opportunities,cautions,...(motif?[motif]:[]),closing];
+    // Keep saved reading positions stable for reports opened before the comparison page.
+    sections.filter(section=>section!==pair).forEach((section,position)=>{
       section.dataset.newyearSection=String(position);
     });
     const guides=introduction?[...introduction.querySelectorAll('h2')].slice(1):[];
@@ -1157,9 +1166,13 @@
       month.dataset.reportMonth=String(m.month);
       const heading=el('h3',null,'annual-report-month-title');
       heading.tabIndex=-1;
-      heading.append(el('span',String(m.month).padStart(2,'0')+'월'),el('strong',m.theme));
+      const theme=el('strong');
+      const parts=String(m.theme||'이달의 흐름').split(/\s+\/\s+/);
+      for(const line of parts)theme.append(el('span',line));
+      heading.setAttribute('aria-label',m.month+'월 · '+parts.join(', '));
+      heading.append(el('span',String(m.month).padStart(2,'0')+'월'),theme);
+      month.dataset.season=['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][m.month-1];
       month.classList.add('annual-report-month-body');
-      if(!quarter.childElementCount)month.append(el('p',quarterLabel,'annual-quarter-title'));
       month.append(heading);
       const period=data.calculation?.months?.find(period=>period.month===m.month);
       const transition=monthTransition(period?.segments);
@@ -1184,6 +1197,20 @@
       const changeMonth=button('다른 달 보기',()=>focusReportHeading(monthIndex));
       changeMonth.setAttribute('aria-controls','annual-paid-month-index');
       controls.append(changeMonth);
+      if(pair){
+        const heading=pair.querySelector('h2');
+        const compare=button('이달과 비교하기',()=>{
+          const first=pair.querySelector('.pair-choices select');
+          if(![...pair.querySelectorAll('.pair-choices select')].some(select=>Number(select.value)===m.month)){
+            first.value=String(m.month);
+            first.dispatchEvent(new Event('change'));
+          }
+          focusReportHeading(heading);
+        });
+        compare.classList.add('annual-pair-jump');
+        compare.setAttribute('aria-controls',heading.id);
+        controls.append(compare);
+      }
       month.append(controls);
     }
     monthIndex.id='annual-paid-month-index';
@@ -1239,6 +1266,7 @@
     }
     for(const chapter of sections){
       if(chapter===areas||chapter===months)continue;
+      if(chapter===pair){sheet(pair,'두 달 나란히 읽기',{split:false});continue;}
       const leaves=paginate(chapter,chapter.querySelector('h2').textContent);
       if(chapter===closing)leaves.at(-1).classList.add('edition-colophon-art');
     }
