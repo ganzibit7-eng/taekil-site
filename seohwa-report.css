@@ -861,9 +861,33 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
   margin:clamp(1.6rem,5vw,2.3rem) 0;color:var(--folio-ink);
 }
 #seohwaReportBody .sr-preview-month-index h4 {margin:0;font:600 clamp(1.15rem,4vw,1.4rem)/1.5 var(--serif)}
-#seohwaReportBody .sr-personal-month {margin-block:1.6rem;padding-block:1.25rem;border-block:1px solid var(--folio-rule);color:var(--folio-ink)}
-#seohwaReportBody .sr-personal-month h4 {margin:.2rem 0 .55rem;font:600 clamp(1.35rem,5vw,1.85rem)/1.4 var(--serif);scroll-margin-top:4.5rem}
+#seohwaReportBody .sr-personal-month {
+  margin-block:clamp(1.6rem,5vw,2.5rem);padding-block:clamp(1.4rem,5vw,2.1rem);
+  border-block:1px solid var(--folio-rule);color:var(--folio-ink)
+}
+#seohwaReportBody .sr-personal-month .sr-edition-label {color:var(--folio-muted);font:650 .83rem/1.55 var(--sans)}
+#seohwaReportBody .sr-personal-month h4 {
+  margin:.3rem 0 .7rem;color:var(--folio-ink);
+  font:600 clamp(1.45rem,5.5vw,2.05rem)/1.35 var(--serif);text-wrap:balance;scroll-margin-top:4.5rem
+}
 #seohwaReportBody .sr-personal-month>p:not(.sr-edition-label) {margin:0 0 .75rem;line-height:1.8}
+#seohwaReportBody .sr-personal-month .sr-preview-signal-count {
+  display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;
+  margin-block:.6rem .95rem;color:var(--folio-muted);font-size:.88rem;overflow-wrap:anywhere
+}
+#seohwaReportBody .sr-preview-signal-count strong {
+  color:var(--folio-ink);font:650 clamp(1.12rem,4.5vw,1.3rem)/1.45 var(--serif);font-variant-numeric:tabular-nums
+}
+#seohwaReportBody .sr-preview-next {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:1rem 0 0;
+  padding-block-start:1rem;border-block-start:1px solid var(--folio-rule)
+}
+#seohwaReportBody .sr-preview-next dt {color:var(--folio-muted);font-size:14px;font-weight:700}
+#seohwaReportBody .sr-preview-next dd {margin:0 0 .7rem;color:var(--folio-ink);line-height:1.72}
+#seohwaReportBody .sr-preview-next dd:last-child {margin-block-end:0}
+#seohwaReportBody .sr-summary .sr-month-comparison-note {
+  margin-block:16px 8px;color:var(--folio-ink);line-height:1.75
+}
 #seohwaReportBody .sr-preview-month-index>p {margin:.35rem 0 .8rem;color:var(--folio-muted);font:400 .9rem/1.7 var(--sans)}
 #seohwaReportBody .sr-preview-month-index .sr-preview-month-link {
   min-height:52px;display:grid;grid-template-columns:minmax(4.7rem,auto) minmax(0,1fr);align-items:center;column-gap:1rem;

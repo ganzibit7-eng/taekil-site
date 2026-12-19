@@ -382,7 +382,7 @@
       editionAttempt++;
       editionAssets=Promise.allSettled([
         window.TaekilAdvisorTeaserEdition||import('/advisor-teaser-edition.js?v=seasonal-edition-dec04'+retry),
-        window.TaekilReportPreviewStories||import('/report-preview-stories.js?v=reading-dec07'+retry)
+        window.TaekilReportPreviewStories||import('/report-preview-stories.js?v=personal-month-count'+retry)
       ]).then(()=>{
         if(!window.TaekilAdvisorTeaserEdition||!window.TaekilReportPreviewStories)editionAssets=null;
       });
@@ -448,6 +448,27 @@
     return {index,section};
   }
 
+  const previewNext={
+    dogyeom: [
+      ['지금 받는 돈의 출처를 반복 수입과 한 번 들어온 수입으로 나눠 적어 보세요.','수입을 넓힐 달과 번 돈을 남기기 좋은 달은 같을까요?'],
+      ['받기로 한 금액과 실제 입금일을 한 줄에 적어 보세요. 비어 있는 날짜부터 확인할 수 있어요.','받을 돈이 생기는 달과 실제로 내 몫이 남는 달을 비교해 보세요.'],
+      ['함께 쓰는 돈이라면 총액과 내가 낼 몫을 분리해 적어 보세요.','공동 부담을 먼저 정할 달과 수입 기회를 살필 달은 어떻게 다를까요?']
+    ],
+    seohwa:[
+      ['연락을 기다리는 상황이라면, 횟수와 답장이 늦을 때 바라는 안내 중 무엇이 중요한지 적어 보세요.','먼저 약속을 제안할 달과 서로의 기대를 맞출 달을 비교해 보세요.'],
+      ['서운했던 말 하나를 골라, 다음번에는 어떻게 말해 주면 좋을지 한 문장으로 바꿔 보세요.','가까워질 계기가 생기는 때와 속도를 조절할 때는 어떻게 다를까요?'],
+      ['관계에서 자주 맞춰 주는 일과 꼭 지키고 싶은 약속을 한 가지씩 써 보세요.','내가 편안해지는 때와 선을 다시 정하고 싶어지는 때를 비교해 보세요.']
+    ],
+    ijun:[
+      ['보내고 싶은 말을 적고, 안부를 전하려는 건지 답을 받고 싶은 건지 구분해 보세요.','대화를 다시 생각해 볼 달과 내 기준을 먼저 정할 달을 비교해 보세요.'],
+      ['답을 기다리는 동안에도 지키고 싶은 내 일정을 한 가지 정해 보세요.','지난 인연에서 필요한 변화와 새 관계에 눈을 돌리는 시기를 함께 읽어 보세요.']
+    ],
+    mujin:[
+      ['일이 잘 풀렸던 하루를 떠올려, 어떤 일과 환경 덕분이었는지 따로 적어 보세요.','지금 자리에서 역할을 넓힐 달과 다른 환경을 알아볼 달을 비교해 보세요.'],
+      ['지금 자리와 새 자리에서 직접 결정할 수 있는 일을 하나씩 써 보세요.','기회가 눈에 띄는 때와 새 역할의 조건을 다시 확인할 때를 함께 읽어 보세요.'],
+      ['최근 만든 결과 중 새 자리에서도 써 볼 수 있는 사례를 하나 골라 보세요.','준비한 경험을 보여줄 달과 배우는 데 시간을 쓸 달을 비교해 보세요.']
+    ]
+  };
   function personalMonthSection(data){
     const pick=window.TaekilReportPreviewStories?.personalMonth?.(data.reading,data.context,data.choice,
       window.Solar,window.LunarUtil,profileBirthDay(data.profile),data.profile,window.TaekilRelationshipPeriods);
@@ -459,8 +480,21 @@
     const pair=window.TaekilReportGuide.readGanZhi(pick.pair);
     basis.append(el('summary','이 달을 고른 기준'),el('p',pick.method),
       el('p',pair.name+'('+pick.pair+') 월운 · '+pick.fact));
-    section.append(el('p','내 사주에서 눈여겨볼 달 · 2027년','sr-edition-label'),title,el('p',pick.meaning),el('p',pick.reason),basis);
+    section.append(el('p','내 사주에서 눈여겨볼 달 · 2027년','sr-edition-label'),title);
+    if(pick.matchedMonths){
+      const count=el('p',null,'sr-preview-signal-count');
+      count.append(el('strong','12개월 중 '+pick.matchedMonths+'개월'),el('span',pick.label+'의 단서가 보인 달'));
+      section.append(count);
+    }
+    section.append(el('p',pick.meaning),el('p',pick.reason),basis);
     if(pick.tie)basis.append(el('p',pick.tie));
+    const notes=previewNext[data.reading.id];
+    if(notes){
+      const [action,question]=notes[data.choice]||notes[0];
+      const next=el('dl',null,'sr-preview-next');
+      next.append(el('dt','지금 해볼 일'),el('dd',action),el('dt','전체 리포트에서 이어 읽기'),el('dd',question));
+      section.append(next);
+    }
     return {section,link:previewJump(el('a','내 사주에서 짚은 '+pick.month+'월'),title,section)};
   }
   function previewEdition(host,opening,data,coverNav){
@@ -547,7 +581,7 @@
     const benefits=el('ul',null,'sr-benefits');
     const topicBenefit={
       seohwa:['관계를 움직일 때','새 인연을 만나기 좋은 때와 가까운 사이에서 마음을 표현할 때를 내 월운으로 살펴봐요.'],
-      dogyeom:['수입과 지출의 시기','수입 기회가 두드러지는 달과 지출을 살필 달을 비교하고, 내게 맞는 돈 관리 방식을 읽어요.'],
+      dogyeom:['돈이 들어올 달과 지출을 점검할 달','내 12개월 안에서 기회 점수와 지출 점검 점수를 따로 비교하고, 둘이 겹치는 달에는 어떤 조건을 살펴볼지 읽어요.'],
       ijun:['연락과 기다림의 시기','먼저 말을 걸 때와 기다릴 때를 비교하고, 다시 만났을 때 되풀이하기 쉬운 대화를 짚어요.'],
       mujin:['남을 때와 옮길 때','지금 자리에서 살릴 강점과 이직을 검토할 달을 함께 보고, 새 역할에서 확인할 조건을 짚어요.']
     };
@@ -1252,6 +1286,20 @@
       moments.append(box);
     }
     overview.append(moments);
+    const approach=periods.highlights.find(group=>group.key==='open')?.rows[0];
+    const check=periods.highlights.find(group=>group.key==='change')?.rows[0];
+    if(approach&&check){
+      const sideBySide={
+        seohwa:['내가 먼저 잡아보고 싶은 약속','가까워지기 전에 서로 정할 연락 방식'],
+        ijun:['다시 대화하기 전에 확인할 변화','답이 없을 때에도 내가 지킬 연락의 기준'],
+        mujin:['결과로 보여줄 수 있는 내 일','조건을 비교할 때 확인할 결정권과 업무 범위']
+      };
+      const [first,second]=sideBySide[reading.id];
+      const line=approach.month===check.month
+        ? approach.month+'월은 두 흐름이 겹쳐요. ‘'+first+'’부터 적고, ‘'+second+'’도 따로 적어 보세요.'
+        : approach.month+'월에는 ‘'+first+'’부터 적고, '+check.month+'월에는 ‘'+second+'’도 적어 보세요.';
+      overview.append(el('h4','두 시기를 나란히 보면'),el('p',line,'sr-month-comparison-note'));
+    }
     return overview;
   }
   function relationshipEvidence(row){
@@ -1576,8 +1624,21 @@
         highlights.append(column);
       }
       summary.append(highlights);
+      if(opportunity&&rows.length===12&&rows.every(row=>Number.isFinite(row.score))){
+        const score=Math.max(...rows.map(row=>row.score));
+        const first=rows.filter(row=>row.score===score);
+        if(opportunity.score===score&&first.length<rows.length){
+          const rank=first.length>1?'공동 1위':'1위';
+          const note=el('p',null,'sr-month-comparison-note');
+          note.append(document.createTextNode(year+'년 내 달력에서 '),el('strong',opportunity.month+'월은 재물 기회 점수 '+rank),
+            document.createTextNode('예요. '+score+'점은 이 열두 달을 비교한 명리 지표예요.'));
+          summary.append(note);
+        }
+      }
       if(opportunity && opportunity.month===change?.month)
         summary.append(el('p',opportunity.month+'월은 두 항목에 함께 나와요. 수입을 만들 여지와 그 과정에서 내가 부담할 비용을 따로 읽었기 때문이에요. 제안이 있다면 받을 몫과 먼저 내야 할 몫을 나란히 보세요.'));
+      else if(opportunity&&change)
+        summary.append(el('p',opportunity.month+'월에는 새로 생긴 제안의 대가와 지급일을, '+change.month+'월에는 한 번 내는 비용과 매달 나가는 비용을 나누어 적어 보세요. 수입이 늘어나는 때와 손에 남는 때를 비교하기 쉬워져요.'));
       if(report.calendar.natal){
         const natal=el('details',null,'sr-evidence');
         natal.append(el('summary','내 재물운을 읽은 원국 근거'));

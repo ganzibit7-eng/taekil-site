@@ -385,12 +385,12 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="date-entry.js?v=nov20-resume"></script>
 <link rel="stylesheet" href="relationship-report.css?v=relationship-guided-entry">
 <script src="relationship-report.js?v=relationship-three-steps"></script>
-<link rel="stylesheet" href="seohwa-report.css?v=editorial-covers-dec13">
+<link rel="stylesheet" href="seohwa-report.css?v=personal-reading-content">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=reading-dec07"></script>
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
-<script src="seohwa-report.js?v=free-reading-first"></script>
+<script src="seohwa-report.js?v=personal-reading-content"></script>
 <link rel="stylesheet" href="report-manuscript.css?v=relationship-paper">
 </body>
 </html>
