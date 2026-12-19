@@ -649,6 +649,46 @@
     }
   };
 
+  // A detail cut between the turning point and the advisor's response.
+  // Each choice brings the same character back for a different last scene.
+  const storyDetails = {
+    love: {
+      alt:'휴대전화 너머로 빗길을 보는 다온',
+      pause:'화면이 켜졌다. 답장이었다면 좋았을 텐데. 내일도 비가 온다는 알림이었다.',
+      endings:[
+        '집 앞에 도착한 다온은 휴대전화를 가방에 넣었다. 따뜻한 차를 마시는 동안만큼은 두 손으로 잔을 감싸고 싶었다.',
+        '다음 날 아홉 시. 다온은 “어제 누가 먼저 자리를 떴지?” 대신 “어제 집에 잘 들어갔어?”로 통화를 시작했다.',
+        '다온은 메모에 적어 둔 세 번의 서운함 중 어젯밤 일 하나만 남겼다. 그 옆에 그때 듣고 싶었던 말도 적었다.'
+      ]
+    },
+    wealth: {
+      alt:'공방 장부에 연필로 비용을 적는 손',
+      pause:'계산기에는 분명 이익이 찍혔다. 그런데 왜 금요일 수업료를 돌려줄 돈부터 떠오를까.',
+      endings:[
+        '다음 주문서에는 납기일 칸이 둘이었다. 한 칸은 손님에게 꼭 필요한 날, 다른 칸은 가람이 무리 없이 보낼 수 있는 날이었다.',
+        '두 번째 상자를 싸던 가람은 거래처에 전화를 걸었다. “이번에는 첫 스무 개를 보낸 날에 한 번 정산해도 될까요?”',
+        '옆 공방과 가마를 함께 쓰는 날. 가람은 빈 선반에 줄을 그었다. 두 사람이 차지한 칸을 세니 비용 이야기가 쉬워졌다.'
+      ]
+    },
+    reunion: {
+      alt:'강변 사진 밑에서 발견한 두 사람의 옛 사진',
+      pause:'그 아래엔 둘이 찍힌 사진도 있었다. 다온은 한참을 고르다 강이 찍힌 쪽을 책상에 세웠다.',
+      endings:[
+        '다온은 보내지 않은 안부를 읽어 봤다. 상대가 혼자 있고 싶다고 했던 마지막 말도 함께 읽었다. 오늘은 사진만 인화해 두기로 했다.',
+        '다음 토요일에도 카메라를 챙겼다. 이번에는 강 건너까지 가 보기로 했다. 사진을 기다리는 사람이 한 명 생겼다. 지난주 사진을 본 동생이었다.'
+      ]
+    },
+    career: {
+      alt:'지난겨울 불이 켜진 사무실에 남은 가람',
+      pause:'그날 밤, 사무실에 가장 늦게까지 남은 사람은 나였다. 그런데 내가 할 수 있는 일은 전화를 기다리는 것뿐이었다.',
+      endings:[
+        '가람은 다음 면담 때 팀의 지난주 달력을 부탁했다. 오전 내내 회의가 없는 수요일을 보자, 그 시간에 완성하고 싶은 기획서가 떠올랐다.',
+        '새 팀이 건넨 업무표에서 가람은 딱 한 줄에 밑줄을 쳤다. “출시 일정을 바꿀 때 팀장이 먼저 결정하고 당일 공유한다.”',
+        '석 달 뒤의 면담을 상상하던 가람이 물었다. “제가 막아낸 실수도 성과로 남기려면, 무엇을 기록해 두면 좋을까요?”'
+      ]
+    }
+  };
+
   const finishedStories = new Set();
   const serialEndObserver = window.IntersectionObserver && new IntersectionObserver(entries => {
     for (const {isIntersecting,target} of entries) {
@@ -690,6 +730,16 @@
         scene.append(heading,note,plate,voice,make('p',serial.reading,'serial-note'));
       } else if(i===3) scene.append(heading,note,plate,words);
       else scene.append(heading,plate,words,note);
+      if(i===1 && !personal){
+        const detail=storyDetails[key];
+        const inset=make('figure','','serial-inset');
+        const strip=make('img');
+        strip.alt=detail.alt;strip.loading='lazy';strip.decoding='async';
+        strip.src='/assets/story-'+feature.media+'.webp';
+        strip.addEventListener('error',()=>strip.remove(),{once:true});
+        inset.append(strip,make('figcaption',detail.pause));
+        scene.append(inset);
+      }
       book.append(scene);
     }
     const turn=make('p',serial.turn,'serial-turn');
@@ -874,6 +924,11 @@
       input.name = 'story-choice-' + key;
       input.dataset.storyQuestion = text;
       const clip = scene && makeChoiceScene(scene, feature.media);
+      if (clip && storyDetails[key]) {
+        const caption=clip.figure.querySelector('figcaption');
+        caption.replaceChildren(make('span','그 후의 이야기','serial-ending-label'),make('span',storyDetails[key].endings[index]));
+        clip.figure.classList.add('serial-ending');
+      }
       if (clip) scenes.push(clip.figure);
       const apply = () => {
         question.textContent = serials[key]?.echoes[index] || (featureReport(key)?label:text);
@@ -1097,9 +1152,10 @@
     const legend = addChoices(entry, feature, key, question, start, context);
     if(report){
       if(episode){
+        entry.dataset.serial=key;
         episode.after(entry);
         addJump(actions,'웹툰 첫 장면',episode,episode.querySelector('h2'));
-        entry.append(make('p','선택한 고민을 바탕으로 내 사주 첫 장을 로그인 없이 읽을 수 있어요.','serial-hint'));
+        legend.after(make('p','고민을 고르면 그 뒤의 이야기가 달라져요.','serial-hint'));
       } else {
         const read=make('button','내 무료 첫 장 읽기','report-story-read');
         read.type='button';
@@ -1135,7 +1191,7 @@
       // One action, in the reading flow until its space moves past the header.
       const slot=make('div','','serial-start-slot');
       episode.querySelector('.serial-scene').after(slot);
-      slot.append(dock);
+      slot.append(dock,make('span','로그인 없이 내 사주로 읽을 수 있어요.','serial-guest-note'));
       let scheduled=false;
       const placeStart=()=>{
         scheduled=false;
@@ -1155,7 +1211,7 @@
     }
     if (readingObserver) {
       const readingText = body.querySelectorAll(
-        ':is(.consultation-story-scene,.consultation-story-chapter,.consultation-story-example) > :is(h2,p,blockquote,.consultation-story-aside), .consultation-story-example > figure, [data-story-still], .reading-serial :is(.serial-note,.serial-line,.serial-art,.serial-turn)'
+        ':is(.consultation-story-scene,.consultation-story-chapter,.consultation-story-example) > :is(h2,p,blockquote,.consultation-story-aside), .consultation-story-example > figure, [data-story-still], .reading-serial :is(.serial-note,.serial-line,.serial-art,.serial-inset,.serial-turn)'
       );
       for (const element of readingText) {
         element.dataset.storyReveal = 'waiting';

@@ -1050,18 +1050,6 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 }
 
 
-#view-newyear :is(.annual-public-reading,.annual-trial-offer) .paid-page-mask {
-  --mask-paper:#f1e8d9;--mask-rule:#cbbb9f;--mask-accent:#694938;
-  margin:clamp(16px,5vw,28px) 0;
-  padding:clamp(16px,4vw,30px);
-  background:linear-gradient(125deg,#faf3e7,var(--mask-paper));
-  color:#342b28;
-}
-#view-newyear :is(.annual-public-reading,.annual-trial-offer) .paid-page-mask :is(.paid-mask-question,.paid-mask-topic strong) {color:#392a25}
-#view-newyear :is(.annual-public-reading,.annual-trial-offer) .paid-page-mask :is(.paid-mask-heading .paid-mask-intro,.paid-mask-topic small) {color:#544339}
-#view-newyear :is(.annual-public-reading,.annual-trial-offer) .paid-mask-question {
-  font:600 clamp(19px,4.7vw,25px)/1.5 var(--annual-title-face);
-}
 #view-newyear .annual-public-reading .annual-access-sheet .annual-reading-actions {
   display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-block:4px 18px;
 }
@@ -1718,16 +1706,6 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   .reading-scene-answer > * {animation:turn-reading .32s ease-out}
   @keyframes turn-reading {from {opacity:.45;transform:translateY(4px)}}
 }
-:is(.paid-page-sample,#view-newyear .annual-public-reading,#view-newyear .annual-trial-offer) .paid-page-mask {
-  --mask-accent:var(--reading-ink,#694938);--mask-rule:#b794684d;
-  padding:1.7rem 0 .5rem;background:transparent;border-block:1px solid var(--mask-rule);color:#322822;
-}
-.paid-page-sample .paid-page-mask :is(.paid-mask-heading strong,.paid-mask-topic strong) {color:#392a25}
-.paid-page-sample .paid-page-mask :is(.paid-mask-heading .paid-mask-intro,.paid-mask-topic small) {color:#53463e;font-size:.93rem;line-height:1.7}
-.paid-page-sample .paid-page-mask .paid-mask-question {font:600 clamp(21px,4.7vw,27px)/1.48 var(--serif);text-wrap:balance}
-.paid-page-sample .paid-mask-rows .paid-mask-topic strong {font-size:1rem}
-.paid-page-mask .paid-mask-rows li {padding-block:.95rem}
-.paid-page-mask .paid-mask-value {opacity:.35}
 .purchase-folios .purchase-folio-thumb {border-radius:1px 4px 4px 1px;box-shadow:0 1px 2px #36261b3b,0 6px 12px -4px #4128133d}
 .purchase-folios .purchase-folio-thumb img {object-fit:contain;object-position:center;background:#f8efe0}
 
@@ -1996,10 +1974,10 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 :is(.edition-book,.sr-bound-reader,.edition-comparison) .edition-index-label {font:inherit}
 
 /* Short fiction on the public landing and in the guest's first chapter. */
-.reading-serial[data-serial=love] {--night:#2b1923;--dusk:#462735}
-.reading-serial[data-serial=wealth] {--night:#142822;--dusk:#263e34}
-.reading-serial[data-serial=reunion] {--night:#221e34;--dusk:#3a304d}
-.reading-serial[data-serial=career] {--night:#152133;--dusk:#2b3850}
+:is(.reading-serial,.consultation-story-entry)[data-serial=love] {--night:#2b1923;--dusk:#462735}
+:is(.reading-serial,.consultation-story-entry)[data-serial=wealth] {--night:#142822;--dusk:#263e34}
+:is(.reading-serial,.consultation-story-entry)[data-serial=reunion] {--night:#221e34;--dusk:#3a304d}
+:is(.reading-serial,.consultation-story-entry)[data-serial=career] {--night:#152133;--dusk:#2b3850}
 :is(#seohwaReportBody,.report-story-landing) .reading-serial {
   --edge:clamp(20px,6vw,54px);--book-face:"Annual Maru Buri","AppleMyungjo","Batang",serif;
   display:flow-root;max-width:640px;margin-inline:auto;
@@ -2009,7 +1987,7 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 }
 .report-story-landing > .consultation-story-body {max-width:640px}
 .report-story-landing .reading-serial + .consultation-story-entry {scroll-margin-top:80px}
-.report-story-landing .serial-hint {margin:20px 0 8px;font:400 15px/1.75 var(--sans);color:#e2d9cc}
+.report-story-landing .serial-hint {margin:0 0 10px;font:400 14px/1.7 var(--sans);color:#ded3c7}
 .report-story-landing .reading-serial + .consultation-story-entry .consultation-story-choice {
   border:0;border-radius:0;border-bottom:1px solid #544b4b;padding:14px 2px;background:none;
 }
@@ -2116,7 +2094,7 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 
 /* Place the action in the pause after the opening beat. Keep its footprint on scroll. */
 
-.report-story-landing .serial-start-slot {height:60px;margin:-20px auto 18px}
+.report-story-landing .serial-start-slot {height:88px;margin:-20px auto 8px}
 .report-story-landing .serial-start-slot .consultation-story-dock {
   display:flex;align-items:center;justify-content:center;background:transparent;border:0;
   padding:6px 14px;box-sizing:border-box;
@@ -2150,3 +2128,34 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   text-wrap:balance;color:#432d24;word-break:keep-all;
 }
 #view-newyear .postcard-story .postcard-invitation a {background:#62413b;color:#fff9f1;border:none;padding:12px 24px;min-height:48px}
+
+.report-story-landing .serial-guest-note {
+  display:block;padding:2px 12px 0;text-align:center;font:400 13px/1.6 var(--sans);color:#d6ccc4;
+}
+.report-story-landing .serial-docked + .serial-guest-note {visibility:hidden}
+.report-story-landing .serial-inset {margin:34px auto 0;padding:0}
+.report-story-landing .serial-inset img {
+  display:block;width:100%;aspect-ratio:4/1;object-fit:cover;
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+}
+.report-story-landing .serial-inset figcaption {
+  margin:22px auto 4px;padding-inline:var(--edge);max-width:23em;text-wrap:balance;
+  font:500 clamp(16px,4vw,18px)/1.95 var(--book-face);color:#fff1dc;text-align:center;
+}
+.report-story-landing .consultation-story-entry[data-serial] {
+  background:radial-gradient(ellipse 80% 42% at 50% 52%,var(--dusk),transparent);
+}
+.report-story-landing .serial-ending .consultation-story-chapter-film {
+  border-radius:0;mask-image:linear-gradient(transparent,#000 10%,#000 86%,transparent);
+}
+.report-story-landing .serial-ending figcaption {
+  margin:14px 0 26px;display:grid;gap:10px;color:#f5ebe2;font:400 16px/1.85 var(--sans);
+}
+.report-story-landing .serial-ending-label {
+  font:500 14px/1.5 var(--sans);letter-spacing:.04em;color:var(--story-tone);
+}
+.report-story-landing .consultation-story-entry[data-serial] blockquote {
+  font:500 18px/1.8 "Annual Maru Buri",var(--serif);color:#fff3e7;
+  border-inline-start:1px solid var(--story-tone);padding-inline-start:16px;
+}
+#seohwaReportBody .sr-wealth-preview .sr-toc .sr-lock {color:var(--reading-ink,#704723);width:16px;height:16px}

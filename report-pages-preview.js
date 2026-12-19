@@ -172,79 +172,80 @@
     if (text) node.textContent = text;
     return node;
   }
-  // Only public chapter topics belong here. The masked values are decorative shapes.
+  // Only public chapter prompts. The veil is decorative and never contains a paid result.
   const continuations = {
+    newyear: {
+      art:'story-clock', title:'내가 먼저 나설 달은 언제일까요?',
+      intro:'2027년 열두 달의 기운을 내 사주와 맞춰 보면, 같은 달에도 일과 관계의 속도가 달라져요.',
+      topics:[
+        ['일과 진로','새 역할을 제안하기 좋은 달은'],
+        ['재물과 지출','수입이 늘어도 지출을 한 번 더 짚어볼 때는'],
+        ['가까운 관계','먼저 말을 건넬 때와 기다릴 때를 가르는 신호는'],
+        ['생활 리듬','일정이 몰리는 달에 가장 먼저 덜어낼 일은']
+      ]
+    },
     seohwa: {
-      title: '마음이 열리는 달, 먼저 다가가도 될까요?',
-      intro: '평소 마음을 표현하는 방식과 2027년 월운을 함께 읽어요. 새 인연을 만날 때와 이미 가까운 사이에서 같은 달이 어떻게 다르게 읽히는지 짚어드려요.',
-      topics: [
-        ['새 인연을 맞이할 달', '새로운 만남에 여유를 내기 좋은 달을 고르고, 그 이유를 월운과 연결해 읽어요.'],
-        ['편안함을 느끼는 관계', '연락 간격이나 약속이 달라질 때, 어떤 관계에서 마음을 표현하기 쉬운지 살펴봐요.'],
-        ['관계의 속도를 맞출 때', '한 걸음 가까워질 때와, 기대를 확인하고 천천히 맞춰갈 달을 비교해요.'],
-        ['앞으로 10년의 인연운', '한 해의 변화와 더 긴 흐름을 함께 보며 관계에서 중요하게 여기는 기준이 언제 달라지는지 읽어요.']
-      ]
-    },
-    ijun: {
-      title: '다시 연락할 때와 더 기다릴 때는 어떻게 다를까요?',
-      intro: '내 사주를 기준으로 지난 관계를 돌아보기 쉬운 때와 새로운 만남에 마음이 열리는 때를 따로 읽어요.',
-      topics: [
-        ['되풀이되기 쉬운 갈등', '이별 전과 비슷한 장면에서 말을 먼저 꺼내는지, 혼자 정리할 시간이 필요한지 내 반응을 살펴봐요.'],
-        ['연락을 검토해볼 달', '2027년 월운에서 대화를 차분히 시작하기 쉬운 때와 감정이 앞설 수 있는 때를 짚어요.'],
-        ['반응에 따라 정할 다음 행동', '부담 없이 건넬 첫 문장과, 답이 왔을 때 또는 기다릴 때 살펴볼 기준을 나눠요.'],
-        ['지난 인연과 새 인연', '다시 만나려면 달라져야 할 조건과 새 관계를 시작할 때 살펴볼 점을 각각 읽어요.']
-      ]
-    },
-    mujin: {
-      title: '지금 자리를 넓힐 때일까요, 자리를 옮길 때일까요?',
-      intro: '일할 때 편안하게 판단하고 성과를 내는 조건부터 살펴봐요. 그 조건이 2027년의 기회와 변화 속에서 어떻게 달라지는지 월별로 비교해요.',
-      topics: [
-        ['나에게 맞는 일의 환경', '판단을 맡길 때와 역할이 분명할 때 중 어느 쪽에서 강점이 드러나는지 사주 근거로 읽어요.'],
-        ['기존 자리에서 역할을 넓힐 때', '새 업무나 책임을 맡아볼 달과, 범위나 권한을 먼저 합의할 달을 비교해요.'],
-        ['이직을 살펴볼 달', '지원이나 제안을 검토하기 쉬운 시기와, 조건을 한 번 더 확인할 시기를 짚어요.'],
-        ['앞으로 10년의 직업운', '경험을 쌓는 흐름과 새로운 역할에 힘이 실리는 흐름을 나란히 살펴봐요.']
+      art:'report-editorial-seohwa', title:'먼저 다가가도 좋을 때는 언제일까요?',
+      intro:'내가 마음을 여는 방식부터, 새로 만난 사람과 오래 만난 사람에게 다르게 표현하는 이유까지 짚어요.',
+      topics:[
+        ['새 인연을 맞이할 달','올해 새로운 만남에 시간을 내기 좋은 달은'],
+        ['편안함을 느끼는 관계','답장이 늦어도 마음이 놓이는 상대의 행동은'],
+        ['관계의 속도를 맞출 때','한 걸음 더 다가가기 전에 확인할 약속은'],
+        ['앞으로 10년의 인연운','관계를 바라보는 내 기준이 달라질 무렵은']
       ]
     },
     dogyeom: {
-      title: '돈이 들어오는 달과 내 손에 남는 달은 같을까요?',
-      intro: '돈을 벌 기회와 번 돈을 지키는 힘이 내 사주에서 어떻게 다른지 살펴봐요. 2027년에는 어떤 월운이 그 차이를 키우는지도 읽어요.',
-      topics: [
-        ['재물 기회가 두드러지는 달', '수입 기회를 검토해볼 달을 고르고, 그 달의 기운이 내 사주에서 어떤 재물의 실마리를 건드리는지 풀어요.'],
-        ['지출을 다시 볼 달', '수입 기회가 있는 달에도 지출이 커질 수 있는 이유를 짚고, 무엇을 먼저 살피면 좋은지 정리해요.'],
-        ['내게 편한 재물의 방식', '꾸준히 쌓는 방식과 새로운 기회를 시험하는 방식에서 각각 어떤 강점과 부담이 있는지 읽어요.'],
-        ['3년·5년·10년 재물 흐름', '각 기간에서 눈여겨볼 해를 짚고, 같은 해라도 단기 기회와 장기 흐름에서 왜 다르게 읽히는지 비교해요.']
+      art:'reading-dogyeom', title:'돈이 들어오는 달과 남는 달은 같을까요?',
+      intro:'들어오는 일과 그 일에 드는 비용을 나란히 놓고, 내 사주에서 두 흐름이 갈리는 때를 읽어요.',
+      topics:[
+        ['재물 기회가 두드러지는 달','평소의 솜씨가 새 수입으로 이어지기 좋은 때는'],
+        ['지출을 다시 볼 달','주문이 늘었을 때 먼저 짚어볼 비용은'],
+        ['내게 편한 재물의 방식','한 건을 더 받을지, 단골을 늘릴지 고르는 기준은'],
+        ['3년·5년·10년 재물 흐름','긴 흐름에서 돈을 관리하는 방식이 바뀌는 해는']
       ]
     },
-    newyear: {
-      title: '내 사주에서 2027년의 어느 달을 눈여겨볼까요?',
-      intro: '태어난 날의 기운과 열두 달의 월운을 비교해, 나에게 해당하는 달과 그 이유를 설명해요.',
-      topics: [
-        ['일과 진로','새 역할을 맡거나 제안하기 좋은 때와, 조건을 한 번 더 살펴볼 때를 읽어요.'],
-        ['재물과 지출','수입 기회에 눈을 돌릴 달과, 지출이 늘기 쉬운 이유를 각각 살펴봐요.'],
-        ['가까운 관계','먼저 말을 건네기 편한 때와, 상대의 답을 기다리며 속도를 맞출 때를 비교해요.'],
-        ['생활 리듬','일정이 몰리기 쉬운 달에 무엇을 덜어내고 어떤 습관을 챙길지 정리해요.']
+    ijun: {
+      art:'reading-ijun', title:'사진을 덮고 나면 어떤 마음이 남을까요?',
+      intro:'다시 연락하고 싶은 내 마음을 기준으로, 대화를 시작할 때와 거리를 지킬 때를 나눠 봐요.',
+      topics:[
+        ['되풀이되기 쉬운 갈등','지난 관계에서 내가 자꾸 멈칫했던 순간은'],
+        ['연락을 검토해볼 달','서로 연락해도 괜찮다면 차분히 대화하기 좋은 달은'],
+        ['반응에 따라 정할 다음 행동','답이 왔을 때 먼저 확인할 것과 멈춰야 할 신호는'],
+        ['지난 인연과 새 인연','다시 만나기 전에 달라져야 할 한 가지는']
+      ]
+    },
+    mujin: {
+      art:'story-mujin', title:'지금 자리에서 더 해볼까요, 옮겨 볼까요?',
+      intro:'내가 실력을 발휘했던 순간을 기준으로 지금 팀에서의 성장과 새 자리의 기회를 비교해요.',
+      topics:[
+        ['나에게 맞는 일의 환경','주도권과 역할 분담 중 내게 더 중요한 조건은'],
+        ['기존 자리에서 역할을 넓힐 때','책임이 늘기 전에 합의해 둘 권한은'],
+        ['이직을 살펴볼 달','새 제안을 앞에 두고 조건을 다시 따져볼 달은'],
+        ['앞으로 10년의 직업운','쌓은 경험을 새 역할로 넓혀 보기 좋은 시기는']
       ]
     },
     relationship: {
-      title: '같은 말을 듣고도 두 사람의 마음은 어디서 갈릴까요?',
-      intro: '두 사람의 일간과 일지를 나누어 비교하고, 서로 편안한 순간과 말이 어긋나는 이유를 일상의 열두 장면으로 풀어요.',
-      topics: [
-        ['연락과 약속', '한 사람은 확정으로 이해하고 다른 한 사람은 제안으로 받아들일 때, 무엇부터 물어볼지 살펴봐요.'],
-        ['위로와 해결책', '들어주는 말이 필요한 때와 함께 방법을 고를 때를 구별해, 상황에 맞는 첫 문장을 보여줘요.'],
-        ['함께 내리는 결정', '일정이나 할 일을 정할 때 각자 먼저 말할 부분과 둘이 합의할 부분을 나누어 읽어요.'],
-        ['4주 동안 함께 해볼 일', '서로의 속도를 확인하는 대화부터 함께 지킬 약속까지, 한 주에 하나씩 실천할 내용을 정리해요.']
+      art:'story-coffee', title:'같은 말이 두 사람에게 다르게 들린다면?',
+      intro:'두 사람의 사주를 일상의 열두 장면에 비춰 봐요. 같은 자리에서 서로 다른 대답을 기다리는 순간들이 보여요.',
+      topics:[
+        ['연락과 약속','한쪽만 약속이 정해졌다고 느낄 때 건넬 말은'],
+        ['위로와 해결책','지금 상대가 듣고 싶은 말을 알아볼 질문은'],
+        ['함께 내리는 결정','각자 정할 일과 함께 정할 일을 나누는 기준은'],
+        ['4주 동안 함께 해볼 일','첫 주에 두 사람이 맞춰 볼 작은 약속은']
       ]
     },
     date: {
-      title: '점수가 가까운 두 날, 마지막 선택은 어디에서 갈릴까요?',
-      intro: '직접 고른 후보 날짜 2~5개를 같은 기준으로 나란히 놓아요. 후보마다 점수가 달라진 항목을 읽고 실제 일정도 함께 판단할 수 있어요.',
-      topics: [
-        ['후보일과 내 일간', '태어난 날의 오행과 후보일 일진을 대조해, 어느 날짜에서 같은 기운이나 상생이 반영됐는지 읽어요.'],
-        ['두 사람이 함께 비교할 때', '두 사람 기준을 선택했다면 각자에게 유리한 점과 어느 한쪽에서 차이가 커지는 후보를 확인해요.'],
-        ['행사 조건과 손없는 날', '결혼·이사·개업·계약의 행사별 기준과 손없는 날 기준이 점수에 어떻게 반영됐는지 따로 보여줘요.'],
-        ['예약 전 확인할 조건', '점수 차이를 만든 요소와 예약 가능 시간 등 행사별 확인 항목을 함께 놓고 판단해요.']
+      art:'moonlit-almanac', title:'점수가 가까운 두 날, 어디서 갈릴까요?',
+      intro:'내가 고른 후보일을 같은 기준으로 놓고 날짜마다 점수 차이를 만든 이유를 따라가요.',
+      topics:[
+        ['후보일과 내 일간','태어난 날의 오행과 후보일의 기운이 만나는 지점은'],
+        ['두 사람이 함께 비교할 때','두 사람 기준으로 봤을 때 차이가 커지는 후보는'],
+        ['행사 조건과 손없는 날','행사 기준과 손없는 날이 점수에 미친 영향은'],
+        ['예약 전 확인할 조건','점수가 비슷한 두 날 중 먼저 확인할 일정은']
       ]
     }
   };
+  const eventArt = {결혼식:'story-rings',이사:'moving-date-courtyard',개업:'giyun-opening-threshold',계약체결:'story-signature'};
   // Short public examples. No personal input, generation or paid answers here.
   const situations={
     seohwa:['답이 늦어지면 어떤 말부터 꺼낼까요?',
@@ -369,24 +370,31 @@
     const [scene,...copy]=cut;
     return panel(['consultant-'+id+'-choice-'+scene+'.webp',...copy],id,true);
   }
-  function lockedSpread(type) {
-    const {title, intro, topics} = continuations[type];
+  function lockedSpread(type, event) {
+    const {title, intro, topics, art} = continuations[type];
     const figure = element('figure','paid-page-mask');
     figure.dataset.mask = type;
     const caption = element('figcaption','paid-mask-heading');
+    const scene = element('span','paid-mask-scene');
+    const image = element('img');
+    image.alt='';image.loading='lazy';image.decoding='async';
+    image.src='/assets/'+(type==='date' && eventArt[event] || art)+'.webp';
+    image.addEventListener('error',()=>image.remove(),{once:true});
     const label = element('span','paid-mask-label');
     const lock = element('i','paid-mask-lock');
     lock.setAttribute('aria-hidden','true');
     label.append(lock,'전체 리포트에서 공개');
-    caption.append(label,element('strong','paid-mask-question',title),element('p','paid-mask-intro',intro));
+    scene.append(image,label);
+    caption.append(scene,element('strong','paid-mask-question',title),element('p','paid-mask-intro',intro));
     const rows = element('ul','paid-mask-rows');
     for (const [topic, text] of topics) {
       const row = element('li');
       const hiddenValue = element('span','paid-mask-value');
       hiddenValue.setAttribute('aria-hidden','true');
       const description = element('div','paid-mask-topic');
-      description.append(element('strong','',topic),element('small','',text));
-      row.append(description,hiddenValue);
+      const question = element('small','',text+'?');
+      description.append(element('strong','',topic),question,hiddenValue);
+      row.append(description);
       rows.append(row);
     }
     figure.append(caption,rows);
@@ -467,7 +475,7 @@
       for (const paragraph of paragraphs) part.append(element('p','',paragraph));
       article.append(part);
     }
-    article.append(element('p','paid-edition-end',sample.end),scene(type),lockedSpread(type));
+    article.append(element('p','paid-edition-end',sample.end),scene(type),lockedSpread(type,sample.event || '결혼식'));
     return article;
   }
   window.TaekilPaidPageSample = page;
