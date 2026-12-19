@@ -503,7 +503,7 @@
       host.append(months.section);
     }
     const personal=personalMonthSection(data);
-    if(personal){opening.after(personal.section);coverNav.append(personal.link);}
+    if(personal){opening.before(personal.section);coverNav.append(personal.link);}
     host.hidden=!host.childElementCount;
   }
 
@@ -598,8 +598,12 @@
     firstHeading.id='sr-free-opening-heading';
     coverNav.append(previewJump(el('a',freeReadingQuestions[reading.id]),firstHeading));
     const opening=el('div',null,'sr-preview-opening');
-    opening.append(window.TaekilReportArt(reading.id,true));
-    (chapter.querySelector('.sr-highlight')||chapter.querySelector('h3')).after(opening);
+    const film=window.TaekilReportArt(reading.id,true);
+    film.dataset.playOnce='';
+    film.dataset.filmSrc='/assets/reading-'+reading.id+'.mp4?v=reading-first';
+    opening.append(film);
+    const firstPassage=chapter.querySelector('h4 + :is(p,blockquote), h3 ~ p:not([class])');
+    (firstPassage||chapter.querySelector('.sr-highlight')||firstHeading).after(opening);
     const initialGuide=introGuide(reading,context,first);
     const chart=initialGuide.firstElementChild;
     const guide=el('details',null,'sr-evidence sr-wealth-origin');

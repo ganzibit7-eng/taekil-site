@@ -463,7 +463,7 @@
   </section>
   <section class="opening-excerpt" aria-labelledby="opening-excerpt-title">
     <figure class="opening-scene">
-      <reading-film class="reading-art opening-film" data-film-src="/assets/giyun-opening-dawn.mp4" aria-hidden="true">
+      <reading-film class="reading-art opening-film" data-film-src="/assets/giyun-opening-dawn.mp4?v=reading-first" data-play-once aria-hidden="true">
         <reading-frame><img src="/assets/giyun-opening-ledger.webp" width="1080" height="608" alt="" loading="lazy" decoding="async"></reading-frame>
       </reading-film>
       <figcaption>AI 영상</figcaption>

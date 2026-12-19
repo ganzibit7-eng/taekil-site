@@ -741,7 +741,11 @@
     const period=r.period||{};
     const span=readingWindow(period);
     if(span)header.append(el('p',span,'annual-trial-window'));
-    const facts=[r.pillars?.day&&'내 일주 '+r.pillars.day,period.monthGanZhi&&'절기 월운 '+period.monthGanZhi,r.evidence].filter(Boolean);
+    const namedPair=value=>{
+      const pair=window.TaekilReportGuide?.readGanZhi(value);
+      return pair?pair.name+'('+pair.hanja+')':value;
+    };
+    const facts=[r.pillars?.day&&'내 일주 '+namedPair(r.pillars.day),period.monthGanZhi&&'절기 월운 '+namedPair(period.monthGanZhi),r.evidence].filter(Boolean);
     if(facts.length||r.action){
       const notes=el('dl',null,'annual-trial-notes');
       if(facts.length)notes.append(el('dt','사주에서 본 근거'),el('dd',facts.join(' · ')));
@@ -754,8 +758,6 @@
     film.dataset.filmSrc='/assets/yeonwoo-reading.mp4';
     film.setAttribute('data-play-once','');
     film.querySelector('img').src='/assets/yeonwoo-reading.jpg';
-    article.append(film);
-
     const intro=el('section',null,'annual-trial-intro');
     if(r.reading){
       const introTitle=el('h3',month?month+'월, 이렇게 읽었어요':'이달의 풀이');
@@ -764,7 +766,7 @@
       intro.append(introTitle);
       appendReading(intro,r.reading);
     }
-    article.append(intro);
+    article.append(intro,film);
     const book=el('div');article.append(book);
     if(chapters===null&&r.pillars?.day&&period.monthGanZhi){
       const retry=el('button','상세 풀이 불러오기','annual-trial-retry');retry.type='button';
@@ -862,7 +864,7 @@
           bridge.append(el('p',selectedMonth?'2027년의 나머지 열한 달':'내 사주로 열두 달 이어 읽기','annual-rubric'),
             el('p',questions[r.topic]||'내가 먼저 움직일 달과 조금 기다릴 달은 어떻게 다를까요?'),
             button('열두 달 풀이와 가격 보기',openPurchaseEntry));
-          result.querySelector('.annual-trial-intro').after(bridge);
+          result.querySelector('.annual-trial-film').after(bridge);
         }
         offer.hidden=false;
       }).catch(()=>{

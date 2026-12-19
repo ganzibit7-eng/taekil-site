@@ -121,6 +121,8 @@
     connectedCallback() {
       const poster = this.querySelector('img');
       if (!poster || !window.IntersectionObserver) return;
+      const playOnce = this.hasAttribute('data-play-once');
+      const visibleThreshold = playOnce ? 0.5 : 0;
       let visible = false;
       let video;
       const update = () => {
@@ -131,7 +133,7 @@
         if (!video) {
           video = document.createElement('video');
           video.muted = true;
-          video.loop = !this.hasAttribute('data-play-once');
+          video.loop = !playOnce;
           video.playsInline = true;
           video.setAttribute('aria-hidden', 'true');
           video.addEventListener('playing', () => video.classList.add('playing'));
@@ -142,10 +144,11 @@
         if (!video.loop && video.ended) return;
         video.play().catch(() => {});
       };
-      const observer = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
+      const observer = new IntersectionObserver(entries => {
+        const entry = entries[entries.length - 1];
+        visible = entry.isIntersecting && entry.intersectionRatio >= visibleThreshold;
         update();
-      });
+      }, {threshold:visibleThreshold});
       observer.observe(this);
       document.addEventListener('visibilitychange', update);
       reduced.addEventListener('change', update);
