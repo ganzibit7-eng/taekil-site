@@ -1166,9 +1166,35 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   align-self:stretch;margin-top:auto;padding-top:20px;text-align:center;color:var(--book-accent);
   font:650 .78rem/1.5 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.13em;
 }
+#seohwaReportBody .sr-bound-reader .sr-month-index {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  margin-top:16px;color:var(--book-accent);font-variant-numeric:tabular-nums;
+}
+#seohwaReportBody .sr-bound-reader .sr-month-index-title {
+  grid-column:1/-1;padding:0 0 6px;
+  font:600 .89rem/1.5 var(--sans);text-align:start;
+}
+#seohwaReportBody .sr-bound-reader .sr-month-jump {
+  min-height:44px;min-width:0;padding:4px 0;
+  color:var(--folio-ink);background:transparent;box-shadow:none;
+  border:0;border-top:1px solid var(--folio-rule);border-radius:0;
+  font:500 max(.94rem,15px)/1.5 var(--sans);font-variant-numeric:tabular-nums;
+  text-align:center;cursor:pointer;
+}
+#seohwaReportBody .sr-bound-reader .sr-month-jump:is(:hover,[aria-current]) {
+  color:var(--book-accent);text-decoration:underline;text-underline-offset:5px;
+}
+#seohwaReportBody .sr-bound-reader .sr-month-jump[aria-current] {font-weight:700}
+@container (max-width: 22rem) {
+  #seohwaReportBody .sr-bound-reader .sr-month-index {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 #seohwaReportBody .sr-bound-reader .sr-toc li {border-block-end:1px solid var(--folio-rule)}
 #seohwaReportBody .sr-bound-reader .sr-toc li + li {border-block-start:0}
-#seohwaReportBody .sr-bound-reader .sr-toc ol .sr-jump {
+#seohwaReportBody .sr-bound-reader .sr-toc .sr-choice-shortcut {
+  font:600 clamp(15px,3.8cqw,19px)/1.55 "Annual Maru Buri",var(--serif);
+  padding-block:10px;min-height:48px;
+}
+#seohwaReportBody .sr-bound-reader .sr-toc :is(ol .sr-jump,.sr-choice-shortcut) {
   display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;
 }
 #seohwaReportBody .sr-bound-reader .sr-toc .edition-index-page {

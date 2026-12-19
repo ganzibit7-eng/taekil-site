@@ -12,6 +12,7 @@
   const tocControl=by('jumpSeohwaReportToc');
   let contentsMenu=null;
   let stopReadingPosition=null;
+  let updateReadingShortcut=null;
   let checkoutVisibility=null;
   const writingVisual=by('seohwaWritingVisual');
   let writingFilm=writingVisual.querySelector('video');
@@ -201,9 +202,10 @@
     }
   }
   function jumpToContents(){
+    updateReadingShortcut?.();
     const heading=contentsMenu?.querySelector('h3');
     heading?.focus({preventScroll:true});
-    heading?.scrollIntoView({block:'start'});
+    heading?.scrollIntoView({block:'start',behavior:'instant'});
   }
   function jumpToChapter(index){
     const heading=by('seohwa-report-chapter-'+index)?.querySelector('h3');
@@ -215,29 +217,55 @@
     if(!owner?.owner||!id)return;
     const key='taekilso_paid_chapter_v1_'+reading.id+'_'+id;
     const anchors=[...contents.querySelectorAll('.sr-paper[id],.sr-wealth-month-detail .sr-period-entry[id]')].reverse();
+    // Continuation sheets have no id. Keep the saved link on their parent chapter.
+    const spans=anchors.map(start=>{
+      let end=start;
+      while(end.nextElementSibling?.matches('.sr-paper.edition-leaf-continuation'))end=end.nextElementSibling;
+      return {start,end};
+    });
     let last=accountStore.getItem(key),frame=0;
-    const saved=anchors.find(anchor=>anchor.id===last);
-    if(saved){
+    function refresh(){
+      const saved=anchors.find(anchor=>anchor.id===last);
+      if(!saved)return;
+      const previous=menu.querySelector('.sr-resume-reading');
+      if(previous?.getAttribute('aria-controls')===last)return;
       const month=/^(?:wealth|topic)-month-(\d+)$/.exec(saved.id);
       const index=Number(saved.id.split('-').at(-1));
-      menu.querySelector('h3').after(button((month?month[1]+'월 풀이':(index+1)+'장')+' 이어 읽기','sr-resume-reading',()=>{
+      const resume=button((month?month[1]+'월 풀이':(index+1)+'장')+' 이어 읽기','sr-resume-reading',()=>{
         if(month){if(!openReportMonth(Number(month[1])))jumpPeriod(saved.id);}
         else jumpToChapter(index);
-      }));
+      });
+      resume.setAttribute('aria-controls',saved.id);
+      previous?.remove();
+      menu.querySelector('h3').after(resume);
+      for(const link of menu.querySelectorAll('.sr-month-index button,.sr-jump[aria-controls]')){
+        if(link.getAttribute('aria-controls')===last)link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+      }
     }
+    refresh();
     function record(){
       frame=0;
       if(!contents.isConnected||!dialog.open||!accountStore.current(owner))return;
       const line=toolbar.getBoundingClientRect().bottom+Math.min(128,dialog.clientHeight/4);
-      const anchor=anchors.find(node=>{
-        const rect=node.getBoundingClientRect();return rect.top<=line&&rect.bottom>line;
-      });
+      const anchor=spans.find(({start,end})=>{
+        const rect=start.getBoundingClientRect();
+        return rect.top<=line&&(end===start?rect:end.getBoundingClientRect()).bottom>line;
+      })?.start;
       if(anchor&&last!==anchor.id){last=anchor.id;accountStore.setItem(key,last);}
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(record);}
     dialog.addEventListener('scroll',schedule,{passive:true});
+    // Update only when opening the index so it cannot shift the page being read.
+    updateReadingShortcut=()=>{
+      if(frame)cancelAnimationFrame(frame);
+      record();
+      refresh();
+    };
     stopReadingPosition=()=>{
-      if(frame){cancelAnimationFrame(frame);record();}
+      updateReadingShortcut=null;
+      if(frame)cancelAnimationFrame(frame);
+      record();
       dialog.removeEventListener('scroll',schedule);stopReadingPosition=null;
     };
   }
@@ -355,6 +383,7 @@
     }
     list.append(rows);
     if(comparisonHeading){
+      comparisonHeading.id='sr-choice-comparison';
       list.append(button(reading.id==='dogyeom'?'나의 재테크 비교':'세 가지 선택 비교','sr-jump sr-choice-shortcut',()=>{
         comparisonHeading.focus({preventScroll:true});
         comparisonHeading.scrollIntoView({block:'start',behavior:'instant'});
@@ -1778,6 +1807,28 @@
     trackPaidPosition(result.id,reading,owner,menu,contents);
   }
 
+  function appendMonthIndex(book,menu){
+    const months=[];
+    for(const page of book.querySelectorAll('.sr-wealth-month-detail > .sr-period-entry[id]')){
+      const match=/^(?:wealth|topic)-month-([1-9]|1[0-2])$/.exec(page.id);
+      if(!match)continue;
+      const month=Number(match[1]);
+      const number=Number(page.querySelector(':scope > .edition-page-number')?.textContent);
+      const link=button(month+'월','sr-month-jump',()=>{
+        if(!openReportMonth(month))jumpPeriod(page.id);
+      });
+      link.setAttribute('aria-controls',page.id);
+      link.setAttribute('aria-label',month+'월 풀이'+(number?', '+number+'쪽':''));
+      months.push(link);
+    }
+    if(!months.length)return;
+    const index=el('div',null,'sr-month-index');
+    index.setAttribute('role','group');
+    index.setAttribute('aria-label','월별 풀이 바로가기');
+    index.append(el('span','월별 풀이 바로가기','sr-month-index-title'),...months);
+    menu.insertBefore(index,menu.querySelector(':scope > .edition-page-number'));
+  }
+
   function bindPaidBook(contents,book,menu){
     const guide=window.TaekilReportGuide;
     const front=contents.querySelectorAll(':scope > :is(.sr-paid-opening,.sr-summary,.sr-toc,.report-guide-chapter,.report-personal-motif)');
@@ -1792,9 +1843,10 @@
       guide.sheet(month,month.querySelector('h4,h5,h6').textContent,{split:false});
     }
     guide.numberSheets(contents);
+    appendMonthIndex(book,menu);
     const entries=contents.querySelectorAll('.sr-paper[id]');
-    for(const [index,link] of [...menu.querySelectorAll('ol .sr-jump')].entries()){
-      const target=entries[index];
+    for(const [index,link] of [...menu.querySelectorAll('.sr-jump')].entries()){
+      const target=link.matches('.sr-choice-shortcut')?contents.querySelector('#sr-choice-comparison'):entries[index];
       const page=target?.closest('.edition-leaf');
       const number=page?.querySelector(':scope > .edition-page-number')?.textContent;
       if(!number)continue;
