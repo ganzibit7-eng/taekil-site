@@ -925,7 +925,7 @@
     intro.append(actions);
     const share = makeShareControl(key, report ? '리포트 링크 복사' : '상담 링크 복사');
     if (!report) intro.append(share);
-    hero.append(frame, intro);
+    hero.append(intro, frame);
 
     const body = make('div', '', 'consultation-story-body');
     const [opening, reading, closing] = feature.chapters;
