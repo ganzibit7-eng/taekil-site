@@ -63,15 +63,40 @@
     return section;
   }
 
-  function chapterGuide(report,headingList) {
+  function readingLink(text,heading,className='relationship-copy'){
+    const button=el('button',text,className);
+    button.type='button';
+    button.addEventListener('click',()=>{
+      heading.tabIndex=-1;
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'start',behavior:'instant'});
+    });
+    return button;
+  }
+
+  function indexRow(list,heading,links){
+    const row=el('li');
+    const button=readingLink('',heading,'relationship-index-link');
+    button.append(el('span',String(list.children.length+1).padStart(2,'0')),el('span',heading.textContent));
+    button.addEventListener('click',()=>{
+      list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      button.setAttribute('aria-current','location');
+    });
+    links.push([button,heading]);
+    row.append(button);
+    list.append(row);
+  }
+
+  function chapterGuide(report,picker,links) {
     const section=el('section','','relationship-chapters');
-    section.append(el('h4','상황별로 읽는 두 사람의 관계'),
-      el('p','두 사람이 태어난 날을 비교해 '+report.chapters.length+'가지 장면에서 서로를 이해하는 법을 담았어요.'));
+    const title=el('h4','상황별로 읽는 두 사람의 관계');
+    const list=el('ol','','relationship-topic-index');
+    picker.append(title,el('p','두 사람의 일주를 바탕으로 풀어낸 '+report.chapters.length+'가지 장면이에요. 지금 마음에 걸리는 일부터 골라보세요.'),list);
     for(const chapter of report.chapters){
       const panel=el('section','','relationship-chapter');
       const heading=el('h5',chapter.title);
       heading.tabIndex=-1;
-      headingList.push(heading);
+      indexRow(list,heading,links);
       panel.append(heading,el('p',chapter.scene),el('p',chapter.reading));
       const dialogue=el('div','','relationship-dialogue');
       let opening;
@@ -93,13 +118,14 @@
         reason.append(el('summary','풀이 근거 보기'),el('p',basis.title+' · '+basis.detail));
         panel.append(reason);
       }
+      panel.append(readingLink('다른 장면 고르기',title,'relationship-copy relationship-return'));
       section.append(panel);
     }
     return section;
   }
 
   function copyControl(quote,line) {
-    const button=el('button','첫 문장 복사','relationship-copy');
+    const button=el('button','내가 건넬 말 복사','relationship-copy');
     button.type='button';
     const status=el('span','','relationship-copy-status');
     status.setAttribute('role','status');
@@ -110,12 +136,12 @@
         status.textContent='복사했어요.';
       } catch (_) {
         const selection=window.getSelection();
-        if (!selection) { status.textContent='첫 문장을 직접 길게 눌러 복사해 주세요.'; return; }
+        if (!selection) { status.textContent='본인의 말을 길게 눌러 복사해 주세요.'; return; }
         const range=document.createRange();
         range.selectNodeContents(quote);
         selection.removeAllRanges();
         selection.addRange(range);
-        status.textContent='첫 문장을 선택했어요. 복사를 눌러 주세요.';
+        status.textContent='본인의 말을 선택했어요. 복사를 눌러 주세요.';
       }
     });
     return [button,status];
@@ -154,46 +180,28 @@
     card.append(el('p',example?'공개 예시 · 가상의 두 사람':'내 리포트 · 두 사람 관계','report-folio'),el('h3','두 사람 관계 리포트'));
     const expiry=client.expiryNote(expiresAtMs);
     if(expiry)card.append(expiry);
-    card.append(el('p',report.summary,'relationship-summary'));
+    const links=[];
+    const intro=el('div','','relationship-first-page');
+    const conversationTitle=el('h4','지금 꺼내고 싶은 말');
+    const conversations=el('ol','','relationship-topic-index');
+    intro.append(el('p',report.summary,'relationship-summary'));
+    if(report.conversations.length)intro.append(conversationTitle,conversations);
+    const comparison=pillarComparison(report);
+    card.append(intro,comparison,entries('잘 맞는 점',report.strengths),entries('자주 엇갈릴 수 있는 상황',report.friction));
+    if(report.chapters?.length){
+      const picker=el('section','','relationship-situations');
+      card.append(picker,chapterGuide(report,picker,links));
+      intro.append(readingLink('상황별 풀이 '+report.chapters.length+'가지 보기',picker.querySelector('h4')));
+    }
     const practice = el('section');
     const practiceTitle=el('h4','실제로 써볼 대화');
-    practiceTitle.tabIndex=-1;
-    const jump=el('button','대화 예시 바로 보기','relationship-copy');
-    jump.type='button';
-    jump.addEventListener('click',()=>{
-      practiceTitle.focus({preventScroll:true});
-      practiceTitle.scrollIntoView({block:'start',behavior:'instant'});
-    });
-    const comparison=pillarComparison(report);
-    card.append(comparison,jump,entries('잘 맞는 점',report.strengths),entries('자주 엇갈릴 수 있는 상황',report.friction));
-    let scenePicker=null;
-    if (report.chapters?.length) {
-      const headings=[];
-      card.append(chapterGuide(report,headings));
-      scenePicker=el('div','','relationship-scene-picker');
-      const label=el('label');
-      const select=el('select');
-      headings.forEach((heading,index)=>{
-        const option=el('option',heading.textContent);
-        option.value=index;
-        select.append(option);
-      });
-      label.append(el('span','지금 읽고 싶은 장면'),select);
-      const go=el('button','장면 읽기','relationship-copy');
-      go.type='button';
-      go.addEventListener('click',()=>{
-        const heading=headings[select.selectedIndex];
-        if(!heading)return;
-        heading.focus({preventScroll:true});
-        heading.scrollIntoView({block:'start'});
-      });
-      scenePicker.append(label,go);
-      comparison.after(scenePicker);
-    }
     practice.append(practiceTitle);
+    card.append(practice);
     report.conversations.forEach((conversation,index) => {
       const scene = el('div','','relationship-dialogue');
-      scene.append(el('h5',conversation.title));
+      const heading=el('h5',conversation.title);
+      scene.append(heading);
+      indexRow(conversations,heading,links);
       const guide=decision.conversationGuide(report,index);
       if (guide) scene.append(el('p',guide.useWhen,'relationship-use-when'));
       let openingLine;
@@ -217,30 +225,56 @@
       const controls=el('div','','relationship-copy-controls');
       controls.append(...copyControl(openingLine,conversation.first));
       scene.append(controls);
-      practice.append(scene);
+      const page=index===0?practice:el('section');
+      if(index>0)card.append(page);
+      page.className='relationship-practice';
+      page.append(scene);
+      if(index===report.conversations.length-1)page.append(el('p',report.nextStep,'relationship-next-step'));
+      page.append(readingLink('다른 대화 고르기',conversationTitle,'relationship-copy relationship-return'));
     });
-    practice.append(el('p',report.nextStep,'relationship-next-step'));
+    if(!report.conversations.length)practice.append(el('p',report.nextStep,'relationship-next-step'));
     const evidence = el('details');
     evidence.append(el('summary','풀이에 사용한 계산 근거'),
       el('p','본인 '+label(report.people[0])+' · 상대방 '+label(report.people[1]),'relationship-pillars'),
       entries('두 사람의 오행 비교',report.evidence.map(item=>({...item,detail:item.relation+' · '+item.detail}))),
       el('p',report.note,'relationship-method'));
-    card.append(practice);
-    if (report.routine?.length) card.append(entries('4주 동안 함께 해볼 일',report.routine));
+    if(report.routine?.length){
+      const routine=entries('4주 동안 함께 해볼 일',report.routine);
+      card.append(routine);
+      if(!example&&report.routine.length===4){
+        const next=el('section','','relationship-practice');
+        const remaining=el('dl');
+        remaining.append(...[...routine.querySelector('dl').children].slice(4));
+        next.append(el('h5','함께 해본 뒤 돌아보기'),remaining);
+        card.append(next);
+      }
+    }
     const motif=window.TaekilReportGuide.dailyMotif({pair:report.people[0].hanja,theme:'relationship',heading:'h4'});
     if(motif)card.append(motif);
     card.append(evidence);
-    const index=window.TaekilReportGuide.documentIndex([...card.querySelectorAll(':scope > section > h4')],{
+    const chapters=[...card.querySelectorAll(':scope > section > h4')];
+    const index=window.TaekilReportGuide.documentIndex(chapters,{
       '잘 맞는 점':'두 사람이 편안함을 느끼는 행동과 그 이유를 읽어요.',
       '자주 엇갈릴 수 있는 상황':'같은 말이 다르게 들리는 순간을 살펴봐요.',
-      '상황별로 읽는 두 사람의 관계':'연락과 약속 등 열두 장면을 두 사람의 입장에서 풀어요.',
+      '상황별로 읽는 두 사람의 관계':'연락과 약속 등 일상의 장면을 두 사람의 입장에서 풀어요.',
       '실제로 써볼 대화':'먼저 건넬 말과 그다음에 함께 정할 일을 읽어요.',
       '4주 동안 함께 해볼 일':'한 주씩 두 사람이 실천해 볼 일을 정리해요.'
     });
-    (scenePicker||comparison).after(index);
+    intro.after(index);
+    const contents=index.querySelector('h3');
+    for(const link of card.querySelectorAll('.relationship-return')){
+      const back=el('div','','relationship-return-links');
+      link.replaceWith(back);
+      back.append(link,readingLink('목차로',contents));
+    }
     if (!example) {
       card.append(consultationButton('본인 ' + label(report.people[0]) + ' · 상대방 ' + label(report.people[1])));
       window.TaekilReportGuide.bindComparisonBook(card,'relationship','relationship-report-couple.webp');
+      index.querySelectorAll('li button').forEach((button,i)=>links.push([button,chapters[i]]));
+      for(const [button,heading] of links){
+        const number=heading.closest('.edition-leaf')?.querySelector(':scope > .edition-page-number')?.textContent;
+        if(number)button.append(el('small',Number(number)+'쪽','edition-index-page'));
+      }
     }
     return card;
   }

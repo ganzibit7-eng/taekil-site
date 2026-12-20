@@ -250,7 +250,7 @@
     <img src="/assets/relationship-report-couple.webp" width="432" height="432" alt="" loading="lazy" class="relationship-hero-photo" decoding="async">
     <div class="relationship-hero-meta">
       <p class="report-offer-price"><strong>4,900원</strong><span>리포트 1건 · 결제 승인일부터 1년간 열람·보관</span></p>
-      <p class="report-offer-length"><strong>A4 기준 약 20쪽</strong> · 두 사람의 풀이에 따라 달라요.</p>
+      <p class="report-offer-length"><strong>표지 포함 약 26쪽</strong> · 두 사람의 풀이에 따라 달라요.</p>
     </div>
   </header>
   <div class="relationship-content">
@@ -273,7 +273,7 @@
       <p id="relationshipPillars"></p>
       <div data-relationship-payment-copy>
         <p>두 사람의 일주를 바탕으로 잘 맞는 점과 대화가 어긋나는 순간을 읽어요. 그때 건넬 말과 함께 해볼 4주 실천법까지 한 편에 담아요.</p>
-        <p class="report-offer-length"><strong>A4 기준 약 20쪽</strong> · 표지와 목차 포함</p>
+        <p class="report-offer-length"><strong>표지 포함 약 26쪽</strong> · 상황별 풀이 12가지와 대화 예시 3편</p>
         <p data-checkout-paused>신규 결제를 잠시 중단했어요. 위에서 실제 구성 예시를 읽을 수 있어요.</p><div class="checkout-connection"><span role="status">구매 가능 여부를 확인하고 있어요.</span><span role="status">구매 가능 여부를 확인하지 못했어요.</span><button type="button" onclick="TaekilCheckout.retry()">다시 확인</button></div>
         <button type="button" class="btn btn-primary" id="buyRelationshipReport" data-checkout-action>4,900원 · 관계 리포트 구매</button>
         <p class="report-expiry-note">결제 승인일부터 1년간 열람·보관</p>

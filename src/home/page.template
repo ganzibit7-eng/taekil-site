@@ -353,7 +353,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="report-pages-preview.css?v=ink-episode-1">
 <script src="report-pages-preview.js?v=ink-episode-1"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
 <script src="report-art.js?v=webtoon-3"></script>
-<script src="report-purchase-folios.js?v=annual-pair-1"></script>
+<script src="report-purchase-folios.js?v=scene-reading-1"></script>
 <script src="annual-reading-layout.js?v=annual-pair-1"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
 <script src="newyear-consultation.js?v=trial-guide-1"></script><script src="newyear-example.js?v=annual-pair-1"></script>
@@ -384,13 +384,13 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
 <link rel="stylesheet" href="relationship-report.css?v=scene-practice-1">
-<script src="relationship-report.js?v=scene-practice-1"></script>
+<script src="relationship-report.js?v=scene-reading-1"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=personal-reading-content">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=reading-dec07"></script>
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
 <script src="seohwa-report.js?v=advisor-months-1"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=candidate-pairs-1">
+<link rel="stylesheet" href="report-manuscript.css?v=scene-reading-1">
 </body>
 </html>

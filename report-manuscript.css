@@ -1322,6 +1322,52 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   line-height:1.8
 }
 .report-reading-shell.edition-comparison .edition-leaf > .report-document-index {margin:0;padding:0;border:0;background:transparent}
+.relationship-reading.report-reading-shell .relationship-first-page .relationship-summary {
+  margin:0 0 1.6rem;font:600 clamp(1.36rem,5vw,1.8rem)/1.6 var(--serif);
+  color:#53303e;letter-spacing:-.025em;
+}
+.relationship-reading.report-reading-shell .relationship-first-page h4 {
+  font:600 .92rem/1.55 var(--sans);color:#79404c;
+}
+.relationship-reading.report-reading-shell .relationship-topic-index {
+  display:block;list-style:none;padding:0;margin:10px 0;border-bottom:1px solid #d6beb6;
+}
+.relationship-reading.report-reading-shell .relationship-topic-index li {
+  border-top:1px solid #d6beb6;margin:0;padding:0;
+}
+.relationship-reading.report-reading-shell .relationship-index-link {
+  width:100%;min-height:48px;padding:10px 0;border:0;box-shadow:none;
+  display:grid;grid-template-columns:1.65em minmax(0,1fr) max-content;
+  gap:5px;align-items:baseline;text-align:start;background:none;
+  color:#3c292e;font:500 1rem/1.6 var(--sans);word-break:keep-all;
+  white-space:normal;overflow-wrap:anywhere;letter-spacing:-.02em;cursor:pointer;
+}
+.relationship-reading.report-reading-shell .relationship-index-link :is(span:first-child,small) {
+  font:500 .83rem/1.6 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;color:#804454;
+}
+.relationship-reading.report-reading-shell .relationship-index-link span:nth-child(2) {text-wrap:balance}
+.relationship-reading.report-reading-shell .relationship-index-link[aria-current] {color:#743248;font-weight:650}
+.relationship-reading.report-reading-shell .relationship-index-link:is(:hover,:focus-visible,[aria-current]) span:nth-child(2) {
+  text-decoration:underline;text-underline-offset:4px;
+}
+.relationship-reading.report-reading-shell .relationship-return-links {
+  margin:1rem 0 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;
+  border-top:1px solid #d6beb6;
+}
+.relationship-reading.report-reading-shell .relationship-return-links button {
+  color:#70404c;min-height:44px;font-weight:500;text-decoration-color:#b38a88;
+}
+.relationship-reading.report-reading-shell :is(h3,h4,h5)[tabindex="-1"] {scroll-margin-top:96px}
+.relationship-reading.report-reading-shell :is(.relationship-chapter,.relationship-practice) h5 {
+  color:#512c3b;font:600 clamp(1.22rem,5vw,1.55rem)/1.5 var(--serif);text-wrap:balance;
+}
+.relationship-reading.report-reading-shell .relationship-practice .relationship-dialogue {margin-block:4px 12px}
+.relationship-reading.report-reading-shell .relationship-practice .relationship-dialogue blockquote {
+  margin-block:16px;color:#55323c;
+}
+@media print {
+  .relationship-reading .relationship-return-links,.relationship-first-page > .relationship-copy {display:none}
+}
 /* Keep sample text on the same baseline as the chapter that opens it. */
 :is(#view-opening,#view-moving) .date-report-example .date-report-result[data-edition="example"] {
   width:100%;max-width:none;margin-inline:auto;padding-inline:0;background:transparent;
@@ -1366,15 +1412,16 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   font:500 .91rem/1.6 var(--sans);color:var(--comparison-ink,#583922);
   text-decoration:underline;text-underline-offset:.28em;text-decoration-color:#ae9071;
 }
-.date-report-result.edition-comparison .edition-leaf .report-document-index li button {
+:is(.date-report-result,.relationship-reading).edition-comparison .edition-leaf .report-document-index li button {
   grid-template-columns:1.7em minmax(0,1fr) max-content;column-gap:6px;
 }
-.date-report-result.edition-comparison .report-document-index button .edition-index-page {
+:is(.date-report-result,.relationship-reading).edition-comparison .report-document-index button .edition-index-page {
   grid-column:3;grid-row:1;font-size:.84rem;font-variant-numeric:tabular-nums;
   white-space:nowrap;color:var(--comparison-ink);
 }
 @media (max-width:600px) {
-  body:has(#view-history.visible #dateReportList > details[open] .date-report-result) #tmTop {display:none}
+  body:has(#view-history.visible :is(#dateReportList,#relationshipLibraryList) > details[open] .edition-comparison) #tmTop {display:none}
+  body:has(#view-relationship-report.visible #relationshipExample[open]) #tmTop {display:none}
 }
 @media print {
   .date-report-result.report-reading-shell .date-reading-return {display:none}
