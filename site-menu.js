@@ -218,12 +218,18 @@
   }
   const routeObserver = new MutationObserver(syncTabs);
   views.forEach(view => routeObserver.observe(view, {attributes:true, attributeFilter:['class']}));
-  window.addEventListener('scroll', () => {
+  function deferTabs() {
     if (!document.body.classList.contains('has-service-tabs')) return;
     tabs.dataset.scrolling = '';
     clearTimeout(idleTimer);
     idleTimer = setTimeout(showTabs, 240);
-  }, {passive:true});
+  }
+  window.addEventListener('scroll', deferTabs, {passive:true});
+  // Mobile browsers blur the field before dispatching click. Restoring the
+  // fixed tabs in between can intercept the tap on a form's submit button.
+  document.addEventListener('focusout', event => {
+    if (event.target.matches('input:not([type=button],[type=checkbox],[type=radio]),textarea,select')) deferTabs();
+  });
   window.addEventListener('pageshow', syncTabs);
   tabs.addEventListener('focusin', showTabs);
   tabItems.forEach(item => item.querySelector('svg').setAttribute('aria-hidden', 'true'));

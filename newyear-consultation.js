@@ -686,7 +686,12 @@
         stopProgress();selectProfile();message(e.message||'리포트를 마치지 못했어요. 다시 작성해 주세요. 추가 결제나 일반 질문 차감은 없습니다.');
       }finally{if(generatingVersion===requestVersion)generatingVersion=null;}
     },true);
-    generate.disabled=true;check.addEventListener('change',()=>{generate.disabled=!check.checked;error.textContent='';});
+    generate.disabled=true;
+    check.addEventListener('change',()=>{
+      generate.disabled=!check.checked;
+      error.textContent='';
+      if(check.checked)window.TaekilNextAction?.(generate);
+    });
     function reset(){check.checked=false;generate.disabled=true;error.textContent='';form.hidden=select.value!=='new';leapLabel.hidden=calendar.value!=='lunar';if(calendar.value!=='lunar')leap.checked=false;}
     select.addEventListener('change',reset);form.addEventListener('input',reset);form.addEventListener('change',reset);reset();
     content.append(label,select,childPrivacy,form);

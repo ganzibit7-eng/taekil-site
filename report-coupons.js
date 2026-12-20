@@ -258,7 +258,7 @@
     }
     target.append(row);
   }
-  async function showWallet(token) {
+  async function showWallet(token, redeemed = null) {
     const target = byId('couponWallet');
     const sequence = ++profileRequest;
     const current = () => profileOpen && store.current(token) && sequence === profileRequest;
@@ -268,14 +268,19 @@
       if (!current()) return;
       target.replaceChildren();
       appendDiscount(target,result.nextReport,token,current);
+      if (redeemed && !passes.some(p=>p.couponId===redeemed.couponId)) {
+        window.TaekilNextAction?.(byId('couponRedeemStatus'));
+      }
       if (!passes.length) return;
       target.append(node('h3','사용 가능한 리포트'));
       for (const pass of passes) {
         const row = node('div', '', 'coupon-row');
         const item = node('div');
         item.append(node('strong', products[pass.product][0]), node('small', day.format(pass.expiresAtMs) + '까지 이용 가능'));
-        row.append(item, linkToReport(pass.product));
+        const start = linkToReport(pass.product);
+        row.append(item, start);
         target.append(row);
+        if (redeemed && pass.couponId === redeemed.couponId) window.TaekilNextAction?.(start,row);
       }
     } catch (error) {
       if (current()) target.replaceChildren(node('p','등록된 쿠폰을 불러오지 못했어요.'), action('다시 확인', () => showWallet(token)));
@@ -303,9 +308,13 @@
       } else {
         status.textContent = products[pass.product][0] + (alreadyRedeemed ? ' 쿠폰이 이 계정에 이미 등록돼 있어요.' : ' 쿠폰을 등록했어요.') + ' 아래에서 리포트를 시작해 주세요. '+useGuide(pass.product);
       }
-      await showWallet(token);
+      if(pass.state==='used')window.TaekilNextAction?.(status.querySelector('button'),status);
+      await showWallet(token,pass.state==='available'?pass:null);
     } catch (error) {
-      if (store.current(token)) status.textContent = error.message;
+      if (store.current(token)) {
+        status.textContent = error.message;
+        window.TaekilNextAction?.(status);
+      }
     } finally {
       if (store.current(token)) setBusy(form,false);
     }
@@ -489,7 +498,11 @@
     for (const [code,[label]] of Object.entries(products)) byId('couponProduct').add(new Option(label,code));
     byId('couponRedeemForm').addEventListener('submit',submitRedeem);
     byId('couponIssueForm').addEventListener('submit',issue);
-    enableGiftPaste(byId('couponNumber'));
+    const number=byId('couponNumber');
+    enableGiftPaste(number);
+    number.addEventListener('input',()=>{
+      if(number.value.trim())window.TaekilNextAction?.(number.form.querySelector('[type="submit"]'),number.form);
+    });
     byId('couponCopyGift').addEventListener('click',()=>copyIssued(true));
     byId('couponCopy').addEventListener('click',()=>copyIssued(false));
     byId('couponDone').addEventListener('click',clearIssued);

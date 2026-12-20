@@ -44,7 +44,10 @@
       pendingCheck = {uid, resolve};
     });
   }
-  checkbox.onchange = sync;
+  checkbox.onchange = () => {
+    sync();
+    if(checkbox.checked)window.TaekilNextAction?.(actions[actions.length-1]);
+  };
   open();
   function entry() {
     if (connection || activeProvider) return null;

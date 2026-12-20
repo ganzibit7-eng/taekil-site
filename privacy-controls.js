@@ -140,7 +140,10 @@
         consentScreen.removeEventListener('click',onChoice);
         consentScreen.hidden = true;
         host.removeAttribute('data-awaiting-ai-consent');
-        if (!agreed && previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
+        if (!agreed && previousFocus?.isConnected && view.classList.contains('visible')) {
+          previousFocus.focus({preventScroll:true});
+          if(host.contains(previousFocus))window.TaekilNextAction?.(previousFocus);
+        }
         pendingConsent = null;
         cancelConsent = null;
         resolve(!!agreed);
@@ -153,7 +156,9 @@
       consentScreen.hidden = false;
       consentScreen.querySelector('details').open = false;
       consentScreen.querySelector('h2').focus({preventScroll:true});
-      consentScreen.scrollIntoView({block:'nearest',behavior:'instant'});
+      consentScreen.scrollTop=0;
+      if(window.TaekilNextAction)window.TaekilNextAction(consentScreen.querySelector('h2'),consentScreen);
+      else consentScreen.scrollIntoView({block:'nearest',behavior:'instant'});
     });
     return pendingConsent;
   }

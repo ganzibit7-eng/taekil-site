@@ -117,8 +117,11 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
   right: 11px;
   padding: 4px 8px;
   border-radius: 16px;
-  background: #1d171acd;
-  color: #fff1dc;
+  background: #1d171ad9;
+  color: #ffe2ad;
+  font: 650 13px/1.5 var(--sans);
+  box-shadow: inset 0 0 0 1px #ecc68147;
+  white-space: nowrap;
 }
 .cover-rotation-toggle {
   position: absolute; bottom: 0; right: 6%; width: 44px; height: 38px;

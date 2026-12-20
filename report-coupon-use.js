@@ -37,6 +37,9 @@
       apply.hidden = !pass;
       entry.hidden = register.hidden = !!pass;
     }
+    function revealAction() {
+      if(current() && panel.open) window.TaekilNextAction?.(pass ? apply : input, panel);
+    }
     async function run(task) {
       if (busy || !current()) return;
       busy = true;
@@ -46,6 +49,7 @@
       } catch (error) {
         if(current()){
           if(error.code==='REPORT_COUPON_UNAVAILABLE')present(null);
+          if(panel.open)window.TaekilNextAction?.(message, panel);
           message.textContent=['AbortError','TimeoutError','TypeError'].includes(error.name)
             ? '연결이 끊겼어요. 내 리포트를 먼저 확인해 주세요. 같은 정보로 다시 누르면 기존 내역부터 확인해요.'
             : error.message || '쿠폰을 확인하지 못했어요. 다시 시도해 주세요.';
@@ -68,6 +72,7 @@
           ? '등록한 쿠폰이 있어요. 풀이할 생년월일을 먼저 입력해 주세요.'
           : '등록된 쿠폰이 있어요. 아래 버튼을 누르면 1장을 사용해요.';
         else message.textContent = '번호나 선물 메시지를 붙여넣어 내 계정에 등록해 주세요.';
+        revealAction();
       });
     });
     register.addEventListener('click', () => {
@@ -78,6 +83,7 @@
         if (!current()) return;
         input.value = '';
         if (result.pass.product !== product) {
+          if(panel.open)window.TaekilNextAction?.(message, panel);
           message.textContent = (window.TaekilReportCoupons.productName(result.pass.product)||'다른 리포트')+' 쿠폰이에요. 내 프로필에서 해당 리포트를 확인해 주세요.';
           return;
         }
@@ -86,12 +92,16 @@
           message.textContent = startEntry
             ? '쿠폰을 등록했어요. 풀이할 생년월일을 입력해 주세요.'
             : '등록했어요. 아래 버튼을 누르면 이 리포트에 쿠폰 1장을 사용해요.';
-          startEntry?.();
+          if(startEntry)startEntry();
+          else revealAction();
         } else {
           message.textContent = '이미 사용한 쿠폰이에요. 내 기록에서 리포트를 확인해 주세요.';
           if (result.pass.state === 'used') openUsed?.();
         }
       });
+    });
+    input.addEventListener('input', () => {
+      if(input.value.trim())window.TaekilNextAction?.(register,body);
     });
     input.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); register.click(); }
