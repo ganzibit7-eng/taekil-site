@@ -531,12 +531,13 @@
         status.textContent = '로그인한 뒤 아래 버튼을 다시 눌러 주세요.';
         return false;
       }
-      const prepare=benefit=>request(passId?{operation:'coupon-open',passId,comparison}:asAdmin?{operation:'admin-open',comparison}:
+      const prepare=benefit=>request(passId?{operation:'coupon-open',passId,comparison,switchToPass:true}:asAdmin?{operation:'admin-open',comparison}:
         {operation:'prepare',comparison,checkout:purchase,allowResume:true,...benefit},token);
       const data=purchase&&!asAdmin&&!passId?await client.withDiscount(3900,prepare,()=>accountStore.current(token)&&card.isConnected&&card.closest('#view-tool.visible')):await prepare({});
       if(!data){status.textContent='할인 쿠폰은 사용하지 않았어요.';return false;}
       if (!accountStore.current(token) || !card.isConnected || !card.closest('#view-tool.visible')) return false;
       if (data.state === 'ready') {
+        if(data.id&&accountStore.getItem(pendingKey)===data.id)accountStore.removeItem(pendingKey);
         if(!data.adminPreview)window.TaekilCampaign?.activity('read_date');
         const result=reportCard(data);
         window.TaekilReportReview?.mount(result,'date',data);

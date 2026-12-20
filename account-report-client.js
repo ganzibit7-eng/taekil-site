@@ -38,11 +38,12 @@
     if (!accountStore.current(token) || !headers.Authorization) {
       throw new Error('로그인한 계정을 확인한 뒤 다시 시도해 주세요.');
     }
+    if(payload.operation==='coupon-open')timeout=Math.max(timeout,40000);
     const res = await fetch(endpoint,{
       method:'POST', headers, body:JSON.stringify(payload), signal:AbortSignal.timeout(timeout)
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.message || '리포트를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    if (!res.ok) throw Object.assign(new Error(data.message || '리포트를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'),{code:data.error});
     return data;
   }
 
@@ -64,18 +65,23 @@
 
   // A quote never creates an order. Recheck the amount and owner before reserving it.
   async function withDiscount(price,send,current) {
-    const result=await send({nextReport:true});
-    if(result.state!=='next-discount')return result;
+    const result=await send({nextReport:true,allowHeldPrice:true});
+    const held=result.state==='discount-held';
+    if(!held&&result.state!=='next-discount')return result;
     if(!current())return null;
-    if(result.amount!==1000||result.price!==price-1000||result.price<=0)throw Error('할인 금액을 확인하지 못했어요.');
+    if(result.price<=0||(held?(!result.heldOrderId||result.price!==price):(result.amount!==1000||result.price!==price-1000)))throw Error('할인 금액을 확인하지 못했어요.');
     const money=n=>n.toLocaleString('ko-KR')+'원';
     const dialog=document.createElement('dialog');
     dialog.className='next-report-dialog';
     dialog.setAttribute('aria-label','리포트 할인 확인');
     dialog.innerHTML='<p>첫 구매 감사 쿠폰</p><h3 tabindex="-1" autofocus>1,000원 할인 적용</h3><div></div><small>계정당 한 번, 결제가 완료되면 사용돼요.</small><button type="button"></button><button type="button">나중에 결제하기</button>';
-    dialog.querySelector('div').textContent=money(price)+' → '+money(result.price);
+    if(held){
+      dialog.querySelector('h3').textContent='1,000원 할인 적용 대기 중';
+      dialog.querySelector('div').textContent='이번 결제 금액 '+money(price);
+      dialog.querySelector('small').textContent='할인 쿠폰은 다른 주문에 적용 중이에요. 기존 요청이 취소된 뒤 할인을 쓰시거나, 지금 정가로 결제할 수 있어요.';
+    }else dialog.querySelector('div').textContent=money(price)+' → '+money(result.price);
     const [yes,no]=dialog.querySelectorAll('button');
-    yes.textContent=money(result.price)+' 결제창으로';
+    yes.textContent=(held?'정가 ':'')+money(result.price)+' 결제창으로';
     document.body.append(dialog);
     const leave=()=>dialog.close();
     let ok;
@@ -91,8 +97,10 @@
       dialog.remove();
     }
     if(!ok||!current())return null;
-    const order=await send({nextReport:true,discountConfirmed:1000});
-    if(['checkout','resume'].includes(order.state)&&(order.price!==price-1000||order.discount!==1000)){
+    const order=await send(held
+      ? {nextReport:true,allowHeldPrice:true,heldOrderId:result.heldOrderId,confirmedPrice:price}
+      : {nextReport:true,discountConfirmed:1000});
+    if(['checkout','resume'].includes(order.state)&&(held?((order.price??price)!==price||order.discount):(order.price!==price-1000||order.discount!==1000))){
       throw Error('결제 금액이 바뀌었어요. 다시 확인해 주세요.');
     }
     window.TaekilReportCoupons?.invalidate();

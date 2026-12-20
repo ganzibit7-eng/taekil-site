@@ -252,7 +252,7 @@
         const back=action('돌아가기',()=>{undo.textContent='미결제 요청 취소';back.hidden=true;info.textContent=item+' 결제에 적용 중이에요.';});
         back.hidden=true;
         row.append(undo,back);
-      }else row.append(node('p','결제 결과를 확인하고 있어요. 이미 결제하셨다면 다시 결제하지 마세요.'));
+      }else row.append(node('p','기존 결제가 취소되면 할인이 다시 열려요. 리포트 무료 이용권은 지금도 해당 리포트에서 사용할 수 있어요.'));
     }else if(offer.state==='available'){
       row.append(node('p','다음 유료 리포트 결제 시 한 번 자동 적용돼요. 무료 이용권과 중복 사용되지 않아요.'));
     }
@@ -497,6 +497,12 @@
     const observer = new MutationObserver(syncViews);
     for (const id of ['view-profile','view-admin','adminFoldCoupons']) observer.observe(byId(id),{attributes:true,attributeFilter:['class']});
     window.addEventListener('taekilso:authChanged',syncViews);
+    const refreshOnReturn=()=>{
+      invalidate();
+      if(profileOpen && store.owner())showWallet(store.snapshot());
+    };
+    window.addEventListener('pageshow',event=>{if(event.persisted)refreshOnReturn();});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOnReturn();});
     window.addEventListener('pagehide', () => { clearIssued(); byId('couponNumber').value = ''; });
     syncViews();
   }

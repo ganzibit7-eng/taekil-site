@@ -697,9 +697,10 @@
         finally { if(samePreview()&&!dialog.open)dialog.showModal(); }
         if(!samePreview())return;
         if(!agreed)throw Error('AI 풀이 이용에 동의하면 리포트를 열 수 있어요. 쿠폰은 내 계정에 보관돼요.');
-        const result=await request(reading,{operation:'coupon-open',passId,comparison:{profile:data.profile,choice:data.choice}},owner);
+        const result=await request(reading,{operation:'coupon-open',passId,switchToPass:true,comparison:{profile:data.profile,choice:data.choice}},owner);
         if(!samePreview()||!dialog.open)return;
         if(!result.id||!['paid','generating','ready'].includes(result.state))throw Error('쿠폰으로 리포트를 열지 못했어요. 내 기록을 확인해 주세요.');
+        if(accountStore.getItem(pendingKey(reading))===result.id)accountStore.removeItem(pendingKey(reading));
         await renderPurchased({...result,couponAccess:true},data.host,owner,true,reading);
       }));
     }else if(!adminPreview){
@@ -923,9 +924,21 @@
         if(order.state==='resume')return client.showResume(status,order,pendingKey(reading),reading.PRICE,reading.topic);
         if(order.state==='pending'){
           accountStore.setItem(pendingKey(reading),order.id);
-          close();
-          goTo('seohwa-report');
-          history.replaceState(history.state,'',checkoutPath(reading));
+          // Keep the exact preview and its coupon control available even if
+          // PayApp has not yet supplied a resumable link.
+          setStatus(status,client.pendingMessage(order));
+          status.append(el('br'),button('결제 상태 다시 확인','sr-secondary',()=>checkout.run(async()=>{
+            if(!current()||accountStore.getItem(pendingKey(reading))!==order.id)return false;
+            close();
+            goTo('seohwa-report');
+            history.replaceState(history.state,'',checkoutPath(reading));
+            return false;
+          })));
+          const coupon=body.querySelector('.sr-access-methods .report-coupon-use');
+          if(coupon){
+            coupon.open=true;
+            coupon.scrollIntoView({block:'center',behavior:'instant'});
+          }
           return false;
         }
         if(order.state==='paused'){setStatus(status,'신규 결제를 잠시 중단했어요.');return false;}

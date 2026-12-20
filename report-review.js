@@ -298,76 +298,156 @@
   }
   // Read only for visible pages. The public list contains timestamps and
   // random document names. The database rechecks publication on every copy.
-  function readingRail(wrapper,list){
+  // Keep touch scrolling native. Only the last edge needs a visual duplicate
+  // so the transition back to the first review always moves one width.
+  function readingRail(wrapper,list,loadMore){
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    let paused=reduced.matches,over=false,inView=!window.IntersectionObserver,playing=0,settled=0,index=0;
-    const controls=node('div');
-    controls.className='review-paging';
-    const position=node('span');
-    const previous=action('‹',()=>step(-1)),next=action('›',()=>step(1));
-    const toggle=action('',()=>{paused=!paused;update();});
-    previous.setAttribute('aria-label','이전 후기');
-    next.setAttribute('aria-label','다음 후기');
-    controls.append(previous,position,next,toggle);
+    let inView=!window.IntersectionObserver,paused=false,keyboard=false;
+    let playing,settled,index=0,drag,moved=false,holding=false,loop,complete=false;
+    const count=()=>list.childElementCount-(loop?1:0);
+    const width=()=>list.firstElementChild?.getBoundingClientRect().width||0;
     list.className='review-slides';
-    list.setAttribute('aria-label','이용 후기');
     list.setAttribute('role','group');
-    function update(){
-      const total=list.childElementCount;
-      controls.hidden=total<2;
-      toggle.textContent=paused?'▶':'Ⅱ';
-      toggle.setAttribute('aria-label',paused?'후기 자동 넘김 시작':'후기 자동 넘김 정지');
-      position.textContent=(index+1)+' / '+total;
+    function schedule(){
       clearTimeout(playing);
-      if(total>1&&inView&&!paused&&!over&&!document.hidden&&!(wrapper.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')&&document.activeElement!==toggle)&&!wrapper.querySelector('details[open],.is-expanded')){
-        playing=setTimeout(()=>step(1),8000);
-      }
+      if(!inView||document.hidden||!list.clientWidth||holding)return;
+      if(!complete&&index>=count()-2)loadMore();
+      if(count()<2||reduced.matches||paused||keyboard||wrapper.querySelector('details[open],.is-expanded'))return;
+      playing=setTimeout(()=>step(1),4000);
     }
     function step(n){
-      const total=list.childElementCount;
-      if(total<2||!list.clientWidth)return;
-      const old=index;
-      index=(index+n+total)%total;
-      list.scrollTo({left:index*list.clientWidth,behavior:reduced.matches||Math.abs(old-index)>1?'instant':'smooth'});
-      update();
+      const total=count();
+      if(total<2||!width())return;
+      // Wait for the next batch instead of skipping reviews on a slow network.
+      if(!complete&&index+n>=total){schedule();return;}
+      const target=index+n<0?total-1:index+n;
+      list.scrollTo({left:target*width(),behavior:reduced.matches||index+n<0?'instant':'smooth'});
+      schedule();
     }
-    function measure(){
-      if(!list.clientWidth)return;
-      index=Math.max(0,Math.min(list.childElementCount-1,Math.round(list.scrollLeft/list.clientWidth)));
-      for(const item of list.children){
-        const copy=item.querySelector('p');
-        const button=item.querySelector('button');
-        if(!button)continue;
-        if(!item.classList.contains('is-expanded'))button.hidden=copy.scrollHeight<=copy.clientHeight+1;
+    function settle(){
+      clearTimeout(settled);
+      const stride=width();
+      if(!stride||holding)return;
+      const position=Math.max(0,Math.round(list.scrollLeft/stride));
+      // Wait for the final snap before resetting the loop. A compositor can
+      // still be moving between two scroll events on slower mobile browsers.
+      const end=list.scrollWidth-list.clientWidth;
+      if(loop&&position>=count()&&list.scrollLeft<end-1){
+        list.scrollTo({left:end,behavior:'instant'});
+        settled=setTimeout(settle,180);
+        return;
       }
-      update();
+      const previous=index;
+      index=loop&&position>=count()?0:Math.min(count()-1,position);
+      // iOS may briefly snap to another slide when the expanded text changes
+      // height. Do not leave a hidden expanded review blocking the timer.
+      for(const open of list.querySelectorAll('.is-expanded')){
+        if(open!==list.children[index])setExpanded(open,false);
+      }
+      if(previous!==index){
+        list.children[previous]?.querySelector('button')?.setAttribute('tabindex','-1');
+        list.children[index]?.querySelector('button')?.removeAttribute('tabindex');
+      }
+      if(loop&&position>=count())list.scrollTo({left:0,behavior:'instant'});
+      else if(Math.abs(list.scrollLeft-index*stride)>1)list.scrollTo({left:index*stride,behavior:'instant'});
+      schedule();
+    }
+    function measure(done=complete){
+      complete=done;
+      const multiple=count()>1;
+      list.tabIndex=multiple?0:-1;
+      list.setAttribute('aria-label',multiple?'이용 후기. 좌우 방향키로 이동하고 스페이스바로 자동 넘김을 멈추거나 시작하세요.':'이용 후기');
+      for(const item of list.children){
+        if(item===loop)continue;
+        const copy=item.querySelector('p'),button=item.querySelector('button');
+        if(list.clientWidth&&!item.classList.contains('is-expanded'))button.hidden=copy.scrollHeight<=copy.clientHeight+1;
+        button.tabIndex=item===list.children[index]?0:-1;
+      }
+      if(complete&&multiple){
+        if(!loop){
+          loop=list.firstElementChild.cloneNode(true);
+          loop.dataset.loop='';
+          loop.setAttribute('aria-hidden','true');
+          loop.setAttribute('inert','');
+          setExpanded(loop,false);
+          list.append(loop);
+        }
+        loop.querySelector('button').hidden=list.firstElementChild.querySelector('button').hidden;
+      }
+      schedule();
     }
     function scroll(){
       clearTimeout(playing);clearTimeout(settled);
-      settled=setTimeout(measure,120);
+      settled=setTimeout(settle,180);
     }
-    const media=()=>{paused=reduced.matches;update();};
-    const pointer=event=>{if(event.pointerType==='mouse'&&matchMedia('(hover: hover)').matches){over=event.type==='pointerenter';update();}};
     const observe=new AbortController();
     const options={signal:observe.signal};
-    for(const name of ['pointerenter','pointerleave'])wrapper.addEventListener(name,pointer,options);
-    for(const name of ['focusin','focusout'])wrapper.addEventListener(name,scroll,options);
-    wrapper.addEventListener('toggle',scroll,{capture:true,...options});
-    list.addEventListener('pointerdown',()=>clearTimeout(playing),options);
-    for(const event of ['pointerup','pointercancel','scroll'])list.addEventListener(event,scroll,options);
-    document.addEventListener('visibilitychange',update,options);
-    reduced.addEventListener('change',media,options);
+    list.addEventListener('pointerdown',event=>{
+      if(!event.isPrimary||event.button!==0||count()<2||event.target.closest('button'))return;
+      holding=true;moved=false;clearTimeout(playing);
+      if(event.pointerType==='mouse'){
+        drag={x:event.clientX,left:list.scrollLeft};
+        list.setPointerCapture(event.pointerId);
+      }
+    },options);
+    list.addEventListener('pointermove',event=>{
+      if(!drag||!event.isPrimary)return;
+      const distance=event.clientX-drag.x;
+      if(!moved&&Math.abs(distance)<5)return;
+      moved=true;
+      list.classList.add('is-dragging');
+      list.scrollLeft=drag.left-distance;
+    },options);
+    function release(event){
+      if(!holding||!event.isPrimary)return;
+      holding=false;
+      if(drag&&moved){
+        const delta=drag.x-event.clientX;
+        list.classList.remove('is-dragging');
+        step(Math.abs(delta)>24?Math.sign(delta):0);
+      }
+      drag=null;scroll();
+    }
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])list.addEventListener(event,release,options);
+    list.addEventListener('click',event=>{
+      if(event.target.closest('button')){schedule();return;}
+      const mouse=event.pointerType==='mouse'||(!event.pointerType&&matchMedia('(hover: hover)').matches);
+      if(!moved&&mouse)step(event.clientX-list.getBoundingClientRect().left<width()/2?-1:1);
+    },options);
+    list.addEventListener('keydown',event=>{
+      if(event.target!==list)return;
+      if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+        event.preventDefault();step(event.key==='ArrowRight'?1:-1);
+      }else if(event.key===' '&&!reduced.matches){
+        event.preventDefault();
+        paused=!(paused||keyboard);keyboard=false;
+        schedule();
+      }
+    },options);
+    wrapper.addEventListener('focusin',event=>{keyboard=event.target.matches(':focus-visible');schedule();},options);
+    wrapper.addEventListener('focusout',()=>{keyboard=false;schedule();},options);
+    wrapper.addEventListener('toggle',schedule,{capture:true,...options});
+    list.addEventListener('scroll',scroll,options);
+    list.addEventListener('scrollend',settle,options);
+    document.addEventListener('visibilitychange',schedule,options);
+    reduced.addEventListener('change',schedule,options);
     const observer=window.IntersectionObserver?new IntersectionObserver(entries=>{
-      inView=entries.at(-1).isIntersecting;measure();
+      inView=entries.at(-1).isIntersecting;schedule();
     }):null;
     observer?.observe(list);
-    const size=window.ResizeObserver?new ResizeObserver(measure):null;
+    const size=window.ResizeObserver?new ResizeObserver(()=>measure()):null;
     size?.observe(list);
     wrapper.cleanup=()=>{
       clearTimeout(playing);clearTimeout(settled);
       observer?.disconnect();size?.disconnect();observe.abort();
     };
-    return {controls,measure};
+    return {measure};
+  }
+  function setExpanded(row,open){
+    const button=row.querySelector('button');
+    row.classList.toggle('is-expanded',open);
+    button.textContent=open?'접기':'전문 읽기';
+    button.setAttribute('aria-expanded',String(open));
   }
   function slide(data,date,home){
     const row=entry(data,date,true);
@@ -381,9 +461,7 @@
     const score=row.querySelector('header span');
     score.textContent='★'.repeat(data.rating)+'☆'.repeat(5-data.rating);
     const expand=action('전문 읽기',()=>{
-      const open=row.classList.toggle('is-expanded');
-      expand.textContent=open?'접기':'전문 읽기';
-      expand.setAttribute('aria-expanded',String(open));
+      setExpanded(row,!row.classList.contains('is-expanded'));
     });
     expand.hidden=true;
     expand.setAttribute('aria-expanded','false');
@@ -422,45 +500,61 @@
     async read(version){
       const topic=this.dataset.topic;
       const list=node('div');
-      const more=action('후기 더 보기',fetchMore);
       const wrapper=this;
+      const retry=action('후기 다시 불러오기',()=>{failed=false;fetchMore();});
       const status=node('small');
       status.setAttribute('role','status');
-      let last=null,rail;
+      let last=null,rail,loading=false,finished=false,failed=false;
+      const valid=()=>wrapper.isConnected&&version===wrapper.version;
       const note=node('details');
       note.append(node('summary','후기 게시 기준'),node('p','완성된 리포트를 이용한 회원이 리포트마다 한 번 작성할 수 있어요. 공개에 동의한 후기 중 개인정보, 도배, 광고, 비방 등 게시 기준을 위반한 내용을 제외하고 공개일이 최근인 순서로 보여 드려요. 별점은 그대로 표시해요. 수정하거나 동의를 철회하면 기존 후기는 내려갑니다.'));
       async function fetchMore(){
-        if(more.disabled||!db)return;
-        more.disabled=true;
+        if(loading||finished||failed||!valid()||!db)return;
+        loading=true;
+        retry.hidden=true;status.textContent='';
         try{
-          let query=db.collection('reviewBoards').doc(topic).collection('notices').orderBy('at','desc').limit(4);
-          if(last)query=query.startAfter(last);
-          const page=await query.get({source:'server'});
-          const docs=page.docs.slice(0,3);
-          const rows=await Promise.all(docs.map(async doc=>{
-            try{
-              const read=await db.collection('reviewCopies').doc(doc.id).get({source:'server'});
-              const value=read.data();
-              if(value&&topics[value.topic]&&(topic==='all'||value.topic===topic))return slide(value,doc.data().at,topic==='all');
-            }catch(error){if(error.code!=='permission-denied')throw error;}
-          }));
-          if(version!==wrapper.version||!wrapper.isConnected)return;
-          last=docs.at(-1);
-          for(const row of rows)if(row)list.append(row);
-          if(list.childElementCount&&!wrapper.hasAttribute('data-ready')){
-            wrapper.setAttribute('data-ready','');
-            rail=readingRail(wrapper,list);
-            const foot=node('div');
-            foot.className='review-foot';
-            foot.append(note,rail.controls);
-            wrapper.append(node('h3',topic==='all'?'리포트를 읽고 나서':'이 리포트를 읽은 분들'),list,foot,more,status);
+          // Keep a cursor across rotations. Skip stale notices but bound
+          // consecutive empty reads if all copies in a batch were withdrawn.
+          for(let attempt=0;attempt<3;attempt++){
+            let query=db.collection('reviewBoards').doc(topic).collection('notices').orderBy('at','desc').limit(4);
+            if(last)query=query.startAfter(last);
+            const page=await query.get({source:'server'});
+            if(!valid())return;
+            const docs=page.docs.slice(0,3);
+            if(last&&last.id===docs.at(-1)?.id)throw Error('REVIEW_CURSOR');
+            const rows=await Promise.all(docs.map(async doc=>{
+              try{
+                const read=await db.collection('reviewCopies').doc(doc.id).get({source:'server'});
+                const value=read.data();
+                if(value&&topics[value.topic]&&(topic==='all'||value.topic===topic))return slide(value,doc.data().at,topic==='all');
+              }catch(error){if(error.code!=='permission-denied')throw error;}
+            }));
+            if(!valid())return;
+            last=docs.at(-1);
+            finished=page.size<=3;
+            for(const row of rows)if(row)list.append(row);
+            if(finished||rows.some(Boolean))break;
+            if(attempt===2)throw Error('REVIEW_COPIES_UNAVAILABLE');
           }
-          more.hidden=page.size<=3;
-          rail?.measure();
-          status.textContent='';
         }catch{
-          status.textContent='후기를 더 불러오지 못했어요. 다시 시도해 주세요.';
-        }finally{more.disabled=false;}
+          failed=true;
+          status.textContent='후기를 불러오지 못했어요.';
+          retry.hidden=false;
+        }finally{loading=false;}
+        if(!valid())return;
+        if(!list.childElementCount&&!failed){
+          wrapper.removeAttribute('data-ready');
+          wrapper.replaceChildren();
+          return;
+        }
+        if(!wrapper.hasAttribute('data-ready')){
+          wrapper.setAttribute('data-ready','');
+          wrapper.append(node('h3',topic==='all'?'리포트를 읽고 나서':'이 리포트를 읽은 분들'),list,note,status,retry);
+        }
+        if(list.childElementCount){
+          rail??=readingRail(wrapper,list,fetchMore);
+          rail.measure(finished);
+        }
       }
       await fetchMore();
     }

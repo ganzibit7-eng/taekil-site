@@ -22,7 +22,7 @@
     const register = element('button', '내 계정에 등록', 'btn');
     const apply = element('button', startEntry ? '출생 정보 입력하기' : '이 리포트에 쿠폰 1장 사용', 'btn btn-primary');
     register.type = apply.type = 'button';
-    const usage = element('p', '결제창을 열었다가 닫으셨나요? 쿠폰 사용을 누르면 미결제 주문을 먼저 확인해요. 결제가 확인 중이면 쿠폰은 계정에 남아요.', 'report-coupon-status');
+    const usage = element('p', '결제창을 여셨다면 닫고, 가상계좌에는 입금하지 마세요. 같은 주문이 뒤늦게 승인되면 사용한 쿠폰은 자동으로 돌아와요.', 'report-coupon-status');
     const message = element('p', '', 'report-coupon-status');
     message.setAttribute('role', 'status');
     body.append(entry, register, message, usage, apply);
@@ -44,7 +44,12 @@
       try {
         await task();
       } catch (error) {
-        if (current()) message.textContent = error.message || '쿠폰을 확인하지 못했어요. 다시 시도해 주세요.';
+        if(current()){
+          if(error.code==='REPORT_COUPON_UNAVAILABLE')present(null);
+          message.textContent=['AbortError','TimeoutError','TypeError'].includes(error.name)
+            ? '연결이 끊겼어요. 내 리포트를 먼저 확인해 주세요. 같은 정보로 다시 누르면 기존 내역부터 확인해요.'
+            : error.message || '쿠폰을 확인하지 못했어요. 다시 시도해 주세요.';
+        }
       } finally {
         busy = false;
         register.disabled = apply.disabled = input.disabled = false;
@@ -55,6 +60,7 @@
       if (!panel.open) return;
       void run(async () => {
         message.textContent = '이 리포트에 쓸 수 있는 쿠폰을 찾고 있어요.';
+        window.TaekilReportCoupons.invalidate();
         const available = await window.TaekilReportCoupons.available(product, owner);
         if (!current()) return;
         present(available);
@@ -97,7 +103,9 @@
         message.textContent = '리포트 열람 권한을 확인하고 있어요.';
         window.TaekilReportCoupons.invalidate();
         try {
-          await usePass(pass.couponId, owner);
+          const applyOnce=()=>usePass(pass.couponId, owner);
+          if(window.TaekilCheckout?.runCoupon)await window.TaekilCheckout.runCoupon(applyOnce);
+          else await applyOnce();
         } finally {
           window.TaekilReportCoupons.invalidate();
         }

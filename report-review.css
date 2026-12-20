@@ -119,7 +119,7 @@ body :is(.purchase-folios,#homeDirectory) report-reviews[data-ready] h3 {
 body #homeDirectory report-reviews[data-ready] h3 {text-align:left}
 report-reviews .review-slides {
   display:flex;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
-  scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start
+  scroll-snap-type:x mandatory;scrollbar-width:none;align-items:stretch
 }
 report-reviews .review-slides::-webkit-scrollbar{display:none}
 body report-reviews[data-ready] .review-slides>.review-entry {
@@ -142,13 +142,9 @@ body report-reviews[data-ready] .review-entry p {text-align:start;text-wrap:pret
 body report-reviews[data-ready] .review-entry:not(.is-expanded)>p {
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden
 }
-body report-reviews[data-ready] .review-foot {display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 8px}
-body report-reviews[data-ready] button[hidden],report-reviews .review-paging[hidden]{display:none!important}
-body report-reviews[data-ready] .review-paging {display:flex;align-items:center;gap:0;justify-content:flex-end;margin-left:auto}
-body report-reviews[data-ready] .review-paging button {
-  padding:0;width:44px;height:44px;min-width:0;min-height:44px;font:400 24px/1 var(--sans);
-  display:grid;place-items:center;text-decoration:none;letter-spacing:0;background:transparent;color:inherit;border:0
-}
-body report-reviews[data-ready] .review-paging button:last-child {font-size:14px;font-weight:600}
-body report-reviews[data-ready] .review-paging span {font:500 13px/1 var(--sans);font-variant-numeric:tabular-nums}
-report-reviews .review-foot details[open] {flex-basis:100%}
+body report-reviews[data-ready] button[hidden],report-reviews > small:empty {display:none!important}
+report-reviews .review-slides:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+report-reviews .review-slides[tabindex="0"] {cursor:grab;-webkit-user-select:none;user-select:none}
+report-reviews .review-slides[tabindex="0"] img {-webkit-user-drag:none}
+report-reviews .review-slides.is-dragging {cursor:grabbing;scroll-snap-type:none}
+report-reviews .review-entry[data-loop] {pointer-events:none}

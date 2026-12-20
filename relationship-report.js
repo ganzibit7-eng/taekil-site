@@ -495,7 +495,7 @@
       paymentCopy.after(window.TaekilReportCouponUse.control('taekilso_relationship_report',async(passId,token)=>{
         const current=()=>selected===comparison&&view.classList.contains('visible')&&accountStore.current(token);
         if(!current())return;
-        const data=await client.request(endpoint,{operation:'coupon-open',passId,comparison:selected},token);
+        const data=await client.request(endpoint,{operation:'coupon-open',passId,comparison:selected,switchToPass:true},token);
         if(!current())return;
         if(data.state!=='ready')throw Error('쿠폰으로 관계 리포트를 열지 못했어요. 내 기록을 확인해 주세요.');
         review.querySelector('.report-coupon-use')?.remove();
@@ -515,6 +515,8 @@
   }
 
   function displaySaved(data) {
+    if(data.id&&accountStore.getItem(pendingKey)===data.id)accountStore.removeItem(pendingKey);
+    purchaseStatus.replaceChildren();
     example.open=false;
     paymentCopy.hidden=true;
     purchaseFolios.hidden=true;

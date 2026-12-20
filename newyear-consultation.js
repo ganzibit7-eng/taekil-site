@@ -22,7 +22,7 @@
     const accountToken=window.accountStore.snapshot();
     const actor=owner(),headers=await getAiRequestHeaders();
     if(actor!==owner()||!window.accountStore.current(accountToken))throw new Error('계정이 변경되었어요. 이용권을 다시 확인해 주세요.');
-    const response=await fetch(AI_CHAT_URL,{method:'POST',headers,signal:AbortSignal.timeout(170000),body:JSON.stringify({action,operation,profile,...extra})});
+    const response=await fetch(AI_CHAT_URL,{method:'POST',headers,signal:AbortSignal.timeout(operation==='coupon-open'?40000:170000),body:JSON.stringify({action,operation,profile,...extra})});
     const data=await response.json();
     if(actor!==owner()||!window.accountStore.current(accountToken))throw new Error('계정이 변경되었어요. 이용권을 다시 확인해 주세요.');
     if(!response.ok){const error=new Error(data.message||'신년운세를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');error.code=data.error;throw error;}
@@ -226,6 +226,9 @@
   function startCouponEntry(){
     const token=accountStore.snapshot();
     if(!loggedIn()||!token.owner||!window.TaekilGuidedAnnual)return false;
+    // The account status endpoint still checks the latest order. Do not let an
+    // old payment return URL override the new coupon intake or its birth details.
+    clearOrderReturn();
     couponEntry=token;
     intakeMode(false);
     openYear();
@@ -402,7 +405,7 @@
     const token=accountStore.snapshot();
     const host=content.querySelector('.newyear-purchase-action');
     return checkout.run(async()=>{
-      if(!active||!accountStore.current(token)||!host)return false;
+      if(!active||purchaseVersion===version||!accountStore.current(token)||!host)return false;
       if(afterLogin!==true)window.TaekilCampaign?.activity('buy_newyear');
       clearTimeout(timer);
       const attempt=++version;
@@ -469,15 +472,33 @@
     restoreEntry();
     const needsBirth=!enteredProfile||enteredBy!==owner();
     const control=window.TaekilReportCouponUse.control('taekilso_newyear_2027_report',async(passId,token)=>{
-      const current=()=>control.isConnected&&active&&window.accountStore.current(token);
-      if(!current())return;
-      const agreed=await window.TaekilPrivacy.confirmAI(content);
-      if(!current())return;
-      if(!agreed)throw Error('AI 풀이 이용에 동의하면 신년운세를 열 수 있어요. 쿠폰은 내 계정에 보관돼요.');
-      const result=await request('coupon-open',null,{passId});
-      if(!current())return;
-      if(result.state!=='owned')throw Error('쿠폰으로 신년운세를 열지 못했어요. 이용권을 다시 확인해 주세요.');
-      trialOpen=false;
+      if(!control.isConnected||!active||!window.accountStore.current(token))return;
+      if(purchaseVersion===version)throw Error('결제 상태를 확인 중이에요. 잠시 뒤 다시 눌러 주세요.');
+      // Invalidate any in-flight poll before asking for consent. A pending
+      // response must never replace the form after the pass has been applied.
+      clearTimeout(timer);
+      const attempt=++version;
+      purchaseVersion=attempt;
+      const current=()=>version===attempt&&control.isConnected&&active&&window.accountStore.current(token);
+      let completed=false;
+      try{
+        const agreed=await window.TaekilPrivacy.confirmAI(content);
+        if(!current())return;
+        if(!agreed)throw Error('AI 풀이 이용에 동의하면 신년운세를 열 수 있어요. 쿠폰은 내 계정에 보관돼요.');
+        const result=await request('coupon-open',null,{passId,switchToPass:true});
+        if(!current())return;
+        if(result.state!=='owned')throw Error('쿠폰으로 신년운세를 열지 못했어요. 이용권을 다시 확인해 주세요.');
+        completed=true;
+        trialOpen=false;
+        paymentPolls=0;
+        clearOrderReturn();
+        accountStore.removeItem(pendingKey);
+      }finally{
+        if(purchaseVersion===attempt)purchaseVersion=null;
+        if(!completed&&current()&&content.querySelector('.annual-pending-methods')&&paymentPolls<12){
+          timer=setTimeout(()=>load(true),5000);
+        }
+      }
       await load();
       if(active&&accountStore.current(token)&&content.querySelector('#newyearProfile,[data-paid-birth-entry]')){
         reveal(content.querySelector('h2'));
@@ -678,6 +699,7 @@
   async function openFullAccount(showOwnership=false){
     intakeMode(false);
     const actor=accountStore.snapshot();
+    if(purchaseVersion===version)return;
     trialOpen=false;clearTimeout(timer);++version;
     const pending=load();
     const expected=version;
@@ -1517,7 +1539,12 @@
     if(data.paymentState==='pending'&&!data.access){
       stopProgress();
       message('아직 결제 완료가 확인되지 않았어요.');
-      if(!content.querySelector('.annual-pending-methods')){
+      restoreEntry();
+      const pending=content.querySelector('.annual-pending-methods');
+      const birth=enteredProfile&&enteredBy===owner()?'입력한 출생 정보 · '+formatEntryBirth(enteredProfile):'';
+      // Preserve the open coupon panel while polling but rebuild the control
+      // after intake so it applies the pass instead of asking for birth again.
+      if(!pending||(pending.querySelector('.annual-confirmed-birth')?.textContent||'')!==birth){
         const methods=el('section',null,'annual-pending-methods');
         appendConfirmedBirth(methods);
         methods.append(el('p','결제창을 닫으셨다면 결제하거나 리포트 쿠폰을 사용할 수 있어요. 승인 알림을 받으셨다면 결제 상태를 확인해 주세요.','newyear-muted'),

@@ -186,3 +186,58 @@ test('a purchase tap opens the same PayApp order once, but reading history or a 
   assert.throws(()=>open(status,order,'pending',5900,'newyear'));
   assert.equal(metrics.at(-1),'openError_newyear');
 });
+test('an explicit pass can take over a closed checkout without browser lifecycle events, never an in-flight request',async()=>{
+ const attributes=new Set(['data-checkout-open']),button={disabled:false};
+ const context=vm.createContext({
+   document:{querySelectorAll:()=>[button],documentElement:{
+     hasAttribute:key=>attributes.has(key),setAttribute:key=>attributes.add(key),removeAttribute:key=>attributes.delete(key)
+   }},window:{addEventListener(){}},showToast(){}
+ });
+ vm.runInContext(client,context);
+ const checkout=context.window.TaekilCheckout;
+ let finish;
+ const pending=checkout.run(()=>new Promise(resolve=>{finish=resolve;}));
+ await assert.rejects(checkout.runCoupon(()=>assert.fail('early switch')),/결제 요청/);
+ finish(true);
+ await pending;
+ assert(button.disabled);
+ let apply;
+ const using=checkout.runCoupon(()=>new Promise(resolve=>{apply=resolve;}));
+ assert(!button.disabled);
+ await checkout.run(()=>assert.fail('opened payment while applying pass'));
+ await assert.rejects(checkout.runCoupon(()=>assert.fail('second pass')),/결제 요청/);
+ apply('used');
+ assert.equal(await using,'used');
+ await assert.rejects(checkout.runCoupon(async()=>{throw Error('interrupted')}),/interrupted/);
+ assert.equal(await checkout.runCoupon(async()=>'retry'),'retry');
+ let count=0;
+ await checkout.run(()=>{count++;return false;});
+ assert.equal(count,1);
+});
+test('a held discount needs explicit list price confirmation, never a silent price change',async()=>{
+ const yes={},no={},div={},message={},dialog={
+   setAttribute(){},querySelectorAll:()=>[yes,no],querySelector:sel=>sel==='div'?div:message,
+   close(value){this.returnValue=value;this.onclose();},remove(){},showModal(){(this.confirm?yes:no).onclick();}
+ };
+ const context=vm.createContext({window:{addEventListener(){},removeEventListener(){}},
+   document:{body:{append(){}},createElement:()=>dialog}});
+ vm.runInContext(fs.readFileSync('account-report-client.js','utf8'),context);
+ const quote=async(confirm,finalPrice)=>{
+   dialog.confirm=confirm;
+   const requests=[];
+   const order=await context.window.TaekilAccountReport.withDiscount(6900,async payload=>{
+     requests.push(payload);
+     if(requests.length===1)return {state:'discount-held',price:6900,heldOrderId:'original'};
+     return {state:'checkout',price:finalPrice};
+   },()=>true);
+   return {requests,order};
+ };
+ const cancelled=await quote(false);
+ assert.equal(cancelled.requests.length,1);
+ assert.equal(cancelled.order,null);
+ assert.match(yes.textContent,/정가 6,900원/);
+ const accepted=await quote(true,6900);
+ assert.equal(accepted.requests[1].heldOrderId,'original');
+ assert.equal(accepted.requests[1].confirmedPrice,6900);
+ await assert.rejects(quote(true,7900),/결제 금액/);
+});

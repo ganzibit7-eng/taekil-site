@@ -67,7 +67,19 @@
     root.removeAttribute('data-checkout-busy');
   }
 
+  let applyingCoupon=false;
+  async function runCoupon(apply){
+    // A payment window may have closed without pageshow (embedded browsers).
+    // Server checks the previous order even after the client lock is released.
+    if(applyingCoupon || (busy&&!handedOff))throw new Error('결제 요청을 확인하고 있어요. 잠시 뒤 쿠폰 사용을 다시 눌러 주세요.');
+    if(handedOff)unlock();
+    applyingCoupon=true;
+    try{return await apply();}
+    finally{applyingCoupon=false;}
+  }
+
   async function run(start) {
+    if(applyingCoupon){showToast('쿠폰 사용을 확인하고 있어요.');return;}
     if (busy || !requireOpen()) return;
     busy = true;
     root.setAttribute('data-checkout-busy', '');
@@ -107,5 +119,5 @@
     if (!await sdkPromise) { sdkPromise = null; showToast('결제 연결을 준비하지 못했어요. 다시 시도해주세요.'); return false; }
     return requireOpen();
   }
-  window.TaekilCheckout = { watch, requireOpen, run, loadSdk, statusNote, retry };
+  window.TaekilCheckout = { watch, requireOpen, run, runCoupon, loadSdk, statusNote, retry };
 })();
