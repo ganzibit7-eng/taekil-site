@@ -172,6 +172,8 @@
   refresh();
   function remember(p){
    if(!p||p===current||!valid())return;
+   // Browsing a quarter should not move the bookmark off the month being read.
+   if(current?.month&&p.leaf.matches('.annual-calendar-leaf'))return;
    current=p;refresh();
    const {section,month,field,offset}=p;
    const value=read();
@@ -211,6 +213,7 @@
    clearTimeout(timer);
    lifecycle.disconnect();
   },{once:true});
+  return current?.month;
  }
  function removeConversation(id){const data=read();data.saved=(data.saved||[]).filter(x=>x.conversation!==id);if(data.notes)delete data.notes['chat:'+id];write(data);renderLibrary();}
  window.TaekilExperience={attachHistoryNotes,decorate,saveControl,failure,clearFailure,report,removeConversation};

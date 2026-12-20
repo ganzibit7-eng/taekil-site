@@ -24,35 +24,53 @@
       return groups;
     });
   }
-  function calendar(months,choose,initialMonth=1){
+  function calendar(months,choose,readingMonth){
     const section=node('div',null,'annual-calendar');
     const ranges=node('div',null,'annual-calendar-ranges');
     ranges.setAttribute('role','group');
-    ranges.setAttribute('aria-label','볼 월 범위');
+    ranges.setAttribute('aria-label','세 달씩 보기');
     const list=node('ul',null,'annual-calendar-list');
+    list.setAttribute('aria-live','polite');
+    list.setAttribute('aria-atomic','true');
+    const ordered=[...months].sort((a,b)=>a.month-b.month);
+    let marked=ordered.find(m=>m.month===readingMonth)?.month;
     const rangeButtons=[];
     function select(index){
       rangeButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
       list.replaceChildren();
-      for(const item of months.filter(m=>Math.floor((m.month-1)/3)===index)){
+      for(const item of ordered.filter(m=>Math.floor((m.month-1)/3)===index)){
         const row=node('li');
         const content=node(choose?'button':'div');
         if(choose){
           content.type='button';
           content.dataset.newyearMonth=String(item.month);
           content.setAttribute('aria-controls','annual-report-month-'+item.month);
-          content.addEventListener('click',()=>choose(item.month));
+          content.addEventListener('click',()=>{
+            marked=item.month;
+            select(index);
+            choose(marked);
+          });
         }
-        content.append(node('span',item.month+'월'),node('strong',item.theme));
+        const label=node('span',item.month+'월');
+        if(item.month===marked){
+          content.setAttribute('aria-current','true');
+          label.append(node('small','읽던 달'));
+        }
+        const lines=String(item.theme||'이달의 흐름').split(/\s+\/\s+/);
+        const theme=node('strong',lines.shift());
+        for(const line of lines)theme.append(node('span',line));
+        content.append(label,theme);
         row.append(content);list.append(row);
       }
     }
     for(let i=0;i<4;i++){
       const button=node('button',(i*3+1)+'–'+(i*3+3)+'월');
-      button.type='button';button.addEventListener('click',()=>select(i));
+      button.type='button';
+      button.setAttribute('aria-description',(i*3+1)+'월부터 '+(i*3+3)+'월까지');
+      button.addEventListener('click',()=>select(i));
       rangeButtons.push(button);ranges.append(button);
     }
-    select(Math.floor((initialMonth-1)/3));
+    select(Math.floor(((marked||ordered[0]?.month||1)-1)/3));
     section.append(ranges,list);
     return section;
   }

@@ -63,7 +63,7 @@ test('a slow previous report or its error cannot replace the last selected repor
 });
 
 // The comparison must use the supplied reading only, without credentials or a network.
-function annualComparison() {
+function annualComparison(component='comparison') {
   const window={};
   const document={createElement:tag=>({
     tag, children:[], attrs:{}, events:{}, dataset:{},
@@ -74,8 +74,28 @@ function annualComparison() {
     setAttribute(key,val){this.attrs[key]=val;}
   })};
   vm.runInNewContext(fs.readFileSync(require.resolve('./annual-reading-layout.js'),'utf8'),{window,document,Intl});
-  return window.TaekilAnnualLayout.comparison;
+  return window.TaekilAnnualLayout[component];
 }
+test('annual index restores the reading quarter and keeps its marker when browsing other quarters',()=>{
+  const calendar=annualComparison('calendar');
+  const months=Array.from({length:12},(_,i)=>({month:12-i,theme:'먼저 / 나중'}));
+  const read=[];
+  const [ranges,list]=calendar(months,m=>read.push(m),11).children;
+  const current=()=>list.children.map(row=>row.children[0]).filter(b=>b.attrs['aria-current']==='true').map(b=>b.dataset.newyearMonth);
+  assert.deepEqual(list.children.map(row=>row.children[0].dataset.newyearMonth),['10','11','12']);
+  assert.equal(ranges.children[3].attrs['aria-pressed'],'true');
+  assert.deepEqual(current(),['11']);
+  ranges.children[0].events.click();
+  assert.deepEqual(current(),[]);
+  ranges.children[3].events.click();
+  assert.deepEqual(current(),['11']);
+  list.children[2].children[0].events.click();
+  assert.deepEqual(read,[12]);
+  assert.deepEqual(current(),['12']);
+  assert.equal(months[0].month,12);
+  const fresh=calendar(months,()=>{}).children[1];
+  assert.ok(fresh.children.every(row=>!row.children[0].attrs['aria-current']));
+});
 test('public month choices never introduce an unreleased month or a duplicate',()=>{
   const compare=annualComparison();
   const {report}=require('./content/newyear-example-1990.json');

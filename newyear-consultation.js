@@ -1189,7 +1189,11 @@
     const monthIndex=el('nav',null,'newyear-month-index');
     monthIndex.setAttribute('aria-label','월별 풀이 바로가기');
     monthIndex.tabIndex=-1;
-    monthIndex.append(window.TaekilAnnualLayout.calendar(r.months,m=>focusReportHeading(monthHeadings.get(m))));
+    function showCalendar(readingMonth){
+      const choose=m=>focusReportHeading(monthHeadings.get(m));
+      monthIndex.replaceChildren(window.TaekilAnnualLayout.calendar(r.months,choose,readingMonth));
+    }
+    showCalendar();
     const calendarLeaf=el('div',null,'annual-calendar-leaf');
     calendarLeaf.append(months.firstElementChild,monthIndex);
     months.append(calendarLeaf);
@@ -1237,7 +1241,10 @@
       const controls=el('div',null,'annual-month-controls');
       if(transition)controls.append(transition);
       appendCalculationNote(controls,m.calculationNote);
-      const changeMonth=button('다른 달 보기',()=>focusReportHeading(monthIndex));
+      const changeMonth=button('다른 달 보기',()=>{
+        showCalendar(m.month);
+        focusReportHeading(monthIndex);
+      });
       changeMonth.setAttribute('aria-controls','annual-paid-month-index');
       controls.append(changeMonth);
       if(pair){
@@ -1314,7 +1321,8 @@
       if(chapter===closing)leaves.at(-1).classList.add('edition-colophon-art');
     }
     numberSheets(content);
-    bindReadingPosition?.();
+    const savedMonth=bindReadingPosition?.();
+    if(savedMonth)showCalendar(savedMonth);
     contents.tabIndex=-1;
     const backToContents=button('목차로 돌아가기',()=>focusReportHeading(contents));
     backToContents.classList.add('annual-report-back');
