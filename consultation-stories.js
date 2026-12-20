@@ -615,11 +615,11 @@
       title:'마흔 번째 찻잔', hook:'“이 잔, 마흔 개도 될까요?” 가람이 손님에게 덤으로 건넨 찻잔 하나가 공방에서 가장 큰 주문이 됐다.',
       scenes:[
         ['월요일, 가마를 연 아침','지난달 찻집에 화병을 보내며 남은 흙으로 빚은 작은 잔을 끼워 넣었다. 손님은 그 잔에 매실차를 내기 시작했다고 했다.','다음 주 금요일까지 가능할까요?','햇살이 비치는 공방에서 비취빛 찻잔을 살피는 가람'],
-        ['선반 한 칸','한 번에 스무 개. 가마를 두 번만 돌리면 됐다. 그런데 장부를 넘기니 두 번째 가마를 쓰기로 한 사람의 이름이 보였다.','금요일은 수강생들 첫 작품을 굽는 날인데.','빛을 받아 반짝이는 공방 선반 위의 찻잔들'],
-        ['밤 열한 시, 장부의 빈칸','가람은 처음으로 자기 밤에도 값을 매겼다. 밤새 포장할 시간과 다른 공방의 가마를 빌리는 비용. 주문 금액 아래 두 줄을 더하니 남는 돈이 달라졌다.','그날 꼭 필요한 잔은 몇 개래요?','불을 켜고 남은 시간과 비용을 다시 적는 가람'],
-        ['두 번의 금요일','“첫날은 스무 분만 오세요. 나머지는 그다음 주에 주셔도 돼요.” 가람은 첫 상자를 건넸다. 돌아와 연 가마에는 수강생이 빚은 삐뚤빼뚤한 꽃병이 있었다.','마흔 개를 다 팔았고, 금요일도 지켰다.','첫 상자를 들고 공방 마당을 나서는 가람']
+        ['두 번째 가마','한 번에 스무 개. 가마를 두 번만 돌리면 됐다. 장부를 넘기던 손가락이 멈췄다. 두 번째 칸에 서툰 글씨로 적힌 이름 여섯 개.','금요일은 수강생들 첫 작품을 굽는 날인데.','빛을 받아 반짝이는 공방 선반 위의 찻잔들'],
+        ['밤 열한 시, 장부의 빈칸','옆 공방의 가마를 빌리면 십이만 원. 밤새 상자를 접으면 수업 준비는 언제 하지? 장부 귀퉁이에 숫자가 빼곡해졌을 때, 도겸이 물었다.','그날 꼭 필요한 잔은 몇 개래요?','불을 켜고 남은 시간과 비용을 다시 적는 가람'],
+        ['두 번의 금요일','“첫날 예약은 스무 분이에요. 나머지 잔은 그다음 주에 받아도 돼요.”\n\n첫 상자를 건네고 돌아온 가람이 가마를 열었다. 맨 앞에 고개가 살짝 기운 꽃병 하나가 서 있었다.','“선생님, 제 꽃병 어때요?” 그제야 가람은 금요일을 지킨 게 실감 났다.','첫 상자를 들고 공방 마당을 나서는 가람']
       ],
-      reading:'병인 일주 가람의 사주에는 사화 속에 편재인 경금이 숨어 있어요. 익숙한 솜씨가 예상 밖의 수입으로 이어지는 장면으로 읽어 볼 수 있죠. 이 이야기의 단서는 큰 주문이 오기 전, 남은 흙으로 잔을 빚은 순간에 있었어요.',
+      reading:'병인 일주인 가람의 사주에서 도겸은 편재에 눈을 돌렸어요. 늘 하던 일 밖에서 수입의 실마리를 찾는 기질로 읽어요. 가람에게 그 실마리는 주문서에 없던 물건, 남은 흙으로 빚은 작은 잔이었죠.',
       turn:'내 장부에도 빠져 있는 한 줄이 있을까요?',
       echoes:['이 주문을 받으면 어떤 일을 미뤄야 하지? 그 일의 값까지 빼고도 남을까?','재료를 사는 날과 잔금을 받는 날 사이에, 내 돈이 며칠 동안 묶일까?','가마를 같이 쓴다면 비용은 횟수로 나눌까, 차지한 칸으로 나눌까?']
     },
@@ -673,11 +673,17 @@
     },
     wealth: {
       alt:'공방 장부에 연필로 비용을 적는 손',
-      pause:'계산기에는 분명 이익이 찍혔다. 그런데 왜 금요일 수업료를 돌려줄 돈부터 떠오를까.',
+      pause:'계산기엔 분명 이익이 찍혔다. 그 옆에 붙여 둔 쪽지 한 장. ‘선생님, 이번엔 엄마한테 제가 만든 꽃병을 드리려고요.’',
+      focus:[
+        '내가 알아보기 쉬운 수입 기회를 읽고, 가람이 납기를 둘로 나눴을 때 남는 돈이 얼마나 달라지는지 비교해요.',
+        '받을 돈이 눈에 띄는 달을 살피고, 가람의 장부에서 정산일 하나로 달라지는 잔액을 확인해요.',
+        '함께 쓰는 돈에 신경 쓸 달을 짚고, 같은 비용도 나누는 기준에 따라 얼마나 달라지는지 비교해요.'
+      ],
+      prompts:['도겸 · 새 일을 맡기 전에','도겸 · 잔금이 들어오기 전에','도겸 · 같이 쓴 비용을 나누기 전에'],
       endings:[
         '다음 주문서에는 납기일 칸이 둘이었다. 한 칸은 손님에게 꼭 필요한 날, 다른 칸은 가람이 무리 없이 보낼 수 있는 날이었다.',
-        '두 번째 상자를 싸던 가람은 거래처에 전화를 걸었다. “이번에는 첫 스무 개를 보낸 날에 한 번 정산해도 될까요?”',
-        '옆 공방과 가마를 함께 쓰는 날. 가람은 빈 선반에 줄을 그었다. 두 사람이 차지한 칸을 세니 비용 이야기가 쉬워졌다.'
+        '첫 상자를 보낸 날, 흙을 보낸 거래처에서 청구서가 왔다. 가람은 찻집에 전화를 걸었다. “오늘 받은 잔부터 따로 정산해 주실 수 있을까요?”',
+        '다음 달, 옆 공방과 가마를 함께 빌렸다. 선반 네 칸 중 가람의 잔은 한 칸에 다 들어갔다. 반씩 내자고 하려던 가람이 빈 종이에 네 칸을 그렸다.'
       ]
     },
     reunion: {
@@ -818,6 +824,71 @@
     return book;
   }
 
+  // A fictional example only. Never use these figures as a customer's forecast.
+  const studioLedgers=[
+    {
+      title:'마흔 잔을 나눠 보내면 얼마나 남을까?',
+      labels:['한 번에 납품','두 번에 납품'],
+      entries:[['찻잔 40개 × 2만 원',80,80],['재료·포장비',-32,-32],['가마 대여료',-12,0],['추가 배송비',0,-3]],
+      total:'표에 적은 비용을 뺀 금액',
+      notes:['수업을 지키려면 다른 가마를 빌려야 해요. 납기를 나눠 보면 어떨까요?','배송비가 한 번 더 들어도 9만 원이 더 남아요. 가람은 금요일 수업도 지켰어요.']
+    },{
+      title:'흙값을 내는 날, 통장에 얼마가 있을까?',
+      labels:['마지막에 정산','두 번에 정산'],
+      entries:[['처음 잔액',35,35],['첫 납품일에 받은 돈',0,40],['그날 낸 재료·포장비',-32,-32]],
+      total:'첫 납품일 저녁 잔액',
+      notes:['주문은 80만 원어치여도 아직 입금된 돈은 없어요. 다음 주까지 3만 원으로 버텨야 해요.','처음 보낸 스무 잔 값을 먼저 받았어요. 총액은 같아도 다음 납품을 준비할 여유가 생겼어요.']
+    },{
+      title:'네 칸 중 한 칸을 쓴 가람의 몫은?',
+      labels:['반씩 나누기','쓴 만큼 나누기'],
+      entries:[['가마 대여료',12,12],['옆 공방 부담액',-6,-9]],
+      total:'가람의 부담액',
+      notes:['가람이 한 칸, 옆 공방이 세 칸을 써도 두 곳이 같은 돈을 내요.','네 칸 중 한 칸만 쓴 가람은 3만 원을 내요. 다음에도 이 기준이 편할지 예약 전에 함께 정해요.']
+    }
+  ];
+
+  function storySwitch(title,labels,select){
+    const group=make('div','','serial-phrasing');
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label',title);
+    labels.forEach((text,i)=>{
+      const button=make('button',text);
+      button.type='button';
+      button.setAttribute('aria-pressed',String(i===0));
+      button.addEventListener('click',()=>{
+        if(button.getAttribute('aria-pressed')==='true')return;
+        for(const option of group.children)option.setAttribute('aria-pressed',String(option===button));
+        select(i);
+      });
+      group.append(button);
+    });
+    return group;
+  }
+
+  function showStudioLedger(wrap,ledger){
+    wrap.classList.add('studio-ledger');
+    const table=make('dl');
+    const note=make('p','','serial-echo');
+    const result=make('div','','studio-balance');
+    result.setAttribute('aria-live','polite');
+    result.setAttribute('aria-atomic','true');
+    result.append(table,note);
+    function writeColumn(index){
+      let total=0;
+      table.replaceChildren();
+      for(const [label,...amounts] of ledger.entries){
+        const amount=amounts[index];
+        total+=amount;
+        table.append(make('dt',label),make('dd',amount===0?'0원':(amount<0?'−':'')+Math.abs(amount)+'만 원'));
+      }
+      table.append(make('dt',ledger.total),make('dd',total+'만 원'));
+      note.textContent=ledger.notes[index];
+    }
+    writeColumn(0);
+    wrap.append(make('p','가람의 장부 · 가상 예시','serial-after-label'),make('h4',ledger.title),
+      storySwitch(ledger.title,ledger.labels,writeColumn),result);
+  }
+
   window.TaekilSerialPreview = (topic,choice) => {
     const serial=serials[topic];
     if(!serial?.echoes[choice])return null;
@@ -826,6 +897,11 @@
     const label=make('summary','가상 이야기 · '+serial.title);
     rewind.append(label,makeSerial(topic,true));
     // A reader who skipped the prologue can revisit it without losing the personal reading.
+    if(topic==='wealth'&&studioLedgers[choice]){
+      showStudioLedger(wrap,studioLedgers[choice]);
+      wrap.append(rewind);
+      return wrap;
+    }
     if(topic==='love'){
       label.textContent='다온의 이야기 · '+serial.title;
       const lines=[
@@ -833,21 +909,9 @@
         ['지금은 말이 잘 안 나와. 아홉 시에 통화할까?', '아까 목소리가 커진 건 미안해. 내가 왜 속상했는지도 얘기하고 싶어. 조금 쉬었다가 아홉 시에 다시 얘기할까?'],
         ['아까 웃어넘겼는데, 실은 조금 서운했어.', '기다리면서 몇 번이나 시계를 봤어. 다음에 늦을 땐 대략 몇 시쯤 올 수 있는지 알려 주면 좋겠어.']
       ][choice];
-      const group=make('div','','serial-phrasing');
-      group.setAttribute('role','group');
-      group.setAttribute('aria-label','전하고 싶은 말투 선택');
       const line=make('p',lines[0],'serial-echo');
       line.setAttribute('aria-live','polite');
-      for(const [i,title] of ['짧게 건네기','마음까지 전하기'].entries()){
-        const tone=make('button',title);
-        tone.type='button';
-        tone.setAttribute('aria-pressed',String(i===0));
-        tone.addEventListener('click',()=>{
-          for(const option of group.children)option.setAttribute('aria-pressed',String(option===tone));
-          line.textContent=lines[i];
-        });
-        group.append(tone);
-      }
+      const group=storySwitch('전하고 싶은 말투 선택',['짧게 건네기','마음까지 전하기'],i=>{line.textContent=lines[i];});
       wrap.append(group,line,rewind);
       return wrap;
     }
@@ -1239,7 +1303,7 @@
     return controls;
   }
 
-  function addWealthReportFilm(intro, actions, entry, legend) {
+  function addWealthReportFilm(intro, actions, start) {
     const trigger = make('button', '12초로 보는 재물운 리포트', 'consultation-story-jump wealth-film-trigger');
     trigger.type = 'button';
     trigger.setAttribute('aria-haspopup', 'dialog');
@@ -1256,15 +1320,27 @@
     video.controls = true;
     video.playsInline = true;
     video.preload = 'none';
-    const caption = make('p', '가상 사주로 계산한 리포트 예시예요. 재물 기회와 지출을 살펴볼 달을 월별로 비교해요.');
+    const filmDescription='가상 사주로 계산한 리포트 예시예요. 재물 기회와 지출을 살펴볼 달을 월별로 비교해요.';
+    const caption = make('p',filmDescription);
     caption.id = 'wealthFilmCaption';
     video.setAttribute('aria-describedby', caption.id);
     const footer = make('div', '', 'wealth-film-actions');
-    const next = addJump(footer, '내 재물운 첫 장 보기', entry, legend);
-    next.addEventListener('click', () => dialog.close(), {capture:true});
+    const next = make('button','내 재물운 첫 장 무료로 읽기','consultation-story-jump');
+    next.type='button';
+    next.addEventListener('click',()=>{
+      dialog.close();
+      start.click();
+    });
+    footer.append(next);
+    video.addEventListener('error',()=>{
+      video.hidden=true;
+      caption.textContent='영상을 불러오지 못했어요. 아래에서 내 재물운 첫 장을 무료로 읽을 수 있어요.';
+    });
     dialog.append(header, video, caption, footer);
     trigger.addEventListener('click', () => {
-      if (!video.hasAttribute('src')) {
+      if (!video.hasAttribute('src') || video.error) {
+        video.hidden=false;
+        caption.textContent=filmDescription;
         const vertical = matchMedia('(max-width: 600px)').matches;
         video.toggleAttribute('data-vertical', vertical);
         video.src = vertical ? '/assets/dogyeom-report-film-vertical.mp4' : '/assets/dogyeom-report-film.mp4';
@@ -1376,7 +1452,7 @@
       if(episode){
         entry.dataset.serial=key;
         episode.after(entry);
-        if(key==='love'){
+        if(key==='love'||key==='wealth'){
           const free=make('button','첫 장 무료로 읽기','report-story-read');
           free.type='button';
           free.addEventListener('click',()=>start.click());
@@ -1396,8 +1472,8 @@
       }
       if(reportContents[key])body.append(reportOutline(key,report,entry,legend));
     }
-    addJump(actions, key==='love'?'내 고민 고르기':'내 상황 먼저 고르기', entry, legend);
-    if (key === 'wealth') addWealthReportFilm(intro, episode ? entry : actions, entry, legend);
+    addJump(actions, (key==='love'||key==='wealth')?'내 고민 고르기':'내 상황 먼저 고르기', entry, legend);
+    if (key === 'wealth') addWealthReportFilm(intro, episode ? entry : actions, start);
     if (key === 'move-planning') {
       const dates = make('a', '담원의 이사 날짜 비교', 'btn');
       dates.href = '#moving';
@@ -1419,7 +1495,7 @@
       // One action, in the reading flow until its space moves past the header.
       const slot=make('div','','serial-start-slot');
       episode.querySelector('.serial-scene').after(slot);
-      slot.append(dock,make('span',key==='love'?'로그인 없이 내 연애 성향과 눈여겨볼 한 달을 읽어요.':'로그인 없이 내 사주로 읽을 수 있어요.','serial-guest-note'));
+      slot.append(dock,make('span',key==='love'?'로그인 없이 내 연애 성향과 눈여겨볼 한 달을 읽어요.':key==='wealth'?'로그인 없이 내 재물 성향과 눈여겨볼 한 달을 읽어요.':'로그인 없이 내 사주로 읽을 수 있어요.','serial-guest-note'));
       let scheduled=false;
       const placeStart=()=>{
         scheduled=false;

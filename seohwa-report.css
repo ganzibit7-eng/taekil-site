@@ -799,13 +799,37 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 .sr-pages > .sr-paper + .sr-toc {border-top:1px solid var(--wealth-rule)}
 .sr-gate .sr-access-methods {border-top:1px solid #66554c;margin-top:18px}
 .sr-gate .sr-access-methods > button {width:100%}
-#view-topic-love .serial-pause {white-space:pre-line}
-#view-topic-love .serial-hero .consultation-story-actions .report-story-read {
-  color:#231d24;background:#e2aeb8;font-weight:700;padding-inline:clamp(9px,3.5vw,16px);
+:is(#view-topic-love,#view-topic-wealth) .serial-pause {white-space:pre-line}
+:is(#view-topic-love,#view-topic-wealth) .serial-hero .consultation-story-actions .report-story-read {
+  color:#231d24;background:var(--story-tone);font-weight:700;padding-inline:clamp(9px,3.5vw,16px);
 }
-#view-topic-love .serial-hero .consultation-story-actions {
+:is(#view-topic-love,#view-topic-wealth) .serial-hero .consultation-story-actions {
   gap:6px clamp(12px,4vw,20px);margin-top:16px;
 }
+#seohwaReportBody .studio-ledger h4 {
+  margin:6px 0;color:#183f33;word-break:keep-all;text-wrap:balance;
+  font:600 clamp(19px,5vw,23px)/1.55 "Annual Maru Buri",var(--serif);
+}
+#seohwaReportBody .studio-ledger .serial-phrasing {margin:12px 0 0;border-bottom-color:#beac8c}
+#seohwaReportBody .studio-ledger .serial-phrasing button[aria-pressed=true] {color:#15533e}
+#seohwaReportBody .studio-balance dl {
+  margin:0 0 12px;display:grid;grid-template-columns:minmax(0,1fr) max-content;text-align:left;
+  color:#3c3731;font:400 15px/1.6 var(--sans);font-variant-numeric:tabular-nums;
+}
+#seohwaReportBody .studio-balance :is(dt,dd) {
+  padding:10px 0;margin:0;border-bottom:1px solid #ded1b9;word-break:keep-all;overflow-wrap:anywhere;
+}
+#seohwaReportBody .studio-balance dd {text-align:right;padding-left:10px}
+#seohwaReportBody .studio-balance :is(dt,dd):last-of-type {
+  color:#124d37;font-weight:700;border-bottom:1px solid #9f9279;
+}
+#seohwaReportBody .studio-balance dd:last-child {font-size:17px;line-height:1.4}
+#seohwaReportBody .serial-afterword .studio-balance .serial-echo {font:500 16px/1.85 var(--sans);color:#254336}
+#view-topic-wealth .wealth-film-dialog video[hidden] {display:none}
+#view-topic-wealth .wealth-film-actions button {
+  background:#d6bb80;color:#231d24;font-weight:650;border:none;width:100%;min-height:46px;
+}
+#seohwaReportBody .sr-recommended-next.sr-wealth-next :is(button,h4,.sr-edition-label) {color:#174d3b;text-decoration-color:#688275}
 #seohwaReportBody .serial-phrasing {
   display:flex;align-items:center;gap:clamp(14px,5vw,28px);margin:18px 0 16px;border-bottom:1px solid #dfcaba;
 }
@@ -818,17 +842,17 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 #seohwaReportBody .serial-phrasing ~ details {margin:18px 0 0}
 #seohwaReportBody .serial-phrasing ~ details summary {min-height:44px;padding:10px 0}
 #seohwaReportBody .serial-phrasing ~ button.serial-next {margin-top:0}
-.sr-love-next {margin-top:28px;padding-top:22px;border-top:1px solid #d6c8b6}
-#seohwaReportBody .sr-love-next h4 {
+.sr-recommended-next {margin-top:28px;padding-top:22px;border-top:1px solid #d6c8b6}
+#seohwaReportBody .sr-recommended-next h4 {
   margin:8px 0 14px;color:#492537;font:600 clamp(20px,5.6vw,25px)/1.58 "Annual Maru Buri",var(--serif);
   word-break:keep-all;text-wrap:pretty;
 }
-#seohwaReportBody .sr-love-next .sr-edition-label {font:600 14px/1.6 var(--sans);color:#853d52}
-#seohwaReportBody .sr-love-next button {
+#seohwaReportBody .sr-recommended-next .sr-edition-label {font:600 14px/1.6 var(--sans);color:#853d52}
+#seohwaReportBody .sr-recommended-next button {
   color:#772942;background:none;border:0;padding:9px 0;text-decoration:underline;
   text-decoration-color:#b78787;text-underline-offset:5px;font:600 clamp(14px,3.8vw,16px)/1.65 var(--sans);
 }
-.seohwa-report-dialog .sr-love-next p {margin:0 0 10px}
+.seohwa-report-dialog .sr-recommended-next p {margin:0 0 10px}
 .sr-access-methods h4 {margin:1.25rem 0 .75rem;color:inherit;font-size:1.05rem}
 .sr-access-methods .sr-secondary {margin-top:.65rem}
 .seohwa-report-dialog[data-advisor] .sr-wealth-quick[hidden] {display:none}
