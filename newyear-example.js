@@ -90,9 +90,18 @@
   }
   // Keep the scene and the spoken line together when dividing the reading into sheets.
   const endings={
-    3:['key','“그럼 내 그림 값은 내가, 같이 만든 묶음 값은 둘이 정하자.”'],
-    7:['paint','“난 오늘 이 지붕을 다 그릴 때가 제일 좋았어.”'],
-    11:['clock','“열 장을 약속하면, 한 달에 한 번 이 저녁도 같이 약속하는 거구나.”']
+    3:{art:'key',alt:'친구가 가판대의 잔돈 통 열쇠를 건네는 순간',
+      scene:'첫 손님이 두 장 값을 물었을 땐 친구부터 찾았다. 이제 잔돈 통 열쇠는 내 손에 있다.',
+      line:'“내 그림 값은 내가, 같이 만든 묶음 값은 둘이 정하자.”',
+      next:'summer',teaser:'그림에 이름을 적지 않은 게 마음에 걸렸다. 그러던 어느 여름날, 나를 찾는 쪽지 한 장이 왔다.',label:'7월 이야기 이어 읽기'},
+    7:{art:'paint',alt:'친구가 손님을 맞는 동안 기와지붕을 채색하는 작가',
+      scene:'친구는 잘 팔리는 엽서를 두 배로 찍자고 했다. 내 가방엔 몇 주째 밑그림만 그려 둔 한옥이 있었다.',
+      line:'“난 오늘 이 지붕에 색을 입힐 때가 제일 좋았어.”',
+      next:'fall',teaser:'넉 달 뒤, 빛바랜 엽서를 든 손님이 찾아왔다. “제 얼굴, 혹시 기억하세요?”',label:'11월 이야기 이어 읽기'},
+    11:{art:'clock',alt:'포장한 엽서와 봉투 곁에 놓인 시계',
+      scene:'책방에서 매달 엽서 열 장을 부탁했다. 대답하기 전에 시계를 보고 첫 봉투를 접었다. 마지막 매듭을 묶으니 꼭 한 시간.',
+      line:'“열 장을 약속하면 매달 이 저녁도 함께 내주는 거구나.”',
+      next:'winter',teaser:'첫눈이 내린 아침, 수첩에서 봄의 가격표가 떨어졌다. 뒷면에 아직 연필 자국이 남아 있었다.',label:'겨울의 마지막 장면 읽기'}
   };
   function monthReading(month,featured){
     const block=make('section',null,'annual-sample-month'+(featured?' annual-featured-reading':''));
@@ -106,10 +115,12 @@
     if(beat){
       const scene=make('figure',null,'story-coda');
       const image=make('img');
-      image.alt='';image.width=1016;image.height=502;image.loading='lazy';image.decoding='async';
-      image.src='/assets/story-'+beat[0]+'.webp';
+      image.alt=beat.alt;image.width=1016;image.height=502;image.loading='lazy';image.decoding='async';
+      image.src='/assets/story-'+beat.art+'.webp';
       image.addEventListener('error',()=>image.remove(),{once:true});
-      scene.append(image,make('figcaption',beat[1]));
+      const caption=make('figcaption');
+      caption.append(make('span',beat.scene,'month-story-lead'),make('span',beat.line,'month-story-line'));
+      scene.append(image,caption);
       block.append(scene);
     }
     addText(block,month.reading);
@@ -320,7 +331,7 @@
       const detail=make('img');
       detail.width=1016;detail.height=502;detail.loading='lazy';detail.decoding='async';
       detail.alt=script.detail;
-      detail.src='/assets/story-'+endings[m][0]+'.webp';
+      detail.src='/assets/story-'+endings[m].art+'.webp';
       detail.addEventListener('error',()=>frame.remove(),{once:true});
       frame.append(detail);
       const caption=make('figcaption');
@@ -333,13 +344,19 @@
         make('p',script.turn,'episode-narration episode-turn'),beat,voice);
       story.append(part);
       const chapter=headings.get(m).parentElement;
-      const back=make('button',m+'월 이야기로 돌아가기','episode-link episode-back');
+      const back=make('button',m+'월 웹툰 · '+name,'episode-link episode-back');
       back.type='button';back.setAttribute('aria-controls',heading.id);
       back.dataset.storyTarget=heading.id;
       back.dataset.storyLabel=back.textContent;
       back.addEventListener('click',()=>focusSection(document.getElementById(back.getAttribute('aria-controls'))));
       monthReturns.set(headings.get(m),back);
-      chapter.append(back);
+      (chapter.querySelector('.story-coda figcaption')||chapter).append(back);
+      const ending=endings[m],next=make('div',null,'month-next-story');
+      const resume=make('button',ending.label,'episode-link');
+      resume.type='button';resume.setAttribute('aria-controls','postcard-'+ending.next);
+      resume.addEventListener('click',()=>focusSection(document.getElementById('postcard-'+ending.next)));
+      next.append(make('p',ending.teaser),resume);
+      chapter.append(next);
     }
     return story;
   }
@@ -352,7 +369,7 @@
     }
     target.focus({preventScroll:true});
     const label=target.previousElementSibling;
-    const start=label?.classList.contains('annual-month-label')?label:target;
+    const start=label?.matches('.annual-month-label,.story-season')?label:target;
     start.scrollIntoView({block:'start',behavior:'instant'});
   }
   function exampleToc(items){
@@ -507,6 +524,7 @@
         tryMonth,make('small','로그인 후 계정당 한 번 무료로 작성해요.'));
       const ending=make('section',null,'postcard-winter');
       const finalTitle=make('h4','가격표 뒷면에 적은 말');
+      finalTitle.id='postcard-winter';finalTitle.tabIndex=-1;
       ending.append(make('span','마지막 장면 · 겨울 아침','story-season'),finalTitle,
         make('p','친구에게서 또 문자가 왔다.','winter-voice'),
         make('blockquote','“이번 토요일에도 같이 나갈래?”'),
@@ -553,7 +571,32 @@
     const monthPages=[...details.querySelectorAll(':scope > .annual-sample-month')];
     if(monthPages.length)monthPages[0].prepend(...details.querySelectorAll(':scope > p,:scope > h3'));
     for(const month of monthPages){
-      sheet(month,month.querySelector('.annual-month-label').textContent+' 풀이');
+      const label=month.querySelector('.annual-month-label');
+      const name=label.textContent+' 풀이';
+      const panel=month.querySelector('.story-coda');
+      if(!panel||!panel.nextElementSibling){sheet(month,name);continue;}
+      // Bind the month title and scene, then keep the interpretation together.
+      // Text is never clipped, including at larger system font sizes.
+      const reading=make('section',null,'annual-sample-month month-reading-leaf');
+      reading.setAttribute('aria-label',name+' · 가상 인물');
+      const voice=make('h4','연우의 '+name);
+      reading.append(voice);
+      while(panel.nextElementSibling)reading.append(panel.nextElementSibling);
+      label.append(make('small','가상 인물의 풀이'));
+      month.classList.add('month-story-leaf');
+      month.after(reading);
+      sheet(month,name,{split:false});
+      sheet(reading,name,{split:false});
+      const film=reading.querySelector('.reading-art');
+      if(film){
+        // The featured film, practice and chat prompt form one final spread.
+        const extra=make('section',null,'annual-sample-month month-practice-leaf');
+        extra.setAttribute('aria-label',name+' · 이달에 해볼 일');
+        extra.append(film,reading.querySelector('.annual-practice'));
+        for(const item of reading.querySelectorAll('.directory-preview-action,.month-next-story'))extra.append(item);
+        reading.after(extra);
+        sheet(extra,name,{split:false});
+      }
     }
     for(const page of sections){
       if(page===details)continue;

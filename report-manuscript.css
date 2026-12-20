@@ -2817,3 +2817,38 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   #view-newyear .annual-trial-case :is(.trial-paths,p.trial-path-guide) {display:none}
   #view-newyear .annual-trial-case .trial-outcomes section[hidden] {display:block!important}
 }
+
+/* Sample chapters pair the illustrated scene with its own reading. */
+#view-newyear .annual-public-reading .annual-month-label small {
+  display:inline-block;margin-inline-start:10px;color:#705241;font:500 14px/1.5 var(--sans);vertical-align:middle;
+}
+#view-newyear .annual-public-reading .month-story-leaf .story-coda {margin:15px auto 0}
+#view-newyear .annual-public-reading .month-story-leaf .story-coda img {
+  width:100%;aspect-ratio:2.65;object-fit:cover;height:auto;
+  -webkit-mask-image:linear-gradient(transparent,#000 9% 87%,transparent);
+  mask-image:linear-gradient(transparent,#000 9% 87%,transparent);
+}
+#view-newyear .annual-public-reading .story-coda .month-story-lead {
+  display:block;margin:0 auto 14px;text-wrap:pretty;text-align:start;
+  font:400 clamp(15px,4.15cqw,18px)/1.76 var(--sans);color:#46352a;letter-spacing:-.02em;
+}
+#view-newyear .annual-public-reading .story-coda .month-story-line {display:block}
+#view-newyear .annual-public-reading .story-coda .episode-back {display:block;margin:7px auto 0;font-weight:500}
+#view-newyear .annual-public-reading .month-reading-leaf h4 {
+  color:#633c29;font:600 clamp(21px,5.8cqw,29px)/1.55 var(--annual-title-face);
+  margin:0 auto 18px;letter-spacing:-.02em;
+}
+#view-newyear .annual-public-reading .month-reading-leaf :is(.annual-reading-paragraph,.annual-practice p) {
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;
+}
+#view-newyear .annual-public-reading .month-next-story {
+  text-align:center;margin:24px auto 0;padding-top:21px;
+  background:linear-gradient(to right,transparent,#b88858,transparent) center top / 38% 1px no-repeat;
+}
+#view-newyear .annual-public-reading .month-next-story p {
+  max-width:21em;margin:0 auto;text-align:center;word-break:keep-all;text-wrap:balance;
+  font:500 clamp(16px,4.3cqw,19px)/1.8 var(--serif);color:#4d372d;
+}
+#view-newyear .annual-public-reading .month-next-story button.episode-link {margin:4px auto 0}
+#view-newyear .postcard-story .postcard-winter > .story-season {scroll-margin-top:calc(85px + env(safe-area-inset-top,0px))}
+#view-newyear.annual-dock-layout .postcard-story .postcard-winter > .story-season {scroll-margin-top:12px}
