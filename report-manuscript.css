@@ -2909,3 +2909,19 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   #view-newyear .postcard-beat .mountain-clue svg path {stroke-dasharray:1;animation:annual-pencil 1.2s ease-out both;animation-timeline:view();animation-range:entry 0% cover 36%}
 }
 @keyframes annual-pencil {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+
+/* Keep one reading target on the artwork, without adding a second row of controls. */
+#view-newyear .annual-first-cut .annual-comic-start {
+  position:absolute;inset:0;width:100%;height:100%;min-height:44px;
+  display:flex;align-items:flex-start;justify-content:flex-start;padding:15px 0 0 14px;
+  border:0;border-radius:0;box-shadow:none;
+  background:radial-gradient(ellipse 176px 82px at 32px 22px,#211711c9 5%,#211711ab 38%,transparent 90%);
+  mask-image:linear-gradient(transparent,#000 5%,#000 90%,transparent);color:#fff9ed;
+  font:600 15px/1.6 var(--sans);text-shadow:0 1px 3px #26160b;
+  text-underline-offset:4px;text-decoration:underline;text-decoration-color:#f4d6af;cursor:pointer;
+}
+#view-newyear .annual-first-cut:has(button:focus-visible) {outline:2px solid #623c29;outline-offset:4px}
+#view-newyear .annual-first-cut:has(.annual-comic-start) figcaption {pointer-events:none}
+@media(hover:hover){
+  #view-newyear .annual-first-cut .annual-comic-start:hover {text-decoration-thickness:2px}
+}

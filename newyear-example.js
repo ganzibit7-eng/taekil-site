@@ -48,7 +48,7 @@
   owned.type='button';
   owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
   links.append(personal,owned);
-  header.append(make('p','봄에 팔린 엽서 한 장. 여름이 되자 그 그림을 그린 사람을 찾는 쪽지가 왔어요.','annual-offer-intro'),links);
+  header.append(make('p','“이 그림 그린 분을 찾습니다.” 봄에 팔린 엽서 한 장이 여름에 쪽지로 돌아왔어요.','annual-offer-intro'),links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
   const invitationCut=make('figure',null,'annual-first-cut');
@@ -322,7 +322,7 @@
     const start=make('header');
     const title=make('h3','엽서 한 장의 계절');
     title.id='annual-postcard-story';title.tabIndex=-1;
-    start.append(make('span','연우의 세 달 이야기'),title,make('p','토요일 아침, 친구의 가판대 한쪽에 내 엽서 열 장을 펼쳤다.'));
+    start.append(make('span','연우의 세 달 이야기 · 3화 모두 무료'),title,make('p','토요일 아침, 친구의 가판대 한쪽에 내 엽서 열 장을 펼쳤다.'));
     story.append(start);
     for(const point of comparison.rows){
       const m=point.month;
@@ -334,7 +334,7 @@
       const heading=make('h4',name);
       heading.id='postcard-'+season;
       heading.tabIndex=-1;
-      const label=make('span',m+'월 · '+point.term,'story-season');
+      const label=make('span',({3:1,7:2,11:3})[m]+'화 · '+m+'월 '+point.term,'story-season');
       heading.prepend(label);
       const picture=make('figure',null,'postcard-cut postcard-'+season);
       const print=make('img');
@@ -387,6 +387,51 @@
     }
     return story;
   }
+  // A voluntary shortcut only. Always enter the report at the top.
+  function bindStoryCover(story){
+    if(!invitationCut.isConnected||!story)return;
+    const chapters=['annual-postcard-story','postcard-summer','postcard-fall','postcard-winter']
+      .map(id=>story.querySelector('#'+id));
+    if(!chapters[0])return;
+    const key='taekilso_postcard_2027_scene';
+    const jump=make('button',null,'annual-comic-start');
+    jump.type='button';
+    const labels=['웹툰 1화 보기','2화 이어보기','3화 이어보기','겨울 편지 읽기'];
+    let position=0;
+    try{
+      const id=sessionStorage.getItem(key);
+      position=Math.max(0,chapters.findIndex(node=>node&&node.id===id));
+    }catch{}
+    function update(){
+      const target=chapters[position];
+      jump.textContent=labels[position];
+      jump.setAttribute('aria-controls',target.id);
+      jump.setAttribute('aria-label',labels[position]+' · '+target.textContent);
+    }
+    update();
+    jump.addEventListener('click',()=>focusSection(chapters[position]));
+    invitationCut.querySelector('.annual-comic-start')?.remove();
+    invitationCut.insertBefore(jump,invitationCut.querySelector('figcaption'));
+    if(!window.IntersectionObserver)return;
+    // An episode heading must pass through the reading area. A scroll to checkout is not a read.
+    let timer;
+    const observer=new IntersectionObserver(entries=>{
+      const match=entries.find(e=>e.isIntersecting);
+      if(!match)return;
+      clearTimeout(timer);
+      timer=setTimeout(()=>{
+        const rect=match.target.getBoundingClientRect();
+        const index=chapters.indexOf(match.target);
+        if(index===position||!match.target.isConnected||!rect.height||rect.bottom<58||
+           rect.top>innerHeight-96||document.hidden||!view.classList.contains('annual-public-preview'))return;
+        position=index;
+        update();
+        try{sessionStorage.setItem(key,chapters[position].id);}catch{}
+      },550);
+    },{rootMargin:'-58px 0px -96px 0px'});
+    for(const chapter of chapters)if(chapter)observer.observe(chapter);
+  }
+
   function focusSection(target,fromPair=false){
     if(!target)return;
     const back=monthReturns.get(target);
@@ -587,6 +632,7 @@
       }
     }
     body.replaceChildren(...(story?[story]:[]),...sections,access);
+    bindStoryCover(story);
     const {sheet,numberSheets}=window.TaekilReportGuide;
     sheet(header,'무료 예시',{split:false});
     details.classList.add('edition-leaf-group');
