@@ -2923,8 +2923,61 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   font:600 15px/1.6 var(--sans);text-shadow:0 1px 3px #26160b;
   text-underline-offset:4px;text-decoration:underline;text-decoration-color:#f4d6af;cursor:pointer;
 }
+#view-newyear .annual-first-cut.without-poster .annual-comic-start {
+  position:static;display:block;height:auto;padding:8px 0;background:none;mask-image:none;
+  color:#673526;text-align:left;text-shadow:none;text-decoration-color:currentColor;
+}
+#view-newyear .annual-public-reading .annual-first-cut.without-poster figcaption {margin:6px 0}
 #view-newyear .annual-first-cut:has(button:focus-visible) {outline:2px solid #623c29;outline-offset:4px}
 #view-newyear .annual-first-cut:has(.annual-comic-start) figcaption {pointer-events:none}
 @media(hover:hover){
   #view-newyear .annual-first-cut .annual-comic-start:hover {text-decoration-thickness:2px}
+}
+
+/* Keep the episode entry in frame even when the document has a persistent header. */
+#view-newyear .postcard-story .story-byline {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  max-width:25rem;margin:0 auto 14px;border-bottom:1px solid #9a6d4a42;
+  scroll-margin-top:calc(82px + env(safe-area-inset-top,0px));
+}
+#view-newyear.annual-dock-layout .postcard-story .story-byline {scroll-margin-top:8px}
+#view-newyear .postcard-story .story-byline span {letter-spacing:0}
+#view-newyear .postcard-story .story-byline button.episode-link {margin:0;flex:none;font-size:14px}
+@media (max-height:680px) {
+  #view-newyear .postcard-story .story-byline {margin-bottom:6px}
+  #view-newyear .postcard-story header h3 {margin-block:5px 8px}
+  #view-newyear .postcard-story .postcard-reply {margin-bottom:14px}
+  #view-newyear .postcard-story header {padding-bottom:8px}
+  #view-newyear .postcard-story .annual-case-section[data-season=spring] {padding-top:10px}
+  #view-newyear .postcard-story .annual-case-section h4 {margin-bottom:12px}
+}
+#view-newyear .postcard-winter figure.winter-proof {
+  position:relative;width:82%;max-width:24rem;margin:34px auto 40px;
+  padding:9px;background:#fcf9ef;box-shadow:0 10px 21px #263d411d,0 1px 2px #20363835;
+  border-radius:1px;transform:rotate(1.2deg);mask-image:none;
+}
+#view-newyear .postcard-winter .winter-roof {position:relative;aspect-ratio:1.38;overflow:hidden;isolation:isolate}
+#view-newyear .postcard-winter .winter-roof img {
+  display:block;position:absolute;inset:-60% auto auto -139%;height:auto;
+  width:316%;max-width:none;border-radius:0;mask-image:none;
+}
+#view-newyear .postcard-winter .winter-roof::after {
+  content:"";position:absolute;inset:-34% -12% 0;pointer-events:none;
+  background:radial-gradient(circle at 18% 63%,#fff9e8 1.2px,transparent 1.8px) 0 0/86px 77px,
+    radial-gradient(circle at 76% 23%,#fff 1px,transparent 1.5px) 0 0/113px 93px,
+    radial-gradient(circle at 42% 27%,#ffffff8c 1.8px,transparent 2.5px) 0 0/151px 121px;
+}
+#view-newyear .postcard-winter .winter-sign {
+  position:absolute;right:7%;bottom:8%;color:#fff9e5;letter-spacing:.14em;
+  font:600 16px/1.5 "Annual Maru Buri",var(--serif);text-shadow:0 1px 4px #142030,0 0 6px #142030;
+}
+#view-newyear .postcard-winter .winter-proof figcaption {
+  margin:0;padding:11px 0 3px;color:#485656;background:none;text-align:center;
+  font:500 14px/1.5 "Annual Maru Buri",var(--serif);letter-spacing:.06em;
+}
+@media (prefers-reduced-motion:no-preference){
+  #view-newyear .postcard-winter .winter-proof.report-prose-reveal-once .winter-roof::after {
+    animation:annual-first-snow 4s ease-out both;
+  }
+  @keyframes annual-first-snow {from{transform:translate(5%,-2%);opacity:.18}to{transform:translate(-3%,20%);opacity:.94}}
 }

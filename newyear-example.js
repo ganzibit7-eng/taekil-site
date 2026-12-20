@@ -58,7 +58,11 @@
   artist.src='/assets/annual-invitation.webp';
   artist.width=1080;artist.height=608;artist.decoding='async';
   artist.alt='봄볕이 드는 작업실에서 직접 그린 한옥 엽서를 들고 고개를 든 작가';
-  artist.addEventListener('error',()=>invitationCut.replaceWith(exampleFilm('dawn')),{once:true});
+  artist.addEventListener('error',()=>{
+    // The first episode and its resume shortcut must survive a failed poster download.
+    invitationCut.classList.add('without-poster');
+    artist.remove();
+  },{once:true});
   invitationCut.append(artist,make('figcaption','“이번 토요일, 네 그림도 장터에 놓아 볼래?”'));
   header.querySelector('.annual-example-profile').after(invitationCut);
   section.append(header,body);
@@ -203,10 +207,20 @@
   const monthReturns=new WeakMap();
   // The visitor can try both replies. Only this fictional story changes.
   function addSpringReply(story,letterLine,invitationTitle){
+    // A fictional dialogue choice is meaningful even if the reader resumes at the winter scene.
+    const replyKey='taekilso_postcard_2027_reply';
+    let savedReply;
+    try{savedReply=sessionStorage.getItem(replyKey);}catch{}
     const choices=[
-      {text:'한 장도 안 팔리면?',question:'내가 새 일을 시작한다면, 어느 달을 눈여겨볼까요?',reply:'그럼 저녁에 서로 한 장씩 써 주자. 우리 손편지 써 본 지 오래됐잖아.',
-       echo:'한 장도 안 팔릴까 봐 걱정했지. 그날은 다 팔려서 서로 편지를 못 썼어.'},
-      {text:'값은 얼마로 적지?',question:'내가 한 일이 수입으로 이어질 때, 무엇을 먼저 살펴볼까요?',reply:'일단 한 장 값만 생각해 와. 가격표랑 연필은 내가 가져갈게.',
+      {id:'letter',text:'한 장도 안 팔리면?',question:'내가 새 일을 시작한다면, 어느 달을 눈여겨볼까요?',reply:'그럼 저녁에 서로 한 장씩 써 주자. 우리 손편지 써 본 지 오래됐잖아.',
+       spring:'한 장도 안 팔리면 어쩌나 했는데, 첫 손님부터 두 장이라니.',
+       summer:'그날 엽서는 다 팔렸다. 서로에게 쓸 한 장도 남지 않았다.',
+       fall:'열 장을 맡기고도 한 장을 남기려면 얼마나 걸릴까. 저녁까지 시간을 달라고 했다. 집에 돌아와 첫 봉투를 접었다. 열 번째 매듭을 묶기까지 꼭 한 시간.',
+       echo:'한 장도 안 팔릴까 봐 걱정했지. 그날 못 쓴 편지를 이제야 보내.'},
+      {id:'pencil',text:'값은 얼마로 적지?',question:'내가 한 일이 수입으로 이어질 때, 무엇을 먼저 살펴볼까요?',reply:'일단 한 장 값만 생각해 와. 가격표랑 연필은 내가 가져갈게.',
+       spring:'친구가 가져온 가격표엔 한 장 값만 적어 뒀다. 두 장은?',
+       summer:'이젠 두 장 값도 적어 둔다. 그런데 두 배로 찍자니, 이번엔 다른 걱정이 앞섰다.',
+       fall:'한 장 값은 바로 말할 수 있었다. 그런데 포장하는 시간은? 저녁까지 답을 미뤄 두고 직접 봉투를 접었다. 열 번째 매듭을 묶기까지 꼭 한 시간.',
        echo:'네가 꾹 눌러 쓴 첫 가격표 기억나? 종이를 뒤집어도 연필 자국이 만져져.'}
     ];
     const scene=make('div',null,'postcard-reply');
@@ -216,29 +230,40 @@
     options.setAttribute('role','group');
     options.setAttribute('aria-labelledby',prompt.id);
     const response=make('div',null,'reply-response');
+    response.id='postcard-friend-response';
     response.setAttribute('role','status');
     response.setAttribute('aria-atomic','true');
     const art=make('figure',null,'reply-detail');
     const hands=make('img');
     hands.alt='작가가 두 손으로 가만히 들어 본 봄날의 한옥 엽서';
-    hands.width=1080;hands.height=608;hands.decoding='async';
+    hands.width=1080;hands.height=608;hands.decoding='async';hands.loading='lazy';
     hands.addEventListener('error',()=>art.remove(),{once:true});
     art.hidden=true;
     art.append(hands);
     for(const choice of choices){
       const button=make('button',choice.text);
+      button.setAttribute('aria-controls',response.id);
       button.type='button';
       button.setAttribute('aria-pressed','false');
-      button.addEventListener('click',()=>{
+      function choose(){
         if(button.getAttribute('aria-pressed')==='true')return;
         for(const item of options.children)item.setAttribute('aria-pressed',String(item===button));
-        if(!hands.hasAttribute('src'))hands.src=artist.src;
-        art.hidden=false;
+        if(!hands.hasAttribute('src')&&!invitationCut.classList.contains('without-poster'))hands.src=artist.src;
+        art.hidden=invitationCut.classList.contains('without-poster');
         response.replaceChildren(make('span','친구의 답장'),make('blockquote','“'+choice.reply+'”'));
+        for(const season of ['spring','summer','fall']){
+          const narration=story.querySelector('[data-season="'+season+'"] '+(season==='fall'?'.episode-turn':'.episode-note'));
+          if(narration)narration.textContent=choice[season];
+        }
         letterLine.textContent=choice.echo;
         invitationTitle.textContent=choice.question;
+      }
+      button.addEventListener('click',()=>{
+        choose();
+        try{sessionStorage.setItem(replyKey,choice.id);}catch{}
       });
       options.append(button);
+      if(savedReply===choice.id)choose();
     }
     scene.append(prompt,options,response,art);
     story.querySelector('header h3').after(scene);
@@ -322,7 +347,9 @@
     const start=make('header');
     const title=make('h3','엽서 한 장의 계절');
     title.id='annual-postcard-story';title.tabIndex=-1;
-    start.append(make('span','연우의 세 달 이야기 · 3화 모두 무료'),title,make('p','토요일 아침, 친구의 가판대 한쪽에 내 엽서 열 장을 펼쳤다.'));
+    const byline=make('div',null,'story-byline');
+    byline.append(make('span','웹툰 세 편 모두 무료'));
+    start.append(byline,title,make('p','토요일 아침, 친구의 가판대 한쪽에 내 엽서 열 장을 펼쳤다.'));
     story.append(start);
     for(const point of comparison.rows){
       const m=point.month;
@@ -441,7 +468,7 @@
     }
     target.focus({preventScroll:true});
     const label=target.previousElementSibling;
-    const start=label?.matches('.annual-month-label,.story-season')?label:target;
+    const start=label?.matches('.annual-month-label,.story-season,.story-byline')?label:target;
     start.scrollIntoView({block:'start',behavior:'instant'});
   }
   function exampleToc(items){
@@ -599,7 +626,20 @@
         make('p','수첩을 펼치자 봄에 쓰던 가격표가 툭 떨어졌다. 두 장 값도 정하지 못해 연필만 굴리던 날의 것이었다.'),
         make('p','뒷면에 이번 주에 그릴 수 있는 엽서 수와 포장할 시간을 적었다. 토요일 아침 한 칸은 비워 두었다.'),
         make('blockquote','“응. 열 장 가져갈게. 오전엔 그림을 그리고 싶어. 점심에 만나자.”','winter-answer'),
-        make('p','답장을 보내고, 여름에 그린 기와지붕 위에 첫눈을 얹었다. 이번에는 그림 앞쪽, 눈 쌓인 처마 밑에 작게 이름을 썼다.','winter-last'));
+        make('p','여름에 칠한 기와지붕에 흰 물감을 얹었다. 이번엔 엽서를 뒤집지 않았다. 처마 밑에 작게 두 글자를 썼다.'));
+      const proof=make('figure',null,'winter-proof');
+      const roof=make('img');
+      roof.src='/assets/reading-yeonwoo-plate.webp';
+      roof.loading='lazy';roof.decoding='async';
+      roof.width=1080;roof.height=720;
+      roof.alt='달이 걸린 파란 하늘 아래 겹겹이 이어진 기와지붕';
+      roof.addEventListener('error',()=>proof.remove(),{once:true});
+      const print=make('div',null,'winter-roof');
+      print.append(roof,make('span','윤슬','winter-sign'));
+      proof.append(print,make('figcaption','열한 번째 엽서  ·  첫눈'));
+      ending.append(proof,make('p','마침 책방에서 짧은 녹음이 도착했다.','winter-voice'),
+        make('blockquote','“여기 윤슬 작가님 그림 있나요?”'),
+        make('p','“네, 여기 있어요.” 딸랑. 그날 밤, 내 이름이 들리는 대목만 열 번도 더 돌려 들었다.','winter-last'));
       const letter=make('aside',null,'postcard-letter');
       letter.setAttribute('aria-label','작가가 봄의 자신에게 쓴 엽서');
       const stamp=make('img');
@@ -625,10 +665,10 @@
       if(toc){
         const target=toc.querySelector('h3');
         target.id='annual-example-index';target.tabIndex=-1;
-        const skip=make('button','풀이 목차로 바로 가기','episode-link');
+        const skip=make('button','풀이 목차','episode-link');
         skip.type='button';skip.setAttribute('aria-controls',target.id);
         skip.addEventListener('click',()=>focusSection(target));
-        story.querySelector('header').append(skip);
+        story.querySelector('.story-byline').append(skip);
       }
     }
     body.replaceChildren(...(story?[story]:[]),...sections,access);
