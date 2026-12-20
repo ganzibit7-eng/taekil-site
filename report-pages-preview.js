@@ -331,8 +331,8 @@
     frame.setAttribute('aria-hidden','true');
     if(film)frame.dataset.playOnce='';
     const image=element('img');
-    image.src='/assets/'+file;
     image.alt='';image.loading='lazy';image.decoding='async';
+    image.src='/assets/'+file;
     image.addEventListener('error',()=>frame.remove(),{once:true});
     const plate=element('reading-frame');
     plate.append(image);frame.append(plate);

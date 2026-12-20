@@ -4,8 +4,8 @@
       <div class="cover-shelf" id="directoryCoverShelf">
         <article class="cover-volume is-front" data-cover-topic="신년운세">
           <a class="directory-feature-year" href="/#newyear-example" data-newyear-preview aria-label="연우의 2027년 신년운세 보기">
-            <img src="assets/yeonwoo-moonlight.jpg" width="600" height="800" alt="" decoding="async" fetchpriority="high">
-            <video class="yeonwoo-story-video" data-home-directory-video loop muted playsinline preload="none" data-video-src="assets/yeonwoo-moonlight.mp4" poster="assets/yeonwoo-moonlight.jpg" aria-hidden="true"></video>
+            <img src="assets/yeonwoo-moonlight.jpg" width="600" height="800" alt="" decoding="async" loading="lazy" fetchpriority="high">
+            <video class="yeonwoo-story-video" data-home-directory-video loop muted playsinline preload="none" data-video-src="assets/yeonwoo-moonlight.mp4" aria-hidden="true"></video>
             <small class="report-visit-count cover-visit-count" data-report-visit-count="newyear" hidden></small>
             <div class="cover-caption">
               <span>2027년 · 연우</span>
@@ -311,16 +311,16 @@
     <div class="container" style="max-width:480px;">
       <div class="ai-chat-stage">
         <img loading="lazy" class="ai-chat-bgvideo yeonwoo-stage-poster" src="ai-consultant-poster.jpg" alt="" aria-hidden="true">
-<video class="ai-chat-bgvideo" muted loop playsinline preload="none" data-video-src="assets/yeonwoo-listening.mp4" poster="ai-consultant-poster.jpg"></video>
+<video class="ai-chat-bgvideo" muted loop playsinline preload="none" data-video-src="assets/yeonwoo-listening.mp4"></video>
 <img class="ai-chat-bgvideo yeonwoo-stage-poster ai-chat-entry-media" src="assets/taekilso-hanok-smile.webp" alt="" aria-hidden="true" loading="lazy">
-<video class="ai-chat-bgvideo ai-chat-entry-media" muted loop playsinline preload="none" data-video-src="assets/taekilso-hanok-arrival.mp4" poster="assets/taekilso-hanok-smile.webp"></video>
+<video class="ai-chat-bgvideo ai-chat-entry-media" muted loop playsinline preload="none" data-video-src="assets/taekilso-hanok-arrival.mp4"></video>
         <div class="ai-chat-vignette-top"></div>
         <div class="ai-chat-vignette-bottom"></div>
 
         <button type="button" id="consultationExit" aria-label="상담 화면에서 홈으로 돌아가기">홈으로</button>
         <div class="ai-chat-topbar-overlay">
           <div class="ai-chat-avatar-mini">
-            <img src="ai-consultant-poster.jpg" alt="연우">
+            <img src="ai-consultant-poster.jpg" alt="연우" loading="lazy" decoding="async">
             <span class="acp-online-dot"></span>
           </div>
           <div class="ai-chat-name-block">

@@ -173,9 +173,9 @@
     plate.className = 'reading-art';
     plate.setAttribute('aria-hidden', 'true');
     const poster = document.createElement('img');
-    poster.src = '/assets/reading-' + advisor + (motion ? '.webp' : '-plate.webp');
     poster.alt = '';
     poster.loading = 'lazy';
+    poster.src = '/assets/reading-' + advisor + (motion ? '.webp' : '-plate.webp');
     poster.decoding = 'async';
     const frame = document.createElement('reading-frame');
     frame.append(poster);

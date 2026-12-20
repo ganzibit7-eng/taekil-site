@@ -14,6 +14,15 @@
     params.get('landing') === 'yeonwoo' ||
     params.has('seo_landing') || location.hash === '#ai-chat' || naverAd;
   document.documentElement.dataset.homeLayout = consultationLanding ? 'consultation' : 'directory';
+  // Give the first visible illustration a head start without downloading other views.
+  if (document.head && !isReturn && location.hash==='#newyear-example') {
+    const art=document.createElement('link');
+    art.rel='preload';
+    art.as='image';
+    art.href='/assets/annual-invitation.webp';
+    art.fetchPriority='high';
+    document.head.append(art);
+  }
   if (location.hash === '#admin') {
     document.documentElement.dataset.openingAdmin = '';
     document.addEventListener('DOMContentLoaded', () => {

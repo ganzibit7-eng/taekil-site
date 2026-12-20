@@ -15,6 +15,26 @@ const layoutAt = path => {
   return dataset.homeLayout;
 };
 
+test('only the artwork for the current first screen is preloaded', () => {
+  const firstImage=(url,shareRoute)=>{
+    const hints=[];
+    const document={
+      documentElement:{dataset:{shareRoute}},addEventListener(){},
+      createElement(tag){assert.equal(tag,'link');return {}},
+      head:{append(link){assert.equal(link.rel,'preload');assert.equal(link.as,'image');hints.push(link.href)}}
+    };
+    runInNewContext(entry,{URLSearchParams,location:new URL(url,'https://taekilso.com/'),document});
+    return hints;
+  };
+  assert.deepEqual(firstImage('/'),[]);
+  assert.deepEqual(firstImage('/?utm_source=daangn#newyear-example'),['/assets/annual-invitation.webp']);
+  assert.deepEqual(firstImage('/consultation/newyear/','newyear'),[]);
+  assert.deepEqual(firstImage('/consultation/love/','topic-love'),[]);
+  for(const url of ['/#newyear','/#newyear-personal','/?landing=newyear','/?nclid=a','/?code=o#newyear-example','/?annualOrder=paid','/#admin','/#history']){
+    assert.deepEqual(firstImage(url),[],url);
+  }
+});
+
 test('organic traffic and ordinary campaign visits open the service directory', () => {
   for (const path of ['/', '/#newyear', '/?utm_source=naver', '/?utm_source=naver&utm_medium=organic', '/?utm_source=instagram&utm_medium=cpc']) {
     assert.equal(layoutAt(path), 'directory', path);

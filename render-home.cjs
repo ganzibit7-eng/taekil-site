@@ -74,7 +74,7 @@ function fullSample(sample, open) {
   return '<details class="ui-demo ui-real-demo"' + (open ? ' open' : '') + '><summary><span class="ui-real-topic">' +
     escapeText(sample.advisor) + ' 상담</span><span class="ui-real-title">' +
     escapeText(sample.question) + '</span></summary><div class="ui-real-respondent"><img src="' +
-    escapeText(sample.portrait) + '" width="32" height="32" alt=""><b>' + escapeText(sample.advisor) +
+    escapeText(sample.portrait) + '" width="32" height="32" loading="lazy" decoding="async" alt=""><b>' + escapeText(sample.advisor) +
     '</b><span>실제 택일소 답변</span></div><div class="ui-real-lead"><p>' +
     escapeText(sample.excerpt[0]) + '</p><small>답변 일부</small></div>' +
     '<details class="ui-real-full"><summary><span class="when-closed">전체 답변 읽기</span><span class="when-open">답변 접기</span></summary>' +

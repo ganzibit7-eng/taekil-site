@@ -4,7 +4,7 @@
  const videos=[],states=new Map();
  for(const name of ['welcome','reading','moonlight']){
   const img=document.querySelector('#homeBrandStory img[src="assets/yeonwoo-'+name+'.jpg"]');if(!img)continue;
-  const video=document.createElement('video');video.className='yeonwoo-story-video';video.dataset.videoSrc='assets/yeonwoo-'+name+'.mp4';video.poster=img.getAttribute('src');video.setAttribute('aria-hidden','true');img.parentElement.classList.add('yeonwoo-video-frame');img.after(video);videos.push(video);
+  const video=document.createElement('video');video.className='yeonwoo-story-video';video.dataset.videoSrc='assets/yeonwoo-'+name+'.mp4';video.setAttribute('aria-hidden','true');img.parentElement.classList.add('yeonwoo-video-frame');img.after(video);videos.push(video);
  }
  const stage=document.querySelector('video.ai-chat-bgvideo');if(stage)videos.push(stage);
  const entry=document.querySelector('video.ai-chat-entry-media');if(entry)videos.push(entry);
@@ -48,7 +48,8 @@
    const poster=annual?'assets/annual-birth-moonlight.webp':isYeonwoo ? portrait : persona.portrait;
    const source=annual?'assets/annual-birth-moonlight.mp4':isYeonwoo ? defaultSource : persona.motion?.[phase] || '';
    if(image.getAttribute('src')!==poster)image.src=poster;
-   if(video.getAttribute('poster')!==poster)video.poster=poster;
+   // The sibling image stays visible until playback starts. A video poster
+   // would fetch it eagerly even while the entire consultation is hidden.
    if(video.dataset.videoSrc===source)continue;
    const loaded=video.hasAttribute('src');
    pause(video);

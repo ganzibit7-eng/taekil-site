@@ -199,7 +199,7 @@
     </div>
   </div>
 </header>
-<section class="newyear-account" tabindex="-1" aria-label="내 리포트"><p class="newyear-status" data-year-status aria-live="polite"></p><div class="newyear-workspace"><figure class="newyear-progress-visual yeonwoo-video-frame"><img src="assets/yeonwoo-reading.jpg" width="1122" height="1402" alt="" loading="lazy" decoding="async"><video class="yeonwoo-story-video" data-year-progress-video muted loop playsinline preload="none" data-video-src="assets/yeonwoo-reading.mp4" poster="assets/yeonwoo-reading.jpg" aria-hidden="true"></video></figure><div class="newyear-content" data-year-content></div></div><button type="button" class="payment-text-link" data-year-refresh hidden>기존 이용권 확인</button><p class="newyear-muted">2027년 리포트는 계정당 한 분의 사주로 작성하며, 작성 완료 후 사주 변경은 제한됩니다. 추가 질문권에는 신년운세가 포함되지 않습니다. 이 리포트는 계산한 사주 달력과 현실의 선택 기준을 함께 살펴보는 참고 정보입니다. 길흉·사건 발생이나 좋은 달 순위를 보장하지 않으며, 강약·용신 등 제공되지 않는 개인 판정은 만들지 않습니다.</p></section>
+<section class="newyear-account" tabindex="-1" aria-label="내 리포트"><p class="newyear-status" data-year-status aria-live="polite"></p><div class="newyear-workspace"><figure class="newyear-progress-visual yeonwoo-video-frame"><img src="assets/yeonwoo-reading.jpg" width="1122" height="1402" alt="" loading="lazy" decoding="async"><video class="yeonwoo-story-video" data-year-progress-video muted loop playsinline preload="none" data-video-src="assets/yeonwoo-reading.mp4" aria-hidden="true"></video></figure><div class="newyear-content" data-year-content></div></div><button type="button" class="payment-text-link" data-year-refresh hidden>기존 이용권 확인</button><p class="newyear-muted">2027년 리포트는 계정당 한 분의 사주로 작성하며, 작성 완료 후 사주 변경은 제한됩니다. 추가 질문권에는 신년운세가 포함되지 않습니다. 이 리포트는 계산한 사주 달력과 현실의 선택 기준을 함께 살펴보는 참고 정보입니다. 길흉·사건 발생이나 좋은 달 순위를 보장하지 않으며, 강약·용신 등 제공되지 않는 개인 판정은 만들지 않습니다.</p></section>
 <nav class="annual-related-reports" aria-labelledby="annual-related-title">
   <h2 id="annual-related-title">주제별로 더 깊이 읽는 사주</h2>
   <p>마음에 걸린 주제를 골라 보세요. 생년월일을 입력하면 각 리포트의 첫 장을 무료로 읽을 수 있어요.</p>
@@ -387,7 +387,7 @@
       <article class="directory-date-example" aria-labelledby="directoryWeddingExampleTitle">
         <div class="directory-date-visual yeonwoo-video-frame" aria-hidden="true">
           <img src="assets/sodam-date-comparison.jpg" width="540" height="720" alt="" loading="lazy" decoding="async">
-          <video class="yeonwoo-story-video" data-wedding-preview-video muted loop playsinline preload="none" data-video-src="assets/sodam-date-comparison.mp4" poster="assets/sodam-date-comparison.jpg"></video>
+          <video class="yeonwoo-story-video" data-wedding-preview-video muted loop playsinline preload="none" data-video-src="assets/sodam-date-comparison.mp4"></video>
         </div>
         <div class="directory-date-copy">
           <span class="directory-preview-label">소담 · 결혼 택일 예시</span>

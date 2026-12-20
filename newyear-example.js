@@ -53,7 +53,8 @@
   const body=make('div',null,'newyear-example-body');
   const invitationCut=make('figure',null,'annual-first-cut');
   const artist=make('img');
-  artist.loading='lazy';
+  // WebKit can fetch a lazy image again instead of reusing its preload.
+  artist.loading=location.hash==='#newyear-example'?'eager':'lazy';
   artist.src='/assets/annual-invitation.webp';
   artist.width=1080;artist.height=608;artist.decoding='async';
   artist.alt='봄볕이 드는 작업실에서 직접 그린 한옥 엽서를 들고 고개를 든 작가';
@@ -105,8 +106,8 @@
     if(beat){
       const scene=make('figure',null,'story-coda');
       const image=make('img');
-      image.src='/assets/story-'+beat[0]+'.webp';
       image.alt='';image.width=1016;image.height=502;image.loading='lazy';image.decoding='async';
+      image.src='/assets/story-'+beat[0]+'.webp';
       image.addEventListener('error',()=>image.remove(),{once:true});
       scene.append(image,make('figcaption',beat[1]));
       block.append(scene);
@@ -215,8 +216,8 @@
       heading.prepend(label);
       const picture=make('figure',null,'postcard-cut postcard-'+season);
       const print=make('img');
-      print.src='/assets/annual-postcards.webp';
       print.width=1024;print.height=1536;print.alt='';print.loading='lazy';print.decoding='async';
+      print.src='/assets/annual-postcards.webp';
       print.addEventListener('error',()=>picture.remove(),{once:true});
       picture.append(print);
       const portrait=make('img',null,'story-portrait');
