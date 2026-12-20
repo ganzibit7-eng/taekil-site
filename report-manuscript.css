@@ -2468,10 +2468,13 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 }
 .has-service-story .report-comic .serial-voice .serial-line {word-break:keep-all;overflow-wrap:anywhere}
 .has-service-story .report-comic .serial-reply:not(:empty) {
-  text-align:left;color:#fff5e8;background:linear-gradient(90deg,transparent,#fff1df09,transparent);
-  padding-block:12px;
+  text-align:left;color:#f4e9df;padding-block:12px;word-break:keep-all;overflow-wrap:anywhere;
 }
-.has-service-story .report-comic .reading-serial p.serial-bridge {text-align:center;margin:28px auto 10px}
+.has-service-story .report-comic .serial-reply > strong {
+  display:block;margin:0 auto 13px;text-align:center;text-wrap:balance;
+  color:var(--story-tone);font:600 clamp(18px,4.7vw,21px)/1.7 var(--serif);
+}
+.has-service-story .report-comic .reading-serial p.serial-bridge {text-align:center;margin:28px auto 10px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 .has-service-story .report-comic .reading-serial p.serial-reply:empty {margin:0}
 #view-relationship-report.has-service-story .relationship-hero-meta {margin:0 auto 20px;max-width:640px}
 #view-relationship-report.has-service-story .relationship-hero-meta p {margin:0;font-size:14px}
