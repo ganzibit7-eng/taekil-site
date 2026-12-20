@@ -17,24 +17,17 @@
   ...media, image:media.video.previousElementSibling, defaultSource:media.video.dataset.videoSrc
  }));
  videos.push(...document.querySelectorAll('[data-cover-film], [data-home-directory-video], [data-year-progress-video], [data-year-example-video], [data-year-entry-video], [data-moving-scene-video], [data-free-progress-video], [data-wedding-preview-video], [data-story-preview-video]'));
- const homeFilm=document.querySelector('[data-home-directory-video]');
- const control=document.querySelector('[data-home-film-control]');
- let manualHomePlay=false;
- function updateControl(){
-  if(!control||!homeFilm)return;
-  const needsPlay=states.get(homeFilm)?.failed || !observer ||
-   (!manualHomePlay && (reduced.matches || connection?.saveData));
-  control.hidden=!homeFilm.paused || !needsPlay;
- }
- const allowed=v=>!document.hidden&&((v===homeFilm&&manualHomePlay)||(!reduced.matches&&!connection?.saveData));
+ const isCover=v=>v.dataset.coverFilm!==undefined||v.dataset.homeDirectoryVideo!==undefined;
+ const allowed=v=>!document.hidden&&!reduced.matches&&(isCover(v)||!connection?.saveData);
  const visible=v=>{const s=states.get(v),r=v.getBoundingClientRect();return s.visible&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;};
- const activeCover=v=>!(v.dataset.coverFilm!==undefined || v.dataset.homeDirectoryVideo!==undefined) || !!v.closest('.cover-volume.is-front');
+ const activeCover=v=>!isCover(v) || !!v.closest('.cover-volume.is-front');
  const canPlay=v=>allowed(v)&&visible(v)&&activeCover(v)&&v.dataset.videoPaused===undefined&&!(v.classList.contains('ai-chat-bgvideo')&&v.closest('.reading-focus'));
- function pause(v){states.get(v).pending=false;v.pause();v.classList.remove('yeonwoo-playing');if(v===homeFilm)updateControl();}
+ function pause(v){states.get(v).pending=false;v.pause();v.classList.remove('yeonwoo-playing');}
  function sync(v){const s=states.get(v);if(s.failed||!v.dataset.videoSrc||!canPlay(v)){pause(v);return;}
   if(!v.getAttribute('src')){v.src=v.dataset.videoSrc;v.load();}
   if(s.pending||!v.paused)return;
-  if(v.ended){v.classList.add('yeonwoo-playing');return;}
+  if(v.ended&&v.loop)v.currentTime=0;
+  else if(v.ended){v.classList.add('yeonwoo-playing');return;}
   const request=Symbol();s.pending=request;
   const play=v.play();Promise.resolve(play).then(()=>{if(s.pending!==request)return;s.pending=false;if(!canPlay(v))pause(v);else v.classList.add('yeonwoo-playing');}).catch(()=>{if(s.pending!==request)return;s.pending=false;s.failed=true;pause(v);});
  }
@@ -59,8 +52,17 @@
    if(loaded){video.removeAttribute('src');video.load();}
   }
  }
- const coverFilms=videos.filter(v=>v.closest('.cover-volume'));
- document.addEventListener('taekilso:coverChanged',()=>coverFilms.forEach(sync));
+ const coverFilms=videos.filter(isCover);
+ function resumeCover(){
+  for(const v of coverFilms){
+   const state=states.get(v);
+   if(!state||!canPlay(v)||state.pending||(!state.failed&&!v.paused))continue;
+   state.failed=false;
+   if(v.error)v.load();
+   sync(v);
+  }
+ }
+ document.addEventListener('taekilso:coverChanged',()=>{coverFilms.forEach(sync);resumeCover();});
  const all=()=>{syncStageMedia();videos.forEach(sync);};
  window.addEventListener('taekilso:readingMode',all);
  const observer='IntersectionObserver'in window?new IntersectionObserver(entries=>{entries.forEach(e=>{states.get(e.target).visible=e.isIntersecting&&e.intersectionRatio>=.12;sync(e.target);});},{threshold:[0,.12]}):null;
@@ -75,7 +77,8 @@
   v.setAttribute('muted','');
   v.setAttribute('playsinline','');
   v.setAttribute('aria-hidden','true');
-  states.set(v,{visible:false,failed:false,pending:false});
+  if(isCover(v)){v.controls=false;v.disablePictureInPicture=true;}
+  states.set(v,{visible:!observer&&isCover(v),failed:false,pending:false});
   v.addEventListener('error',()=>{
    states.get(v).failed=true;
    pause(v);
@@ -96,8 +99,7 @@
   if(!v.loop)v.addEventListener('seeked',()=>sync(v));
   observer?.observe(v);
  }
- if(homeFilm&&control){
-  updateControl();
+ for(const homeFilm of coverFilms){
   // WebKit can rewind a muted loop successfully yet leave the player paused.
   // Arm only after a real pass through the film, never on the initial poster.
   let finishingLap=false;
@@ -115,29 +117,19 @@
   for(const event of ['seeked','ended','pause']){
    homeFilm.addEventListener(event,()=>requestAnimationFrame(resumeAtLoop));
   }
-  homeFilm.addEventListener('playing',updateControl);
-  homeFilm.addEventListener('pause',updateControl);
-  homeFilm.addEventListener('error',updateControl);
-  control.addEventListener('click',()=>{
-   const state=states.get(homeFilm);
-   manualHomePlay=true;
-   homeFilm.dataset.manualMotion='';
-   state.failed=false;
-   state.visible=true;
-   if(homeFilm.error)homeFilm.load();
-   sync(homeFilm);
-   updateControl();
-  });
-  reduced.addEventListener('change',()=>{
-   manualHomePlay=false;
-   delete homeFilm.dataset.manualMotion;
-   sync(homeFilm);
-  });
+ }
+ for(const event of ['pointerup','touchend','keydown','visibilitychange']){
+  document.addEventListener(event,resumeCover,{passive:true});
+ }
+ window.addEventListener('pageshow',resumeCover);
+ if(!observer){
+  const syncCovers=()=>coverFilms.forEach(sync);
+  window.addEventListener('scroll',syncCovers,{passive:true});
+  syncCovers();
  }
  document.addEventListener('visibilitychange',all);reduced.addEventListener('change',all);connection?.addEventListener?.('change',all);
  const home=document.getElementById('view-home');if(home)new MutationObserver(all).observe(home,{attributes:true,attributeFilter:['class']});
  const newyear=document.getElementById('view-newyear');if(newyear)new MutationObserver(all).observe(newyear,{attributes:true,attributeFilter:['class']});
  if(setup)new MutationObserver(all).observe(setup,{attributes:true,attributeFilter:['style','data-entry-topic']});
  if(stageContainer)new MutationObserver(all).observe(stageContainer,{attributes:true,attributeFilter:['data-chat-consultant']});
- // Browsers without visibility observation retain the original posters.
 })();

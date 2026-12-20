@@ -219,7 +219,7 @@
         next.hidden=true;
         message.textContent='리뷰를 확인하고 있어요.';
         try{
-          let query=db.collectionGroup('reportReviews').limit(20);
+          let query=db.collectionGroup('reportReviews').orderBy('updatedAt','desc').limit(20);
           if(cursor)query=query.startAfter(cursor);
           const page=await query.get({source:'server'});
           if(!valid())return;

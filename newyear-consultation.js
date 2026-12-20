@@ -1161,8 +1161,29 @@
     return date(from)+' '+from[4]+'부터 '+(from[1]!==end[1]?end[1]+'년 ':'')+
       date(end)+' '+end[4]+' 직전까지 (한국시간)';
   }
+  function sharedMonthAdvice(areas){
+    const months=new Map(areas.map(area=>[area.title,area.windows?.[0]?.month]));
+    const pairs=[
+      ['직업·사업','수입·자산','새 일을 제안받으면 “기존 일 중 무엇을 내려놓을까요?”부터 물어보세요. 새로 받는 몫이 늘어도 두 일을 계속 떠안으면 시간당 대가는 줄어들어요.'],
+      ['수입·자산','부동산·이사','이사를 준비한다면 돈이 들어올 날과 잔금을 내야 할 날을 달력에 함께 적으세요. 액수가 맞아도 며칠 차이로 손이 묶여요.'],
+      ['연애·결혼','직업·사업','일정이 바뀔 때 먼저 지킬 약속을 하나 고르세요. 늦게 끝나는 날에도 함께할 수 있는 시간을 정해 두는 게 무리한 약속보다 오래가요.'],
+      ['연애·결혼','부동산·이사','함께 살 곳을 고른다면 각자 가장 늦게 귀가하는 날을 기준으로 길을 걸어 보세요. 집을 보는 날엔 몰랐던 부담이 보여요.'],
+      ['가족·건강관리','직업·사업','일을 더 맡기 전에 집에서 내 손이 꼭 필요한 시간을 먼저 비워 두세요. 그 시간이 자꾸 밀린다면 맡을 일의 범위를 줄여야 해요.'],
+      ['가족·건강관리','수입·자산','가족을 위해 돈을 보탤 일이 있다면 이번 한 번인지 매달인지부터 정하세요. 처음에 말을 아끼면 다음 달에도 내 몫이 되기 쉬워요.'],
+      ['연애·결혼','수입·자산','둘이 함께 돈을 쓴다면 한 사람만 무리해서 맞춘 적이 없는지 물어보세요. 다음에도 편히 낼 수 있는 액수가 두 사람에게 맞는 기준이에요.']
+    ];
+    for(const [a,b,advice] of pairs){
+      const m=months.get(a);
+      if(Number.isInteger(m)&&m>=1&&m<=12&&m===months.get(b))
+        return a+(a==='가족·건강관리'?'와 ':'과 ')+b+' 두 분야에서 '+m+'월이 겹쳐요. '+advice;
+    }
+    return '';
+  }
+
   function decisionGuide(guide,year,monthHeadings){
     const focus=section('분야별로 먼저 살펴볼 시기',year+'년 달력에서 각 분야와 맞닿는 전통적 풀이가 겹치는 구간을 골랐어요. 실제 사건이 일어날 날짜나 확률을 뜻하지 않아요.');
+    const shared=sharedMonthAdvice(guide.areas);
+    if(shared)focus.append(el('p',shared));
     for(const item of guide.areas){
       const detail=el('details',null,'newyear-calculation-note');
       const first=item.windows[0];

@@ -610,6 +610,49 @@
     host.hidden=!host.childElementCount;
   }
 
+  // Read the first chapter's existing evidence. Never infer a missing pillar or concern.
+  function readingAdvice(id,first,choice){
+    const basis=Array.isArray(first?.basis)?first.basis[0]:first?.basis;
+    if(!basis?.term||!Number.isInteger(choice))return null;
+    const topics={
+      seohwa:{
+        concerns:['답장이 늦어 마음이 쓰인다면','다툰 뒤 첫마디가 어렵다면','묵혀 둔 서운함을 꺼낸다면'],
+        peer:['먼저 내가 원하는 답부터 정해 보세요.','“오늘은 내 얘기만 들어 줄래?” 하고 대화의 목적부터 알려 주세요. 조언이 필요할 때는 따로 부탁해도 돼요.'],
+        expression:['말을 더 다듬다 정작 하고 싶은 말을 빼놓기 쉬워요.','다 적고 나서 마지막 줄을 맨 앞으로 옮겨 보세요. “사실은 나도 네가 보고 싶었어”처럼 가장 늦게 적은 말이 본심에 가까울 때가 있어요.'],
+        practical:['상대가 알아차릴 수 있는 작은 부탁 하나가 잘 맞아요.','“다음에는 약속이 바뀌면 출발 전에 알려 줄래?”처럼 둘 다 지켰는지 알 수 있는 부탁을 해 보세요.'],
+        trust:['두 사람이 같은 뜻으로 쓰는 말부터 확인하세요.','“나중에 얘기하자”가 오늘 저녁인지 주말인지 서로 다르게 듣기 쉬워요. 둘 다 편한 때를 정하면 기다리는 쪽도 덜 지쳐요.'],
+        support:['혼자 짐작한 이유가 마음에 걸리는지 살펴보세요.','“내가 이렇게 이해했는데 맞아?”라고 한 번 물어보세요. 대답을 듣기 전에 상대의 이유까지 대신 설명하면 오해를 풀 틈이 줄어요.']
+      },
+      dogyeom:{
+        concerns:['수입을 더 늘리고 싶다면','정산이 자꾸 늦어진다면','여럿이 돈을 보탠다면'],
+        peer:['누가 금액을 바꿀 수 있는지부터 짚으세요.','“처음 정한 금액을 넘기기 전에 서로 확인할까요?” 이 말을 미리 해 두면 나중에 차액을 혼자 떠안을 일이 줄어요.'],
+        expression:['말로만 정한 일의 끝을 눈에 보이게 남겨 두세요.','가령 결과물을 건네는 일이라면 시안 한 장과 완성본 한 장은 들인 시간이 다르죠. 어느 단계에서 얼마를 주고받는지 써 두세요.'],
+        practical:['통장에 실제로 남는 액수부터 보세요.','지난번과 같은 금액이라도 내가 먼저 낼 돈이 늘면 사정이 달라져요. 다음 입금 전까지 내 통장에서 빠질 돈을 먼저 빼 보세요.'],
+        trust:['돈을 주고받는 기준이 한쪽에만 유리한지 보세요.','“확인이 끝나면”이라는 말에는 기한이 없어요. 누가 언제까지 확인할지 한 줄만 더 남겨도 돈 얘기를 두 번 꺼낼 일이 줄어요.'],
+        support:['지난번에 시간과 돈이 가장 많이 든 대목부터 펼쳐 보세요.','지난 내역에서 예상 밖으로 두 번 낸 비용에 표시하세요. 다음에도 생길 비용이라면 처음 금액을 정할 때부터 포함하는 편이 나아요.']
+      },
+      mujin:{
+        concerns:['새 일터가 나와 맞을지 보려면','책임이 커지는 자리를 제안받았다면','내 실력을 제대로 평가받고 싶다면'],
+        peer:['혼자 결정해도 되는 일의 범위를 확인하세요.','“일정이 겹치면 우선순위는 누가 바꾸나요?” 이 답을 들으면 내 판단을 어디까지 믿고 맡기는 자리인지 보여요.'],
+        expression:['내가 만든 결과를 누가 직접 보는지 물어보세요.','지난 일 한 건을 골라 내가 손대기 전과 뒤를 나란히 보여 주세요. 과정이 긴 일일수록 달라진 점 한 가지가 기억에 남아요.'],
+        practical:['평범한 하루에 어떤 일을 가장 오래 하는지 보세요.','“지난주에 이 일을 맡은 분은 어디에 시간을 가장 많이 쓰셨나요?” 답에 나온 일이 내가 더 잘하고 싶은 일인지 따져 보세요.'],
+        trust:['일이 잘됐다는 판단을 누가 내리는지부터 물으세요.','“첫 석 달 뒤 무엇을 해내면 잘한 건가요?” 일을 맡기는 사람과 평가하는 사람의 답이 다르면 시작 전에 맞춰 두세요.'],
+        support:['막혔을 때 누구에게 배울 수 있는지가 중요해요.','처음 맡은 일을 누가 언제 봐 주는지 물어보세요. 실제로 고쳐 본 사례까지 들을 수 있다면 혼자 헤맬 시간을 가늠하기 쉬워요.']
+      },
+      ijun:{
+        concerns:['연락하고 싶은 마음이 커졌다면','조금 더 기다리기로 했다면'],
+        peer:['내 일상을 어디까지 미루고 있는지 먼저 보세요.','답을 기다리느라 비워 둔 날이 있다면 내 약속을 잡으세요. 상대가 연락을 원치 않는다고 했다면 그 뜻을 지켜 주세요.'],
+        expression:['보내고 싶은 말과 듣고 싶은 답을 따로 써 보세요.','사과를 쓰고도 마음속으로는 재회를 약속받고 싶다면 일단 글을 접어 두세요. 상대가 답하지 않아도 그 사과가 유효한지 살펴보세요.'],
+        practical:['그 사람과 함께한 일상 중 무엇이 가장 그리운지 짚어 보세요.','자주 걷던 길을 떠올려 보세요. 그 길에서 즐거웠던 일과 돌아와서 되풀이한 다툼까지 함께 놓고 봐야 다시 만날 조건이 보여요.'],
+        trust:['지난 약속 중 끝내 지키기 어려웠던 것부터 돌아보세요.','예전에 자주 어긋난 약속 하나를 고르세요. 지금도 지키기 어렵다면 다시 만나겠다는 다짐만으로 풀리기 힘든 문제예요.'],
+        support:['헤어진 이유 중 내가 혼자 결론 내린 부분을 살펴보세요.','마지막 대화에서 직접 들은 말만 적어 보세요. 빈칸을 상대의 그리움으로 채우면 기다릴 이유가 자꾸 늘어나요.']
+      }
+    };
+    const topic=topics[id],lead=topic?.concerns?.[choice],pair=topic?.[basis.family];
+    if(!lead||!Array.isArray(pair)||pair.length!==2||basis.family==='concerns')return null;
+    return {lead:lead+' '+pair[0],practice:pair[1]};
+  }
+
   function previewFirst(data){
     const {first,reading}=data;
     const {readGanZhi}=window.TaekilReportGuide;
@@ -714,6 +757,8 @@
     opening.append(film);
     const firstPassage=chapter.querySelector('h4 + :is(p,blockquote), h3 ~ p:not([class])');
     (firstPassage||chapter.querySelector('.sr-highlight')||firstHeading).after(opening);
+    const advice=readingAdvice(reading.id,first,choice);
+    if(advice)opening.before(el('p',advice.lead));
     const panel=window.TaekilPaidPageSample?.advisorPanel?.(reading.id,choice);
     if(panel){
       opening.before(panel);
@@ -1772,7 +1817,11 @@
       const page=paper(chapter,index,reading,openingLine);
       const evidence=page.querySelector('.sr-evidence');
       const addReading=node=>evidence?evidence.before(node):page.append(node);
-      if(index===1)addReading(window.TaekilReportArt(reading.id));
+      if(index===1){
+        const advice=readingAdvice(reading.id,report.first,report.choice);
+        if(advice)addReading(el('p',advice.practice));
+        addReading(window.TaekilReportArt(reading.id));
+      }
       if(index===0&&!paidWealth&&report.calendar?.judgment){
         const highlight=page.querySelector('.sr-highlight')||page.querySelector('h3');
         const judgment=wealthJudgment(report.calendar.judgment);

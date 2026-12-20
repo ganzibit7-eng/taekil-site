@@ -10,10 +10,9 @@
             <div class="cover-caption">
               <span>2027년 · 연우</span>
               <h1 id="directoryHeroTitle">신년운세</h1>
-              <p>열두 달 중, 내가 먼저 나설 때는?</p>
+              <p>올해, 밀고 나갈 달과 쉬어 갈 달은?</p>
             </div>
           </a>
-          <button type="button" class="home-film-control" data-home-film-control aria-label="홈 영상 재생" hidden><span aria-hidden="true"></span></button>
         </article>
         <article class="cover-volume" data-cover-topic="연애">
           <a href="#topic-love" aria-label="서화의 연애·관계운 보기">
@@ -23,7 +22,7 @@
             <div class="cover-caption">
               <span>서화의 풀이</span>
               <h2>연애·관계운</h2>
-              <p>내게 인연이 깊어지는 달은?</p>
+              <p>답이 늦을 때, 먼저 말을 걸어도 될까?</p>
             </div>
           </a>
         </article>
@@ -35,7 +34,7 @@
             <div class="cover-caption">
               <span>도겸의 풀이</span>
               <h2>재물운</h2>
-              <p>번 돈이 내 손에 남는 달은?</p>
+              <p>더 벌어도 돈이 남지 않는 이유는?</p>
             </div>
           </a>
         </article>
@@ -47,7 +46,7 @@
             <div class="cover-caption">
               <span>무진의 풀이</span>
               <h2>직업·이직운</h2>
-              <p>자리를 옮길 때와 지킬 때는?</p>
+              <p>지금 옮기면 내 일이 달라질까?</p>
             </div>
           </a>
         </article>
@@ -59,7 +58,7 @@
             <div class="cover-caption">
               <span>이준의 풀이</span>
               <h2>재회운</h2>
-              <p>다시 말을 건넬 시기는 언제일까?</p>
+              <p>다시 안부를 묻기 전, 뭘 봐야 할까?</p>
             </div>
           </a>
         </article>

@@ -109,8 +109,6 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
   letter-spacing: -.055em;
 }
 #homeDirectory .cover-caption p { margin: 0; color: #f1e9df; font: 500 13px/1.5 var(--sans); }
-#homeDirectory .cover-volume .home-film-control { top: 10px; right: 10px; bottom: auto; }
-#homeDirectory .cover-volume:has(.cover-visit-count:not([hidden])) .home-film-control { left: 10px; right: auto; }
 #homeDirectory .cover-visit-count:not([hidden]) {
   position: absolute;
   top: 11px;

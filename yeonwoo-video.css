@@ -16,28 +16,4 @@ html[data-home-layout="consultation"] body:not(.consultation-open) .home-first-b
 html[data-home-layout="consultation"] body:not(.consultation-open) .home-first-block .ai-chat-stage > .ai-chat-bgvideo:not(.ai-chat-entry-media) {
   display:none!important;
 }
-.home-film-control:not([hidden]) {
-  position:absolute;
-  right:6px;
-  bottom:6px;
-  z-index:1;
-  display:grid;
-  place-items:center;
-  width:44px;
-  height:44px;
-  border:0;
-  border-radius:50%;
-  color:#fff6e8;
-  background:radial-gradient(circle,#261e1bd9 0 52%,transparent 54%);
-  cursor:pointer;
-}
-.home-film-control span {
-  width:0;
-  height:0;
-  margin-left:2px;
-  border-block:5px solid transparent;
-  border-left:8px solid currentColor;
-}
-@media(prefers-reduced-motion:reduce) {
-  [data-home-directory-video][data-manual-motion].yeonwoo-playing {opacity:1!important}
-}
+:is([data-home-directory-video],[data-cover-film])::-webkit-media-controls-start-playback-button {display:none!important}

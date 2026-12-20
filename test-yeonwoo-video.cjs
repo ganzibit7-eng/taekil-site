@@ -2,10 +2,11 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-function harness({reduced=false,saveData=false,reject=false,observer=true,choice=false,opening=false,arrival=false}={}){
+function harness({cover=false,reduced=false,saveData=false,reject=false,observer=true,choice=false,opening=false,arrival=false}={}){
  const events={},mediaEvents={},connectionEvents={},items=[];let intersect;
  const classes=new Set();
  const video={dataset:{videoSrc:'assets/yeonwoo-listening.mp4'},paused:true,loads:0,plays:0,attrs:{},classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>c==='ai-chat-bgvideo'||classes.has(c)},closest:()=>classes.has('reading-focus')?{}:null,getAttribute(k){return this.attrs[k]||null},setAttribute(k,v){this.attrs[k]=v},set src(v){this.attrs.src=v},getBoundingClientRect:()=>({width:390,height:630,top:0,bottom:630}),load(){this.loads++},play(){this.plays++;if(reject)return Promise.reject(new Error('blocked'));this.paused=false;return Promise.resolve()},pause(){this.paused=true},addEventListener:(k,v)=>items[k]=v};
+ if(cover){video.dataset.coverFilm='';video.closest=s=>s==='.cover-volume.is-front'?{}:null;}
  if(choice)video.dataset.storyChoiceVideo='';
  if(opening)video.dataset.homeOpeningLoop='assets/taekilso-hanok-waiting.mp4';
  if(arrival)video.dataset.homeOpeningOnce='';
@@ -68,4 +69,17 @@ test('continuous home arrival holds its final smile instead of replaying the ent
  assert.equal(h.video.plays,1);
  assert.equal(h.video.loop,false);
  assert.equal(h.classes.has('yeonwoo-playing'),true);
+});
+test('a muted cover can recover from blocked autoplay without an overlay',async()=>{
+ const h=harness({cover:true,reject:true});
+ await h.see(true);
+ assert.equal(h.video.paused,true);
+ assert.equal(h.video.controls,false);
+ h.video.play=()=>{h.video.paused=false;return Promise.resolve()};
+ h.events.pointerup();
+ await h.tick();
+ assert(h.classes.has('yeonwoo-playing'));
+ await h.see(false);
+ h.events.pointerup();
+ assert.equal(h.video.paused,true);
 });
