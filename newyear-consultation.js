@@ -1270,7 +1270,7 @@
       followUp.classList.add('annual-report-follow-up');
       content.append(followUp);
     }
-    window.TaekilExperience?.report(content,{...data,access:data.chatAccess??data.access},askReport);
+    const bindReadingPosition=window.TaekilExperience?.report(content,{...data,access:data.chatAccess??data.access},askReport);
     const {sheet,numberSheets}=window.TaekilReportGuide;
     const paginate=(section,label)=>sheet(section,label,{measured:true});
     const chart=introduction?.firstElementChild;
@@ -1298,6 +1298,7 @@
       if(chapter===closing)leaves.at(-1).classList.add('edition-colophon-art');
     }
     numberSheets(content);
+    bindReadingPosition?.();
     contents.tabIndex=-1;
     const backToContents=button('목차로 돌아가기',()=>focusReportHeading(contents));
     backToContents.classList.add('annual-report-back');

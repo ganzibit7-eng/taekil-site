@@ -103,54 +103,119 @@
  function report(content,data,ask){
   if(!store.owner())return;const captured=token(),key='year:'+core.hash(JSON.stringify([data.profile,data.report.overview]));
   const sections=[...content.querySelectorAll('[data-newyear-section]')];
-  const nav=content.querySelector('.newyear-report-contents');
-  const monthsSection=content.querySelector('.newyear-months');
-  const monthIndex=sections.indexOf(monthsSection);
-  const months=[...monthsSection.querySelectorAll('.annual-report-month')];
-  const jump=(i,month)=>{
-   const match=i===monthIndex?months.find(item=>Number(item.dataset.reportMonth)===month):null;
-   const h=match?.querySelector('h3')||sections[i]?.querySelector('h2');
-   if(!h)return;
-   current=i;currentMonth=match?month:null;interacted=true;save();
-   h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:'instant'});
-  };
   if(data.access)sections.forEach(section=>{
    const title=section.querySelector('h2').textContent;
    const leaves=section.querySelectorAll(':scope > .annual-report-area-grid > .annual-report-area,:scope > .annual-report-quarter > .annual-report-month');
    const lastLeaf=leaves[leaves.length-1]||section;
    lastLeaf.append(btn('이 부분을 연우에게 물어보기',()=>ask('신년 리포트의 「'+title+'」 내용을 제 상황에 어떻게 적용하면 좋을까요?'),'reading-report-ask'));
   });
-  const previous=read().positions?.[key];if(Number.isInteger(previous?.section)&&sections[previous.section])nav.prepend(btn('읽던 부분 이어보기',()=>jump(previous.section,previous.month),'annual-report-resume'));
   const note=el('details',null,'reading-report-note');note.append(el('summary','올해의 실천 메모'));editNote(note,key,'내가 선택한 계획');content.append(note,el('p',data.access?'메모와 읽던 위치는 이 기기에 저장됩니다. 이어 묻기는 질문을 입력창에 준비하며, 전송할 때 현재 상담 이용 한도가 적용됩니다.':'메모와 읽던 위치는 이 기기에 저장됩니다.','reading-muted'));
-  let current=previous?.section||0,currentMonth=previous?.month??null,interacted=false;
-  window.__readingReportEvents?.abort();const events=new AbortController();window.__readingReportEvents=events;
-  for(const event of ['wheel','touchstart','keydown','pointerdown'])content.addEventListener(event,()=>{interacted=true;},{signal:events.signal,passive:true});
-  const save=()=>{if(!store.current(captured))return;const value=read();value.positions={...value.positions,[key]:{section:current,month:currentMonth}};write(value);};
-  content.addEventListener('click',event=>{
-   const control=event.target.closest('[data-newyear-jump],[data-newyear-month]');
-   if(!control)return;
-   const {newyearMonth,newyearJump}=control.dataset;
-   current=newyearMonth?monthIndex:Number(newyearJump);
-   currentMonth=newyearMonth?Number(newyearMonth):null;
-   interacted=true;save();
-  },{signal:events.signal});
-  window.__readingReportObserver?.disconnect();
-  const observer=new IntersectionObserver(entries=>{
-   if(!document.getElementById('view-newyear').classList.contains('visible')||!interacted)return;
-   const visible=entries.filter(entry=>entry.isIntersecting);
-   const entry=visible.find(item=>item.target.dataset.reportMonth)||visible.at(-1);
-   if(!entry)return;
-   currentMonth=Number(entry.target.dataset.reportMonth)||null;
-   current=currentMonth?monthIndex:sections.indexOf(entry.target);
-   save();
-  },{rootMargin:'-15% 0px -65% 0px'});
-  [...sections,...months].forEach(section=>observer.observe(section));
-  window.__readingReportObserver=observer;
+
+  // Pagination moves headings and creates continuation sheets. Bind to the final leaves.
+  return ()=>trackAnnualReading(content,captured,key);
+ }
+ function trackAnnualReading(content,captured,key){
+  window.__readingReportEvents?.abort();
+  const events=new AbortController(),{signal}=events;
+  window.__readingReportEvents=events;
+  const book=content.querySelector('.annual-manuscript');
+  const nav=book.querySelector('.newyear-report-contents');
+  const pages=new Map();
+  let field=0,previous;
+  for(const leaf of book.querySelectorAll('.edition-leaf')){
+   if(leaf===nav)continue;
+   const heading=leaf.querySelector('h2,h3,.edition-continuation-label');
+   if(!heading)continue;
+   const page=Number(leaf.querySelector(':scope > .edition-page-number')?.textContent);
+   if(leaf.classList.contains('edition-leaf-continuation')){
+    if(previous){
+     previous={...previous,leaf,heading,page,offset:previous.offset+1};
+     pages.set(leaf,previous);
+    }
+    continue;
+   }
+   const section=leaf.closest('[data-newyear-section]')?.dataset.newyearSection;
+   const month=Number(leaf.dataset.reportMonth)||null;
+   const area=leaf.matches('.annual-report-area')?++field:null;
+   const part=section!==undefined?Number(section):leaf.matches('.annual-pair')?'pair':'guide';
+   const label=month?month+'월 풀이':area?leaf.querySelector('h3').textContent:
+    part==='guide'?'사주 읽는 법':part==='pair'?'두 달 비교':heading.textContent;
+   previous={section:part,month,field:area,offset:0,leaf,heading,page,label};
+   pages.set(leaf,previous);
+  }
+  const saved=read().positions[key];
+  const matches=saved?[...pages.values()].filter(p=>p.section===saved.section&&
+   p.month===(saved.month??null)&&(!saved.field||p.field===saved.field)):[];
+  // A different screen width may have fewer pages in the same chapter.
+  let current=matches.find(p=>p.offset===(saved?.offset||0))||matches[0];
+  const valid=()=>!signal.aborted&&nav.isConnected&&store.current(captured);
+  const resume=btn('',()=>{
+   if(!valid()||!current)return;
+   const target=current.heading;
+   target.tabIndex=-1;
+   target.focus({preventScroll:true});
+   target.scrollIntoView({block:'start',behavior:'instant'});
+  },'annual-report-resume');
+  const marker=el('div',null,'annual-reading-marker');
+  nav.querySelector('h3').after(marker);
+  function refresh(){
+   if(!current){
+    marker.textContent='이 기기에서 읽던 쪽을 기억해요.';
+    return;
+   }
+   const short=current.label==='분야별로 먼저 살펴볼 시기'?'분야별 시기':current.label;
+   const label=short.length>10?'읽던 곳':short;
+   resume.textContent=label+' 이어 읽기 · '+current.page+'쪽';
+   resume.setAttribute('aria-label',current.label+' 이어 읽기, '+current.page+'쪽');
+   if(!resume.isConnected)marker.replaceChildren(resume);
+  }
+  refresh();
+  function remember(p){
+   if(!p||p===current||!valid())return;
+   current=p;refresh();
+   const {section,month,field,offset}=p;
+   const value=read();
+   value.positions[key]={section,month,field,offset};
+   write(value);
+  }
+  let interacted=false,timer;
+  for(const event of ['wheel','touchstart','keydown','pointerdown']){
+   content.addEventListener(event,()=>{interacted=true;},{signal,passive:true});
+  }
+  book.addEventListener('focusin',event=>{
+   if(!event.target.matches('h2,h3,.edition-continuation-label'))return;
+   interacted=true;
+   remember(pages.get(event.target.closest('.edition-leaf')));
+  },{signal});
+  // Wait until scrolling settles. Flying back to the contents must not
+  // replace the reader's bookmark with every intervening page.
+  function settled(){
+   if(!valid()||!book.closest('#view-newyear.visible.has-report'))return;
+   const y=Math.max(100,innerHeight*.32);
+   for(const [leaf,p] of pages){
+    const rect=leaf.getBoundingClientRect();
+    if(rect.top>y)break;
+    if(rect.bottom>=y){remember(p);break;}
+   }
+  }
+  document.addEventListener('scroll',event=>{
+   if(!interacted||!(event.target===document||event.target.contains?.(book)))return;
+   clearTimeout(timer);
+   timer=setTimeout(settled,240);
+  },{signal,capture:true,passive:true});
+  const cleanup=()=>{if(!valid())events.abort();};
+  const lifecycle=new MutationObserver(cleanup);
+  lifecycle.observe(content,{childList:true});
+  window.addEventListener('taekilso:authChanged',cleanup,{signal});
+  signal.addEventListener('abort',()=>{
+   clearTimeout(timer);
+   lifecycle.disconnect();
+  },{once:true});
  }
  function removeConversation(id){const data=read();data.saved=(data.saved||[]).filter(x=>x.conversation!==id);if(data.notes)delete data.notes['chat:'+id];write(data);renderLibrary();}
  window.TaekilExperience={attachHistoryNotes,decorate,saveControl,failure,clearFailure,report,removeConversation};
  const chatWindow=document.getElementById('aiChatWindow');
  if(chatWindow)new MutationObserver(()=>{const typing=chatWindow.querySelector('.ai-chat-typing');if(!typing||typing.dataset.readingClock)return;typing.dataset.readingClock='true';const started=Date.now(),line=el('small','답변을 작성 중입니다.','reading-muted');typing.append(line);const timer=setInterval(()=>{if(!typing.isConnected){clearInterval(timer);return;}line.textContent='답변 작성 중 · '+Math.floor((Date.now()-started)/1000)+'초 경과';},1000);}).observe(chatWindow,{childList:true});
- window.addEventListener('taekilso:authChanged',()=>{library.replaceChildren();clearFailure();window.__readingReportObserver?.disconnect();renderLibrary();});
+ window.addEventListener('taekilso:authChanged',()=>{library.replaceChildren();clearFailure();renderLibrary();});
  renderLibrary();
 })();

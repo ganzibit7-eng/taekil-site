@@ -27,7 +27,7 @@
       const image = node('img');
       image.alt = label;
       image.loading = 'lazy';
-      image.src = src + '-thumb.webp?v=' + (report==='newyear'?'annual-pair-1':report==='relationship'?'scene-reading-1':'reader-type-2');
+      image.src = src + '-thumb.webp?v=' + (report==='newyear'?'annual-location-1':report==='relationship'?'scene-reading-1':'reader-type-2');
       image.decoding = 'async';
       frame.append(image);
       item.append(frame);
