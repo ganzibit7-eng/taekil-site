@@ -554,8 +554,6 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   width:100%;max-width:340px;margin-top:14px;min-height:48px;
 }
 #view-newyear .annual-paper-heading .annual-offer-intro,
-#view-newyear .annual-trial-secondary {display:block;width:fit-content;padding:12px 0;color:var(--annual-plum);text-underline-offset:4px}
-#view-newyear .annual-trial-secondary[hidden] {display:none}
 #view-newyear .annual-trial-continuation {margin:1.4rem 0;padding:1rem 0;border-block:1px solid var(--annual-rule);color:var(--annual-ink)}
 #view-newyear .annual-trial-continuation + div > .annual-trial-index {border-top:0;margin-top:0;padding-top:0}
 #view-newyear .annual-trial-continuation p {margin:0 0 .4rem}
@@ -1089,10 +1087,6 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 #view-newyear .annual-public-reading .annual-access-sheet .annual-personal-entry {
   min-height:44px;margin:0;padding:10px 16px;background:#553c36;color:#fff7eb;border:1px solid #553c36;border-radius:4px;
 }
-#view-newyear .annual-public-reading .annual-access-sheet .annual-trial-secondary {
-  display:inline-flex;align-items:center;min-height:44px;margin:0;color:#63473c;text-underline-offset:4px;
-}
-#view-newyear .annual-public-reading .annual-access-sheet .annual-trial-secondary[hidden] {display:none}
 
 #seohwaReportBody:has(> .sr-bound-reader) {
   --book-board:#242022;--book-paper:#f7ede6;--book-edge:#af837b;--book-accent:#733e49;--book-cloth:#34242d;
@@ -2890,3 +2884,28 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   display:block;color:#583d30;line-height:1.7;font-size:15px;word-break:keep-all;
 }
 #view-newyear.has-report .reading-report-note textarea {min-height:9em;font-size:16px;line-height:1.6}
+
+/* The mountain on the first postcard returns as a pencilled note and a parcel. */
+#view-newyear .postcard-story .mountain-clue {margin:28px auto 24px}
+#view-newyear .postcard-story .mountain-detail {
+  display:block;aspect-ratio:2.2;
+  background:url('/assets/annual-postcards.webp') 60% 96% / 170% auto no-repeat;
+  mask-image:linear-gradient(transparent,#000 11%,#000 91%,transparent);
+}
+#view-newyear .postcard-story [data-season=spring] .mountain-detail {
+  background-size:260% auto;background-position:24% 19%;
+}
+#view-newyear .postcard-story .mountain-clue .beat-pause {margin:14px auto 0}
+#view-newyear .postcard-story [data-season=summer] .mountain-clue {
+  width:min(94%,300px);transform:rotate(-2deg);padding:18px 8px 22px;
+  color:#5b5144;background:linear-gradient(176deg,#fff9ea 45%,#f2e9d4 50%,#fffcef 51%,#fff7e4);
+  box-shadow:1px 5px 12px #392f2221;
+}
+#view-newyear .mountain-clue svg {display:block;width:64%;height:auto;margin:auto;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+#view-newyear .postcard-story [data-season=summer] .mountain-clue .beat-pause {
+  font-size:clamp(16px,4.4vw,19px);color:#473a30;margin-top:8px;
+}
+@media(prefers-reduced-motion:no-preference) {
+  #view-newyear .postcard-beat .mountain-clue svg path {stroke-dasharray:1;animation:annual-pencil 1.2s ease-out both;animation-timeline:view();animation-range:entry 0% cover 36%}
+}
+@keyframes annual-pencil {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}

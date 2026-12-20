@@ -243,6 +243,33 @@
     scene.append(prompt,options,response,art);
     story.querySelector('header h3').after(scene);
   }
+  // One recurring prop, seen first by the artist and then by the bookseller.
+  function mountainClue(season,words){
+    const insert=make('div',null,'mountain-clue');
+    if(season==='summer'){
+      const sketch=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      sketch.setAttribute('viewBox','0 0 196 55');
+      sketch.setAttribute('aria-hidden','true');
+      for(const d of [
+        'M5 41l15 -7 5 2 9 -8 6 1 9 -8 3 2 7 -4 6 4 8 -4 6 -7 4 1 5 -6 3 1 4 -5 4 2 8 10 7 4 5 5 5 -1 8 7 5 1 3 3 9 -5 6 1 5 -3 5 4 13 2 11 8',
+        'M39 31l9 -4 9 2 11 -5 6 -1 8 -9m-3 11 12 -13 -6 11 -1 5m14 -19 9 13 8 3 9 10m-16 -9 6 6 2 5',
+        'M16 47q28 -12 44 -9l20 4 12 -5 5 1 5 -3 5 2 5 -1 12 5 13 -2 4 1 10 -4 12 5 21 4M49 50q25 -8 38 -5t29 -1l14 4'
+      ]){
+        const line=document.createElementNS(sketch.namespaceURI,'path');
+        line.setAttribute('d',d);line.setAttribute('pathLength','1');
+        sketch.append(line);
+      }
+      insert.append(sketch);
+    }else{
+      const panel=make('span',null,'mountain-detail');
+      panel.setAttribute('role','img');
+      panel.setAttribute('aria-label',season==='spring'?'첫 손님이 고른 산 그림':'노을빛 산 그림을 봉투에 넣는 손');
+      insert.append(panel);
+    }
+    insert.append(make('strong',words,'beat-pause'));
+    return insert;
+  }
+
   function postcardStory(comparison,headings){
     const beats={
       3:{
@@ -255,7 +282,7 @@
         time:'그날, 점심 무렵',detail:'두 사람의 손 사이로 건너가는 작은 열쇠',
         turn:'손님이 산 그림만 따로 싸 달라고 했다. 봉투를 건네자 딱 한 번 엽서를 뒤집어 보곤 고개를 갸웃했다.',
         line:'“다음엔 내가 자리를 비워도 네 그림 값은 네가 정해.”',
-        result:'친구가 잔돈 통 열쇠를 내 손에 쥐여 줬다. 집에 와서야 손님이 왜 엽서를 뒤집어 봤는지 짐작이 갔다.',
+        result:'친구가 잔돈 통 열쇠를 내 손에 쥐여 줬다. 그날 밤, 아침에 찍어 둔 가판대 사진을 손가락으로 한 장씩 확대해 봤다.',
         pause:'열 장 어디에도 내 이름이 없었다.',
         reading:'손님이 물은 건 두 장 값인데, 이 사람이 망설인 건 누가 정하느냐였어요. 경칩을 지난 3월, 새 일을 맡을 때는 내 손에 어떤 열쇠가 오는지 살펴보세요.'
       },
@@ -269,24 +296,24 @@
         time:'다음 토요일, 오전 열 시',detail:'엽서 위 기와지붕에 색을 더하는 작가의 붓끝',
         turn:'“넌 장터에서 언제 시간이 제일 빨리 가?” 친구가 잠깐 생각하더니 웃었다. “난 손님이 누구한테 줄 건지 얘기해 줄 때.”',
         line:'“그럼 내가 손님 맞을게. 넌 여기서 그려.”',
-        result:'기와 한 줄을 다 칠했을 때, 친구가 접힌 쪽지를 내밀었다. 종이 귀퉁이에 내가 그린 산이 서툴게 옮겨져 있었다.',
+        result:'기와 한 줄을 다 칠하자 친구가 접힌 쪽지를 내밀었다. 봉우리 하나가 유난히 삐뚤었다. 봄에 내가 잘못 그린 자리까지 똑같았다.',
         pause:'“이 그림 그린 분을 찾습니다.”',
-        after:'그 아래엔 전화번호 하나. 통화 버튼을 누르자마자 반가운 목소리가 들렸다. “드디어 찾았네요.”',
+        after:'쪽지 뒷면에 적힌 번호로 전화를 걸었다. “저, 산 그림 그린 사람인데요.” 수화기 너머에서 누군가 종을 딸랑 울렸다. “드디어 찾았네요.”',
         reading:'둘이 좋아하는 순간이 달라서 한 사람은 손님을 만나고, 한 사람은 그림을 마쳤어요. 소서 무렵엔 함께할 일을 늘리기 전에 각자 남겨 두고 싶은 시간부터 물어보세요.'
       },
       11:{
         season:'fall',name:'열 장의 무게',question:'매달 열 장씩 맡겨 주실래요?',
         scene:'단풍 아래에서 산 그림 한 장을 봉투에 담는 손',
-        note:'쪽지를 남긴 건 봄에 산 그림을 사 간 첫 손님이었다. 넉 달 뒤, 그분이 빛바랜 엽서를 들고 다시 왔다.',
-        aside:'“책방 계산대에 뒀더니 손님마다 물어봐요. 어딜 봐도 이름이 없어서, 제가 산을 그려 봤는데… 알아보시던가요?”',
+        note:'딸랑. 문을 미니 여름날 전화로 들은 종소리가 났다. 작은 책방 계산대 너머에서 봄의 첫 손님이 빛바랜 엽서를 꺼냈다.',
+        aside:'“다들 이 산 그림은 어디서 사냐고 물어요. 이름이 없어서 제가 따라 그려 봤는데… 어떻게 알아보셨어요?”',
         portrait:'끈으로 묶은 엽서 한 묶음을 품에 안고 웃는 작가',
-        answer:'오늘 저녁에 답을 드려도 될까요?',
+        answer:'그 봉우리요. 저도 거기서 삐끗했거든요.',
         time:'그날 밤, 마지막 봉투',detail:'엽서 묶음과 책상 위 시계',
-        turn:'집에 오자마자 시계를 보고 봉투를 접었다. 열 번째 매듭을 묶기까지 꼬박 한 시간.',
+        turn:'열 장씩 맡아 달라는 말에 저녁까지 시간을 달라고 했다. 집에 오자마자 시계를 보고 봉투를 접었다. 열 번째 매듭을 묶기까지 꼬박 한 시간.',
         line:'“매달 첫 금요일에 열 장씩 가져갈게요.”',
         result:'달력에 납품 날짜를 동그라미 쳤다. 그 전날 저녁엔 작게 적었다. ‘포장 한 시간.’',
         pause:'그리고 엽서 열 장을 모두 뒤집었다.',
-        after:'첫 장에 이름을 쓰는데 손이 조금 떨렸다. 열 번째는 단숨에 썼다.',
+        after:'첫 장에 이름을 쓸 땐 손이 떨렸다. 열 번째는 단숨에 썼다. 삐뚤게 그린 봉우리는 그대로 뒀다.',
         reading:'입동을 지나 돌아온 제안에는 ‘매달’이라는 말이 붙었어요. 이 사람처럼 한 번 직접 해 보면, 다음 달에도 기꺼이 내줄 수 있는 시간이 얼마인지 가늠하기 쉬워요.'
       }
     };
@@ -336,7 +363,7 @@
       frame.append(detail);
       const caption=make('figcaption');
       caption.append(make('blockquote',script.line),make('p',script.result));
-      caption.append(make('strong',script.pause,'beat-pause'));
+      caption.append(mountainClue(season,script.pause));
       if(script.after)caption.append(make('p',script.after));
       beat.append(make('span',script.time,'beat-time'),frame,caption);
       part.append(heading,picture,make('blockquote',question,'episode-balloon'),make('p',note,'episode-note'),
@@ -498,19 +525,14 @@
     if(tocItems.length>1)sections.unshift(exampleToc(tocItems));
     if(!report.seasons?.length)sections.push(window.TaekilPaidPageSample('newyear'));
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
-    access.append(make('p','여기서 읽은 3·7·11월은 예시 속 한 사람에게 눈여겨볼 달이에요. 내 사주로도 어떻게 읽히는지 궁금하다면, 한 달 풀이부터 확인해 보세요.'));
+    access.append(make('p','작가에게는 3월의 첫 손님과 11월의 책방이 하나의 이야기로 이어졌어요. 내 열두 달을 나란히 놓으면, 어떤 제안에 바로 답하고 어떤 약속은 조금 미뤄 둘지 살펴볼 수 있어요.'));
     const purchaseLink=make('button','내 열두 달 전체 풀이 · 6,900원','annual-personal-entry annual-personal-entry-bottom');
     purchaseLink.type='button';
     purchaseLink.addEventListener('click',()=>window.TaekilAnnualReader.openPurchaseEntry());
-    const bottomTrial=make('a','내 사주 한 달 무료 풀이','annual-personal-entry annual-personal-entry-bottom');
-    bottomTrial.href='/consultation/newyear/';
-    bottomTrial.addEventListener('click',startPersonalFlow);
-    bindTrialLabel(bottomTrial);
-    bottomTrial.className='annual-trial-secondary';
     if(report.seasons?.length)access.append(window.TaekilPaidPageSample.lockedSpread('newyear'));
     access.classList.add('annual-access-sheet');
     const actions=make('div',null,'annual-reading-actions');
-    actions.append(purchaseLink,bottomTrial);
+    actions.append(purchaseLink);
     access.append(actions);
     if(story){
       const invitation=make('div',null,'postcard-invitation');

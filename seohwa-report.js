@@ -11,6 +11,7 @@
   const toolbar=dialog.querySelector('.sr-toolbar');
   const tocControl=by('jumpSeohwaReportToc');
   let contentsMenu=null;
+  let clearChapterQuestions=null,dismissQuestionDrawer=null;
   let stopReadingPosition=null;
   let updateReadingShortcut=null;
   let checkoutVisibility=null;
@@ -113,6 +114,7 @@
     return writingVisual;
   }
   function close() {
+    clearChapterQuestions?.();
     stopReadingPosition?.();
     libraryOpen=null;
     clearGenerationTimers();
@@ -126,13 +128,13 @@
   tocControl.addEventListener('click',jumpToContents);
   dialog.addEventListener('cancel',event=>{
     event.preventDefault();
-    close();
+    if(!dismissQuestionDrawer?.())close();
   });
   dialog.addEventListener('scroll',()=>{
     progress.value=dialog.scrollTop/Math.max(1,dialog.scrollHeight-dialog.clientHeight);
   },{passive:true});
 
-  function paper(chapter,index,followup,reading,openingLine) {
+  function paper(chapter,index,reading,openingLine) {
     const page=el('article',null,'sr-paper report-sheet');
     page.id='seohwa-report-chapter-'+index;
     const h=el('h3',chapter.title);
@@ -155,7 +157,6 @@
         el('p',basis.meaning));
       page.append(details);
     }
-    if(followup) page.append(button(reading.id==='dogyeom'?'이 해석을 도겸에게 물어보기':'이 대목으로 '+reading.name+'에게 묻기','sr-ask',followup));
     return page;
   }
 
@@ -393,6 +394,7 @@
   }
   function show(nodes,{preserve=false,menu=null}={}) {
     stopReadingPosition?.();
+    clearChapterQuestions?.();
     const scroll=preserve?dialog.scrollTop:0;
     body.replaceChildren(...nodes);
     setContentsMenu(menu);
@@ -705,7 +707,7 @@
     }
     if(!adminPreview)gate.append(window.TaekilPurchaseFolios(reading.id));
     const cover=header(reading,choice,context.day,context.known,undefined,data.profile);
-    const chapter=paper(previewFirst(data),0,null,reading);
+    const chapter=paper(previewFirst(data),0,reading);
     const coverNav=cover.querySelector('.sr-free-questions');
     const firstHeading=chapter.querySelector('h3');
     firstHeading.id='sr-free-opening-heading';
@@ -1759,7 +1761,7 @@
     if(openingLine)opening.append(el('h3',reading.name+(reading.id==='seohwa'?'가':'이')+' 먼저 짚은 한 문장'),el('p',openingLine,'sr-paid-conclusion'));
     opening.append(balance);contents.append(opening,...front,natalChart,book);
     for(const [index,chapter] of [report.first,...report.body].entries()){
-      const page=paper(chapter,index,result.questionsLeft>0&&report.profile?()=>followup(result,chapter,index-1,owner,reading):null,reading,openingLine);
+      const page=paper(chapter,index,reading,openingLine);
       const evidence=page.querySelector('.sr-evidence');
       const addReading=node=>evidence?evidence.before(node):page.append(node);
       if(index===1)addReading(window.TaekilReportArt(reading.id));
@@ -1823,8 +1825,6 @@
         explanation.append(el('summary','이 주제를 사주로 읽는 법'),guide.lastElementChild);
         page.append(explanation);
       }
-      const ask=page.querySelector(':scope > .sr-ask');
-      if(ask)page.append(ask);
       if(index===0){
         const first=el('details',null,'sr-paid-first');
         first.append(el('summary','첫 장 다시 읽기 · '+chapter.title),page);natalChart.append(first);
@@ -1845,6 +1845,7 @@
     if(expiry)cover.querySelector('.sr-cover-text').append(expiry);
     show([cover,contents],{menu});
     bindPaidBook(contents,book,menu);
+    bindChapterQuestions(result,reading,owner,contents);
     const title=cover.querySelector('h2');
     title.tabIndex=-1;
     title.focus({preventScroll:true});
@@ -2037,6 +2038,56 @@
         }
       }finally{action.disabled=false;}
     }
+  }
+
+  function bindChapterQuestions(result,reading,owner,contents){
+    const {report}=result;
+    if(!(result.questionsLeft>0&&report.profile))return;
+    const chapters=[report.first,...report.body];
+    const pick=el('select');
+    pick.setAttribute('aria-label','질문할 장');
+    chapters.forEach((chapter,i)=>pick.add(new Option((i+1)+'장 · '+chapter.title,String(i))));
+    const drawer=el('div',null,'sr-question-drawer');
+    drawer.setAttribute('role','group');
+    drawer.setAttribute('aria-label','리포트 질문 준비');
+    drawer.id='sr-chapter-question';
+    drawer.hidden=true;
+    function hide(restore=false){
+      drawer.hidden=true;
+      toggle.setAttribute('aria-expanded','false');
+      if(restore)toggle.focus({preventScroll:true});
+    }
+    const toggle=button('질문','sr-question-toggle',()=>{
+      if(!drawer.hidden){hide();return;}
+      const edge=toolbar.getBoundingClientRect().bottom+Math.min(dialog.clientHeight/4,128);
+      const current=[...contents.querySelectorAll('.sr-paper[id]')].reverse()
+        .find(node=>node.getClientRects().length&&node.getBoundingClientRect().top<=edge);
+      pick.value=current?.id.split('-').at(-1)||'0';
+      drawer.hidden=false;
+      toggle.setAttribute('aria-expanded','true');
+    });
+    toggle.setAttribute('aria-controls',drawer.id);
+    toggle.setAttribute('aria-expanded','false');
+    const ask=button(reading.name+'에게 묻기','sr-ask',()=>{
+      const index=Number(pick.value);
+      if(chapters[index])followup(result,chapters[index],index-1,owner,reading);
+    });
+    drawer.append(el('p','남은 질문 '+result.questionsLeft+'회 · 전송할 때 차감돼요.'),pick,ask);
+    tocControl.after(toggle,drawer);
+    const dismiss=event=>{
+      if(!drawer.hidden&&!toggle.contains(event.target)&&!drawer.contains(event.target))hide();
+    };
+    const events=new AbortController(),options={signal:events.signal};
+    dialog.addEventListener('click',dismiss,options);
+    dialog.addEventListener('focusin',dismiss,options);
+    dialog.addEventListener('pointerdown',dismiss,options);
+    clearChapterQuestions=()=>{
+      events.abort();
+      drawer.remove();
+      toggle.remove();
+      clearChapterQuestions=dismissQuestionDrawer=null;
+    };
+    dismissQuestionDrawer=()=>{if(drawer.hidden)return false;hide(true);return true;};
   }
 
   async function followup(result,chapter,index,owner,reading) {
