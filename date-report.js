@@ -10,6 +10,7 @@
   const client = window.TaekilAccountReport;
   const decision = window.TaekilReportDecision;
   const dateFormat = new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'UTC'});
+  const weekdayFormat = new Intl.DateTimeFormat('ko-KR',{weekday:'long',timeZone:'UTC'});
   const shortDayFormat = new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short',timeZone:'UTC'});
   let requestId = 0;
   let libraryOwner = accountStore.owner();
@@ -203,6 +204,13 @@
     return section;
   }
 
+  function moveToReading(heading) {
+    if(!heading)return;
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start',behavior:'instant'});
+  }
+
   function reportCard({report,expiresAtMs}, example = false) {
     const box = node('article','','date-report-result report-sheet report-reading-shell');
     const moving = report.event === '이사';
@@ -298,9 +306,12 @@
     const top=report.candidates[0];
     const motif=window.TaekilReportGuide.dailyMotif({element:top?.element,source:top&&dayLabel(top.day)+' 후보일',theme:'date',heading:'h4'});
     if(motif && !moving && !opening)box.append(motif);
-    const index=window.TaekilReportGuide.documentIndex([...box.querySelectorAll(':scope > h4, :scope > section > h4')],{
+    const chapters=[...box.querySelectorAll(':scope > h4, :scope > section > h4')];
+    const index=window.TaekilReportGuide.documentIndex(chapters,{
       '개업까지, 세 번의 결정':'후보에 계약·가오픈·정식 개업을 배치하고 준비 기간을 살펴봐요.',
-      '가장 높은 후보와 비교하기':'표시 점수를 가른 오행과 가점을 나란히 확인해요.',
+      '두 날짜 나란히 보기':report.candidates.length>2
+        ? '1순위가 어려울 때 다른 두 날의 점수와 일정 차이를 비교해요.'
+        : '두 날의 점수를 가른 오행과 가점을 나란히 확인해요.',
       '후보일별 풀이':'날짜마다 누구에게 어떤 점이 유리한지 순위와 함께 살펴봐요.',
       '첫 후보가 어려울 때':'잔금이나 업체 예약이 맞지 않을 때의 대안을 살펴봐요.',
       '첫 후보를 쓰기 어려울 때':'다음 후보의 오행과 실제 준비일 차이를 비교해요.',
@@ -309,6 +320,12 @@
     });
     if(opening)box.querySelector('.opening-highlights').after(index);
     else compare.after(index);
+    for(const row of dates.children){
+      const nav=node('div','','date-reading-return');
+      if(compare.querySelector('h4'))nav.append(action('두 날짜 비교로',()=>moveToReading(compare.querySelector('h4')),'date-report-text-button'));
+      nav.append(action('목차로',()=>moveToReading(index.querySelector('h3')),'date-report-text-button'));
+      row.append(nav);
+    }
     if (!example) {
       const consult = node('button','이 후보일로 AI 상담하기','btn btn-primary');
       consult.type = 'button';
@@ -318,44 +335,62 @@
       window.TaekilReportGuide.bindComparisonBook(box,opening?'opening':moving?'moving':'date',
         opening?'giyun-opening-ledger.webp':moving?'moving-date-courtyard.webp':
           report.event==='계약체결'?'topic-contract-prep-scene.webp':'sodam-date-comparison.jpg');
+      index.querySelectorAll('li button').forEach((link,i)=>{
+        const number=chapters[i]?.closest('.edition-leaf')?.querySelector(':scope > .edition-page-number')?.textContent;
+        if(number)link.append(node('small',Number(number)+'쪽','edition-index-page'));
+      });
     }
     return box;
   }
 
   function decisionCard(report,dayHeadings) {
     const box = node('section','','date-report-decision');
-    const [first,second]=report.candidates;
-    if (!second) {
+    const candidates=report.candidates;
+    if (candidates.length<2) {
       box.append(node('p',report.summary));
       return box;
     }
 
     const summary=node('p',report.summary);
-    box.append(node('h4','가장 높은 후보와 비교하기'),summary);
+    box.append(node('h4','두 날짜 나란히 보기'),summary);
     const controls=node('label','','date-report-compare-control');
     const select=node('select');
-    for(const candidate of report.candidates.slice(1)){
-      const option=node('option',dayLabel(candidate.day));
-      option.value=candidate.day;
-      select.append(option);
+    // Include every pair once, in report order. Keep the original values for the top pick.
+    const multiYear=candidates.some(c=>c.day.slice(0,4)!==candidates[0].day.slice(0,4));
+    const shortDay=c=>c.day.slice(multiYear?0:5).replaceAll('-','.');
+    const pairs=new Map();
+    for(const [i,a] of candidates.entries()){
+      for(const b of candidates.slice(i+1)){
+        const option=node('option',shortDay(a)+'  ·  '+shortDay(b));
+        option.value=i===0?b.day:a.day+'/'+b.day;
+        pairs.set(option.value,[a,b]);
+        select.append(option);
+      }
     }
-    controls.append(node('span','비교할 후보일'),select);
-    if(report.candidates.length>2)box.append(controls);
+    controls.append(node('span','비교할 두 날짜'),select);
+    if(pairs.size>1)box.append(controls);
+    const initial=pairs.values().next().value;
     const results=node('div','','date-report-compare-results');
     results.setAttribute('aria-live','polite');
     box.append(results);
 
     function update() {
-      const alternative=report.candidates.find(candidate=>candidate.day===select.value) || second;
-      const {factors,baseDifference,difference}=decision.dateComparison([first,alternative]);
-      const pair=[first,alternative];
+      const pair=pairs.get(select.value)||initial;
+      const {first,second:alternative,factors,baseDifference,difference}=decision.dateComparison(pair);
       const sameYear=first.day.slice(0,4)===alternative.day.slice(0,4);
       function shortDate(candidate) {
         const [year,month,day]=candidate.day.split('-').map(Number);
         return (sameYear?'':year+'년 ')+month+'월 '+day+'일';
       }
-      summary.textContent=alternative===second?report.summary:
-        dayLabel(first.day)+' 후보를 기준으로 선택한 '+shortDate(alternative)+'의 결과를 함께 살펴봐요.';
+      const gap=Math.abs(Date.parse(first.day)-Date.parse(alternative.day))/86400000;
+      const practical={
+        '이사':'잔금 처리와 열쇠 인도, 짐차 예약까지 같은 날에 가능한지 확인해 보세요.',
+        '개업':'두 날 중 어느 쪽이 가오픈 뒤 손볼 시간을 충분히 남겨 주는지 살펴보세요.',
+        '결혼식':'예식장 예약과 양가의 이동 일정을 두 날짜에 맞춰 보세요.',
+        '계약체결':'서류 검토와 상대방의 서명 일정을 두 날짜에 맞춰 보세요.'
+      };
+      const interval=shortDate(alternative)+'을 고르면 '+shortDate(first)+'보다 '+gap+'일 '+(alternative.day>first.day?'늦어져요.':'빨라져요.');
+      summary.textContent=pair===initial?report.summary:interval;
       const table=node('table','','date-report-pair');
       table.setAttribute('aria-label','선택한 두 후보의 점수와 오행 비교');
       const header=table.createTHead().insertRow();
@@ -366,6 +401,7 @@
         const column=node('th');
         column.scope='col';
         column.textContent=shortDate(candidate);
+        column.append(node('span',weekdayFormat.format(new Date(candidate.day+'T00:00:00Z')),'date-pair-weekday'));
         header.append(column);
       }
       const body=table.createTBody();
@@ -386,26 +422,23 @@
       }
       const jumps=node('div','','date-report-day-jumps');
       for(const candidate of pair){
-        const jump=action(shortDate(candidate)+' 풀이',()=>{
-          const heading=dayHeadings.get(candidate.day);
-          if(!heading)return;
-          heading.focus({preventScroll:true});
-          heading.scrollIntoView({block:'start'});
-        },'date-report-text-button');
+        const jump=action(shortDate(candidate)+' 풀이',()=>moveToReading(dayHeadings.get(candidate.day)),'date-report-text-button');
         jump.setAttribute('aria-label',dayLabel(candidate.day)+' 풀이로 이동');
         jumps.append(jump);
       }
+      const gapText=summary.textContent.includes(difference+'점 차이')?'':'표시 점수 '+difference+'점 차이예요. ';
       const reason=node('p',difference===0
         ? '두 후보의 표시 점수가 같아요. 날짜를 확정하기 전에 실제 일정을 비교해 보세요.'
         : !factors.length
-          ? `표시 점수 ${difference}점 차이예요. 오행·행사·손없는 날 반영값은 같고, 작은 순위 보정과 반올림에서 차이가 났어요.`
-          : `표시 점수 ${difference}점 차이예요. 두 날짜에 다르게 반영된 기준을 아래에서 확인해 보세요.`);
-      results.replaceChildren(table,reason,jumps);
+          ? gapText+'오행·행사·손없는 날 반영값은 같고, 작은 순위 보정과 반올림에서 차이가 났어요.'
+          : gapText+'두 날짜에 다르게 반영된 기준을 아래에서 확인해 보세요.');
+      const span=node('p',pair===initial?interval:practical[report.event]||'두 날짜의 점수와 실제 준비 일정을 함께 살펴보세요.','date-pair-gap');
+      results.replaceChildren(table,span,reason,jumps);
       if(!factors.length)return;
       const list=node('ul','','date-report-factor-list');
       const weight=value=>value>0?'+'+value:String(value);
       for(const {label,firstWeight,secondWeight} of factors){
-        list.append(node('li',label+' · 기준 후보 '+weight(firstWeight)+' / 비교 후보 '+weight(secondWeight)));
+        list.append(node('li',label+' · '+shortDay(first)+' '+weight(firstWeight)+' / '+shortDay(alternative)+' '+weight(secondWeight)));
       }
       results.append(list,node('p','항목별 반영값은 100점으로 환산하기 전 수치예요.','date-report-method'));
       if(difference>0&&baseDifference<=0)results.append(node('p','세 기준의 합만 보면 기준 후보가 앞서지 않아요. 이 경우 표시 순위보다 실제 일정이 맞는 날을 먼저 살펴보세요.'));

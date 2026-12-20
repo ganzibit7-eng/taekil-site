@@ -32,9 +32,10 @@ function find(root, test) {
 }
 const env = {
   decision, node:element, el:element, dayLabel:v=>v,
+  weekdayFormat:new Intl.DateTimeFormat('ko-KR',{weekday:'long',timeZone:'UTC'}),
   action(text,handler,className) {const button=element('button',text,className);button.events.click=handler;return button;}
 };
-vm.runInNewContext(readFunction('./date-report','decisionCard') + readFunction('./relationship-report','pillarComparison'),env);
+vm.runInNewContext(readFunction('./date-report','moveToReading') + readFunction('./date-report','decisionCard') + readFunction('./relationship-report','pillarComparison'),env);
 const rows = table=>find(table,n=>n.tag==='tbody').children.map(r=>r.children.map(c=>c.textContent));
 
 test('picking a different date refreshes compared factors, jump destination and the comparison summary', () => {
@@ -53,6 +54,23 @@ test('picking a different date refreshes compared factors, jump destination and 
   assert.doesNotMatch(view.children[1].textContent,/13점/);
   find(result(),n=>n.className==='date-report-day-jumps').children[1].events.click();
   assert.deepEqual(selected,[dates.candidates[2].day]);
+});
+
+test('any two available dates can be compared when the leading date is unavailable', () => {
+  const candidates=[...dates.candidates,...['2028-02-29','2028-03-01'].map(day=>({...dates.candidates[2],day}))];
+  const view=env.decisionCard({...dates,candidates},new Map());
+  const select=find(view,n=>n.tag==='select');
+  assert.equal(select.children.length,10);
+  assert.equal(new Set(select.children.map(option=>option.value)).size,10);
+  for(const option of select.children){
+    select.value=option.value;
+    select.events.change();
+    const [first,second]=option.value.includes('/')?option.value.split('/'):[candidates[0].day,option.value];
+    const actions=find(view,n=>n.className==='date-report-day-jumps');
+    assert.deepEqual(actions.children.map(b=>b['aria-label']),[first+' 풀이로 이동',second+' 풀이로 이동']);
+    assert.deepEqual(rows(view)[0].slice(1),[first,second].map(d=>candidates.find(c=>c.day===d).points+'점'));
+  }
+  assert.match(view.children[1].textContent,/3월 1일을 고르면 2월 29일보다 1일 늦어져요/);
 });
 
 test('one-person tied cross-year comparisons distinguish the dates without adding a partner', () => {

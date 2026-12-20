@@ -1322,6 +1322,63 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   line-height:1.8
 }
 .report-reading-shell.edition-comparison .edition-leaf > .report-document-index {margin:0;padding:0;border:0;background:transparent}
+/* Keep sample text on the same baseline as the chapter that opens it. */
+:is(#view-opening,#view-moving) .date-report-example .date-report-result[data-edition="example"] {
+  width:100%;max-width:none;margin-inline:auto;padding-inline:0;background:transparent;
+}
+#view-opening .date-report-example .date-report-result {--folio-paper:var(--opening-paper,#f5efe5)}
+@media (max-width:600px) {
+  body:has(:is(#view-moving,#view-opening).visible .date-report-example[open]) #tmTop {display:none}
+}
+/* Candidate comparison stays on the same paper, including the return links. */
+.date-report-result.report-reading-shell .date-report-compare-control {
+  align-items:baseline;gap:0 12px;margin-top:12px;
+}
+.date-report-result.report-reading-shell .date-report-compare-control select {
+  flex:1 1 14rem;max-width:100%;width:100%;font:500 max(16px,1rem)/1.5 var(--sans);
+  font-variant-numeric:tabular-nums;appearance:none;-webkit-appearance:none;
+  border:0;border-block-end:1px solid #aa8766;border-radius:0;box-shadow:none;
+  padding:5px 22px 5px 0;min-height:46px;cursor:pointer;
+  background:linear-gradient(45deg,transparent 48%,#764f36 50% 66%,transparent 68%) right 11px center / 7px 7px no-repeat,
+    linear-gradient(-45deg,transparent 48%,#764f36 50% 66%,transparent 68%) right 5px center / 7px 7px no-repeat;
+}
+@media (forced-colors:active) {
+  .date-report-result.report-reading-shell .date-report-compare-control select {appearance:auto}
+}
+.date-report-result.report-reading-shell .date-report-compare-control > span {
+  font-size:.88rem;font-weight:600;
+}
+.date-report-result.report-reading-shell .date-pair-weekday {
+  display:block;font:400 .84rem/1.6 var(--sans);color:var(--folio-muted,#605047);
+}
+.date-report-result.report-reading-shell .date-report-compare-results > .date-pair-gap {
+  margin:14px 0 5px;color:var(--comparison-ink,#433327);font-weight:600;
+}
+.date-report-result.report-reading-shell :is(.date-report-decision > h4,.report-document-index h3) {
+  scroll-margin-top:96px;
+}
+.date-report-result.report-reading-shell .date-reading-return {
+  display:flex;justify-content:space-between;align-items:baseline;gap:0 14px;
+  flex-wrap:wrap;margin-top:18px;border-top:1px solid var(--folio-rule,#d5c1b0);
+}
+.date-report-result.report-reading-shell .date-reading-return button {
+  padding:7px 0;min-height:44px;background:none;border:0;border-radius:0;box-shadow:none;
+  font:500 .91rem/1.6 var(--sans);color:var(--comparison-ink,#583922);
+  text-decoration:underline;text-underline-offset:.28em;text-decoration-color:#ae9071;
+}
+.date-report-result.edition-comparison .edition-leaf .report-document-index li button {
+  grid-template-columns:1.7em minmax(0,1fr) max-content;column-gap:6px;
+}
+.date-report-result.edition-comparison .report-document-index button .edition-index-page {
+  grid-column:3;grid-row:1;font-size:.84rem;font-variant-numeric:tabular-nums;
+  white-space:nowrap;color:var(--comparison-ink);
+}
+@media (max-width:600px) {
+  body:has(#view-history.visible #dateReportList > details[open] .date-report-result) #tmTop {display:none}
+}
+@media print {
+  .date-report-result.report-reading-shell .date-reading-return {display:none}
+}
 .report-reading-shell.edition-comparison .edition-leaf > .edition-page-number {
   align-self:stretch;margin-top:auto;padding-top:20px;color:#705340;text-align:center;
   font:650 .78rem/1.5 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.13em;
