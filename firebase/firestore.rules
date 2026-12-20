@@ -82,6 +82,39 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Author and report identifiers stay in private records. Only an opaque
+    // post id and publication time can be listed. Recheck consent on every read.
+    match /{path=**}/reportReviews/{key} {
+      allow list: if isAdmin();
+    }
+
+    function publicReviewAllowed(key) {
+      let link = get(/databases/$(database)/documents/reviewLinks/$(key)).data;
+      let source = get(/databases/$(database)/documents/users/$(link.uid)/reportReviews/$(link.review)).data;
+      let copy = resource.data;
+      return source.consent == true && source.decision == 'approved' && source.publication == key
+        && copy.keys().hasOnly(['alias','topic','rating','text','benefit'])
+        && copy.alias == source.alias && copy.topic == source.topic
+        && copy.rating == source.rating && copy.text == source.text && copy.benefit == source.benefit;
+    }
+    function mayRemoveReview(key) {
+      return signedIn() && (get(/databases/$(database)/documents/reviewLinks/$(key)).data.uid == request.auth.uid || isAdmin());
+    }
+    match /reviewLinks/{key} {
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['uid','review']);
+      allow delete: if mayRemoveReview(key);
+    }
+    match /reviewCopies/{key} {
+      allow get: if publicReviewAllowed(key);
+      allow create: if isAdmin();
+      allow delete: if mayRemoveReview(key);
+    }
+    match /reviewBoards/{topic}/notices/{key} {
+      allow get, list: if true;
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+      allow delete: if mayRemoveReview(key);
+    }
+
     match /users/{uid} {
       allow read: if isAdmin() || isOwner(uid);
 
@@ -102,6 +135,53 @@ service cloud.firestore {
         );
 
       allow delete: if isAdmin();
+
+      // One private review per generated report. Eligibility comes from server-only
+      // reports, never from the client, an order in progress, or a trial record.
+      match /reportReviews/{reviewId} {
+        function finishedAnnual() {
+          let key = identityHash(uid) + '_2027';
+          let report = get(/databases/$(database)/documents/newyearReports/$(key)).data;
+          return report.ownerUid == uid && report.status == 'ready'
+            && !report.get('adminGrant', false)
+            && report.get('reportExpiresAt', request.time + duration.value(1, 's')) > request.time;
+        }
+        function finishedReport(kind, id) {
+          let collection = kind + 'Reports';
+          let record = get(/databases/$(database)/documents/users/$(uid)/$(collection)/$(id)).data;
+          return record.ready == true && !record.get('adminGrant', false)
+            && record.get('reportExpiresAt', request.time + duration.value(1, 's')) > request.time
+            && (kind in ['relationship', 'date'] || record.report.body.size() > 0)
+            && (kind != 'date' || request.resource.data.topic == (record.report.event == '이사' ? 'moving' : record.report.event == '개업' ? 'opening' : 'date'));
+        }
+        function validReview() {
+          let data = request.resource.data;
+          return data.keys().hasOnly(['kind', 'reportId', 'rating', 'text', 'updatedAt', 'revision', 'consent', 'alias', 'benefit', 'topic'])
+            && data.consent is bool && data.benefit == false
+            && (data.alias == '익명' || (data.consent && data.alias.matches('^[가-힣a-zA-Z]••$')))
+            && (data.kind == 'date' || data.topic == data.kind)
+            && data.rating is int && data.rating >= 1 && data.rating <= 5
+            && data.text is string && data.text.size() <= 500 && data.text.matches('(?s).*\\S.*')
+            && data.updatedAt == request.time && data.revision is int
+            && reviewId == data.kind + '_' + data.reportId
+            && ((data.kind == 'newyear' && data.reportId == '2027' && finishedAnnual())
+              || (data.kind in ['seohwa','dogyeom','ijun','mujin','relationship','date']
+                && data.reportId.matches('^[a-f0-9]{64}$') && finishedReport(data.kind, data.reportId)));
+        }
+        function moderate() {
+          let change = request.resource.data;
+          return isAdmin() && resource.data.consent == true
+            && change.diff(resource.data).affectedKeys().hasOnly(['decision','publication','benefit']) && change.benefit is bool
+            && ((change.decision == 'approved' && change.publication.matches('^[a-zA-Z0-9]{20}$'))
+              || (change.decision in ['확인 중','개인정보 포함','광고 또는 도배','욕설 또는 비방','리포트와 무관'] && change.publication == ''));
+        }
+        allow update: if moderate();
+        allow get, list: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) && validReview() && request.resource.data.revision == 1;
+        allow update: if isOwner(uid) && validReview()
+          && request.resource.data.revision == resource.data.revision + 1;
+        allow delete: if isOwner(uid);
+      }
 
       match /accountChecks/age14 {
         allow get: if isOwner(uid) && request.auth.token.firebase.sign_in_provider != 'anonymous';

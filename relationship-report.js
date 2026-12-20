@@ -520,6 +520,7 @@
     purchaseFolios.hidden=true;
     review.querySelector('.report-coupon-use')?.remove();
     const report=reportCard(data.report,data.expiresAtMs);
+    window.TaekilReportReview?.mount(report,'relationship',data);
     output.replaceChildren(report);
     client.revealReportStart(report);
     purchaseStatus.textContent='내 기록에 저장된 리포트를 열었어요.';
@@ -556,7 +557,9 @@
           return false;
         }
         if (!accountStore.current(token) || comparison !== selected || !view.classList.contains('visible')) return false;
-        const data=await client.request(endpoint,{operation:'prepare',comparison:selected,checkout:true,allowResume:true,expectedPrice:price},token);
+        const data=await client.withDiscount(price,benefit=>client.request(endpoint,{operation:'prepare',comparison:selected,checkout:true,allowResume:true,expectedPrice:price,...benefit},token),
+          ()=>accountStore.current(token)&&comparison===selected&&view.classList.contains('visible'));
+        if(!data){purchaseStatus.textContent='할인 쿠폰은 사용하지 않았어요.';return false;}
         if (!accountStore.current(token) || comparison !== selected || !view.classList.contains('visible')) return false;
         if (data.state==='ready') {
           displaySaved(data);
@@ -600,12 +603,13 @@
       row.querySelector('[role="status"]')?.remove();
       row.append(status);
       try {
-        const result=report ? {state:'ready',report,expiresAtMs,adminPreview} : await client.request(endpoint,{operation:'open',id},token);
+        const result=report ? {state:'ready',id,report,expiresAtMs,adminPreview} : await client.request(endpoint,{operation:'open',id},token);
         if(!row.isConnected || !accountStore.current(token)) return;
         if(result.state==='expired'){status.textContent=client.expiryMessage;return;}
         if(result.state!=='ready') throw new Error('현재 열람할 수 없는 리포트예요. 목록을 다시 확인해 주세요.');
         if(!result.adminPreview)window.TaekilCampaign?.activity('read_relationship');
         const reportView=reportCard(result.report,result.expiresAtMs);
+        window.TaekilReportReview?.mount(reportView,'relationship',result);
         status.replaceWith(reportView);
         if(open&&row.open&&row.closest('#view-history.visible'))client.revealReportStart(reportView);
         row.removeEventListener('toggle',renderWhenOpened);

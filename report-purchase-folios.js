@@ -33,7 +33,9 @@
       item.append(frame);
       pages.append(item);
     }
-    gallery.append(pages);
+    const reviews=node('report-reviews');
+    reviews.dataset.topic=report;
+    gallery.append(pages,reviews);
     return gallery;
   };
 })();

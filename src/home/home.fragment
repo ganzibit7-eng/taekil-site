@@ -172,6 +172,8 @@
       </div>
     </section>
 
+    <report-reviews data-topic="all"></report-reviews>
+
     <section class="directory-section directory-chat-mode" aria-labelledby="directoryChatTitle">
       <!-- directory-reading-banner -->
       <header class="directory-chat-intro">

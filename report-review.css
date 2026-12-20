@@ -1,0 +1,154 @@
+.book-review {
+  margin:16px auto 24px; padding:0 clamp(16px,5vw,38px); width:100%; box-sizing:border-box;
+  background:#f7efdf; color:#362921; font:400 16px/1.7 var(--sans); word-break:keep-all;
+  border-block:1px solid #c9b99f; text-align:left; overflow-wrap:anywhere;
+}
+details.book-review > summary {scroll-margin-block-start:86px;color:#4c342d;font:600 18px/1.6 var(--serif);padding:17px 0;cursor:pointer}
+details.book-review form {margin:0;padding:0 0 20px;display:block}
+details.book-review fieldset {border:0;padding:0;margin:0;min-width:0;display:flex;gap:1px}
+.book-review legend,.book-review form > label {display:block;padding:0;font-weight:600;color:#362921}
+.book-review fieldset label {display:grid;place-items:center;width:clamp(42px,13vw,50px);min-height:48px;position:relative;cursor:pointer;margin:0}
+.book-review fieldset input {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.book-review fieldset span {font:30px/1.3 var(--sans);color:#938575}
+.book-review fieldset .filled span {color:#974405}
+.book-review fieldset input:focus-visible + span {outline:2px solid #6c3822;outline-offset:2px}
+.book-review form > span,.book-review small,details.book-review form p,.book-review div[role=status] {display:block;color:#685245;font:400 14px/1.65 var(--sans);margin:0 0 15px}
+.book-review small {text-align:right;margin:0}
+.book-review div[role=status]:empty {display:none}
+details.book-review form textarea {display:block;box-sizing:border-box;color:#33241c;background:#fffcf6;border:1px solid #a58d72;border-radius:6px;font:400 16px/1.65 var(--sans);width:100%;padding:12px;margin:7px 0 2px;resize:vertical}
+.book-review textarea::placeholder {color:#756250}
+.book-review-actions {display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+details.book-review .book-review-actions :is(.review-publish,.review-private) {flex:1 0 100%;white-space:normal;word-break:keep-all}
+details.book-review .book-review-actions .review-private {text-decoration:underline;text-underline-offset:4px;font-size:15px}
+details.book-review button {width:auto;min-height:46px;padding:8px 14px;border:0;border-radius:6px;background:transparent;color:#683526;font:600 16px/1.5 var(--sans)}
+details.book-review button[hidden] {display:none}
+details.book-review button.review-publish {background:#493132;color:#fff6ed;flex:1}
+@media print {details.book-review {display:none}}
+
+details.book-review [hidden] {display:none!important}
+.book-review .review-public-options {padding-inline-start:14px; border-inline-start:1px solid #b3906b; margin:0 0 14px}
+details.book-review .review-public-options p {margin:0 0 4px}
+details.book-review form>p:last-of-type {color:#592e24;font-weight:600}
+details.book-review form>label>textarea {font-weight:400}
+details.book-review div[role=status] {padding-bottom:16px;margin:0}
+report-reviews {display:block;min-width:0;height:0}
+report-reviews[data-ready] {height:auto;margin-block:26px 0;text-align:start}
+#homeDirectory report-reviews[data-ready] {margin-block:42px 30px;color:#f8efdf}
+:is(#homeDirectory,.purchase-folios) report-reviews h3 {
+  margin:0 0 14px; text-align:start; font:600 clamp(21px,5vw,26px)/1.5 var(--serif);color:inherit
+}
+:is(#adminFoldReviews,report-reviews) .review-entry {
+  margin:0; padding:17px 0; border:0; border-top:1px solid #b197764f; background:none;
+  text-align:start; word-break:keep-all; overflow-wrap:anywhere; color:inherit
+}
+:is(#adminFoldReviews,report-reviews) .review-entry header,.review-admin-top {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 10px;
+  padding:0; margin:0; position:static; background:transparent; border:none; height:auto
+}
+:is(#adminFoldReviews,report-reviews) .review-entry header :is(strong,span) {
+  color:inherit;font:600 15px/1.55 var(--sans);letter-spacing:0
+}
+:is(#adminFoldReviews,report-reviews) .review-entry small {
+  display:block; margin:2px 0 8px; font:400 13px/1.6 var(--sans);color:inherit;opacity:.86
+}
+#homeDirectory report-reviews .review-entry header span,#adminFoldReviews .review-entry b {color:#e7bf88}
+:is(#adminFoldReviews,report-reviews) .review-entry b {display:block;font:600 14px/1.6 var(--sans);margin-bottom:6px}
+body :is(#adminFoldReviews,report-reviews[data-ready]) .review-entry>p {
+  margin:0;white-space:pre-line;line-height:1.78;font:400 16px/1.78 var(--sans);color:inherit;overflow-wrap:anywhere;letter-spacing:-.02em
+}
+body report-reviews[data-ready] details {background:none;border:0;padding:0;color:inherit;text-align:start}
+body report-reviews[data-ready] :is(details p,summary) {font:400 14px/1.72 var(--sans);color:inherit;background:none;padding:0;margin:0}
+body report-reviews[data-ready] :is(summary,button) {
+  padding:10px 0;cursor:pointer;min-height:44px;width:auto;margin:0;color:inherit;border:0;background:none
+}
+body report-reviews[data-ready] button {font:600 15px/1.5 var(--sans);text-decoration:underline;text-underline-offset:5px}
+#adminFoldReviews .admin-fold-body {color:#ede4d6;overflow-wrap:anywhere}
+#adminFoldReviews .admin-fold-body>p {color:#d4c9bb;font-size:15px;line-height:1.65}
+#adminFoldReviews .review-choices {display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#adminFoldReviews .admin-fold-body :is(select,button) {
+  color:#f9ead6;background:#302928;border:1px solid #796454;border-radius:6px;
+  min-height:46px;padding:8px 12px;font:500 16px/1.5 var(--sans);max-width:100%
+}
+#adminFoldReviews .review-choices select {flex:1 1 138px}
+#adminFoldReviews .review-choices button {background:#dfbd8d;color:#291d17;font-weight:650}
+#adminFoldReviews .review-choices button:disabled {background:#3b3430;color:#cec1b4}
+@media print {report-reviews {display:none}}
+
+/* A quiet endpaper, with the same stock as the bound pages. */
+.book-review,report-reviews {
+  --rv-paper:#fbf2e3;--rv-ink:#412e28;--rv-accent:#77422d;
+  --rv-print:linear-gradient(90deg,#ffffff70,var(--rv-paper) 10% 90%,#ffffff70),url('/assets/annual-book-paper-2027.jpg') center/100% 100% no-repeat;
+}
+:is(.book-review,report-reviews):is([data-topic=seohwa],[data-topic=relationship]) {--rv-paper:#fcf1ed;--rv-accent:#7b3b50}
+:is(.book-review,report-reviews):is([data-topic=dogyeom],[data-topic=moving]) {--rv-paper:#f3f1e4;--rv-accent:#31584b}
+:is(.book-review,report-reviews):is([data-topic=mujin],[data-topic=newyear]) {--rv-accent:#324455}
+:is(.book-review,report-reviews)[data-topic=ijun] {--rv-paper:#f7f0f5;--rv-accent:#603b63}
+details.book-review {
+  padding-inline:clamp(22px,7vw,44px);margin:14px auto;
+  color:var(--rv-ink);border:0;background:var(--rv-paper);text-align:start
+}
+details.book-review[open] {
+  background:linear-gradient(var(--rv-paper),transparent 12%,transparent 82%,var(--rv-paper)),var(--rv-print),var(--rv-paper);
+  padding-bottom:28px
+}
+details.book-review > summary {
+  list-style:none;text-align:center;display:flex;align-items:center;justify-content:center;
+  gap:10px;padding:23px 0;color:var(--rv-accent);font:600 18px/1.6 var(--serif)
+}
+details.book-review summary::-webkit-details-marker {display:none}
+details.book-review > summary::before {content:"";width:6px;height:6px;border:1px solid #a37848;transform:rotate(45deg)}
+details.book-review > summary::after {content:"＋";transform:none!important;font:400 18px/1 var(--sans)}
+details.book-review[open] > summary::after {content:"−"}
+details.book-review fieldset {justify-content:center;border-top:1px solid #ab815d70;padding-block:10px 2px}
+details.book-review legend {text-align:center;padding:0 10px;font:500 15px/1.7 var(--sans)}
+details.book-review fieldset .filled span {color:#a75813}
+details.book-review form > span {text-align:center;margin:0 auto 25px}
+details.book-review form > label {font:600 17px/1.7 var(--serif);color:var(--rv-ink)}
+details.book-review form textarea {background:linear-gradient(transparent calc(100% - 1px),#ac835635 1px) top/100% 32px;border:0;border-radius:0;padding:0 3px;line-height:32px;min-height:128px;color:#302623;caret-color:#613329}
+details.book-review form textarea:focus {outline:1px solid #98663b;outline-offset:4px}
+details.book-review button.review-publish {background:var(--rv-accent);min-height:50px}
+details.book-review form>p:empty {display:none}
+body .purchase-folios report-reviews[data-ready] {
+  display:block;box-sizing:border-box;background:linear-gradient(#fff6e963,#fff6e95c),var(--rv-print),var(--rv-paper);
+  padding:28px clamp(20px,6vw,42px) 24px;color:var(--rv-ink);margin-bottom:20px;
+}
+body :is(.purchase-folios,#homeDirectory) report-reviews[data-ready] h3 {
+  text-align:center;color:inherit;letter-spacing:-.04em;font:600 clamp(20px,5.8vw,27px)/1.5 var(--serif);
+  margin:0 0 15px;word-break:keep-all
+}
+body #homeDirectory report-reviews[data-ready] h3 {text-align:left}
+report-reviews .review-slides {
+  display:flex;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start
+}
+report-reviews .review-slides::-webkit-scrollbar{display:none}
+body report-reviews[data-ready] .review-slides>.review-entry {
+  scroll-snap-align:start;flex:0 0 100%;width:100%;box-sizing:border-box;min-width:0;
+  border-bottom:1px solid #aa805233;padding-block:16px;
+}
+body report-reviews[data-ready] .review-entry>header {
+  display:flex;margin:0;gap:0 10px;flex-wrap:wrap;
+  flex-direction:row;color:inherit;font:600 16px/1.5 var(--serif)
+}
+body report-reviews[data-ready] .review-entry>header span {font:400 16px/1.5 var(--sans);letter-spacing:1px;color:#88501f}
+body #homeDirectory report-reviews[data-ready] .review-entry>header span {color:#dfbb84}
+body report-reviews[data-ready] .review-entry>header strong {color:inherit; font:600 16px/1.65 var(--serif)}
+body report-reviews[data-ready] .review-entry>img {
+  width:40px;height:56px;object-fit:cover;float:left;margin:0 14px 10px 0;border-radius:2px
+}
+body report-reviews[data-ready] .review-entry small {margin:4px 0 14px;line-height:1.55;color:inherit}
+body report-reviews[data-ready] .review-entry :is(b,p) {clear:both}
+body report-reviews[data-ready] .review-entry p {text-align:start;text-wrap:pretty;color:inherit;font:500 16px/1.8 var(--sans)}
+body report-reviews[data-ready] .review-entry:not(.is-expanded)>p {
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden
+}
+body report-reviews[data-ready] .review-foot {display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 8px}
+body report-reviews[data-ready] button[hidden],report-reviews .review-paging[hidden]{display:none!important}
+body report-reviews[data-ready] .review-paging {display:flex;align-items:center;gap:0;justify-content:flex-end;margin-left:auto}
+body report-reviews[data-ready] .review-paging button {
+  padding:0;width:44px;height:44px;min-width:0;min-height:44px;font:400 24px/1 var(--sans);
+  display:grid;place-items:center;text-decoration:none;letter-spacing:0;background:transparent;color:inherit;border:0
+}
+body report-reviews[data-ready] .review-paging button:last-child {font-size:14px;font-weight:600}
+body report-reviews[data-ready] .review-paging span {font:500 13px/1 var(--sans);font-variant-numeric:tabular-nums}
+report-reviews .review-foot details[open] {flex-basis:100%}

@@ -916,7 +916,8 @@
           return false;
         }
         if(!current())return false;
-        const order=await request(reading,{operation:'prepare',comparison:{profile:data.profile,choice:data.choice},checkout:true,allowResume:true,expectedPrice:reading.PRICE},owner);
+        const order=await client.withDiscount(reading.PRICE,benefit=>request(reading,{operation:'prepare',comparison:{profile:data.profile,choice:data.choice},checkout:true,allowResume:true,expectedPrice:reading.PRICE,...benefit},owner),current);
+        if(!order){if(current())setStatus(status,'할인 쿠폰은 사용하지 않았어요.');return false;}
         if(!current())return false;
         if(order.id && ['paid','generating','ready'].includes(order.state)){await renderPurchased(order,data.host,owner,false,reading);return false;}
         if(order.state==='resume')return client.showResume(status,order,pendingKey(reading),reading.PRICE,reading.topic);
@@ -1846,6 +1847,7 @@
     show([cover,contents],{menu});
     bindPaidBook(contents,book,menu);
     bindChapterQuestions(result,reading,owner,contents);
+    window.TaekilReportReview?.mount(body,reading.id,result);
     const title=cover.querySelector('h2');
     title.tabIndex=-1;
     title.focus({preventScroll:true});

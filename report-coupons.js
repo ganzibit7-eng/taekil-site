@@ -105,6 +105,7 @@
         : response.status === 401 ? signInMessage : '쿠폰을 처리하지 못했어요. 잠시 후 다시 확인해 주세요.';
       const error = new Error(messages[code] || fallback);
       error.code = code;
+      if(payload.action==='release-next-report'&&data.message)error.message=data.message;
       throw error;
     }
     return data;
@@ -213,14 +214,60 @@
     });
     return link;
   }
+  function appendDiscount(target,offer,token,current) {
+    if(!offer||offer.state==='none')return;
+    if(!['available','reserved','used'].includes(offer.state)){
+      target.append(node('p','할인 쿠폰 내역을 확인하지 못했어요.'),action('다시 확인',()=>showWallet(token)));
+      return;
+    }
+    const row=node('section','','report-next-benefit');
+    const reserved=offer.state==='reserved';
+    const label=reserved?'적용 중':offer.state==='used'?'사용 완료':'사용 가능';
+    row.append(node('small','첫 구매 감사 쿠폰 · '+label),node('strong','다음 리포트 1,000원 할인'));
+    if(reserved){
+      const item=products[offer.product]?.[0]||'리포트';
+      const info=node('p',item+' 결제에 적용 중이에요.');
+      info.setAttribute('role','status');
+      row.append(info);
+      if(offer.releasable){
+        const undo=action('미결제 요청 취소',async()=>{
+          if(undo.disabled||!current())return;
+          if(!back.hidden){
+            undo.disabled=true;back.hidden=true;
+            try{
+              await request({action:'release-next-report',orderId:offer.orderId},token);
+              if(current())await showWallet(token);
+            }catch(error){
+              if(current()){
+                info.textContent=error.message;
+                undo.textContent='미결제 요청 취소';
+                undo.disabled=false;
+              }
+            }
+          }else{
+            info.textContent='기존 결제창을 닫으셨나요? 미결제 요청을 취소하면 다른 리포트에 할인을 쓸 수 있어요.';
+            undo.textContent='취소 확정';back.hidden=false;
+          }
+        });
+        const back=action('돌아가기',()=>{undo.textContent='미결제 요청 취소';back.hidden=true;info.textContent=item+' 결제에 적용 중이에요.';});
+        back.hidden=true;
+        row.append(undo,back);
+      }else row.append(node('p','결제 결과를 확인하고 있어요. 이미 결제하셨다면 다시 결제하지 마세요.'));
+    }else if(offer.state==='available'){
+      row.append(node('p','다음 유료 리포트 결제 시 한 번 자동 적용돼요. 무료 이용권과 중복 사용되지 않아요.'));
+    }
+    target.append(row);
+  }
   async function showWallet(token) {
     const target = byId('couponWallet');
     const sequence = ++profileRequest;
     const current = () => profileOpen && store.current(token) && sequence === profileRequest;
     try {
-      const passes = (await wallet(token)).filter(isAvailable).sort((a,b) => a.expiresAtMs - b.expiresAtMs);
+      const result=await request({action:'wallet',nextReport:true},token);
+      const passes = result.passes.filter(isAvailable).sort((a,b) => a.expiresAtMs - b.expiresAtMs);
       if (!current()) return;
       target.replaceChildren();
+      appendDiscount(target,result.nextReport,token,current);
       if (!passes.length) return;
       target.append(node('h3','사용 가능한 리포트'));
       for (const pass of passes) {

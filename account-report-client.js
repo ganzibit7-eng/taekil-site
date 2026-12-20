@@ -62,7 +62,45 @@
     });
   }
 
+  // A quote never creates an order. Recheck the amount and owner before reserving it.
+  async function withDiscount(price,send,current) {
+    const result=await send({nextReport:true});
+    if(result.state!=='next-discount')return result;
+    if(!current())return null;
+    if(result.amount!==1000||result.price!==price-1000||result.price<=0)throw Error('할인 금액을 확인하지 못했어요.');
+    const money=n=>n.toLocaleString('ko-KR')+'원';
+    const dialog=document.createElement('dialog');
+    dialog.className='next-report-dialog';
+    dialog.setAttribute('aria-label','리포트 할인 확인');
+    dialog.innerHTML='<p>첫 구매 감사 쿠폰</p><h3 tabindex="-1" autofocus>1,000원 할인 적용</h3><div></div><small>계정당 한 번, 결제가 완료되면 사용돼요.</small><button type="button"></button><button type="button">나중에 결제하기</button>';
+    dialog.querySelector('div').textContent=money(price)+' → '+money(result.price);
+    const [yes,no]=dialog.querySelectorAll('button');
+    yes.textContent=money(result.price)+' 결제창으로';
+    document.body.append(dialog);
+    const leave=()=>dialog.close();
+    let ok;
+    try{
+      ok=await new Promise(resolve=>{
+        dialog.onclose=()=>resolve(dialog.returnValue==='apply');
+        no.onclick=leave; yes.onclick=()=>dialog.close('apply');
+        window.addEventListener('hashchange',leave);
+        dialog.showModal();
+      });
+    } finally {
+      window.removeEventListener('hashchange',leave);
+      dialog.remove();
+    }
+    if(!ok||!current())return null;
+    const order=await send({nextReport:true,discountConfirmed:1000});
+    if(['checkout','resume'].includes(order.state)&&(order.price!==price-1000||order.discount!==1000)){
+      throw Error('결제 금액이 바뀌었어요. 다시 확인해 주세요.');
+    }
+    window.TaekilReportCoupons?.invalidate();
+    return order;
+  }
+
   function pay(data, { price, name, payAppName = name, pendingKey, returnFlag, returnPath, memo, metricTopic }) {
+    if(data.discount===1000 && price>1000)price-=1000;
     if (data.state !== 'checkout' || data.price !== price || data.name !== name ||
         !checkout.requireOpen() || !window.PayApp) return false;
     accountStore.setItem(pendingKey,data.id);
@@ -90,7 +128,7 @@
     const owner=accountStore.snapshot();
     const orderPrice=data.price ?? purchasePrice;
     if(data.price!=null && (!Number.isSafeInteger(data.price)||data.price<=0))throw new Error('결제 금액을 확인하지 못했어요.');
-    if(purchasePrice>0 && purchasePrice===orderPrice){
+    if(purchasePrice>0 && (purchasePrice===orderPrice||data.discount===1000&&purchasePrice-1000===orderPrice)){
       if(!accountStore.current(owner)||!checkout.requireOpen())return false;
       accountStore.setItem(pendingKey,data.id);
       status.textContent='';
@@ -130,5 +168,5 @@
     report.scrollIntoView({block:'start',behavior:'instant'});
   }
 
-  window.TaekilAccountReport = {request,revealReportStart,openOfferLogin,resumeCoupon,pay,showResume,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
+  window.TaekilAccountReport = {request,withDiscount,revealReportStart,openOfferLogin,resumeCoupon,pay,showResume,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
 })();

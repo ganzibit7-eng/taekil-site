@@ -425,7 +425,8 @@
             return false;
           }
           notice.textContent='결제창을 준비하고 있어요.';
-          order=await request('prepare-purchase',null,{checkout:true,hostedCheckout:true});
+          order=await client.withDiscount(price,benefit=>request('prepare-purchase',null,{checkout:true,hostedCheckout:true,...benefit}),current);
+          if(!order){if(current())notice.textContent='할인 쿠폰은 사용하지 않았어요.';return false;}
           if(!current())return false;
         }
         if(order.state==='owned'){
@@ -1487,6 +1488,7 @@
       if(chapter===closing)leaves.at(-1).classList.add('edition-colophon-art');
     }
     numberSheets(content);
+    window.TaekilReportReview?.mount(content,'newyear',data);
     const savedMonth=bindReadingPosition?.();
     if(savedMonth)showCalendar(savedMonth);
     contents.tabIndex=-1;

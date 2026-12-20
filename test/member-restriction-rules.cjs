@@ -74,4 +74,77 @@ check('unverified administrator address cannot list another member', 'DENY', {me
   auth:{...admin,token:{...admin.token,email_verified:false}}});
 check('stale administrator token after own withdrawal is denied', 'DENY', {method:'list',path:'users/other-member',auth:admin,
   docs:{[session]:{revokedAuthTimeThrough:now/1000 - 2}}});
+
+// All entitlement paths are simulated. No member data is read or written.
+const exampleId='c'.repeat(64);
+function review(name,expected,kind='newyear',options={}){
+  const annual=kind==='newyear',id=annual?'2027':exampleId;
+  const path='users/'+uid+'/reportReviews/'+kind+'_'+id;
+  const ref=annual?'newyearReports/'+digest(uid)+'_2027':'users/'+uid+'/'+kind+'Reports/'+id;
+  const doc=annual?{ownerUid:uid,status:'ready'}:{ready:true,report:{body:['chapter'],event:'계약'}};
+  const payload={kind,consent:false,alias:'익명',benefit:false,topic:kind,reportId:id,rating:4,text:'도움이 되었어요.',revision:1,updatedAt:instant};
+  const {patch,source,method='create',...other}=options;
+  check('review '+name,expected,{path,method,docs:{[ref]:{...doc,...source}},payload:{...payload,...patch},...other});
+}
+for(const kind of ['newyear','seohwa','dogyeom','ijun','mujin','relationship','date'])review(kind+' finished','ALLOW',kind);
+review('guest denied','DENY','newyear',{auth:null});
+review('someone else denied','DENY','date',{auth:kakao});
+review('no result yet','DENY','newyear',{source:{status:'pending'}});
+review('trial only','DENY','newyear',{docs:{}});
+review('wrong owner','DENY','newyear',{source:{ownerUid:'unknown'}});
+review('unfinished','DENY','mujin',{source:{report:{}}});
+review('preview only','DENY','ijun',{source:{ready:false}});
+review('admin example','DENY','newyear',{source:{adminGrant:true}});
+review('other admin example','DENY','seohwa',{source:{adminGrant:true}});
+review('expired','DENY','relationship',{source:{reportExpiresAt:'2025-10-01T02:00:00.000Z'}});
+review('forged key','DENY','newyear',{patch:{reportId:'2028'}});
+review('no arbitrary keys','DENY','newyear',{patch:{public:true}});
+review('invalid rating','DENY','newyear',{patch:{rating:6}});
+review('spaces only','DENY','newyear',{patch:{text:'  \n '}});
+review('too long','DENY','newyear',{patch:{text:'가'.repeat(501)}});
+review('update','ALLOW','date',{method:'update',existing:{revision:1},patch:{revision:2}});
+review('stale edit','DENY','date',{method:'update',existing:{revision:2},patch:{revision:2}});
+review('delete own','ALLOW','newyear',{method:'delete',payload:undefined,existing:{revision:1}});
+review('cannot read another','DENY','newyear',{method:'get',auth:kakao,payload:undefined});
+review('owner read','ALLOW','date',{method:'get',payload:undefined});
+review('admin list','ALLOW','date',{method:'list',auth:admin,payload:undefined});
+review('valid opt-in','ALLOW','newyear',{patch:{consent:true,alias:'김••'}});
+review('moving date','ALLOW','date',{source:{report:{event:'이사'}},patch:{topic:'moving'}});
+review('opening date','ALLOW','date',{source:{report:{event:'개업'}},patch:{topic:'opening'}});
+review('wrong product','DENY','date',{patch:{topic:'opening'}});
+review('full name denied','DENY','newyear',{patch:{alias:'김가상',consent:true}});
+review('owner cannot publish','DENY','seohwa',{patch:{decision:'approved'}});
+const post='abcdef0123456789abcd';
+const privateReview='users/'+uid+'/reportReviews/newyear_2027';
+const copy={text:'가상 문장',rating:2,alias:'가••',benefit:false,topic:'newyear'};
+const original={...copy,consent:true,revision:1,kind:'newyear',reportId:'2027',updatedAt:instant};
+const approved={...original,decision:'approved',publication:post};
+const refPath='reviewLinks/'+post;
+const refs={[refPath]:{uid,review:'newyear_2027'},[privateReview]:approved};
+const apply={path:privateReview,method:'update',auth:admin,existing:original,payload:approved};
+check('moderator accepts consent','ALLOW',apply);
+check('moderator cannot alter text','DENY',{...apply,payload:{...approved,text:'edited'}});
+check('moderator cannot change rating','DENY',{...apply,payload:{...approved,rating:5}});
+check('no forced consent','DENY',{...apply,existing:{...original,consent:false}});
+check('reviewer cannot approve','DENY',{...apply,auth:member});
+check('hold with reason','ALLOW',{...apply,payload:{...original,decision:'개인정보 포함',publication:''}});
+const visitor={path:'reviewCopies/'+post,method:'get',auth:null,existing:copy,docs:refs};
+check('guest can view approved copy','ALLOW',visitor);
+check('guest cannot list copies','DENY',{...visitor,method:'list'});
+check('guest cannot read link','DENY',{...visitor,path:refPath,existing:refs[refPath]});
+check('no extra fields','DENY',{...visitor,existing:{...copy,email}});
+check('inactive after author edit','DENY',{...visitor,docs:{...refs,[privateReview]:original}});
+check('no exposure after deletion','DENY',{...visitor,docs:{...refs,[privateReview]:null}});
+check('approval does not cover a different text','DENY',{...visitor,existing:{...copy,text:'changed'}});
+check('withdrawn consent','DENY',{...visitor,docs:{...refs,[privateReview]:{...approved,consent:false}}});
+check('owner can unpublish','ALLOW',{...visitor,method:'delete',auth:member});
+check('third party cannot unpublish','DENY',{...visitor,method:'delete',auth:kakao});
+check('guest cannot post','DENY',{...visitor,method:'create',existing:undefined,payload:copy});
+check('only timestamp in public listing','DENY',{path:'reviewBoards/all/notices/'+post,method:'create',auth:admin,payload:{at:instant,uid}});
+check('moderator can add notice','ALLOW',{path:'reviewBoards/all/notices/'+post,method:'create',auth:admin,payload:{at:instant}});
+for (const kind of ['newyear','seohwa','dogyeom','ijun','mujin','date','relationship']) {
+  review(kind+' coupon reader','ALLOW',kind,{source:{couponGrantId:'mock-used-pass'},patch:{alias:'김••',consent:true}});
+}
+check('disclose sponsored pass on approval','ALLOW',{...apply,payload:{...approved,benefit:true}});
+check('disclosure must match','DENY',{...visitor,existing:{...copy,benefit:true}});
 module.exports = tests;

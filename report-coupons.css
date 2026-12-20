@@ -145,3 +145,23 @@ details.report-coupon-use > summary {
 .admin-benefit-dialog select {width:100%;min-width:0;min-height:46px;border:1px solid #716065;border-radius:6px;padding:8px;background:#241f21;color:#f6ece4;font:inherit;font-size:16px}
 .admin-benefit-dialog :is(.admin-perm-actions .btn,.coupon-action) {width:100%;min-height:46px;justify-content:center;border:0;border-radius:7px;background:#e6cda8;color:#30241c;font-weight:700}
 .admin-benefit-dialog button:disabled {opacity:.55}
+#couponWallet .report-next-benefit {
+  border-block:1px solid #b59a7047; padding:18px 0; margin:12px 0; color:#f6ebdb;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left
+}
+#couponWallet .report-next-benefit small {display:block;color:#dfbd86;font:500 14px/1.6 var(--sans)}
+#couponWallet .report-next-benefit strong {display:block;margin:6px auto;font:600 20px/1.5 var(--serif);color:inherit}
+#couponWallet .report-next-benefit p {margin:6px 0;color:inherit;font:400 15px/1.65 var(--sans)}
+#couponWallet .report-next-benefit button[hidden] {display:none!important}
+dialog.next-report-dialog {
+  width:min(calc(100% - 36px),380px);margin:auto;box-sizing:border-box;
+  padding:30px 20px 12px;color:#362427;background:#fbf3e5;border:0;
+  text-align:center;word-break:keep-all;border-radius:12px;font:500 16px/1.65 var(--sans);
+}
+dialog.next-report-dialog::backdrop {background:#140e12ac}
+dialog.next-report-dialog h3 {margin:6px 0 10px;color:inherit;font:600 25px/1.4 var(--serif)}
+dialog.next-report-dialog p,dialog.next-report-dialog small {display:block;color:#694539;margin:0;font:500 14px/1.65 var(--sans)}
+dialog.next-report-dialog small {margin:6px auto 20px}
+dialog.next-report-dialog button {display:block;width:100%;margin:0;min-height:48px;font:600 16px/1.5 var(--sans);border:none;background:#4c3033;border-radius:5px;color:#fff8f0}
+dialog.next-report-dialog button+button {color:#543633;background:transparent;font-size:15px}
+dialog.next-report-dialog h3:focus {outline:none}

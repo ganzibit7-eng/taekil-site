@@ -344,6 +344,8 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
+<link rel="stylesheet" href="report-review.css?v=review-book-1">
+<script src="report-review.js?v=review-book-1"></script>
 <script src="consultation-experience.js?v=my-letter-1"></script>
 
 <script src="navigation-stability.js?v=20261111-2"></script>
@@ -353,10 +355,10 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="report-pages-preview.css?v=ink-episode-1">
 <script src="report-pages-preview.js?v=first-frame-1"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
 <script src="report-art.js?v=winter-proof-1"></script>
-<script src="report-purchase-folios.js?v=annual-location-1"></script>
+<script src="report-purchase-folios.js?v=review-book-1"></script>
 <script src="annual-reading-layout.js?v=annual-clock-1"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=season-dialogue-1"></script><script src="newyear-example.js?v=winter-proof-1"></script>
+<script src="newyear-consultation.js?v=review-book-1"></script><script src="newyear-example.js?v=winter-proof-1"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>
@@ -369,28 +371,28 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="site-menu.css?v=annual-example-dec07"><script src="site-menu.js?v=annual-example-dec07"></script>
 <link rel="stylesheet" href="interaction-refinement.css?v=home-chat-button-1">
 <script src="account-session.js?v=member-login-1129"></script>
-<link rel="stylesheet" href="report-coupons.css?v=member-benefits-dec03">
-<script src="report-coupons.js?v=coupon-entry-dec07"></script>
+<link rel="stylesheet" href="report-coupons.css?v=next-report-1">
+<script src="report-coupons.js?v=next-report-1"></script>
 <script src="report-coupon-use.js?v=annual-coupon-birth-dec07"></script>
 <script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=report-visits-dec07"></script>
 <script src="preview-funnel.js?v=20261119-daily"></script>
 <link rel="stylesheet" href="date-comparison.css?v=date-edition-dec07">
-<script src="account-report-client.js?v=reader-continuity-2"></script>
+<script src="account-report-client.js?v=next-report-1"></script>
 <script src="report-decision-core.js?v=feedback-local-dec07"></script>
 <link rel="stylesheet" href="opening-report.css?v=opening-dock-dec11">
 <script src="opening-report.js?v=reader-continuity-2"></script>
-<script src="date-report.js?v=candidate-pairs-1"></script>
+<script src="date-report.js?v=review-book-1"></script>
 <script src="date-comparison.js?v=scene-letter-1"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
 <link rel="stylesheet" href="relationship-report.css?v=scene-practice-1">
-<script src="relationship-report.js?v=scene-reading-1"></script>
+<script src="relationship-report.js?v=review-book-1"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=ridge-story-1">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=reading-dec07"></script>
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
-<script src="seohwa-report.js?v=ridge-story-1"></script>
+<script src="seohwa-report.js?v=review-book-1"></script>
 <link rel="stylesheet" href="report-manuscript.css?v=season-dialogue-1">
 </body>
 </html>
