@@ -484,9 +484,9 @@
       ['함께 쓰는 돈이라면 총액과 내가 낼 몫을 분리해 적어 보세요.','공동 부담을 먼저 정할 달과 수입 기회를 살필 달은 어떻게 다를까요?']
     ],
     seohwa:[
-      ['연락을 기다리는 상황이라면, 횟수와 답장이 늦을 때 바라는 안내 중 무엇이 중요한지 적어 보세요.','먼저 약속을 제안할 달과 서로의 기대를 맞출 달을 비교해 보세요.'],
-      ['서운했던 말 하나를 골라, 다음번에는 어떻게 말해 주면 좋을지 한 문장으로 바꿔 보세요.','가까워질 계기가 생기는 때와 속도를 조절할 때는 어떻게 다를까요?'],
-      ['관계에서 자주 맞춰 주는 일과 꼭 지키고 싶은 약속을 한 가지씩 써 보세요.','내가 편안해지는 때와 선을 다시 정하고 싶어지는 때를 비교해 보세요.']
+      ['지난번에 마음이 놓였던 연락을 떠올려 보세요. 자주 연락이 와서였나요, 다음 연락이 언제일지 알아서였나요?','먼저 약속을 제안할 달과 서로의 기대를 맞출 달을 비교해 보세요.'],
+      ['다음 대화에서 사과하고 싶은 일과 꼭 설명하고 싶은 일을 한 가지씩 골라 보세요. 둘 다 말해도 괜찮아요.','가까워질 계기가 생기는 때와 속도를 조절할 때는 어떻게 다를까요?'],
+      ['‘또 그랬잖아’라는 말이 떠오르면 가장 최근의 일만 남겨 보세요. 그날 바랐던 행동 하나를 덧붙여도 좋아요.','내가 편안해지는 때와 선을 다시 정하고 싶어지는 때를 비교해 보세요.']
     ],
     ijun:[
       ['보내고 싶은 말을 적고, 안부를 전하려는 건지 답을 받고 싶은 건지 구분해 보세요.','대화를 다시 생각해 볼 달과 내 기준을 먼저 정할 달을 비교해 보세요.'],
@@ -498,6 +498,12 @@
       ['최근 만든 결과 중 새 자리에서도 써 볼 수 있는 사례를 하나 골라 보세요.','준비한 경험을 보여줄 달과 배우는 데 시간을 쓸 달을 비교해 보세요.']
     ]
   };
+  // Tie the free reading to a chapter that exists in this year's full edition.
+  const loveRoutes=[
+    {chapter:4,question:'답장이 늦어도 마음이 놓이는 사람에게는 어떤 공통점이 있을까요?',benefit:'내가 편안함을 느끼는 상대의 특징과 애정을 주고받는 방식을 살펴봐요.'},
+    {chapter:5,question:'먼저 다가갈 때와 잠시 쉬어 갈 때를 어떻게 구분할까요?',benefit:'관계를 한 걸음 진전시킬 시기와 서로의 속도를 살펴야 할 시기를 비교해요.'},
+    {chapter:3,question:'쌓아 둔 마음을 꺼내기 전에, 어느 달에 특히 신경 쓰면 좋을까요?',benefit:'1월부터 12월까지 가까운 사이에서 달마다 살펴볼 점을 짚어요.'}
+  ];
   function personalMonthSection(data){
     const pick=window.TaekilReportPreviewStories?.personalMonth?.(data.reading,data.context,data.choice,
       window.Solar,window.LunarUtil,profileBirthDay(data.profile),data.profile,window.TaekilRelationshipPeriods);
@@ -531,10 +537,11 @@
     if(notes){
       const [action,question]=notes[data.choice]||notes[0];
       const next=el('dl',null,'sr-preview-next');
-      next.append(el('dt','지금 해볼 일'),el('dd',action),el('dt','전체 리포트에서 이어 읽기'),el('dd',question));
+      next.append(el('dt','지금 해볼 일'),el('dd',action));
+      if(data.reading.id!=='seohwa')next.append(el('dt','전체 리포트에서 이어 읽기'),el('dd',question));
       section.append(next);
     }
-    return {section,link:previewJump(el('a',pick.month+'월 · '+pick.label+' 살펴보기'),title,section)};
+    return {section,month:pick.month,link:previewJump(el('a',pick.month+'월 · '+pick.label+' 살펴보기'),title,section)};
   }
   function previewEdition(host,opening,data,coverNav){
     const edition=window.TaekilAdvisorTeaserEdition?.build(data.reading.topic,{...data.context,choice:data.choice});
@@ -576,7 +583,12 @@
       host.append(months.section);
     }
     const personal=personalMonthSection(data);
-    if(personal){opening.before(personal.section);coverNav.prepend(personal.link);}
+    if(personal){
+      opening.before(personal.section);
+      coverNav.prepend(personal.link);
+      const heading=opening.closest('.sr-pages')?.querySelector('.sr-love-next .sr-edition-label');
+      if(heading)heading.prepend(personal.month+'월 풀이 다음으로 · ');
+    }
     host.hidden=!host.childElementCount;
   }
 
@@ -618,15 +630,17 @@
     paymentNote.dataset.checkoutAction='';
     paymentNote.append(el('strong',won.format(reading.PRICE)+'원'),el('span',client.retentionNotice+' · 자동 갱신 없음'));
     const benefits=el('ul',null,'sr-benefits');
+    const route=reading.id==='seohwa'&&loveRoutes[choice];
+    const recommended=route&&topicContent?.topics.seohwa?.chapters[route.chapter-2];
     const topicBenefit={
-      seohwa:['관계를 움직일 때','새 인연을 만나기 좋은 때와 가까운 사이에서 마음을 표현할 때를 내 월운으로 살펴봐요.'],
+      seohwa:recommended?[route.chapter+'장 · '+recommended,route.benefit]:['관계를 움직일 때','새 인연을 만나기 좋은 때와 가까운 사이에서 마음을 표현할 때를 내 월운으로 살펴봐요.'],
       dogyeom:['돈이 들어올 달과 지출을 점검할 달','내 12개월 안에서 기회 점수와 지출 점검 점수를 따로 비교하고, 둘이 겹치는 달에는 어떤 조건을 살펴볼지 읽어요.'],
       ijun:['연락과 기다림의 시기','먼저 말을 걸 때와 기다릴 때를 비교하고, 다시 만났을 때 되풀이하기 쉬운 대화를 짚어요.'],
       mujin:['남을 때와 옮길 때','지금 자리에서 살릴 강점과 이직을 검토할 달을 함께 보고, 새 역할에서 확인할 조건을 짚어요.']
     };
     for(const [title,description] of [
       topicBenefit[reading.id],
-      ['개인 풀이 6개 장',reading.id==='dogyeom'?'열어본 리포트는 내 기록에서 다시 읽을 수 있어요.':'무료 첫 장과 함께 사주표 읽기 안내 2장까지 내 기록에서 다시 읽을 수 있어요.'],
+      ['개인 풀이 총 6장',route?'무료로 읽은 첫 장에 올해 총평부터 앞으로 10년의 인연운까지 다섯 장이 더해져요.':reading.id==='dogyeom'?'열어본 리포트는 내 기록에서 다시 읽을 수 있어요.':'무료 첫 장과 함께 사주표 읽기 안내 2장까지 내 기록에서 다시 읽을 수 있어요.'],
       [withName(reading)+' 채팅 상담 3회','리포트 열람 기간 동안 마음에 남은 대목을 이어서 물어볼 수 있어요.']
     ]){
       const benefit=el('li');
@@ -646,7 +660,7 @@
     gate.append(methods);
     if(!adminPreview)methods.append(paused,checkout.statusNote());
     if(!adminPreview&&!accountStore.owner()){
-      methods.querySelector('h4').after(el('p','첫 장은 로그인 없이 읽을 수 있어요. 로그인 후 결제하거나 쿠폰을 쓰면 같은 계정에서 전체 리포트를 다시 볼 수 있어요.','sr-account-hint'));
+      methods.querySelector('h4').after(el('p','로그인 후에도 입력한 정보가 이어져요. 완성된 리포트는 내 기록에서 다시 읽을 수 있어요.','sr-account-hint'));
     }
     if(!adminPreview && accountStore.owner()){
       methods.append(window.TaekilReportCouponUse.control('taekilso_'+reading.id+'_story_report',async(passId,owner)=>{
@@ -712,10 +726,11 @@
       methods.focus({preventScroll:true});
       methods.scrollIntoView({block:'center',behavior:'instant'});
     }
-    if(reading.id==='seohwa'&&!adminPreview){
+    if(recommended&&!adminPreview){
       const next=el('aside',null,'sr-love-next');
-      next.append(el('p','이 관계에서 먼저 다가갈 달과 기다릴 달은 언제일까요?'),
-        button('내 월별 풀이와 상담 3회 · '+won.format(reading.PRICE)+'원 보기','sr-secondary',showMethods));
+      next.append(el('p','추천 '+route.chapter+'장','sr-edition-label'),
+        el('h4',route.question),el('p',route.benefit),
+        button('전체 6장과 상담 3회 · '+won.format(reading.PRICE)+'원 보기','sr-secondary',showMethods));
       chapter.append(next);
     }
     contents.append(chapter,chart,edition);

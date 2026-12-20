@@ -602,14 +602,14 @@
     love: {
       title:'비가 그치기 전에', hook:'“나중에 얘기하자.” 그 나중은 언제일까. 다온은 오늘도 같은 자리에 찻잔 두 개를 놓았다.',
       scenes:[
-        ['저녁 일곱 시, 창가','어제 다투고 그가 먼저 일어선 자리다. 내가 늦을 때면 그가 따뜻한 차를 시켜 두곤 했다. 오늘은 내가 그러고 싶었다.','어제, 십 분 늦는다고만 해 줬어도.','빗속 찻집 창가에서 혼자 기다리는 다온'],
-        ['일곱 시 십 분, 읽음 표시','어제 보낸 마지막 말은 “넌 항상 그래”였다. 늦었다고 화를 냈지만 사실은 비 오는 길에 무슨 일이 생긴 줄 알았다.','걱정했다고 쓰면, 또 재촉하는 것처럼 들릴까?','찻잔 두 개 너머로 빗물이 흘러내리는 창문'],
-        ['보내기 직전','답장 칸에 쓴 사과를 지웠다. “괜찮아”도 지웠다. 그 말을 보내면 내일은 차마 괜찮지 않았다고 할 수 없을 것 같았다.','제일 듣고 싶은 한마디가 뭐였어요?','휴대전화 불빛을 바라보는 다온의 눈'],
-        ['우산을 펼 때','“어젠 걱정돼서 말이 세게 나왔어. 오늘은 먼저 갈게. 내일 저녁에 잠깐 통화할 수 있을까?” 두 번째 차를 포장해 들고 밖으로 나왔다.','비는 아직 오고 있었다. 이번엔 우산을 펴는 데 답장이 필요하지 않았다.','분홍 우산을 쓰고 불빛이 비친 거리를 걷는 다온']
+        ['저녁 일곱 시, 창가','어제 다투고 그가 먼저 일어선 자리다. 다온이 늦는 날이면 그는 늘 차를 미리 시켜 뒀다. 오늘은 다온이 그랬다.','어제, 십 분 늦는다고만 해 줬어도.','빗속 찻집 창가에서 혼자 기다리는 다온'],
+        ['일곱 시 십 분, 읽음 표시','“넌 항상 그래.” 어제 보낸 마지막 말에 이제야 읽음 표시가 떴다. 비 오는 길에 무슨 일이라도 생긴 줄 알았다고, 그 말을 먼저 했어야 했는데.','걱정했다고 쓰면, 또 재촉하는 것처럼 들릴까?','찻잔 두 개 너머로 빗물이 흘러내리는 창문'],
+        ['보내기 직전','다온은 “미안해”를 썼다 지웠다. “괜찮아”도 지웠다. 한 번 괜찮다고 해 버리면, 내일은 차마 서운했다고 말할 수 없을 것 같았다.','제일 듣고 싶은 한마디가 뭐였어요?','휴대전화 불빛을 바라보는 다온의 눈'],
+        ['우산을 펼 때','“어젠 걱정돼서 말이 세게 나왔어. 오늘은 먼저 갈게. 내일 저녁에 잠깐 통화할 수 있을까?”\n\n전송을 누르고, 식은 찻잔 옆에 놓인 우산을 집어 들었다.','비는 아직 오고 있었다. 이번엔 우산을 펴는 데 답장이 필요하지 않았다.','분홍 우산을 쓰고 불빛이 비친 거리를 걷는 다온']
       ],
       reading:'다온에게는 함께 마시던 차가 먼저 떠올랐어요. 임신(壬申) 일주의 다온에게 편인은 남들이 지나친 장면에 자기만의 뜻을 붙이는 기질로 읽혀요. 그 사람이 차를 미리 시켜 둔 일을 다온은 “널 기다리고 있어”라는 말로 기억한 거예요.',
       turn:'같은 자리에 내가 앉아 있었다면 어떤 말이 먼저 떠올랐을까요?',
-      echoes:['도착하면 한 줄만 남겨 줄래? 그럼 나도 내 저녁을 편하게 보낼 수 있어.','어제 일은 아직 마음에 남아 있어. 우리 조금 쉬고 아홉 시에 다시 얘기할까?','지금은 웃고 넘길 수 있지만, 다음에도 그러면 서운할 것 같아.']
+      echoes:['도착하면 한 줄만 남겨 줄래? 그럼 나도 내 저녁을 편하게 보낼 수 있어.','어제 일은 아직 마음에 남아 있어. 우리 조금 쉬고 아홉 시에 다시 얘기할까?','어제는 괜찮다고 했는데, 사실 좀 서운했어. 다음엔 늦는다고 한마디만 해 줄래?']
     },
     wealth: {
       title:'마흔 번째 찻잔', hook:'“이 잔, 마흔 개도 될까요?” 가람이 손님에게 덤으로 건넨 찻잔 하나가 공방에서 가장 큰 주문이 됐다.',
@@ -655,10 +655,20 @@
     love: {
       alt:'휴대전화 너머로 빗길을 보는 다온',
       pause:'화면이 켜졌다. 답장이었다면 좋았을 텐데. 내일도 비가 온다는 알림이었다.',
+      focus:[
+        '연락이 뜸할 때 내가 안심하는 조건을 살피고, 기다리는 마음을 전할 두 가지 표현을 읽어요.',
+        '다툰 뒤 내가 마음을 정리하는 방식을 살피고, 먼저 말을 꺼낼 두 가지 표현을 읽어요.',
+        '내가 서운함을 말하는 방식을 살피고, 오래 참기 전에 꺼낼 두 가지 표현을 읽어요.'
+      ],
+      prompts:[
+        '서화 · 기다리는 동안 어떤 소식이 필요했나요?',
+        '서화 · 아직 화가 나 있다면 어떻게 말을 걸까요?',
+        '서화 · 그날 꼭 해 주길 바란 게 있었나요?'
+      ],
       endings:[
-        '집 앞에 도착한 다온은 휴대전화를 가방에 넣었다. 따뜻한 차를 마시는 동안만큼은 두 손으로 잔을 감싸고 싶었다.',
-        '다음 날 아홉 시. 다온은 “어제 누가 먼저 자리를 떴지?” 대신 “어제 집에 잘 들어갔어?”로 통화를 시작했다.',
-        '다온은 메모에 적어 둔 세 번의 서운함 중 어젯밤 일 하나만 남겼다. 그 옆에 그때 듣고 싶었던 말도 적었다.'
+        '집에 와서야 답장이 왔다. “나도 방금 도착했어.” 다온은 그제야 어깨에 힘을 풀었다. 긴 설명을 듣고 싶었던 줄 알았는데, 그 한 줄에 마음이 놓였다.',
+        '다음 날 아홉 시, 둘은 한참 말이 없었다. “나 아직 좀 화났어.” 다온이 조심스레 덧붙였다. “그래도 네 목소리는 듣고 싶었어.”',
+        '아침이 되자 다온은 메모장을 펼쳤다. ‘지난번에도’로 시작하는 두 줄을 지웠다. 마지막 한 줄이 남았다. ‘어제는 언제쯤 올지 몰라서, 차가 다 식을 때까지 기다렸어.’'
       ]
     },
     wealth: {
@@ -774,6 +784,7 @@
       if(i===1)plate.dataset.playOnce='';
       plate.append(image);
       const note = make('p',copy,'serial-note');
+      if(copy.includes('\n'))note.classList.add('serial-pause');
       const words = make('blockquote',line,'serial-line');
       const heading = make(personal?'h5':'h2',time,'serial-time');
       if(i===0)heading.tabIndex=-1;
@@ -814,6 +825,32 @@
     const rewind=make('details');
     const label=make('summary','가상 이야기 · '+serial.title);
     rewind.append(label,makeSerial(topic,true));
+    // A reader who skipped the prologue can revisit it without losing the personal reading.
+    if(topic==='love'){
+      label.textContent='다온의 이야기 · '+serial.title;
+      const lines=[
+        ['도착하면 한 줄만 남겨 줄래?', '비가 오니까 집에 잘 갔는지 걱정되더라. 바쁜 날엔 도착했다고만 알려 줘도 마음이 놓일 것 같아.'],
+        ['지금은 말이 잘 안 나와. 아홉 시에 통화할까?', '아까 목소리가 커진 건 미안해. 내가 왜 속상했는지도 얘기하고 싶어. 조금 쉬었다가 아홉 시에 다시 얘기할까?'],
+        ['아까 웃어넘겼는데, 실은 조금 서운했어.', '기다리면서 몇 번이나 시계를 봤어. 다음에 늦을 땐 대략 몇 시쯤 올 수 있는지 알려 주면 좋겠어.']
+      ][choice];
+      const group=make('div','','serial-phrasing');
+      group.setAttribute('role','group');
+      group.setAttribute('aria-label','전하고 싶은 말투 선택');
+      const line=make('p',lines[0],'serial-echo');
+      line.setAttribute('aria-live','polite');
+      for(const [i,title] of ['짧게 건네기','마음까지 전하기'].entries()){
+        const tone=make('button',title);
+        tone.type='button';
+        tone.setAttribute('aria-pressed',String(i===0));
+        tone.addEventListener('click',()=>{
+          for(const option of group.children)option.setAttribute('aria-pressed',String(option===tone));
+          line.textContent=lines[i];
+        });
+        group.append(tone);
+      }
+      wrap.append(group,line,rewind);
+      return wrap;
+    }
     rewind.open=!finishedStories.has(topic);
     wrap.append(rewind,make('p','내 상황에 대입해 볼 한마디','serial-after-label'),
       make('p',serial.echoes[choice],'serial-echo'));
@@ -936,14 +973,16 @@
     line.append(make('span','무료 첫 장 · 로그인 없이'));
     addJump(line,'고민 바꾸기',entry,legend);
     const title=make('h2');
+    const focus=make('p');
     const options=Array.from(entry.querySelectorAll('input[type="radio"]'));
     function showFocus(){
       const choice=options.findIndex(input=>input.checked);
       title.textContent=report.stories[choice]?.title || report.cover;
+      focus.textContent=storyDetails[key]?.focus?.[choice] || firstReadingFocus[key];
     }
     entry.querySelector('.consultation-story-choices').addEventListener('change',showFocus);
     showFocus();
-    lead.append(line,title,make('p',firstReadingFocus[key]));
+    lead.append(line,title,focus);
     const full=make('div','','story-reading-meta');
     full.append(make('span','전체 6장 · '+report.PRICE.toLocaleString('ko-KR')+'원'),
       make('span','채팅 상담 3회 포함'));
@@ -994,6 +1033,7 @@
     const legend = make('legend', feature.questionTitle);
     legend.tabIndex = -1;
     choices.append(legend);
+    const cue=make('p','','consultation-story-question-label');
     const scenes = [];
     let currentScene;
     feature.choices.forEach(([label, text, scene], index) => {
@@ -1010,6 +1050,7 @@
       }
       if (clip) scenes.push(clip.figure);
       const apply = () => {
+        cue.textContent=storyDetails[key]?.prompts?.[index] || (serials[key]?'내 상황에 대입해 볼 한마디':featureReport(key)?'리포트에서 먼저 살펴볼 고민':'이 질문으로 상담을 시작해요');
         question.textContent = serials[key]?.echoes[index] || (featureReport(key)?label:text);
         start.dataset.storyQuestion = text;
         context.textContent = label;
@@ -1030,7 +1071,7 @@
       choices.append(option);
     });
     question.setAttribute('aria-live', 'polite');
-    entry.append(choices, ...scenes, make('p', serials[key]?'내 상황에 대입해 볼 한마디':featureReport(key)?'리포트에서 먼저 살펴볼 고민':'이 질문으로 상담을 시작해요', 'consultation-story-question-label'), question);
+    entry.append(choices, ...scenes, cue, question);
     return legend;
   }
 
@@ -1335,7 +1376,12 @@
       if(episode){
         entry.dataset.serial=key;
         episode.after(entry);
-        addJump(actions,'웹툰 첫 장면',episode,episode.querySelector('h2'));
+        if(key==='love'){
+          const free=make('button','첫 장 무료로 읽기','report-story-read');
+          free.type='button';
+          free.addEventListener('click',()=>start.click());
+          actions.append(free);
+        }else addJump(actions,'웹툰 첫 장면',episode,episode.querySelector('h2'));
         legend.after(make('p','고민을 고르면 그 뒤의 이야기가 달라져요.','serial-hint'));
       } else {
         const read=make('button','내 무료 첫 장 읽기','report-story-read');
@@ -1350,7 +1396,7 @@
       }
       if(reportContents[key])body.append(reportOutline(key,report,entry,legend));
     }
-    addJump(actions, '내 상황 먼저 고르기', entry, legend);
+    addJump(actions, key==='love'?'내 고민 고르기':'내 상황 먼저 고르기', entry, legend);
     if (key === 'wealth') addWealthReportFilm(intro, episode ? entry : actions, entry, legend);
     if (key === 'move-planning') {
       const dates = make('a', '담원의 이사 날짜 비교', 'btn');
@@ -1373,7 +1419,7 @@
       // One action, in the reading flow until its space moves past the header.
       const slot=make('div','','serial-start-slot');
       episode.querySelector('.serial-scene').after(slot);
-      slot.append(dock,make('span','로그인 없이 내 사주로 읽을 수 있어요.','serial-guest-note'));
+      slot.append(dock,make('span',key==='love'?'로그인 없이 내 연애 성향과 눈여겨볼 한 달을 읽어요.':'로그인 없이 내 사주로 읽을 수 있어요.','serial-guest-note'));
       let scheduled=false;
       const placeStart=()=>{
         scheduled=false;
