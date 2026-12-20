@@ -131,7 +131,7 @@
     '수':'수는 흐르는 길을 고르는 모습을 상징해요. 손님이 들어와 선택하고 결제한 뒤 나가는 순서를 실제로 따라가 보며 막히는 곳을 찾는 데 연결해 볼 수 있어요.'
   };
 
-  function dayPassage(candidate,index) {
+  function dayPassage(candidate,index,top) {
     const block = el('div','','opening-day-passage');
     const note = elementNotes[candidate.element];
     if(note) block.append(el('p',candidate.ganji+'일의 '+note));
@@ -139,14 +139,16 @@
     const strengths = people.filter(person=>person.weight>0);
     const cautions = people.filter(person=>person.weight<0);
     let practical;
-    if(strengths.length && cautions.length){
+    if(index>0&&top&&candidate.points===top.points){
+      practical='첫 후보와 점수가 같아요. 첫 손님을 받기 전날에 물건 인수와 시험 운영이 겹친다면 둘을 나눌 수 있는 날짜를 고르세요.';
+    } else if(strengths.length && cautions.length){
       practical = strengths.map(person=>person.label).join('·')+' 쪽과 '+cautions.map(person=>person.label).join('·')+' 쪽의 관계가 엇갈려요. 첫날 함께 있어야 하는 시간과 각자 맡아도 되는 일을 나눠 이 날짜를 검토해 보세요.';
     } else if(cautions.length){
       practical = '이날만 가능하다면 그 전에 한 차례 시험 운영 시간을 확보해 보세요. 상극으로 반영된 '+cautions.map(person=>person.label).join('·')+' 쪽이 장비 점검과 손님 응대를 같은 시간에 맡는지부터 확인할 만해요.';
     } else if(index===0){
       practical = '정식 개업일로 먼저 검토할 만해요. 집기나 물건을 이 날짜 전에 받을 수 있는지, 가오픈 뒤 손볼 시간을 확보할 수 있는지부터 확인해 보세요.';
     } else {
-      practical = '이 날이 실제 영업 시간과 맞으면 대체 후보로 남겨 보세요. 순위표의 앞 날짜를 고를 때보다 가오픈에 쓸 수 있는 날이 얼마나 달라지는지가 판단의 기준이 돼요.';
+      practical = '먼저 꼽은 날에 준비를 다 마치기 어렵다면 이 날짜도 비교해 보세요. 시험 운영에서 생긴 문제를 고치고 한 번 더 시험할 수 있는지가 중요해요.';
     }
     block.append(el('strong','이 날짜를 실제 일정에 넣을 때'),el('p',practical));
     return block;

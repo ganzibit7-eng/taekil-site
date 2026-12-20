@@ -452,6 +452,7 @@
   function slide(data,date,home){
     const row=entry(data,date,true);
     if(home){
+      row.querySelector('header strong').textContent=topics[data.topic];
       const thumb=node('img');
       thumb.src='/assets/purchase-folios/'+data.topic+'-cover-thumb.webp';
       thumb.width=40;thumb.height=56;thumb.alt='';thumb.loading='lazy';
@@ -507,7 +508,9 @@
       let last=null,rail,loading=false,finished=false,failed=false;
       const valid=()=>wrapper.isConnected&&version===wrapper.version;
       const note=node('details');
-      note.append(node('summary','후기 게시 기준'),node('p','완성된 리포트를 이용한 회원이 리포트마다 한 번 작성할 수 있어요. 공개에 동의한 후기 중 개인정보, 도배, 광고, 비방 등 게시 기준을 위반한 내용을 제외하고 공개일이 최근인 순서로 보여 드려요. 별점은 그대로 표시해요. 수정하거나 동의를 철회하면 기존 후기는 내려갑니다.'));
+      note.append(node('summary','후기 안내'),
+        node('p','완성된 리포트를 이용한 회원이 리포트별로 한 번 작성해요. 공개에 동의한 후기는 관리자 확인 후 최신 공개 순으로 보여 드려요. 별점은 회원이 직접 매긴 1~5점이며 점수에 따라 노출 순서나 혜택이 달라지지 않아요.'),
+        node('p','게시 기한은 따로 없어요. 수정·삭제·공개 철회·탈퇴 시 기존 후기는 내려가요. 개인정보, 광고·도배, 욕설·비방, 리포트와 무관한 내용은 게시하지 않거나 내릴 수 있어요. 이의가 있으면 고객센터 1:1 문의에 리포트명과 사유를 남겨 재검토를 요청하세요.'));
       async function fetchMore(){
         if(loading||finished||failed||!valid()||!db)return;
         loading=true;

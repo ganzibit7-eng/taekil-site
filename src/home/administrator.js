@@ -1,5 +1,17 @@
 /* ---------- ADMIN DASHBOARD ---------- */
 
+function adminNewMembersToday(snapshot, nowMs = Date.now()) {
+  const kstDay = getKstDateKey(new Date(nowMs));
+  const start = Date.parse(kstDay + 'T00:00:00+09:00');
+  let count = 0;
+  snapshot.forEach(doc => {
+    const user = doc.data() || {};
+    const joined = adminTimestampMs(user.createdAt, Number(user.createdAtMs || 0));
+    if (joined >= start && joined <= nowMs) count++;
+  });
+  return count;
+}
+
 function adminTimestampMs(value, fallback = 0){
   if (value && typeof value.toMillis === 'function') return value.toMillis();
   if (value && typeof value.toDate === 'function') return value.toDate().getTime();
@@ -719,6 +731,8 @@ function renderAdmin() {
 
     if (adminDailyVisitsMidnightTimer) clearTimeout(adminDailyVisitsMidnightTimer);
     adminDailyVisitsMidnightTimer = setTimeout(() => {
+      if (!adminCurrent()) return;
+      if (latestAdminUsers) updateTodaySignups(latestAdminUsers);
       // 한국시간 00:00가 지나면 새 날짜 문서로 자동 전환합니다.
       watchTodayVisitsKst();
       watchTodayTrafficSourcesKst();
@@ -842,9 +856,14 @@ function renderAdmin() {
     recentInquiryByUid = buildAdminRecentInquiryMap(inquiryQs);
     if (latestAdminUsers) renderAdminUsers(latestAdminUsers);
   }).catch(err => console.warn('회원 최근 문의 요약 조회 실패', err));
+  function updateTodaySignups(qs) {
+    const el = document.getElementById('statNewMembersToday');
+    if (el) el.textContent = qs ? adminNewMembersToday(qs).toLocaleString('ko-KR') : '–';
+  }
   function renderAdminUsers(qs) {
     if (!adminCurrent()) return;
     latestAdminUsers = qs;
+    updateTodaySignups(qs);
     pendingAdminSections.delete('adminMembersStatus');
     adminSectionStatus('adminMembersStatus', qs.empty ? '등록된 회원이 없습니다.' : qs.oneShot ? '회원 정보 · 서버 조회 완료' : '회원 정보 · 실시간 반영');
     document.getElementById('adminUserList').setAttribute('aria-busy', 'false');
@@ -860,9 +879,7 @@ function renderAdmin() {
       const kakaoEl = document.getElementById('statKakaoMembers');
       if (signupEl) signupEl.textContent = '0';
       if (kakaoEl) kakaoEl.textContent = '0';
-      const activeTodayEl = document.getElementById('statActiveToday');
       const active7dEl = document.getElementById('statActive7d');
-      if (activeTodayEl) activeTodayEl.textContent = '0';
       if (active7dEl) active7dEl.textContent = '0';
       const premiumEl = document.getElementById('statActivePremium');
       if (premiumEl) premiumEl.textContent = '0';
@@ -894,19 +911,11 @@ function renderAdmin() {
     if (kakaoEl) kakaoEl.textContent = kakaoMemberCount;
 
     const nowMs = Date.now();
-    const todayStart = new Date();
-    todayStart.setHours(0,0,0,0);
-    const activeTodayCount = docs.filter((doc) => {
-      const u = doc.data() || {};
-      return adminTimestampMs(u.lastSeenAt, Number(u.lastSeenAtMs || 0)) >= todayStart.getTime();
-    }).length;
     const active7dCount = docs.filter((doc) => {
       const u = doc.data() || {};
       return adminTimestampMs(u.lastSeenAt, Number(u.lastSeenAtMs || 0)) >= nowMs - 7 * 24 * 60 * 60 * 1000;
     }).length;
-    const activeTodayEl = document.getElementById('statActiveToday');
     const active7dEl = document.getElementById('statActive7d');
-    if (activeTodayEl) activeTodayEl.textContent = activeTodayCount;
     if (active7dEl) active7dEl.textContent = active7dCount;
 
     docs.forEach((doc) => {
@@ -1080,6 +1089,7 @@ function renderAdmin() {
       return;
     }
     latestAdminUsers = null;
+    updateTodaySignups(null);
     memberRows.clear();
     adminMemberCards = [];
     document.getElementById('adminMemberPager').hidden = true;

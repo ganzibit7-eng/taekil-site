@@ -412,7 +412,7 @@
       const retry=editionAttempt?'&attempt='+editionAttempt:'';
       editionAttempt++;
       editionAssets=Promise.allSettled([
-        window.TaekilAdvisorTeaserEdition||import('/advisor-teaser-edition.js?v=seasonal-edition-dec04'+retry),
+        window.TaekilAdvisorTeaserEdition||import('/advisor-teaser-edition.js?v=personal-guidance-v3'+retry),
         window.TaekilReportPreviewStories||import('/report-preview-stories.js?v=reading-calendar'+retry)
       ]).then(()=>{
         if(!window.TaekilAdvisorTeaserEdition||!window.TaekilReportPreviewStories)editionAssets=null;
@@ -611,8 +611,8 @@
   }
 
   function previewFirst(data){
-    const {first,reading,context}=data;
-    const {basisLine,readGanZhi}=window.TaekilReportGuide;
+    const {first,reading}=data;
+    const {readGanZhi}=window.TaekilReportGuide;
     if(reading.id==='dogyeom'){
       // Only the locally calculated, plain-character source is formatted here.
       const pronounce=text=>text.replace(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?|[子丑寅卯辰巳午未申酉戌亥]/gu,value=>{
@@ -621,14 +621,8 @@
       });
       return {...first,sections:first.sections.map(part=>({...part,title:pronounce(part.title),text:pronounce(part.text)}))};
     }
-    if(!topicContent?.topics[reading.id]||!basisLine)return first;
-    // The opening already identifies the first natal clue. Retain a distinct
-    // second clue when confirmed, then continue into the existing chapter guide.
-    const second=context.readings[1];
-    const lens=reportGuides[reading.id].lenses[second?.family];
-    const sections=first.sections.slice(1);
-    if(second&&lens)sections.unshift({title:'함께 읽은 단서',text:readGanZhi(second.natal).name+'의 '+second.term+'에서는 ‘'+lens+'’에 주목해요.'});
-    return {...first,sections};
+    // Keep the same application of the selected concern in both editions.
+    return first;
   }
 
   function drawPreview(data) {

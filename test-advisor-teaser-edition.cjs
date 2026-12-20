@@ -135,3 +135,19 @@ test('three real calculated unknown-hour profiles differ at the opening or at a 
     assert.notEqual(rendered[0].chapters[2].paragraphs[1],rendered[1].chapters[2].paragraphs[1]);
   }
 });
+
+test('opening advice changes with verified evidence and falls back to the general essay',()=>{
+  const all=new Set();
+  for(const topic of topics){
+    for(const reading of fiveReadings){
+      const verified=fixture(reading);
+      const {lead}=build(topic,verified);
+      assert.ok(lead.length>55 && lead.length<180 && !all.has(lead));
+      assert.doesNotMatch(lead,/undefined|NaN|반드시|무조건|확률/);
+      all.add(lead);
+      verified.readings[0].natal='not-in-chart';
+      assert.equal(build(topic,verified).lead,build(topic).lead);
+    }
+  }
+  assert.equal(all.size,20);
+});

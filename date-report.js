@@ -68,13 +68,17 @@
     }
     const [first, second] = points;
     section.append(node('p',first === second
-      ? '두 날짜의 표시 점수가 같아요. 열쇠를 받는 시각과 짐차가 들어오는 순서가 더 잘 맞는 후보부터 확인해 보세요.'
-      : `${labels[first > second ? 0 : 1]} 후보가 표시 점수에서 ${Math.abs(first-second)}점 앞서요. 두 날 모두 잔금과 입주가 가능한지 함께 확인해 보세요.`,
+      ? '두 날짜의 표시 점수가 같아요. 열쇠를 먼저 받고 짐차가 도착할 수 있는 날을 권해요. 열쇠를 받자마자 짐을 들여야 하는 일정은 조금만 늦어져도 부담이 커져요.'
+      : `${labels[first > second ? 0 : 1]} 후보가 표시 점수에서 ${Math.abs(first-second)}점 앞서요. 두 날 모두 입주할 수 있다면 이날을 먼저 권해요. 다만 잔금이 늦어져 짐차가 기다려야 한다면 다른 날에 여유가 있는지 먼저 물어보세요.`,
       'moving-free-verdict'));
     return section;
   }
 
-  function movingSchedule(day) {
+  function movingSchedule(candidate,baseline) {
+    const {day,people,folkWeight}=candidate;
+    if(candidate.points===baseline.points&&day!==baseline.day)return '두 날짜가 동점이면 짐을 빼는 집과 들어가는 집에서 각각 예약 가능한 시간을 받아 보세요. 출발이 조금 늦어져도 두 번째 예약을 지킬 수 있는 날을 고르세요.';
+    if(people.length===2&&people.some(p=>p.weight<0)&&people.some(p=>p.weight>0))return '두 분의 결과가 갈리는 날이에요. “짐을 다 빼기 전에 열쇠를 받으러 가야 한다면 누가 먼저 움직일 수 있어요?” 이 질문에 답이 없으면 다른 날짜도 열어 두세요.';
+    if(folkWeight>0&&baseline.folkWeight===0)return '손없는 날을 택하려면 두 날짜에 같은 조건으로 견적을 받아 보세요. 대기료까지 더한 값이 크게 다르면 점수만 보고 서두르지 마세요.';
     const weekday = new Date(day + 'T00:00:00Z').getUTCDay();
     return weekday === 0 || weekday === 6
       ? '주말 후보예요. 당일 잔금 처리와 열쇠 인도가 가능한지 관리사무소·중개인에게 먼저 확인해 보세요.'
@@ -92,7 +96,7 @@
     if (candidate.day !== baseline.day) {
       weights.append(node('p',`${dayLabel(baseline.day)}과 비교했어요. ${reading.comparison}`,'moving-date-contrast'));
     }
-    edition.append(basis,weights,node('p',movingSchedule(candidate.day),'date-report-next-step'));
+    edition.append(basis,weights,node('p',movingSchedule(candidate,baseline),'date-report-next-step'));
     return edition;
   }
 
@@ -276,7 +280,7 @@
       row.append(head,node('p',`${candidate.ganji}(${candidate.hanja}) · ${candidate.element} 기운${lunarDay}`,'date-report-day-meta'),cues);
       if (!moving) row.append(node('p',analysis.main,'date-report-day-reading'));
       row.append(interpretation,details);
-      if (opening) row.append(window.TaekilOpeningReport.dayPassage(candidate,index));
+      if (opening) row.append(window.TaekilOpeningReport.dayPassage(candidate,index,report.candidates[0]));
       dates.append(row);
     });
     box.append(node('h4','후보일별 풀이'),dates);

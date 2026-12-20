@@ -148,3 +148,72 @@ report-reviews .review-slides[tabindex="0"] {cursor:grab;-webkit-user-select:non
 report-reviews .review-slides[tabindex="0"] img {-webkit-user-drag:none}
 report-reviews .review-slides.is-dragging {cursor:grabbing;scroll-snap-type:none}
 report-reviews .review-entry[data-loop] {pointer-events:none}
+
+
+/* The slide includes its gutter. The trailing spacer lets the loop copy snap to the start. */
+body #homeDirectory report-reviews[data-ready] {
+  position:relative;margin:32px auto 26px; width:100%; max-width:32rem; box-sizing:border-box;
+}
+body #homeDirectory report-reviews[data-ready] h3 {margin:0 84px 12px 0;font-size:20px}
+body #homeDirectory report-reviews[data-ready] .review-slides {
+  --stride:min(100%,282px);--gutter:10px;color:#faf2e7;
+}
+body #homeDirectory .review-slides[tabindex="0"]::after {
+  content:"";flex:0 0 calc(100% - var(--stride));
+}
+body #homeDirectory .review-slides[tabindex="-1"] {
+  --gutter:0px;--stride:min(100%,272px);
+}
+body #homeDirectory report-reviews[data-ready] .review-entry::before {
+  content:"";position:absolute;inset:0 var(--gutter) 0 0;z-index:-1;
+  border:1px solid #615040;border-radius:11px;
+  background:linear-gradient(120deg,#2a2525,#231f20);
+}
+body #homeDirectory report-reviews[data-ready] .review-entry {
+  isolation:isolate;position:relative;flex:0 0 var(--stride);width:var(--stride);display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"cover title title" "cover author read" "copy copy copy";
+  align-content:start;align-items:center; padding:14px calc(15px + var(--gutter)) 14px 15px;
+  border:none; min-height:151px; line-height:1.4;
+}
+body #homeDirectory report-reviews[data-ready] .review-entry>img {
+  grid-area:cover;float:none;width:31px;height:44px;object-fit:cover;
+  border-radius:3px;margin:0 9px 0 0;box-shadow:0 2px 6px #0003;
+}
+body #homeDirectory report-reviews[data-ready] .review-entry>header {
+  grid-area:title;align-items:center; gap:2px 8px; min-height:24px;
+}
+body #homeDirectory report-reviews[data-ready] .review-entry>header strong {
+  font:600 14px/1.45 var(--serif);letter-spacing:-.035em;
+}
+body #homeDirectory report-reviews[data-ready] .review-entry>header span {
+  font:400 12px/1.4 var(--sans); letter-spacing:.5px; color:#e1bb7e;white-space:nowrap;
+}
+body #homeDirectory report-reviews[data-ready] .review-entry>small {
+  grid-area:author;margin:0;opacity:1;color:#c9bcb1;font:400 12px/1.5 var(--sans);
+  min-height:25px;display:flex;align-items:center;letter-spacing:-.015em
+}
+body #homeDirectory report-reviews[data-ready] .review-entry>button {
+  grid-area:read;justify-self:end;min-height:38px;padding:0 0 0 8px;margin:-6px 0;
+  font:500 12px/1.45 var(--sans);color:#e9c998;letter-spacing:-.02em;
+  text-decoration:none;white-space:nowrap;
+}
+body #homeDirectory report-reviews[data-ready] .review-entry>button::after {
+  content:"";display:inline-block;width:5px;height:5px;border:solid currentColor;
+  border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 2px 3px 7px;
+}
+body #homeDirectory report-reviews[data-ready] .is-expanded>button::after {transform:rotate(225deg);margin-bottom:0}
+body #homeDirectory report-reviews[data-ready] .review-entry>p {
+  grid-area:copy;margin:11px 0 0;font:400 14px/1.55 var(--sans);letter-spacing:-.018em;
+  color:#eee5db;text-wrap:wrap;word-break:normal;overflow-wrap:anywhere;
+}
+body #homeDirectory report-reviews[data-ready] .review-entry:not(.is-expanded)>p {
+  -webkit-line-clamp:3;white-space:normal;
+}
+body #homeDirectory report-reviews[data-ready]>details {margin:0;color:#d6c7b8}
+body #homeDirectory report-reviews[data-ready]>details summary {
+  position:absolute;right:0;top:-6px;display:flex;align-items:center;gap:6px;
+  min-height:42px;list-style:none;cursor:pointer;font:500 13px/1.5 var(--sans)
+}
+body #homeDirectory report-reviews>details summary::-webkit-details-marker {display:none}
+body #homeDirectory report-reviews>details summary::after {content:"ⓘ";font-size:15px}
+body #homeDirectory report-reviews[data-ready]>details p {margin:12px 0 0;word-break:keep-all}

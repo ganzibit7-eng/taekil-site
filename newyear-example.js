@@ -725,7 +725,7 @@
       if(embedded){
         example=JSON.parse(embedded);
       }else{
-        const response=await fetch('/content/newyear-example-1990.json?v=editorial-dec14',{signal});
+        const response=await fetch('/content/newyear-example-1990.json?v=personal-guidance-v2',{signal});
         if(!response.ok)throw Error();
         example=await response.json();
       }

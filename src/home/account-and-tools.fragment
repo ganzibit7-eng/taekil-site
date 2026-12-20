@@ -541,7 +541,7 @@
 <div class="admin-desk-heading"><h2>운영 대시보드</h2></div>
 <dl class="admin-desk-summary" aria-label="오늘 운영 요약">
   <div><dt>오늘 방문</dt><dd id="statTodayVisits">–</dd></div>
-  <div><dt>오늘 접속 회원</dt><dd id="statActiveToday">–</dd></div>
+  <div><dt>오늘 신규 가입</dt><dd id="statNewMembersToday">–</dd></div>
   <div><dt>답변 대기 문의</dt><dd id="statPendingInquiries">–</dd></div>
 </dl>
 <div class="admin-shortcut-heading">

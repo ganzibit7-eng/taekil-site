@@ -15,7 +15,7 @@ function fixture(){
     adminStatsUnsub:null,adminUsersUnsub:null,adminDailyVisitsUnsub:null,adminDailyVisitsMidnightTimer:null,adminFunnelUnsub:null,adminMemberSortMode:'recent_signup',adminMemberCards:[],adminMemberPage:1,
     getKstDateKey:()=> '2026-11-13',msUntilNextKstMidnight:()=>3600000,loadAdminBanList(){},renderAdminInquiries(){},
     adminTimestampMs:(v,f=0)=>Number(v)||f,adminRelativeTime:()=> '방금',adminFormatDateTime:()=> '2026-11-13',escapeHtml:String,sortAdminUserListDom(){get('adminUserList').replaceChildren(...ctx.adminMemberCards)},buildAdminRecentInquiryMap:()=>new Map(),CustomEvent:class{}};
-  vm.createContext(ctx);vm.runInContext(source('renderAdmin'),ctx);
+  vm.createContext(ctx);vm.runInContext(source('adminNewMembersToday')+'\n'+source('renderAdmin'),ctx);
   return {ctx,get,listeners,timers,resolveInquiry,invalidate:()=>valid=false};
 }
 const members={empty:false,forEach:fn=>fn({id:'test-member',data:()=>({nickname:'검증 회원',createdAtMs:100,aiQuestionCredits:3})})};
@@ -39,7 +39,7 @@ test('member rows and totals render before optional inquiries resolve',async()=>
 test('slow loads show recovery controls; late success replaces pending notice',()=>{
  const f=fixture();f.ctx.renderAdmin();[...f.timers.values()].find(t=>t.ms===15000).fn();
  assert.match(f.get('adminMembersStatus').textContent,/지연/);assert.equal(f.get('adminMembersStatus').children[1].textContent,'다시 불러오기');
- f.listeners.get('users').next({empty:true});assert.match(f.get('adminMembersStatus').textContent,/등록된 회원이 없습니다/);assert.equal(f.get('statActivePremium').textContent,'0');
+ f.listeners.get('users').next({empty:true,forEach(){}});assert.match(f.get('adminMembersStatus').textContent,/등록된 회원이 없습니다/);assert.equal(f.get('statActivePremium').textContent,'0');
  f.listeners.get('stats').next({exists:true,data:()=>({visits:8})});assert.equal(f.get('statVisits').textContent,8);assert.match(f.get('adminStatsStatus').textContent,/실시간/);
 });
 test('failed loads show retry, and old callbacks cannot render after cleanup',async()=>{
@@ -66,4 +66,16 @@ test('visible admin reconnects after account cleanup even when its container is 
  const entryStates=[];ctx.updateEntry=visible=>entryStates.push(visible);
  vm.createContext(ctx);vm.runInContext(sync,ctx);ctx.sync();ctx.sync();assert.equal(calls,1);assert.equal(root.hidden,false);
  assert.deepEqual(entryStates,[true,true]);
+});
+
+test('today counts only new members since Korean midnight, not returning visitors',()=>{
+ const ctx=vm.createContext({});
+ vm.runInContext(['getKstDateKey','adminTimestampMs','adminNewMembersToday'].map(source).join('\n'),ctx);
+ const start=Date.parse('2027-01-01T00:00:00+09:00');
+ const rows=[{createdAtMs:start-1,lastSeenAtMs:start},{createdAt:{toMillis:()=>start}},
+   {createdAtMs:start+1},{lastSeenAtMs:start},{createdAtMs:start+70000}].map(v=>({data:()=>v}));
+ assert.equal(ctx.adminNewMembersToday(rows,start-1),1);
+ assert.equal(ctx.adminNewMembersToday(rows,start),1);
+ assert.equal(ctx.adminNewMembersToday(rows,start+1),2);
+ assert.equal(ctx.adminNewMembersToday([],start+1),0);
 });
