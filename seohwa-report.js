@@ -500,6 +500,11 @@
   };
   // Tie the free reading to a chapter that exists in this year's full edition.
   const previewRoutes={
+    mujin:[
+      {chapter:4,question:'내가 가장 집중했던 날, 어떤 조건이 갖춰져 있었을까요?',benefit:'내 강점이 드러나는 업무 환경을 지금 팀과 옮길 팀에 각각 대입해 봐요.'},
+      {chapter:5,question:'더 큰 역할을 제안받으면 언제, 무엇부터 확인할까요?',benefit:'이직이나 승진을 살펴볼 시기와 그때 새로 맡을 역할의 조건을 짚어요.'},
+      {chapter:3,question:'언제 내 성과를 꺼내 이야기하면 좋을까요?',benefit:'열두 달의 직업운을 따라 그동안 한 일을 정리할 때와 먼저 제안할 때를 살펴봐요.'}
+    ],
     ijun:[
       {chapter:5,question:'다시 대화를 생각할 때, 내 쪽에서 달라진 건 뭘까요?',benefit:'올해 관계를 돌아볼 세 시기를 읽고, 마음이 앞설 때 지키고 싶은 기준을 살펴봐요.'},
       {chapter:4,question:'지난 인연을 떠올리는 때와 새 만남에 마음이 가는 때는 어떻게 다를까요?',benefit:'지난 관계에서 여전히 소중한 것과 앞으로의 관계에서 바라는 것을 나란히 짚어요.'}
@@ -651,6 +656,7 @@
       mujin:['남을 때와 옮길 때','지금 자리에서 살릴 강점과 이직을 검토할 달을 함께 보고, 새 역할에서 확인할 조건을 짚어요.']
     };
     const overview={
+      mujin:'올해의 직업운 총평부터 향후 10년의 직업운',
       dogyeom:'올해 총평부터 앞으로 10년의 재물 흐름',
       seohwa:'올해 총평부터 앞으로 10년의 인연운',
       ijun:'올해의 인연운 총평부터 향후 10년의 관계 흐름'

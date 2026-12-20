@@ -799,11 +799,11 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 .sr-pages > .sr-paper + .sr-toc {border-top:1px solid var(--wealth-rule)}
 .sr-gate .sr-access-methods {border-top:1px solid #66554c;margin-top:18px}
 .sr-gate .sr-access-methods > button {width:100%}
-:is(#view-topic-love,#view-topic-wealth,#view-topic-reunion) .serial-pause {white-space:pre-line}
-:is(#view-topic-love,#view-topic-wealth,#view-topic-reunion) .serial-hero .consultation-story-actions .report-story-read {
+:is(#view-topic-love,#view-topic-wealth,#view-topic-reunion,#view-topic-career) .serial-pause {white-space:pre-line}
+:is(#view-topic-love,#view-topic-wealth,#view-topic-reunion,#view-topic-career) .serial-hero .consultation-story-actions .report-story-read {
   color:#231d24;background:var(--story-tone);font-weight:700;padding-inline:clamp(9px,3.5vw,16px);
 }
-:is(#view-topic-love,#view-topic-wealth,#view-topic-reunion) .serial-hero .consultation-story-actions {
+:is(#view-topic-love,#view-topic-wealth,#view-topic-reunion,#view-topic-career) .serial-hero .consultation-story-actions {
   gap:6px clamp(12px,4vw,20px);margin-top:16px;
 }
 /* The camera in the last panel produces one small print. Both faces share the
@@ -848,6 +848,12 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 #seohwaReportBody .serial-journal .serial-journal-page .serial-echo {color:#432946;text-wrap:balance}
 #seohwaReportBody .serial-journal-page .serial-reflection {
   margin:14px 0 0;font:400 16px/1.85 var(--sans);color:#433843;word-break:keep-all;
+}
+#seohwaReportBody .serial-interview .serial-phrasing {border-bottom-color:#bdc8d5}
+#seohwaReportBody .serial-interview .serial-phrasing button[aria-pressed=true],
+#seohwaReportBody .serial-interview .serial-journal-page .serial-echo,
+#seohwaReportBody .sr-recommended-next.sr-career-next :is(button,h4,.sr-edition-label) {
+  color:#283e5a;text-decoration-color:#697e95;
 }
 #seohwaReportBody .sr-recommended-next.sr-reunion-next :is(button,h4,.sr-edition-label) {
   color:#613b6a;text-decoration-color:#99659b;
