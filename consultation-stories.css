@@ -426,6 +426,20 @@ html:has(:is(.view[data-story-feature],#view-wedding).visible) #tmTop { bottom: 
 :is(#relationshipReview,#view-tool) .story-practice span {
   display:block;margin-bottom:6px;color:var(--scene-accent);font:500 14px/1.6 var(--sans)
 }
+#view-tool .date-free-interval .story-practice:not([hidden]) {
+  margin:21px 0 0;padding:0;border:0
+}
+#view-tool .practice-byline {
+  display:flex;align-items:center;gap:12px;margin-bottom:10px
+}
+#view-tool .practice-byline img {
+  width:48px;height:48px;flex:none;border-radius:50%;object-fit:cover;object-position:50% 25%
+}
+#view-tool .practice-byline span {margin:0;text-wrap:balance}
+#view-tool .practice-byline strong {
+  display:block;color:#fff2df;font:600 18px/1.55 var(--serif)
+}
+#view-tool .date-free-interval .story-practice p {text-wrap:pretty;user-select:text}
 .consultation-report-outline .story-first-reading {
   padding-bottom:26px;margin-bottom:24px;border-bottom:1px solid var(--story-rule)
 }

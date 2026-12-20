@@ -312,13 +312,13 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
 <script src="consultation-personas.js?v=20261118-chat-films"></script>
-<link rel="stylesheet" href="consultation-stories.css?v=scene-practice-1">
+<link rel="stylesheet" href="consultation-stories.css?v=scene-letter-1">
 <script src="consultation-additional-stories.js?v=20261118-questions"></script>
 <!-- story-reading-templates -->
 <script src="seohwa-reading-core.js?v=4"></script>
 <script src="wealth-interactions.js?v=wealth8"></script>
 <script src="featured-report-core.js?v=reading-journey-dec06"></script>
-<script src="consultation-stories.js?v=epilogues-1"></script>
+<script src="consultation-stories.js?v=scene-letter-1"></script>
 <dialog id="seohwaReportDialog" class="seohwa-report-dialog" aria-label="서화의 연애 리포트">
   <div class="sr-toolbar">
     <span tabindex="-1" autofocus>서화의 연애 리포트</span>
@@ -380,7 +380,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="opening-report.css?v=opening-dock-dec11">
 <script src="opening-report.js?v=reader-continuity-2"></script>
 <script src="date-report.js?v=candidate-pairs-1"></script>
-<script src="date-comparison.js?v=scene-practice-1"></script>
+<script src="date-comparison.js?v=scene-letter-1"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=nov20-resume"></script>
 <link rel="stylesheet" href="relationship-report.css?v=scene-practice-1">

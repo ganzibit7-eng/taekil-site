@@ -1254,31 +1254,51 @@
   }, {rootMargin: '0px 0px -104px 0px'}) : null;
 
   // Keep a reader's fictional scene separate from the calculation and checkout data.
-  const practiceLines = {
-    couple:[
-      '“약속보다 늦어질 때는 몇 시쯤 올지 먼저 알려줄래? 그동안 근처에서 책을 보고 있을게.”',
-      '“도착할 때까지는 기다릴 수 있어. 만나서 무슨 일이 있었는지 먼저 들려줄래?”'
-    ],
-    move:[
-      '중개인에게 “두 날짜 모두 몇 시부터 현관문을 열 수 있나요?”라고 물어보세요. 짐을 올릴 수 있는 시간과 겹치는 날을 표시해 두세요.',
-      '이사업체에 두 날짜의 첫 차 도착 시각을 물어보세요. 관리실에서 허용한 하역 시간 안에 들어오는지 대조해 보세요.'
-    ],
-    bakery:[
-      '처음 온 손님에게 설명 없이 메뉴를 고르고 결제해 달라고 해 보세요. 주문이 멈추는 곳을 첫 영업 전에 바꿀 수 있을까요?',
-      '주문 세 건을 연달아 받아 보세요. 포장과 결제가 겹치는 곳이 있다면, 개업 전에 한 번 더 연습할 날을 잡아 두세요.'
-    ]
-  };
+  const coupleReplies=[
+    '“약속보다 늦어질 때는 몇 시쯤 올지 먼저 알려줄래? 그동안 근처에서 책을 보고 있을게.”',
+    '“도착할 때까지는 기다릴 수 있어. 만나서 무슨 일이 있었는지 먼저 들려줄래?”'
+  ];
   const pickedScenes=new Map();
+  const practiceDates=new WeakMap();
+  function dateReply(key,index,{first,last}) {
+    if(key==='move')return index===0
+      ? ['중개인에게 보낼 말','“'+first+'과 '+last+' 중 이삿날을 정하려고 해요. 각각 몇 시부터 열쇠를 받아 짐을 들일 수 있을까요?”']
+      : ['이사업체에 보낼 말','“'+first+'과 '+last+' 중 어느 날 첫 차가 더 일찍 도착할까요? 관리실에 진입로와 하역 시간을 확인해 둘게요.”'];
+    return index===0
+      ? ['가오픈 연습','“'+first+'에 첫 손님이 되어 줄래? 설명 없이 주문해 보고, 어디서 망설였는지 알려 줘.” '+last+'에 문을 연다면 그 대답을 듣고 메뉴판 한 줄부터 바꿔 보세요.']
+      : ['가오픈 연습',first+'에 주문 세 건을 연달아 받아 보세요. “따로 담아 주세요”라는 말에 손이 멈췄다면, '+last+'에 문을 열기 전 봉투를 손 닿는 곳으로 옮겨 보세요.'];
+  }
   function fillPractice(note,key) {
     const index=pickedScenes.get(key);
-    note.hidden=index===undefined;
+    const dates=practiceDates.get(note);
+    note.hidden=index===undefined || (key!=='couple'&&!dates);
     if(note.hidden)return;
-    note.replaceChildren(make('span','웹툰에서 고른 장면 · '+serviceStories[key].choices[index][0]),
-      make('p',practiceLines[key][index]));
+    const story=serviceStories[key];
+    const choice=story.choices[index][0];
+    if(key==='couple'){
+      note.replaceChildren(make('span','웹툰에서 고른 장면 · '+choice),make('p',coupleReplies[index]));
+      return;
+    }
+    const [context,line]=dateReply(key,index,dates);
+    const speaker=personas.get(story.advisor);
+    const byline=make('div','','practice-byline');
+    if(speaker?.portrait){
+      const portrait=make('img');
+      portrait.alt='';
+      portrait.addEventListener('error',()=>portrait.remove(),{once:true});
+      portrait.src=speaker.portrait;
+      byline.append(portrait);
+    }
+    const title=make('div');
+    title.append(make('span',(speaker?.name || (key==='move'?'담원':'기윤'))+' · '+choice),make('strong',context));
+    byline.append(title);
+    note.style.setProperty('--scene-accent',story.tone);
+    note.replaceChildren(byline,make('p',line));
   }
-  window.TaekilStoryPractice=key=>{
+  window.TaekilStoryPractice=(key,dates)=>{
     const note=make('aside','','story-practice');
     note.dataset.practice=key;
+    if(dates)practiceDates.set(note,dates);
     fillPractice(note,key);
     return note;
   };
