@@ -799,12 +799,58 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 .sr-pages > .sr-paper + .sr-toc {border-top:1px solid var(--wealth-rule)}
 .sr-gate .sr-access-methods {border-top:1px solid #66554c;margin-top:18px}
 .sr-gate .sr-access-methods > button {width:100%}
-:is(#view-topic-love,#view-topic-wealth) .serial-pause {white-space:pre-line}
-:is(#view-topic-love,#view-topic-wealth) .serial-hero .consultation-story-actions .report-story-read {
+:is(#view-topic-love,#view-topic-wealth,#view-topic-reunion) .serial-pause {white-space:pre-line}
+:is(#view-topic-love,#view-topic-wealth,#view-topic-reunion) .serial-hero .consultation-story-actions .report-story-read {
   color:#231d24;background:var(--story-tone);font-weight:700;padding-inline:clamp(9px,3.5vw,16px);
 }
-:is(#view-topic-love,#view-topic-wealth) .serial-hero .consultation-story-actions {
+:is(#view-topic-love,#view-topic-wealth,#view-topic-reunion) .serial-hero .consultation-story-actions {
   gap:6px clamp(12px,4vw,20px);margin-top:16px;
+}
+/* The camera in the last panel produces one small print. Both faces share the
+   same grid cell so turning it never moves the reader's place in the story. */
+:is(.report-story-landing,#seohwaReportBody) .reading-serial .riverside-print {
+  display:block;box-sizing:border-box;margin:26px auto 0;padding:6px 0 0;
+  width:min(226px,76%);height:auto;border:0;border-radius:0;background:none;box-shadow:none;
+  font:500 15px/1.7 var(--book-face);color:#453548;text-align:center;cursor:pointer;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+}
+.riverside-print:focus-visible {outline:2px solid #e5c9ec;outline-offset:6px}
+.riverside-paper {
+  display:grid;isolation:isolate;transform:rotate(-2deg);
+  background:#fcf7ec;padding:10px;box-shadow:0 8px 24px #09071259;
+}
+.riverside-paper > span {
+  grid-area:1/1;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;min-width:0;
+}
+.riverside-paper > span[hidden] {display:flex;visibility:hidden}
+.riverside-paper .riverside-front img {
+  width:100%;height:auto;aspect-ratio:8/9;object-fit:cover;object-position:right center;
+}
+.riverside-front span {margin-top:10px;font-size:14px}
+.riverside-back {gap:.2em;line-height:1.85;letter-spacing:-.02em}
+.riverside-back span:nth-child(3) {margin-top:1.15em}
+.riverside-back span:last-child {margin-top:1em;letter-spacing:.18em;color:#6c496e}
+.riverside-hint {
+  display:block;padding:19px 0 8px;font:500 14px/1.6 var(--sans);color:#ead4eb;
+  text-decoration:underline;text-decoration-color:#b098af;text-underline-offset:5px;
+}
+:is(.report-story-landing,#seohwaReportBody) .reading-serial .riverside-fallback {
+  text-align:center;font:500 16px/1.8 var(--book-face);color:#f9e8f9;
+}
+.riverside-fallback span {display:block}
+@media(prefers-reduced-motion:no-preference){
+  .riverside-paper > span:not([hidden]) {animation:riverside-develop .45s ease-out}
+}
+@keyframes riverside-develop {from{opacity:.1}to{opacity:1}}
+#seohwaReportBody .serial-journal .serial-phrasing {gap:clamp(10px,4vw,24px);border-bottom-color:#cdbecc}
+#seohwaReportBody .serial-journal .serial-phrasing button[aria-pressed=true] {color:#65396e}
+#seohwaReportBody .serial-journal .serial-journal-page .serial-echo {color:#432946;text-wrap:balance}
+#seohwaReportBody .serial-journal-page .serial-reflection {
+  margin:14px 0 0;font:400 16px/1.85 var(--sans);color:#433843;word-break:keep-all;
+}
+#seohwaReportBody .sr-recommended-next.sr-reunion-next :is(button,h4,.sr-edition-label) {
+  color:#613b6a;text-decoration-color:#99659b;
 }
 #seohwaReportBody .studio-ledger h4 {
   margin:6px 0;color:#183f33;word-break:keep-all;text-wrap:balance;

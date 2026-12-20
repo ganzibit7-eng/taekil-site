@@ -500,6 +500,10 @@
   };
   // Tie the free reading to a chapter that exists in this year's full edition.
   const previewRoutes={
+    ijun:[
+      {chapter:5,question:'다시 대화를 생각할 때, 내 쪽에서 달라진 건 뭘까요?',benefit:'올해 관계를 돌아볼 세 시기를 읽고, 마음이 앞설 때 지키고 싶은 기준을 살펴봐요.'},
+      {chapter:4,question:'지난 인연을 떠올리는 때와 새 만남에 마음이 가는 때는 어떻게 다를까요?',benefit:'지난 관계에서 여전히 소중한 것과 앞으로의 관계에서 바라는 것을 나란히 짚어요.'}
+    ],
     dogyeom:[
       {chapter:4,question:'다음 제안을 눈여겨볼 달은 언제일까요?',benefit:'열두 달 중 수입 기회가 두드러지는 세 달을 골라, 내 강점을 어디에 쓸지 살펴봐요.'},
       {chapter:3,question:'수입 기회와 지출 부담이 같은 달에 겹칠까요?',benefit:'열두 달의 기회와 지출 신호를 나란히 놓고, 일을 맡기 전에 살펴볼 조건을 읽어요.'},
@@ -646,9 +650,14 @@
       ijun:['연락과 기다림의 시기','먼저 말을 걸 때와 기다릴 때를 비교하고, 다시 만났을 때 되풀이하기 쉬운 대화를 짚어요.'],
       mujin:['남을 때와 옮길 때','지금 자리에서 살릴 강점과 이직을 검토할 달을 함께 보고, 새 역할에서 확인할 조건을 짚어요.']
     };
+    const overview={
+      dogyeom:'올해 총평부터 앞으로 10년의 재물 흐름',
+      seohwa:'올해 총평부터 앞으로 10년의 인연운',
+      ijun:'올해의 인연운 총평부터 향후 10년의 관계 흐름'
+    }[reading.id];
     for(const [title,description] of [
       recommended?[route.chapter+'장 · '+recommended,route.benefit]:topicBenefit[reading.id],
-      ['개인 풀이 총 6장',reading.id==='dogyeom'?'무료 첫 장에 올해 총평부터 앞으로 10년의 재물 흐름까지 다섯 장이 더해져요.':reading.id==='seohwa'?'무료로 읽은 첫 장에 올해 총평부터 앞으로 10년의 인연운까지 다섯 장이 더해져요.':'무료 첫 장과 함께 사주표 읽기 안내 2장까지 내 기록에서 다시 읽을 수 있어요.'],
+      ['개인 풀이 총 6장',overview?'첫 장에 이어 '+overview+'까지 다섯 장을 더 읽어요.':'무료 첫 장과 함께 사주표 읽기 안내 2장까지 내 기록에서 다시 읽을 수 있어요.'],
       [withName(reading)+' 채팅 상담 3회','리포트 열람 기간 동안 마음에 남은 대목을 이어서 물어볼 수 있어요.']
     ]){
       const benefit=el('li');

@@ -624,16 +624,16 @@
       echoes:['이 주문을 받으면 어떤 일을 미뤄야 하지? 그 일의 값까지 빼고도 남을까?','재료를 사는 날과 잔금을 받는 날 사이에, 내 돈이 며칠 동안 묶일까?','가마를 같이 쓴다면 비용은 횟수로 나눌까, 차지한 칸으로 나눌까?']
     },
     reunion: {
-      title:'사진 뒷면의 약속', hook:'헤어진 지 한 달. 서랍 밑에서 사람은 하나도 없는데 둘이 선명하게 떠오르는 사진이 나왔다.',
+      title:'사진 뒷면의 약속', hook:'헤어진 지 한 달. 사진 한 장을 꺼냈다. 사람은 하나도 없는데, 그날 웃던 목소리가 들리는 것 같았다.',
       scenes:[
-        ['밤 열 시, 책상 서랍','필름을 찾다가 강변 사진 한 장을 발견했다. 뒷면에는 익숙한 글씨로 짧게 적혀 있었다.','라일락 필 때 여기서 다시 찍자.','서랍 속 편지지 아래 숨겨졌던 강변 사진'],
-        ['창가에 놓아 둔 사진','다온은 달력을 열었다. 그때 미뤘던 약속이 이번 토요일이었다. 채팅창에는 한 달 전 마지막 인사가 그대로 남아 있었다.','잘 지내? 그 길에 벌써 꽃이 폈대.','창가의 편지 봉투와 달빛이 닿은 사진'],
-        ['전송하지 않은 밤','문장을 다 쓰고 나서야 생각났다. 그날 먼저 카메라를 사자고 한 건 나였다. 헤어진 뒤 카메라를 서랍에 넣은 것도 나였다.','다시 하고 싶은 일이 하나 더 있었네요.','창문 앞에서 사진을 가만히 들여다보는 다온'],
-        ['토요일, 같은 길','혼자 걸어 보니 예전 사진에 담기지 않은 게 보였다. 길 가장자리, 강 쪽으로 기울어진 작은 나무 한 그루. 다온은 한 걸음 뒤로 물러나 셔터를 눌렀다.','이번 사진 뒷면에는 오늘 날짜와 내 이름을 적었다.','보랏빛 꽃이 핀 강변을 카메라와 함께 걷는 다온']
+        ['밤 열 시, 책상 서랍','서랍 안쪽에서 낡은 즉석사진이 미끄러져 나왔다. 강물 위에 길게 번진 불빛. 모서리가 닳은 사진을 뒤집자 둘이 정한 약속이 있었다.','라일락 필 때 여기서 다시 찍자.','서랍 속 편지지 아래 숨겨졌던 강변 사진'],
+        ['창가에 놓아 둔 사진','달력을 열었다. 토요일 칸에 보라색 점 하나. 라일락이 피면 다시 걷자며 다온이 찍어 둔 표시였다. 사진을 한 장 더 꺼내 놓고 안부를 쓰기 시작했다.','잘 지내? 그 길에 벌써 꽃이 폈대.','창가의 편지 봉투와 달빛이 닿은 사진'],
+        ['전송하지 않은 밤','커서가 깜박였다. 같이 찍은 사진도 많은데, 왜 하필 강 사진이었을까.\n\n다온은 서랍 깊숙한 곳에서 카메라를 꺼냈다. 매달 조금씩 돈을 모아 처음으로 자신에게 사 준 선물이었다.','다시 하고 싶은 일이 하나 더 있었네요.','창문 앞에서 사진을 가만히 들여다보는 다온'],
+        ['토요일, 같은 길','안부는 보내지 않았다. 대신 토요일 아침, 새 필름을 넣은 카메라를 메고 강변에 섰다.\n\n늘 저녁에만 와서 몰랐다. 이른 햇살이 제일 먼저 닿는 곳은 난간 옆 라일락이었다.','찰칵. 사진 한 장이 천천히 밀려 나왔다.','보랏빛 꽃이 핀 강변을 카메라와 함께 걷는 다온']
       ],
-      reading:'다온의 사주에서 태어난 달에 드러나는 편인은 오래된 기억을 지금의 눈으로 다시 읽는 힘으로 볼 수 있어요. 그리움에 사진을 찍던 자기 모습도 들어 있다는 걸 발견했죠. 사진 한 장으로 상대의 마음까지 알 수는 없어요.',
-      turn:'그리운 날, 내 마음에서 먼저 확인할 것은 무엇인가요?',
-      echoes:['그 사람이 원한 거리를 지키고 있을까? 답이 오지 않아도 두 번째 연락을 멈출 수 있을까?','답을 기다리느라 비워 둔 토요일에 내가 다시 해 보고 싶은 일은 뭘까?']
+      reading:'다온의 사주에서 태어난 달에 드러나는 편인은 오래된 기억을 지금의 눈으로 다시 읽는 힘으로 볼 수 있어요. 다온이 그리워한 시간 속에는, 빛이 예쁘다는 이유만으로 한참을 서서 사진을 찍던 자신도 있었죠.',
+      turn:'그 사람이 그리운 걸까요, 함께하던 내 모습도 그리운 걸까요?',
+      echoes:['지금 이 말을 전하고 싶을까, 아니면 꼭 듣고 싶은 답이 있는 걸까?','답을 기다리느라 비워 둔 토요일에 내가 다시 해 보고 싶은 일은 뭘까?']
     },
     career: {
       title:'명함 뒷면의 질문', hook:'금요일 아침, 새 팀의 제안에 답할 시간이 한 시간 남았다. 명함 앞면에 적힌 직함은 마음에 쏙 들었다.',
@@ -688,10 +688,15 @@
     },
     reunion: {
       alt:'강변 사진 밑에서 발견한 두 사람의 옛 사진',
-      pause:'그 아래엔 둘이 찍힌 사진도 있었다. 다온은 한참을 고르다 강이 찍힌 쪽을 책상에 세웠다.',
+      pause:'둘이 찍힌 사진도 있었다. 다온은 한참을 고르다 사람 하나 없는 강변 사진을 책상에 세웠다.',
+      focus:[
+        '내가 어떤 순간에 지난 인연을 떠올리는지 읽고, 보내고 싶은 안부와 듣고 싶은 답을 따로 살펴봐요.',
+        '기다리는 동안 내 마음이 달라질 수 있는 달을 짚고, 나 자신과 지킬 약속 하나를 정해 봐요.'
+      ],
+      prompts:['이준 · 안부를 쓰게 된 밤','이준 · 기다리는 동안에도'],
       endings:[
-        '다온은 보내지 않은 안부를 읽어 봤다. 상대가 혼자 있고 싶다고 했던 마지막 말도 함께 읽었다. 오늘은 사진만 인화해 두기로 했다.',
-        '다음 토요일에도 카메라를 챙겼다. 이번에는 강 건너까지 가 보기로 했다. 사진을 기다리는 사람이 한 명 생겼다. 지난주 사진을 본 동생이었다.'
+        '사진을 보여 주고 싶어 대화창을 열었다. “당분간은 연락하지 말자.” 마지막으로 나눈 말이 보였다. 다온은 써 둔 안부를 자기 수첩으로 옮겼다.',
+        '“언니, 저 다리 건너면 뭐가 있어?” 사진을 보던 동생의 말에 다온은 달력을 열었다. 다음 토요일 칸에 작은 보라색 점을 찍었다. 이번에는 동생과 걸어 볼 참이었다.'
       ]
     },
     career: {
@@ -769,6 +774,41 @@
     }
   };
 
+  // A close view of the right side of the last panel, as seen through the camera.
+  function riversidePrint(){
+    const print=make('button','','riverside-print');
+    print.type='button';
+    const paper=make('span','','riverside-paper');
+    paper.setAttribute('aria-atomic','true');
+    const front=make('span','','riverside-front');
+    const image=make('img');
+    image.alt='아침 햇살이 비치는 강과 보랏빛 라일락';
+    image.src='/assets/serial-ijun-2.webp';
+    image.loading='lazy';
+    image.decoding='async';
+    front.append(image,make('span','토요일 아침, 같은 강변에서'));
+    const back=make('span','','riverside-back');
+    back.append(make('span','다음에 라일락이 피면'),make('span','여기서 다시 찍자.'),make('span','이번엔 나한테 한 약속.'),make('span','다온'));
+    const hint=make('span','','riverside-hint');
+    const reveal=flipped=>{
+      front.hidden=flipped;
+      back.hidden=!flipped;
+      hint.textContent=flipped?'사진 앞면 보기':'사진 뒷면 읽기';
+    };
+    reveal(false);
+    print.addEventListener('click',()=>reveal(back.hidden));
+    image.addEventListener('error',()=>{
+      reveal(true);
+      const note=make('p','','riverside-fallback');
+      note.append(...back.childNodes);
+      print.replaceWith(note);
+    },{once:true});
+    paper.append(front,back);
+    paper.setAttribute('aria-live','polite');
+    print.append(paper,hint);
+    return print;
+  }
+
   function makeSerial(key, personal = false, service = null) {
     const serial = service || serials[key];
     const {feature,tone} = service || stories[key];
@@ -783,15 +823,21 @@
       const scene = make('section','','serial-scene');
       const plate = make(i===1?'reading-film':'figure','','serial-art');
       const image = make('img');
+      const words = make('blockquote',line,'serial-line');
       image.alt=alt;
       image.loading='lazy';
       image.decoding='async';
+      // A missing still should not leave an empty panel between lines.
+      // Keep the film element intact if just its poster fails.
+      if(i!==1)image.addEventListener('error',()=>{
+        plate.style.display='none';
+        if(i===0)words.style.marginTop='0';
+      },{once:true});
       image.src=base+['-0','','-1','-2'][i]+'.webp';
       if(i===1)plate.dataset.playOnce='';
       plate.append(image);
       const note = make('p',copy,'serial-note');
       if(copy.includes('\n'))note.classList.add('serial-pause');
-      const words = make('blockquote',line,'serial-line');
       const heading = make(personal?'h5':'h2',time,'serial-time');
       if(i===0)heading.tabIndex=-1;
       if(i===2 && speaker) {
@@ -813,6 +859,7 @@
         inset.append(strip,make('figcaption',detail.pause));
         scene.append(inset);
       }
+      if(i===3&&key==='reunion')scene.append(riversidePrint());
       book.append(scene);
     }
     const turn=make('p',serial.turn,'serial-turn');
@@ -889,6 +936,27 @@
       storySwitch(ledger.title,ledger.labels,writeColumn),result);
   }
 
+  function showReunionNote(wrap,choice){
+    const contact=choice===0;
+    const lines=contact?[
+      ['보내고 싶은 말','“그 길에 꽃이 폈더라. 너도 봤어?”','안부를 쓰고 난 뒤 어떤 답을 상상했나요? 그 답이 없을 때의 내 마음까지 떠올려 봐요.'],
+      ['듣고 싶은 답','“나도 그 길을 걸을 때 네 생각이 났어.”','이건 다온이 바라는 대답이에요. 상대가 연락을 원하지 않는다고 했다면 안부는 내 노트에만 남겨요.']
+    ]:[
+      ['비워 둔 토요일','“혹시 연락이 올까 봐 약속을 안 잡았어.”','기다리느라 미뤄 둔 일이 하나 있다면 뭘까요? 마음이 정리될 때까지 미뤄야 하는 일인지 살펴봐요.'],
+      ['다시 잡은 약속','“토요일 아홉 시, 동생이랑 다리 건너까지.”','하고 싶었던 일 하나에 시간을 적어 보세요. 기다리는 마음이 남아 있어도 내 하루를 먼저 정할 수 있어요.']
+    ];
+    wrap.classList.add('serial-journal');
+    const page=make('div','','serial-journal-page');
+    page.setAttribute('aria-live','polite');
+    page.setAttribute('aria-atomic','true');
+    function read(index){
+      page.replaceChildren(make('p',lines[index][1],'serial-echo'),make('p',lines[index][2],'serial-reflection'));
+    }
+    read(0);
+    wrap.append(make('p','다온의 수첩 · 가상 예시','serial-after-label'),
+      storySwitch('수첩에서 읽을 대목',lines.map(([label])=>label),read),page);
+  }
+
   window.TaekilSerialPreview = (topic,choice) => {
     const serial=serials[topic];
     if(!serial?.echoes[choice])return null;
@@ -897,6 +965,11 @@
     const label=make('summary','가상 이야기 · '+serial.title);
     rewind.append(label,makeSerial(topic,true));
     // A reader who skipped the prologue can revisit it without losing the personal reading.
+    if(topic==='reunion'){
+      showReunionNote(wrap,choice);
+      wrap.append(rewind);
+      return wrap;
+    }
     if(topic==='wealth'&&studioLedgers[choice]){
       showStudioLedger(wrap,studioLedgers[choice]);
       wrap.append(rewind);
@@ -1408,6 +1481,11 @@
     const body = make('div', '', 'consultation-story-body');
     const [opening, reading, closing] = feature.chapters;
     const episode = serial && makeSerial(key);
+    const freeHint={
+      love:'연애 성향과 눈여겨볼 한 달',
+      wealth:'재물 성향과 눈여겨볼 한 달',
+      reunion:'인연의 흐름과 눈여겨볼 한 달'
+    }[key];
     if(episode)body.append(episode);
     else body.append(makeScene(feature));
     const reportExample=report&&comparativeReadings[key]?compareReportProfiles(key):null;
@@ -1452,7 +1530,7 @@
       if(episode){
         entry.dataset.serial=key;
         episode.after(entry);
-        if(key==='love'||key==='wealth'){
+        if(freeHint){
           const free=make('button','첫 장 무료로 읽기','report-story-read');
           free.type='button';
           free.addEventListener('click',()=>start.click());
@@ -1472,7 +1550,7 @@
       }
       if(reportContents[key])body.append(reportOutline(key,report,entry,legend));
     }
-    addJump(actions, (key==='love'||key==='wealth')?'내 고민 고르기':'내 상황 먼저 고르기', entry, legend);
+    addJump(actions, freeHint?'내 고민 고르기':'내 상황 먼저 고르기', entry, legend);
     if (key === 'wealth') addWealthReportFilm(intro, episode ? entry : actions, start);
     if (key === 'move-planning') {
       const dates = make('a', '담원의 이사 날짜 비교', 'btn');
@@ -1495,7 +1573,7 @@
       // One action, in the reading flow until its space moves past the header.
       const slot=make('div','','serial-start-slot');
       episode.querySelector('.serial-scene').after(slot);
-      slot.append(dock,make('span',key==='love'?'로그인 없이 내 연애 성향과 눈여겨볼 한 달을 읽어요.':key==='wealth'?'로그인 없이 내 재물 성향과 눈여겨볼 한 달을 읽어요.':'로그인 없이 내 사주로 읽을 수 있어요.','serial-guest-note'));
+      slot.append(dock,make('span',freeHint?'로그인 없이 내 '+freeHint+'을 읽어요.':'로그인 없이 내 사주로 읽을 수 있어요.','serial-guest-note'));
       let scheduled=false;
       const placeStart=()=>{
         scheduled=false;
