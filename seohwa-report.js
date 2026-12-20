@@ -664,7 +664,7 @@
         await renderPurchased({...result,couponAccess:true},data.host,owner,true,reading);
       }));
     }else if(!adminPreview){
-      methods.append(button('로그인하고 리포트 쿠폰 사용','sr-secondary',()=>signInForReport(data)));
+      methods.append(button('로그인하고 리포트 쿠폰 사용','sr-secondary',()=>signInForReport(data,'coupon')));
     }
     if(!adminPreview)gate.append(window.TaekilPurchaseFolios(reading.id));
     const cover=header(reading,choice,context.day,context.known,undefined,data.profile);
@@ -727,7 +727,13 @@
     layout.append(contents);
     show([cover,layout,quick],{menu});
     void loadEditionAssets().then(()=>{
-      if(active===data&&dialog.open&&edition.isConnected)previewEdition(edition,opening,data,coverNav);
+      if(active!==data||!dialog.open||!edition.isConnected)return;
+      // A restored checkout can be visible before the pages above it finish loading.
+      // Preserve its position only while the reader is still looking at it.
+      const before=methods.getBoundingClientRect();
+      const anchored=before.bottom>0&&before.top<dialog.clientHeight;
+      previewEdition(edition,opening,data,coverNav);
+      if(anchored)dialog.scrollTop+=methods.getBoundingClientRect().top-before.top;
     }).catch(()=>{edition.hidden=true;});
     if(typeof IntersectionObserver==='function'){
       checkoutVisibility=new IntersectionObserver(([entry])=>{
@@ -760,7 +766,7 @@
     if(resumeCheckout&&data.owner.owner){
       data.firstPageSeen=true;
       drawPreview(data);
-      focusCheckoutAfterLogin();
+      focusCheckoutAfterLogin(resumeCheckout);
       return;
     }
     window.TaekilCampaign?.activity('preview_'+reading.topic);
@@ -822,9 +828,9 @@
     }catch(error){if(current())setStatus(status,error.message);}
     finally{trigger.disabled=false;}
   }
-  function signInForReport(data){
-    try {sessionStorage.setItem(restoreKey,'1');} catch {}
-    waitingLogin=true;dialog.close();
+  function signInForReport(data,method='1'){
+    try {sessionStorage.setItem(restoreKey,method);} catch {}
+    waitingLogin=method;dialog.close();
     if(!data.auth()){
       waitingLogin=false;
       try{sessionStorage.removeItem(restoreKey);}catch{}
@@ -2227,17 +2233,24 @@
     let resume=waitingLogin;
     waitingLogin=false;
     try{
-      resume=resume||sessionStorage.getItem(restoreKey)==='1';
+      resume=resume||sessionStorage.getItem(restoreKey);
       if(resume)sessionStorage.removeItem(restoreKey);
     }catch{}
-    return resume;
+    return resume==='coupon'?'coupon':resume==='1';
   }
-  function focusCheckoutAfterLogin() {
+  function focusCheckoutAfterLogin(method) {
     if(!dialog.open||!active?.owner.owner||!accountStore.current(active.owner))return;
     if(active.previewPending)return;
     const status=body.querySelector('.sr-gate .sr-status');
     const methods=body.querySelector('.sr-access-methods');
     if(!methods||!status)return;
+    const coupon=methods.querySelector('.report-coupon-use');
+    if(method==='coupon'&&coupon){
+      coupon.open=true;
+      coupon.querySelector('summary').focus({preventScroll:true});
+      coupon.scrollIntoView({block:'center',behavior:'instant'});
+      return;
+    }
     setStatus(status,'로그인됐어요. 결제하거나 리포트 쿠폰을 사용할 수 있어요.');
     methods.focus({preventScroll:true});
     methods.scrollIntoView({block:'center',behavior:'instant'});

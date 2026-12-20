@@ -867,9 +867,8 @@
     awaitingAuth = false; render(5); persist();
     closeAuthModal();
     try { localStorage.removeItem('taekilso_pending_chat_start'); } catch {}
-    if(currentReport()&&window.TaekilSeohwaReport?.shouldResume()){
-      void submitEntry(true);
-    }
+    const resume=currentReport()&&window.TaekilSeohwaReport?.shouldResume();
+    if(resume)void submitEntry(resume);
     return true;
   };
   window.addEventListener('taekilso:authChanged', () => {

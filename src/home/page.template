@@ -340,7 +340,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 </dialog>
 <link rel="stylesheet" href="yeonwoo-video.css?v=home-play-only-1"><script src="yeonwoo-video.js?v=first-frame-1"></script><script src="premium-motion.js" defer></script>
 <script src="consultation-draft-core.js?v=shared-annual-entry-dec04"></script>
-<script src="consultation-stage.js?v=result-consult-dec11"></script>
+<script src="consultation-stage.js?v=advisor-restore-1"></script>
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
@@ -390,7 +390,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="relationship-report-periods.js?v=reading-dec07"></script>
 <script src="topic-report-content.js?v=2"></script>
 <script src="topic-report-choices.js?v=1"></script>
-<script src="seohwa-report.js?v=advisor-months-1"></script>
+<script src="seohwa-report.js?v=advisor-restore-1"></script>
 <link rel="stylesheet" href="report-manuscript.css?v=annual-clock-1">
 </body>
 </html>
