@@ -48,7 +48,7 @@
   owned.type='button';
   owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
   links.append(personal,owned);
-  header.append(make('p','봄엔 대답을 망설였어요. 겨울에 같은 제안이 왔을 때는 어땠을까요?','annual-offer-intro'),links);
+  header.append(make('p','봄에 팔린 엽서 한 장. 여름이 되자 그 그림을 그린 사람을 찾는 쪽지가 왔어요.','annual-offer-intro'),links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
   const invitationCut=make('figure',null,'annual-first-cut');
@@ -190,6 +190,48 @@
   // A continuous prologue before the paginated interpretation. The three direct
   // month links still land on the detailed readings, including for deep links.
   const monthReturns=new WeakMap();
+  // The visitor can try both replies. Only this fictional story changes.
+  function addSpringReply(story,letterLine,invitationTitle){
+    const choices=[
+      {text:'한 장도 안 팔리면?',question:'내가 새 일을 시작한다면, 어느 달을 눈여겨볼까요?',reply:'그럼 저녁에 서로 한 장씩 써 주자. 우리 손편지 써 본 지 오래됐잖아.',
+       echo:'한 장도 안 팔릴까 봐 걱정했지. 그날은 다 팔려서 서로 편지를 못 썼어.'},
+      {text:'값은 얼마로 적지?',question:'내가 한 일이 수입으로 이어질 때, 무엇을 먼저 살펴볼까요?',reply:'일단 한 장 값만 생각해 와. 가격표랑 연필은 내가 가져갈게.',
+       echo:'네가 꾹 눌러 쓴 첫 가격표 기억나? 종이를 뒤집어도 연필 자국이 만져져.'}
+    ];
+    const scene=make('div',null,'postcard-reply');
+    const prompt=make('p','친구에게 어떤 답장을 보낼까요?');
+    prompt.id='postcard-prompt';
+    const options=make('div',null,'reply-options');
+    options.setAttribute('role','group');
+    options.setAttribute('aria-labelledby',prompt.id);
+    const response=make('div',null,'reply-response');
+    response.setAttribute('role','status');
+    response.setAttribute('aria-atomic','true');
+    const art=make('figure',null,'reply-detail');
+    const hands=make('img');
+    hands.alt='작가가 두 손으로 가만히 들어 본 봄날의 한옥 엽서';
+    hands.width=1080;hands.height=608;hands.decoding='async';
+    hands.addEventListener('error',()=>art.remove(),{once:true});
+    art.hidden=true;
+    art.append(hands);
+    for(const choice of choices){
+      const button=make('button',choice.text);
+      button.type='button';
+      button.setAttribute('aria-pressed','false');
+      button.addEventListener('click',()=>{
+        if(button.getAttribute('aria-pressed')==='true')return;
+        for(const item of options.children)item.setAttribute('aria-pressed',String(item===button));
+        if(!hands.hasAttribute('src'))hands.src=artist.src;
+        art.hidden=false;
+        response.replaceChildren(make('span','친구의 답장'),make('blockquote','“'+choice.reply+'”'));
+        letterLine.textContent=choice.echo;
+        invitationTitle.textContent=choice.question;
+      });
+      options.append(button);
+    }
+    scene.append(prompt,options,response,art);
+    story.querySelector('header h3').after(scene);
+  }
   function postcardStory(comparison,headings){
     const beats={
       3:{
@@ -198,11 +240,12 @@
         note:'한 장 값은 적어 두었다. 두 장은?',
         aside:'친구가 돌아오려면 아직 십 분. 값을 깎아 드려도 될까. 연필 끝이 가격표 위에서 멈췄다.',
         portrait:'꽃 엽서와 연필을 손에 든 채 옆을 돌아보는 작가',
-        answer:'잠깐만요. 제가 적어 드릴게요.',
+        answer:'두 장이면 오백 원 빼 드릴게요.',
         time:'그날, 점심 무렵',detail:'두 사람의 손 사이로 건너가는 작은 열쇠',
-        turn:'두 장 값을 적자 손님은 산 그림만 따로 싸 달라고 했다. “이건 제가 갖고 싶어서요.”',
+        turn:'손님이 산 그림만 따로 싸 달라고 했다. 봉투를 건네자 딱 한 번 엽서를 뒤집어 보곤 고개를 갸웃했다.',
         line:'“다음엔 내가 자리를 비워도 네 그림 값은 네가 정해.”',
-        result:'친구가 잔돈 통 열쇠를 내 손에 쥐여 줬다.',
+        result:'친구가 잔돈 통 열쇠를 내 손에 쥐여 줬다. 집에 와서야 손님이 왜 엽서를 뒤집어 봤는지 짐작이 갔다.',
+        pause:'열 장 어디에도 내 이름이 없었다.',
         reading:'손님이 물은 건 두 장 값인데, 이 사람이 망설인 건 누가 정하느냐였어요. 경칩을 지난 3월, 새 일을 맡을 때는 내 손에 어떤 열쇠가 오는지 살펴보세요.'
       },
       7:{
@@ -215,20 +258,24 @@
         time:'다음 토요일, 오전 열 시',detail:'엽서 위 기와지붕에 색을 더하는 작가의 붓끝',
         turn:'“넌 장터에서 언제 시간이 제일 빨리 가?” 친구가 잠깐 생각하더니 웃었다. “난 손님이 누구한테 줄 건지 얘기해 줄 때.”',
         line:'“그럼 내가 손님 맞을게. 넌 여기서 그려.”',
-        result:'처음으로 장터에 붓을 챙겨 갔다. 점심도 되기 전에 지붕 한쪽에 푸른 그늘이 생겼다.',
+        result:'기와 한 줄을 다 칠했을 때, 친구가 접힌 쪽지를 내밀었다. 종이 귀퉁이에 내가 그린 산이 서툴게 옮겨져 있었다.',
+        pause:'“이 그림 그린 분을 찾습니다.”',
+        after:'그 아래엔 전화번호 하나. 통화 버튼을 누르자마자 반가운 목소리가 들렸다. “드디어 찾았네요.”',
         reading:'둘이 좋아하는 순간이 달라서 한 사람은 손님을 만나고, 한 사람은 그림을 마쳤어요. 소서 무렵엔 함께할 일을 늘리기 전에 각자 남겨 두고 싶은 시간부터 물어보세요.'
       },
       11:{
         season:'fall',name:'열 장의 무게',question:'매달 열 장씩 맡겨 주실래요?',
         scene:'단풍 아래에서 산 그림 한 장을 봉투에 담는 손',
-        note:'봄에 산 그림을 따로 싸 간 그 손님이었다.',
-        aside:'“제 책방 계산대에 놓아뒀더니, 손님들이 자꾸 어디서 샀느냐고 물으세요.”',
+        note:'쪽지를 남긴 건 봄에 산 그림을 사 간 첫 손님이었다. 넉 달 뒤, 그분이 빛바랜 엽서를 들고 다시 왔다.',
+        aside:'“책방 계산대에 뒀더니 손님마다 물어봐요. 어딜 봐도 이름이 없어서, 제가 산을 그려 봤는데… 알아보시던가요?”',
         portrait:'끈으로 묶은 엽서 한 묶음을 품에 안고 웃는 작가',
         answer:'오늘 저녁에 답을 드려도 될까요?',
         time:'그날 밤, 마지막 봉투',detail:'엽서 묶음과 책상 위 시계',
         turn:'집에 오자마자 시계를 보고 봉투를 접었다. 열 번째 매듭을 묶기까지 꼬박 한 시간.',
         line:'“매달 첫 금요일에 열 장씩 가져갈게요.”',
         result:'달력에 납품 날짜를 동그라미 쳤다. 그 전날 저녁엔 작게 적었다. ‘포장 한 시간.’',
+        pause:'그리고 엽서 열 장을 모두 뒤집었다.',
+        after:'첫 장에 이름을 쓰는데 손이 조금 떨렸다. 열 번째는 단숨에 썼다.',
         reading:'입동을 지나 돌아온 제안에는 ‘매달’이라는 말이 붙었어요. 이 사람처럼 한 번 직접 해 보면, 다음 달에도 기꺼이 내줄 수 있는 시간이 얼마인지 가늠하기 쉬워요.'
       }
     };
@@ -278,6 +325,8 @@
       frame.append(detail);
       const caption=make('figcaption');
       caption.append(make('blockquote',script.line),make('p',script.result));
+      caption.append(make('strong',script.pause,'beat-pause'));
+      if(script.after)caption.append(make('p',script.after));
       beat.append(make('span',script.time,'beat-time'),frame,caption);
       part.append(heading,picture,make('blockquote',question,'episode-balloon'),make('p',note,'episode-note'),
         make('p',aside,'episode-narration'),portrait,make('blockquote',answer,'episode-balloon episode-answer'),
@@ -452,7 +501,10 @@
       tryMonth.href=personal.href;
       tryMonth.addEventListener('click',startPersonalFlow);
       bindTrialLabel(tryMonth);
-      invitation.append(make('p','내가 먼저 나설 달은 언제일까요?'),tryMonth);
+      const invitationTitle=make('p','내가 먼저 나설 달은 언제일까요?');
+      invitation.append(invitationTitle,
+        make('p','궁금한 주제를 고르면 연우가 내 사주에서 한 달을 짚고, 그달에 해볼 일까지 알려드려요.','invitation-guide'),
+        tryMonth,make('small','로그인 후 계정당 한 번 무료로 작성해요.'));
       const ending=make('section',null,'postcard-winter');
       const finalTitle=make('h4','가격표 뒷면에 적은 말');
       ending.append(make('span','마지막 장면 · 겨울 아침','story-season'),finalTitle,
@@ -462,16 +514,18 @@
         make('p','수첩을 펼치자 봄에 쓰던 가격표가 툭 떨어졌다. 두 장 값도 정하지 못해 연필만 굴리던 날의 것이었다.'),
         make('p','뒷면에 이번 주에 그릴 수 있는 엽서 수와 포장할 시간을 적었다. 토요일 아침 한 칸은 비워 두었다.'),
         make('blockquote','“응. 열 장 가져갈게. 오전엔 그림을 그리고 싶어. 점심에 만나자.”','winter-answer'),
-        make('p','답장을 보내고, 여름에 그린 기와지붕 위에 첫눈을 얹었다.','winter-last'));
+        make('p','답장을 보내고, 여름에 그린 기와지붕 위에 첫눈을 얹었다. 이번에는 그림 앞쪽, 눈 쌓인 처마 밑에 작게 이름을 썼다.','winter-last'));
       const letter=make('aside',null,'postcard-letter');
       letter.setAttribute('aria-label','작가가 봄의 자신에게 쓴 엽서');
       const stamp=make('img');
       stamp.src='/assets/episode-spring.webp';stamp.width=504;stamp.height=1016;
       stamp.loading='lazy';stamp.decoding='async';stamp.alt='';
       stamp.addEventListener('error',()=>stamp.remove(),{once:true});
+      const letterLine=make('p','이제는 산을 그려 보이지 않아도 돼. 네 이름을 대고 그림을 찾는 손님이 있대.');
+      addSpringReply(story,letterLine,invitationTitle);
       letter.append(stamp,make('strong','삼월의 나에게'),
         make('p','네가 오늘 따로 싸 준 산 그림, 작은 책방 계산대에 잘 있어.'),
-        make('p','책을 사러 왔다가 그림 속 산 이름을 묻는 사람도 있대.'),
+        letterLine,
         make('p','이번엔 열한 장을 찍었어. 마지막 한 장은 너한테 보내려고.'),
         make('small','첫눈이 내린 아침에'));
       ending.append(letter);
