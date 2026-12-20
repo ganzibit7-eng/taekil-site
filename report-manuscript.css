@@ -2769,3 +2769,51 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   #view-newyear .postcard-reply :is(blockquote,.reply-detail:not([hidden])) {animation:annual-reply-in .4s ease-out both}
   @keyframes annual-reply-in {from {opacity:0;transform:translateY(6px)} to {opacity:1;transform:none}}
 }
+
+/* Illustrated forks in the fictional case of the one-month reading. */
+#view-newyear .annual-trial-case {word-break:keep-all;overflow-wrap:anywhere}
+#view-newyear .annual-trial-case .trial-panels {margin:22px auto 24px;text-align:center;max-width:36rem}
+#view-newyear .annual-trial-case .trial-panels img {
+  display:block;width:100%;height:auto;aspect-ratio:2.35;object-fit:cover;border-radius:3px;
+  -webkit-mask-image:linear-gradient(transparent,#000 9% 88%,transparent);
+  mask-image:linear-gradient(transparent,#000 9% 88%,transparent);
+}
+#view-newyear .annual-trial-case .trial-panels figcaption,
+#view-newyear .trial-outcomes blockquote {
+  color:#69362b;background:none;margin:13px auto 0;padding:0;border:0;text-align:center;text-wrap:balance;
+  max-width:18em;font:600 clamp(18px,4.7vw,22px)/1.7 "Annual Maru Buri",var(--serif);
+}
+#view-newyear .annual-trial-case .trial-crossroads {
+  margin:16px auto 28px;max-width:24em;color:#3b2924;font:500 clamp(16px,4.15vw,18px)/1.9 var(--serif);text-wrap:pretty;
+}
+#view-newyear .annual-trial-case p.trial-path-guide {
+  color:#725441;text-align:center;font:500 14px/1.65 var(--sans);margin:30px auto 4px;
+}
+#view-newyear .annual-trial-case .trial-paths {
+  display:flex;flex-wrap:wrap;gap:0 10px;justify-content:center;border-bottom:1px solid #a77d654d;
+}
+#view-newyear .annual-trial-case .trial-paths button {
+  display:block;background:none;color:#63493e;border:0;border-radius:0;box-shadow:none;
+  padding:8px 2px;min-height:48px;height:auto;width:auto;flex:1 0 max-content;max-width:100%;
+  font:500 clamp(14px,3.85vw,17px)/1.6 var(--sans);letter-spacing:-.03em;cursor:pointer;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+}
+#view-newyear .annual-trial-case .trial-paths button[aria-pressed=true] {
+  color:#732e22;font-weight:700;box-shadow:inset 0 -2px #873f31;
+}
+#view-newyear .annual-trial-case .trial-path-reading {
+  margin:32px 0 12px;color:#572f24;font:600 19px/1.55 var(--serif);
+}
+#view-newyear .annual-trial-case :is(p,h4) {word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+#view-newyear .annual-trial-case .trial-outcomes h4 {margin:22px 0 12px;color:#572f24}
+#view-newyear .trial-outcomes section[hidden] {display:none}
+#view-newyear .annual-trial-case .trial-finale {margin-block:34px 26px}
+#view-newyear .annual-trial-case .trial-finale img {aspect-ratio:3.3}
+#view-newyear .annual-trial-case .trial-finale figcaption {font-size:17px;margin-top:16px}
+@media(prefers-reduced-motion:no-preference) {
+  #view-newyear .trial-outcomes section:not([hidden]) blockquote {animation:annual-reply-in .35s ease-out both}
+}
+@media print {
+  #view-newyear .annual-trial-case :is(.trial-paths,p.trial-path-guide) {display:none}
+  #view-newyear .annual-trial-case .trial-outcomes section[hidden] {display:block!important}
+}

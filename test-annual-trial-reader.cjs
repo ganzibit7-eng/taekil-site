@@ -59,6 +59,25 @@ test('each topic offers two choices, with the time and reading tied to the saved
   assert.match(qi.paragraphs[1],/아랫글자의 중심 기운.*상관/);
 });
 
+test('all four fictional trial stories have two independent endings and local illustrations', () => {
+  const fs=require('node:fs'),path=require('node:path');
+  const scenes=['연애·결혼','수입·자산','직업·사업','가족·건강관리'].map(topic=>
+    build({...saved,topic}).find(chapter=>chapter.type==='choice-case'));
+  assert.equal(new Set(scenes.flatMap(({strip})=>[strip.art,strip.end])).size,8);
+  for(const {choices,strip} of scenes){
+    for(const asset of [strip.art,strip.end]){
+      assert.match(asset,/^[a-z-]+$/);
+      assert.ok(fs.statSync(path.join(__dirname,'assets',asset+'.webp')).size>0);
+    }
+    assert.ok(strip.alt&&strip.endAlt&&strip.line&&strip.pause&&strip.endLine);
+    assert.equal(strip.turns.length,choices.length);
+    for(const field of ['label','quote','outcome']){
+      assert.ok(strip.turns.every(turn=>turn[field]));
+      assert.equal(new Set(strip.turns.map(turn=>turn[field])).size,choices.length);
+    }
+  }
+});
+
 test('the trial index identifies both local start dates and highlights only the saved window', () => {
   const early={...saved,period:{from:'2027-07-01 00:00:00 KST',untilExclusive:'2027-07-07 16:37:03 KST',yearGanZhi:'丁未',monthGanZhi:'丙午'}};
   for (const [record,selected] of [[early,0],[saved,1]]) {

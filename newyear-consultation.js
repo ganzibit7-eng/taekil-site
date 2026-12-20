@@ -700,7 +700,7 @@
   function loadTrialBook(){
     if(!trialBookLoad){
       // Browsers can cache a failed import for the life of the page.
-      const edition='?v=trial-guide-1'+(trialBookAttempt?'&retry='+trialBookAttempt:'');
+      const edition='?v=trial-scenes-1'+(trialBookAttempt?'&retry='+trialBookAttempt:'');
       const context=window.TaekilAnnualTrialContext?Promise.resolve():import('/annual-trial-context.js'+edition);
       trialBookLoad=context.then(()=>import('/annual-trial-reader.js'+edition))
         .catch(()=>{trialBookLoad=null;trialBookAttempt++;});
@@ -805,6 +805,60 @@
     }else if(chapters?.length)appendTrialChapters(book,chapters);
     return article;
   }
+  function trialIllustration(asset,description,caption,closing=false){
+    const figure=el('figure',null,closing?'trial-panels trial-finale':'trial-panels');
+    const art=el('img');
+    art.loading='lazy';art.decoding='async';art.alt=description;
+    art.addEventListener('error',()=>{art.remove();figure.classList.add('without-art');},{once:true});
+    art.src='/assets/'+asset+'.webp';
+    figure.append(art,el('figcaption',closing?caption:'“'+caption+'”'));
+    return figure;
+  }
+  function appendTrialScene(page,scene){
+    const {strip,choices}=scene;
+    appendReading(page,scene.paragraphs[0]);
+    if(strip){
+      page.append(trialIllustration(strip.art,strip.alt,strip.line),el('p',strip.pause,'trial-crossroads'));
+    }else page.append(window.TaekilAnnualLayout.seasonPlate());
+    // Only the fictional scene changes. The saved reading and its dates stay in place.
+    const paths=el('div',null,'trial-paths');
+    const answers=el('div',null,'trial-outcomes');
+    if(strip){
+      paths.setAttribute('role','group');
+      paths.setAttribute('aria-label','두 가지 결말 번갈아 읽기');
+      answers.setAttribute('aria-live','polite');
+      answers.setAttribute('aria-relevant','additions text');
+      page.append(el('p','두 가지 결말을 번갈아 읽어보세요.','trial-path-guide'),paths);
+    }
+    page.append(answers);
+    choices.forEach((choice,i)=>{
+      const section=el('section',null,'annual-case-section');
+      const heading=el('h4',choice.title);
+      section.append(heading);
+      if(strip){
+        const turn=strip.turns[i];
+        const control=el('button',turn.label);
+        control.type='button';
+        section.id='annual-trial-path-'+i;
+        section.hidden=i!==0;
+        control.setAttribute('aria-controls',section.id);
+        control.setAttribute('aria-pressed',String(!section.hidden));
+        control.addEventListener('click',()=>{
+          for(const item of paths.children)item.setAttribute('aria-pressed',String(item===control));
+          for(const item of answers.children)item.hidden=item!==section;
+        });
+        paths.append(control);
+        section.prepend(el('blockquote','“'+turn.quote+'”'),el('p',turn.outcome,'trial-crossroads'));
+      }
+      for(const paragraph of choice.paragraphs)appendReading(section,paragraph);
+      answers.append(section);
+    });
+    if(strip)page.append(trialIllustration(strip.end,strip.endAlt,strip.endLine,true));
+    const insight=el('h4','연우가 짚은 두 시기','trial-path-reading');
+    page.append(insight);
+    appendReading(page,scene.paragraphs[1]);
+    appendReading(page,scene.closing);
+  }
   function appendTrialChapters(article,chapters){
     const index=el('nav',null,'annual-trial-index'),indexTitle=el('h3','이달의 목차');
     indexTitle.id='annual-trial-index-title';indexTitle.tabIndex=-1;
@@ -840,14 +894,7 @@
       const page=el('section',null,'annual-trial-chapter annual-trial-case'),heading=el('h3',scene.title);
       heading.id='annual-trial-case-title';heading.tabIndex=-1;page.setAttribute('aria-labelledby',heading.id);
       page.append(heading);register(page,heading,scene);
-      appendReading(page,scene.paragraphs[0]);page.append(window.TaekilAnnualLayout.seasonPlate());
-      appendReading(page,scene.paragraphs[1]);
-      for(const choice of scene.choices){
-        const section=el('section',null,'annual-case-section');section.append(el('h4',choice.title));
-        for(const paragraph of choice.paragraphs)appendReading(section,paragraph);
-        page.append(section);
-      }
-      appendReading(page,scene.closing);article.append(page);
+      appendTrialScene(page,scene);article.append(page);
     }
     chapters.filter(chapter=>chapter!==scene).forEach((chapter,i)=>{
       const page=el('section',null,'annual-trial-chapter'),heading=el('h3',chapter.title);
