@@ -104,6 +104,7 @@
   if(!store.owner())return;const captured=token(),key='year:'+core.hash(JSON.stringify([data.profile,data.report.overview]));
   const sections=[...content.querySelectorAll('[data-newyear-section]')];
   if(data.access)sections.forEach(section=>{
+   if(!section.matches('.annual-report-overview,.newyear-areas,.newyear-months'))return;
    const title=section.querySelector('h2').textContent;
    const leaves=section.querySelectorAll(':scope > .annual-report-area-grid > .annual-report-area,:scope > .annual-report-quarter > .annual-report-month');
    const lastLeaf=leaves[leaves.length-1]||section;
@@ -137,7 +138,7 @@
    const section=leaf.closest('[data-newyear-section]')?.dataset.newyearSection;
    const month=Number(leaf.dataset.reportMonth)||null;
    const area=leaf.matches('.annual-report-area')?++field:null;
-   const part=section!==undefined?Number(section):leaf.matches('.annual-pair')?'pair':'guide';
+   const part=section!==undefined?Number(section):leaf.matches('.annual-pair')?'pair':leaf.matches('.annual-letter')?'letter':'guide';
    const label=month?month+'월 풀이':area?leaf.querySelector('h3').textContent:
     part==='guide'?'사주 읽는 법':part==='pair'?'두 달 비교':heading.textContent;
    previous={section:part,month,field:area,offset:0,leaf,heading,page,label};

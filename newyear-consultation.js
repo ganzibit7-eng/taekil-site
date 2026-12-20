@@ -515,7 +515,7 @@
     const benefits=el('ul',null,'annual-offer-contents');
     for(const [label,description] of [
       ['궁금한 두 달을 나란히','이직을 3월에 준비할지, 7월에 시작할지 고민된다면 두 달을 골라 보세요. 각 달에 먼저 해볼 일과 살펴볼 조건을 비교할 수 있어요.'],
-      ['읽던 달로 돌아오기','목차에서 읽던 쪽을 다시 펼치고, 올해 해보고 싶은 일을 실천 메모에 남겨 보세요. 책갈피와 메모는 이 기기에 저장돼요.']
+      ['나에게 쓰는 엽서','열두 달 중 마음에 남은 달을 고르면 그달의 그림과 실천 문장이 펼쳐져요. 내 말로 다듬어 이 기기에 메모로 간직해 보세요.']
     ]){
       const item=el('li');
       item.append(el('strong',label),el('span',description));
@@ -1120,6 +1120,66 @@
     }
     return {focus,decade};
   }
+  // Only use the published reading. Drafting a letter never sends it or saves over a note.
+  function annualLetter(months){
+    const choices=months.filter(m=>Number.isInteger(m.month)&&m.month>=1&&m.month<=12&&typeof m.action==='string'&&m.action.trim())
+      .sort((a,b)=>a.month-b.month);
+    if(!choices.length)return null;
+    const leaf=el('section',null,'annual-letter');
+    const title=el('h2','나에게 쓰는 엽서');
+    const label=el('label',null,'letter-recipient');
+    const pick=el('select');
+    pick.setAttribute('aria-label','엽서를 남길 달');
+    for(const m of choices)pick.add(new Option(m.month+'월',String(m.month)));
+    label.append('2027년 ',pick,'의 나에게');
+    const art=el('img');
+    art.alt='';art.loading='lazy';art.decoding='async';art.width=1024;art.height=512;
+    art.addEventListener('error',()=>art.hidden=true,{once:true});
+    const letter=el('div',null,'letter-lines');
+    letter.setAttribute('aria-live','polite');
+    letter.setAttribute('aria-atomic','true');
+    const draft=button('실천 메모에 옮겨 쓰기',()=>{
+      const memo=content.querySelector('.reading-report-note');
+      const field=memo?.querySelector('textarea');
+      if(!field)return;
+      const entry='2027년 '+pick.value+'월의 나에게\n'+choices[pick.selectedIndex].action.trim();
+      const next=field.value?field.value+'\n\n'+entry:entry;
+      const status=memo.querySelector('[role="status"]');
+      let message='이미 메모에 담긴 문장이에요.';
+      if(!field.value.includes(entry)){
+        if(next.length>field.maxLength)message='메모 공간이 부족해요. 기존 글을 줄인 뒤 다시 시도해 주세요.';
+        else{
+          field.value=next;
+          message='초안에 담았어요. 다 쓴 뒤 ‘메모 저장’을 눌러 주세요.';
+        }
+      }
+      if(status)status.textContent=message;
+      memo.open=true;
+      field.focus({preventScroll:true});
+      field.setSelectionRange(field.value.length,field.value.length);
+      field.scrollTop=field.scrollHeight;
+      memo.scrollIntoView({block:'center',behavior:'instant'});
+    });
+    draft.className='letter-draft';
+    function refresh(){
+      const m=choices[pick.selectedIndex];
+      const season=m.month<3||m.month===12?'winter':m.month<=5?'spring':m.month<=8?'summer':'fall';
+      const [position,question]={
+        spring:['top','시작하기 전의 나에게, 어떤 말이 가장 힘이 될까요?'],
+        summer:['center','바쁜 날에도 나를 위해 비워 두고 싶은 한 시간은 언제인가요?'],
+        fall:['bottom','지금까지 해낸 일 중 내 이름을 적어 두고 싶은 건 뭔가요?'],
+        winter:['center','한 해가 지나도 잊고 싶지 않은 작은 약속은 뭔가요?']
+      }[season];
+      art.src=season==='winter'?'/assets/report-editorial-season.webp':'/assets/annual-postcards.webp';
+      art.style.objectPosition=position;
+      letter.replaceChildren(el('strong',m.month+'월에 해볼 일'),el('p',m.action.trim()),el('p',question,'letter-question'));
+    }
+    pick.addEventListener('change',refresh);
+    refresh();
+    leaf.append(title,label,art,letter,draft);
+    return leaf;
+  }
+
   function showReport(data){
     const key=reportKey(data);
     if(!data.adminPreview&&(!content.querySelector('.annual-report-cover')||shownReportKey!==key))window.TaekilCampaign?.activity('read_newyear');
@@ -1215,6 +1275,8 @@
     sections.filter(section=>section!==pair).forEach((section,position)=>{
       section.dataset.newyearSection=String(position);
     });
+    const letter=annualLetter(r.months);
+    if(letter)sections.splice(-1,0,letter);
     const guides=introduction?[...introduction.querySelectorAll('h2')].slice(1):[];
     const chapterHeadings=[overview.querySelector('h2'),...guides,...sections.slice(1).map(section=>section.querySelector('h2'))];
     const contents=window.TaekilReportGuide.documentIndex(chapterHeadings);
@@ -1363,6 +1425,10 @@
     }
     for(const chapter of sections){
       if(chapter===areas||chapter===months)continue;
+      if(chapter===letter){
+        letter.querySelector('.letter-draft').hidden=!content.querySelector('.reading-report-note textarea');
+        sheet(letter,'나에게 쓰는 엽서',{split:false});continue;
+      }
       if(chapter===pair){sheet(pair,'두 달 나란히 읽기',{split:false});continue;}
       const leaves=paginate(chapter,chapter.querySelector('h2').textContent);
       if(chapter===closing)leaves.at(-1).classList.add('edition-colophon-art');
