@@ -90,9 +90,9 @@
   }
   // Keep the scene and the spoken line together when dividing the reading into sheets.
   const endings={
-    3:['key','“내가 자리를 비우면, 두 장 값은 네가 정해 줘.”'],
+    3:['key','“그럼 내 그림 값은 내가, 같이 만든 묶음 값은 둘이 정하자.”'],
     7:['paint','“난 오늘 이 지붕을 다 그릴 때가 제일 좋았어.”'],
-    11:['clock','“매달 빼 둘 한 시간, 이제 얼마인지 알겠다.”']
+    11:['clock','“열 장을 약속하면, 한 달에 한 번 이 저녁도 같이 약속하는 거구나.”']
   };
   function monthReading(month,featured){
     const block=make('section',null,'annual-sample-month'+(featured?' annual-featured-reading':''));
@@ -192,9 +192,45 @@
   const monthReturns=new WeakMap();
   function postcardStory(comparison,headings){
     const beats={
-      3:['spring','첫 손님','두 장 사면 얼마예요?','엽서 한 장 값은 정해 뒀다. 그런데 두 장은?','친구가 돌아오려면 아직 십 분. 연필 끝이 가격표 위에서 멈췄다.','내가 정해도 되는 걸까?','경칩을 지나며 이 사람에게 생긴 질문은 ‘어떤 일을 맡을까’에서 ‘어디까지 내가 정할까’로 바뀌어요.'],
-      7:['summer','비가 그칠 때까지','다음엔 두 배로 찍어 볼까?','친구가 꺼낸 건 지난달에 다 팔린 엽서였다.','가방 속엔 아직 보여 주지 못한 한옥 지붕 스케치가 있었다.','난 이번엔 이 지붕에 색을 입혀 보고 싶어.','소서 무렵에는 같이하는 일을 늘리기 전에 혼자 쓰고 싶은 시간을 말해 두는 게 중요해져요.'],
-      11:['fall','열 장의 무게','매달 열 장씩 맡겨 주실래요?','첫 손님 앞에서 대답을 망설이던 봄이 생각났다.','이번에는 대답하기 전에 봉투를 꺼냈다. 열 장을 다 포장하고 시계를 보니 한 시간이 흘러 있었다.','포장 시간까지 넣어서 알려 드릴게요.','입동 뒤에는 한 번 할 수 있는 일과 매달 이어갈 수 있는 일을 나눠 봐요. 봄에 망설였던 가격을 이제 스스로 정할 수 있어요.']
+      3:{
+        season:'spring',name:'첫 손님',question:'두 장 사면 얼마예요?',
+        scene:'장터에서 손님이 꽃 그림과 산 그림을 한 장씩 골라 내민다.',
+        note:'한 장 값은 적어 두었다. 두 장은?',
+        aside:'친구가 돌아오려면 아직 십 분. 값을 깎아 드려도 될까. 연필 끝이 가격표 위에서 멈췄다.',
+        portrait:'꽃 엽서와 연필을 손에 든 채 옆을 돌아보는 작가',
+        answer:'잠깐만요. 제가 적어 드릴게요.',
+        time:'그날, 점심 무렵',detail:'두 사람의 손 사이로 건너가는 작은 열쇠',
+        turn:'두 장 값을 적자 손님은 산 그림만 따로 싸 달라고 했다. “이건 제가 갖고 싶어서요.”',
+        line:'“다음엔 내가 자리를 비워도 네 그림 값은 네가 정해.”',
+        result:'친구가 잔돈 통 열쇠를 내 손에 쥐여 줬다.',
+        reading:'손님이 물은 건 두 장 값인데, 이 사람이 망설인 건 누가 정하느냐였어요. 경칩을 지난 3월, 새 일을 맡을 때는 내 손에 어떤 열쇠가 오는지 살펴보세요.'
+      },
+      7:{
+        season:'summer',name:'비가 그칠 때까지',question:'다음엔 두 배로 찍어 볼까?',
+        scene:'비 내리는 찻집에서 친구가 탁자 위의 엽서들을 가리킨다.',
+        note:'지난번에 다 팔린 그림이었다.',
+        aside:'고개를 끄덕이려다 가방을 열었다. 몇 주째 연필 선만 남아 있는 한옥 지붕이 보였다.',
+        portrait:'빗방울 맺힌 창가에서 턱을 괴고 생각에 잠긴 작가',
+        answer:'난 이번엔 이 지붕에 색을 입혀 보고 싶어.',
+        time:'다음 토요일, 오전 열 시',detail:'엽서 위 기와지붕에 색을 더하는 작가의 붓끝',
+        turn:'“넌 장터에서 언제 시간이 제일 빨리 가?” 친구가 잠깐 생각하더니 웃었다. “난 손님이 누구한테 줄 건지 얘기해 줄 때.”',
+        line:'“그럼 내가 손님 맞을게. 넌 여기서 그려.”',
+        result:'처음으로 장터에 붓을 챙겨 갔다. 점심도 되기 전에 지붕 한쪽에 푸른 그늘이 생겼다.',
+        reading:'둘이 좋아하는 순간이 달라서 한 사람은 손님을 만나고, 한 사람은 그림을 마쳤어요. 소서 무렵엔 함께할 일을 늘리기 전에 각자 남겨 두고 싶은 시간부터 물어보세요.'
+      },
+      11:{
+        season:'fall',name:'열 장의 무게',question:'매달 열 장씩 맡겨 주실래요?',
+        scene:'단풍 아래에서 산 그림 한 장을 봉투에 담는 손',
+        note:'봄에 산 그림을 따로 싸 간 그 손님이었다.',
+        aside:'“제 책방 계산대에 놓아뒀더니, 손님들이 자꾸 어디서 샀느냐고 물으세요.”',
+        portrait:'끈으로 묶은 엽서 한 묶음을 품에 안고 웃는 작가',
+        answer:'오늘 저녁에 답을 드려도 될까요?',
+        time:'그날 밤, 마지막 봉투',detail:'엽서 묶음과 책상 위 시계',
+        turn:'집에 오자마자 시계를 보고 봉투를 접었다. 열 번째 매듭을 묶기까지 꼬박 한 시간.',
+        line:'“매달 첫 금요일에 열 장씩 가져갈게요.”',
+        result:'달력에 납품 날짜를 동그라미 쳤다. 그 전날 저녁엔 작게 적었다. ‘포장 한 시간.’',
+        reading:'입동을 지나 돌아온 제안에는 ‘매달’이라는 말이 붙었어요. 이 사람처럼 한 번 직접 해 보면, 다음 달에도 기꺼이 내줄 수 있는 시간이 얼마인지 가늠하기 쉬워요.'
+      }
     };
     const story=make('section',null,'postcard-story');
     story.setAttribute('aria-label','엽서 한 장의 계절 · 가상 인물 이야기');
@@ -206,7 +242,8 @@
     for(const point of comparison.rows){
       const m=point.month;
       if(!beats[m]||!headings.has(m))continue;
-      const [season,name,question,note,aside,answer,reading]=beats[m];
+      const script=beats[m];
+      const {season,name,question,note,aside,answer,reading}=script;
       const part=make('section',null,'annual-case-section');
       part.dataset.season=season;
       const heading=make('h4',name);
@@ -216,12 +253,12 @@
       heading.prepend(label);
       const picture=make('figure',null,'postcard-cut postcard-'+season);
       const print=make('img');
-      print.width=1024;print.height=1536;print.alt='';print.loading='lazy';print.decoding='async';
+      print.width=1024;print.height=1536;print.alt=script.scene;print.loading='lazy';print.decoding='async';
       print.src='/assets/annual-postcards.webp';
       print.addEventListener('error',()=>picture.remove(),{once:true});
       picture.append(print);
       const portrait=make('img',null,'story-portrait');
-      portrait.width=504;portrait.height=1016;portrait.alt='';portrait.loading='lazy';portrait.decoding='async';
+      portrait.width=504;portrait.height=1016;portrait.alt=script.portrait;portrait.loading='lazy';portrait.decoding='async';
       portrait.src='/assets/episode-'+season+'.webp';
       portrait.addEventListener('error',()=>portrait.remove(),{once:true});
       const link=make('button',m+'월 풀이 읽기','episode-link');
@@ -230,8 +267,21 @@
       link.addEventListener('click',()=>focusSection(headings.get(m)));
       const voice=make('footer');
       voice.append(make('strong','연우의 풀이'),make('p',reading,'annual-reading-paragraph'),link);
+      // Echo a detail from the wider illustration in the corresponding monthly reading.
+      const beat=make('figure',null,'postcard-beat');
+      const frame=make('div',null,'beat-frame');
+      const detail=make('img');
+      detail.width=1016;detail.height=502;detail.loading='lazy';detail.decoding='async';
+      detail.alt=script.detail;
+      detail.src='/assets/story-'+endings[m][0]+'.webp';
+      detail.addEventListener('error',()=>frame.remove(),{once:true});
+      frame.append(detail);
+      const caption=make('figcaption');
+      caption.append(make('blockquote',script.line),make('p',script.result));
+      beat.append(make('span',script.time,'beat-time'),frame,caption);
       part.append(heading,picture,make('blockquote',question,'episode-balloon'),make('p',note,'episode-note'),
-        make('p',aside,'episode-narration'),portrait,make('blockquote',answer,'episode-balloon episode-answer'),voice);
+        make('p',aside,'episode-narration'),portrait,make('blockquote',answer,'episode-balloon episode-answer'),
+        make('p',script.turn,'episode-narration episode-turn'),beat,voice);
       story.append(part);
       const chapter=headings.get(m).parentElement;
       const back=make('button',m+'월 이야기로 돌아가기','episode-link episode-back');
@@ -412,7 +462,19 @@
         make('p','수첩을 펼치자 봄에 쓰던 가격표가 툭 떨어졌다. 두 장 값도 정하지 못해 연필만 굴리던 날의 것이었다.'),
         make('p','뒷면에 이번 주에 그릴 수 있는 엽서 수와 포장할 시간을 적었다. 토요일 아침 한 칸은 비워 두었다.'),
         make('blockquote','“응. 열 장 가져갈게. 오전엔 그림을 그리고 싶어. 점심에 만나자.”','winter-answer'),
-        make('p','답장을 보내고, 그리다 만 기와지붕 위에 첫눈을 얹었다.','winter-last'));
+        make('p','답장을 보내고, 여름에 그린 기와지붕 위에 첫눈을 얹었다.','winter-last'));
+      const letter=make('aside',null,'postcard-letter');
+      letter.setAttribute('aria-label','작가가 봄의 자신에게 쓴 엽서');
+      const stamp=make('img');
+      stamp.src='/assets/episode-spring.webp';stamp.width=504;stamp.height=1016;
+      stamp.loading='lazy';stamp.decoding='async';stamp.alt='';
+      stamp.addEventListener('error',()=>stamp.remove(),{once:true});
+      letter.append(stamp,make('strong','삼월의 나에게'),
+        make('p','네가 오늘 따로 싸 준 산 그림, 작은 책방 계산대에 잘 있어.'),
+        make('p','책을 사러 왔다가 그림 속 산 이름을 묻는 사람도 있대.'),
+        make('p','이번엔 열한 장을 찍었어. 마지막 한 장은 너한테 보내려고.'),
+        make('small','첫눈이 내린 아침에'));
+      ending.append(letter);
       story.append(ending);
       const pair=window.TaekilAnnualLayout.comparison(months,{sample:true,go:m=>focusSection(headings.get(m),true)});
       if(pair){

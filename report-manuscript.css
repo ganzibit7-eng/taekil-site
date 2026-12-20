@@ -2124,6 +2124,35 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 #view-newyear .postcard-story .annual-case-section blockquote.episode-answer::before {left:62%}
 #view-newyear .postcard-story [data-season=summer] blockquote.episode-answer::before {left:34%}
 #view-newyear .postcard-story [data-season=summer] blockquote.episode-answer {margin-inline:12% auto}
+/* Time passes between the decision and its consequence. */
+#view-newyear .postcard-story .annual-case-section .episode-turn {margin-block:20px 0}
+#view-newyear .postcard-story .postcard-beat {
+  display:block;width:100%;padding:0;margin:36px auto 0;text-align:center;
+  color:#382824;background:none;border:0;
+}
+#view-newyear .postcard-story .beat-time {
+  display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 15px;
+  color:var(--scene-ink);font:600 14px/1.6 var(--sans);letter-spacing:.035em
+}
+#view-newyear .postcard-story .beat-time::before,
+#view-newyear .postcard-story .beat-time::after {
+  content:"";width:8%;height:1px;background:currentColor;opacity:.36
+}
+#view-newyear .postcard-story .beat-frame {
+  width:92%;aspect-ratio:2.45;overflow:hidden;margin:auto;position:relative
+}
+#view-newyear .postcard-story .beat-frame img {
+  display:block;width:150%;max-width:none;height:auto;position:absolute;left:-27%;top:-39%;margin:0
+}
+#view-newyear .postcard-story [data-season=summer] .beat-frame img {left:-3%;top:auto;bottom:0;width:165%}
+#view-newyear .postcard-story [data-season=fall] .beat-frame img {left:-54%;top:-56%;width:160%}
+#view-newyear .postcard-story .postcard-beat figcaption {
+  width:84%;max-width:24em;margin:22px auto 0;padding:0;text-align:center;text-wrap:balance;
+}
+#view-newyear .postcard-story .postcard-beat blockquote {
+  background:none;border:0;padding:0;margin:0;color:var(--scene-ink);font:600 clamp(19px,5vw,23px)/1.68 "Annual Maru Buri",var(--serif)
+}
+#view-newyear .postcard-story .postcard-beat p {margin:12px 0 0;color:#44332c;font:400 16px/1.8 var(--sans);text-align:center}
 #view-newyear .postcard-story footer {display:block;background:none;border:0;width:82%;max-width:26em;padding:0;margin:28px auto 0}
 #view-newyear .postcard-story footer p {font:400 17px/1.84 var(--sans);color:#392c25;text-wrap:pretty;text-align:left;margin:10px 0 0}
 #view-newyear .postcard-story footer strong::before,.story-panel .story-speaker::before {content:"";display:block;margin:0 auto 14px;width:5px;height:5px;background:currentColor;transform:rotate(45deg)}
@@ -2496,6 +2525,34 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 #view-newyear .postcard-winter p.winter-last {
   font:600 18px/1.8 "Annual Maru Buri",var(--serif);max-width:18em;text-wrap:balance;
   text-align:center;margin:38px auto 0;color:#2d4547;
+}
+/* The last postcard carries the spring portrait as its stamp. */
+#view-newyear .postcard-winter .postcard-letter {
+  position:relative;isolation:isolate;box-sizing:border-box;
+  width:86%;max-width:26rem;padding:27px 7% 25px;
+  margin:42px auto 12px;text-align:left;word-break:keep-all;color:#38302a;
+}
+#view-newyear .postcard-letter::before {
+  content:"";position:absolute;inset:0 6px;z-index:-1;transform:rotate(-1.2deg);
+  background:linear-gradient(126deg,#fffdf4,#fbf4e4 65%,#f3e7cf);
+  box-shadow:0 1px 2px #59493133,1px 8px 18px -7px #47381942;
+}
+#view-newyear .postcard-letter img {
+  position:absolute;right:8%;top:16px;display:block;
+  width:46px;height:56px;object-fit:cover;object-position:50% 20%;
+  border:2px dashed #efe5d1;padding:3px;background:#fffef5;transform:rotate(3deg);
+}
+#view-newyear .postcard-letter strong {
+  display:block;min-height:48px;margin:0 58px 12px 0;color:#75412f;
+  font:600 clamp(18px,4.6vw,22px)/1.6 "Annual Maru Buri",var(--serif);
+}
+#view-newyear .postcard-winter .postcard-letter p {
+  background:linear-gradient(to top,#a9835536 1px,transparent 1px) 0 0 / 100% 1.92em;
+  margin:0 0 .96em;padding:0;width:100%;max-width:none;color:#3b312a;letter-spacing:-.02em;
+  font:500 clamp(16px,4.2vw,19px)/1.92 "Annual Maru Buri",var(--serif);
+}
+#view-newyear .postcard-letter small {
+  display:block;text-align:right;font:500 14px/1.7 var(--serif);color:#764632;
 }
 #view-newyear .postcard-story .annual-pair {background:#f6ede0;padding:0 7% 12px}
 #view-newyear .postcard-story .annual-pair::before {
