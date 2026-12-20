@@ -469,6 +469,49 @@
     row.append(expand);
     return row;
   }
+  // Public notice keys are random Firestore IDs. Start at a fresh key, wrap
+  // at most once, and mix small windows without fetching all review text.
+  function homeReviewQueue(){
+    let pivot,cursor,wrapped=false,done=false;
+    const pending=[];
+    return async collection=>{
+      pivot??=collection.doc().id; // creates a reference only
+      const refill=pending.length<=3;
+      while(refill&&pending.length<9&&!done){
+        const limit=9-pending.length;
+        let query=collection.orderBy(firebase.firestore.FieldPath.documentId());
+        if(wrapped)query=query.endBefore(pivot);
+        else if(!cursor)query=query.startAt(pivot);
+        if(cursor)query=query.startAfter(cursor);
+        const page=await query.limit(limit).get({source:'server'});
+        pending.push(...page.docs);
+        cursor=page.docs.at(-1);
+        if(page.size<limit){
+          done=wrapped;
+          wrapped=true;
+          cursor=null;
+        }
+      }
+      for(let i=pending.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [pending[i],pending[j]]=[pending[j],pending[i]];
+      }
+      return {docs:pending.slice(0,3),finished:done&&pending.length<=3,
+        consume:()=>pending.splice(0,3)};
+    };
+  }
+  function rotateHomeFirst(rows){
+    // Keep only the public key for this tab. Storage can be disabled.
+    if(!rows.length)return;
+    try{
+      const key='taekil.home.reviewFirst';
+      if(rows.length>1&&rows[0].id===sessionStorage.getItem(key)){
+        const j=1+Math.floor(Math.random()*(rows.length-1));
+        [rows[0],rows[j]]=[rows[j],rows[0]];
+      }
+      sessionStorage.setItem(key,rows[0].id);
+    }catch{}
+  }
   class ReviewBoard extends HTMLElement {
     connectedCallback(){
       this.start=()=>{
@@ -500,6 +543,7 @@
     }
     async read(version){
       const topic=this.dataset.topic;
+      const homeQueue=topic==='all'?homeReviewQueue():null;
       const list=node('div');
       const wrapper=this;
       const retry=action('후기 다시 불러오기',()=>{failed=false;fetchMore();});
@@ -509,7 +553,7 @@
       const valid=()=>wrapper.isConnected&&version===wrapper.version;
       const note=node('details');
       note.append(node('summary','후기 안내'),
-        node('p','완성된 리포트를 이용한 회원이 리포트별로 한 번 작성해요. 공개에 동의한 후기는 관리자 확인 후 최신 공개 순으로 보여 드려요. 별점은 회원이 직접 매긴 1~5점이며 점수에 따라 노출 순서나 혜택이 달라지지 않아요.'),
+        node('p','완성된 리포트를 이용한 회원이 리포트별로 한 번 작성해요. 공개에 동의한 후기는 관리자 확인 후 '+(homeQueue?'홈에서 무작위 순서로':'최근 공개된 순서로')+' 보여 드려요. 별점은 회원이 직접 매긴 1~5점이며 점수에 따라 노출 순서나 혜택이 달라지지 않아요.'),
         node('p','게시 기한은 따로 없어요. 수정·삭제·공개 철회·탈퇴 시 기존 후기는 내려가요. 개인정보, 광고·도배, 욕설·비방, 리포트와 무관한 내용은 게시하지 않거나 내릴 수 있어요. 이의가 있으면 고객센터 1:1 문의에 리포트명과 사유를 남겨 재검토를 요청하세요.'));
       async function fetchMore(){
         if(loading||finished||failed||!valid()||!db)return;
@@ -519,24 +563,33 @@
           // Keep a cursor across rotations. Skip stale notices but bound
           // consecutive empty reads if all copies in a batch were withdrawn.
           for(let attempt=0;attempt<3;attempt++){
-            let query=db.collection('reviewBoards').doc(topic).collection('notices').orderBy('at','desc').limit(4);
-            if(last)query=query.startAfter(last);
-            const page=await query.get({source:'server'});
+            const notices=db.collection('reviewBoards').doc(topic).collection('notices');
+            let batch;
+            if(homeQueue)batch=await homeQueue(notices);
+            else{
+              let query=notices.orderBy('at','desc').limit(4);
+              if(last)query=query.startAfter(last);
+              const page=await query.get({source:'server'});
+              batch={docs:page.docs.slice(0,3),finished:page.size<=3};
+            }
             if(!valid())return;
-            const docs=page.docs.slice(0,3);
+            const {docs}=batch;
             if(last&&last.id===docs.at(-1)?.id)throw Error('REVIEW_CURSOR');
             const rows=await Promise.all(docs.map(async doc=>{
               try{
                 const read=await db.collection('reviewCopies').doc(doc.id).get({source:'server'});
                 const value=read.data();
-                if(value&&topics[value.topic]&&(topic==='all'||value.topic===topic))return slide(value,doc.data().at,topic==='all');
+                if(value&&topics[value.topic]&&(topic==='all'||value.topic===topic))return {id:doc.id,row:slide(value,doc.data().at,topic==='all')};
               }catch(error){if(error.code!=='permission-denied')throw error;}
             }));
             if(!valid())return;
             last=docs.at(-1);
-            finished=page.size<=3;
-            for(const row of rows)if(row)list.append(row);
-            if(finished||rows.some(Boolean))break;
+            batch.consume?.();
+            finished=batch.finished;
+            const visible=rows.filter(Boolean);
+            if(homeQueue&&!list.childElementCount)rotateHomeFirst(visible);
+            for(const {row} of visible)list.append(row);
+            if(finished||visible.length)break;
             if(attempt===2)throw Error('REVIEW_COPIES_UNAVAILABLE');
           }
         }catch{
