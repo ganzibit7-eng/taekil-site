@@ -51,7 +51,7 @@
     const disclosure=node('p','이름, 연락처, 생년월일은 적지 마세요.');
     const fields=node('div');
     fields.className='review-public-options';
-    fields.append(node('p','공개를 선택하면 운영자 확인 후 홈과 해당 리포트에 ‘'+masked+' 님’으로 표시돼요. 별점과 글, 리포트명, 공개 연월, 체험단 참여 여부를 누구나 볼 수 있어요. 언제든 공개를 철회할 수 있어요.'));
+    fields.append(node('p','공개를 선택하면 운영자 확인 후 홈과 해당 리포트에 ‘'+masked+' 님’으로 표시돼요. 별점과 글, 리포트명, 공개 연월을 누구나 볼 수 있어요. 언제든 공개를 철회할 수 있어요.'));
     const hint=node('p','후기는 서비스 개선을 위해 삭제 또는 탈퇴 시까지 보관해요. 비공개로 보내도 불이익은 없어요.');
     const stars=node('fieldset');
     stars.append(node('legend','나의 별점'));
@@ -132,7 +132,7 @@
       if(busy||!current()||!loaded)return;
       if(!deleting&&!form.reportValidity())return;
       const value={kind,topic,consent:consented,alias:consented?masked:'익명',
-        benefit:false,reportId:id,rating:Number(form.elements.rating.value),text:text.value.trim(),revision:revision+1};
+        reportId:id,rating:Number(form.elements.rating.value),text:text.value.trim(),revision:revision+1};
       if(!deleting&&(!value.text||!value.rating)){
         status.textContent='별점과 리뷰 내용을 모두 입력해 주세요.';return;
       }
@@ -185,7 +185,6 @@
     top.append(node('strong',topics[data.topic]+' 리포트'),score);
     const author=node('small',data.alias+' 님  ·  '+dated(date,publicView));
     piece.append(top,author);
-    if(data.benefit)piece.append(node('b','후기 작성 조건으로 택일소에서 무료 이용권을 받았습니다.'));
     piece.append(node('p',data.text));
     return piece;
   }
@@ -209,7 +208,7 @@
       const head=node('div');
       head.className='review-admin-top';
       head.append(node('strong','리포트 이용 후기'),action('새로고침',refresh));
-      const guide=node('p','별점과 관계없이 같은 기준으로 검토해 주세요. 개인정보가 담겼다면 보류하세요. 후기를 조건으로 이용권을 제공한 경우 제공 사실을 표시하세요. 일반 구매 할인은 해당하지 않아요.');
+      const guide=node('p','별점과 관계없이 같은 기준으로 검토해 주세요. 개인정보가 담겼다면 보류하세요.');
       const list=node('div');
       const message=node('p');
       message.setAttribute('role','status');
@@ -248,8 +247,8 @@
     if(!source.consent)return row;
     const options=node('select');
     options.setAttribute('aria-label','게시 결정');
-    for(const value of ['결정 선택','승인 후 공개','무료 이용권 제공 표시 후 공개','확인 중','개인정보 포함','광고 또는 도배','욕설 또는 비방','리포트와 무관']){
-      if(value.endsWith('공개')&&source.publication)continue;
+    for(const value of ['결정 선택','승인 후 공개','확인 중','개인정보 포함','광고 또는 도배','욕설 또는 비방','리포트와 무관']){
+      if(value==='승인 후 공개'&&source.publication)continue;
       options.append(node('option',value));
     }
     const status=node('p');
@@ -258,7 +257,7 @@
     controls.className='review-choices';
     const save=action('결정 적용',async()=>{
       if(save.disabled||!options.selectedIndex||!valid())return;
-      const applying=options.value.endsWith('공개');
+      const applying=options.value==='승인 후 공개';
       const decision=applying?'approved':options.value;
       const publication=applying?db.collection('reviewCopies').doc().id:'';
       options.disabled=save.disabled=true;
@@ -270,26 +269,21 @@
           if(!valid()||!latest||latest.consent!==true||latest.publication!==source.publication||
              latest.decision!==source.decision||latest.revision!==source.revision||
              String(latest.updatedAt)!==String(source.updatedAt)||
-             ['text','alias','rating','topic','benefit'].some(key=>latest[key]!==source[key]))throw Error('CHANGED');
+             ['text','alias','rating','topic'].some(key=>latest[key]!==source[key]))throw Error('CHANGED');
           removePublished(tx,source);
           if(applying){
             const {copy,link,notices}=refs(publication,source.topic);
             const {alias,topic,rating,text}=source;
-            const benefit=options.value==='무료 이용권 제공 표시 후 공개';
             tx.set(link,{uid:target.parent.parent.id,review:target.id});
-            tx.set(copy,{alias,topic,rating,text,benefit});
+            tx.set(copy,{alias,topic,rating,text});
             for(const ref of notices)tx.set(ref,{at:firebase.firestore.FieldValue.serverTimestamp()});
           }
-          tx.update(target,{publication,decision,benefit:applying?options.value==='무료 이용권 제공 표시 후 공개':source.benefit});
+          tx.update(target,{publication,decision});
         });
         changed.dispatchEvent(new Event('refresh'));
         if(valid()){
           controls.remove();
           row.firstElementChild.textContent=state({consent:true,decision});
-          if(applying){
-            row.querySelector('small + b')?.remove();
-            if(options.value==='무료 이용권 제공 표시 후 공개')row.querySelector('small').after(node('b','후기 작성 조건으로 택일소에서 무료 이용권을 받았습니다.'));
-          }
           status.textContent=applying?'공개했어요.':'비공개로 보류했어요.';
         }
       }catch(error){
@@ -297,7 +291,7 @@
       }
     });
     save.disabled=true;
-    options.onchange=()=>{save.disabled=!options.selectedIndex;save.textContent=options.value.endsWith('공개')?'공개하기':'보류하기';};
+    options.onchange=()=>{save.disabled=!options.selectedIndex;save.textContent=options.value==='승인 후 공개'?'공개하기':'보류하기';};
     controls.append(options,save);
     row.append(controls,status);
     return row;

@@ -95,7 +95,7 @@ service cloud.firestore {
       return source.consent == true && source.decision == 'approved' && source.publication == key
         && copy.keys().hasOnly(['alias','topic','rating','text','benefit'])
         && copy.alias == source.alias && copy.topic == source.topic
-        && copy.rating == source.rating && copy.text == source.text && copy.benefit == source.benefit;
+        && copy.rating == source.rating && copy.text == source.text && copy.get('benefit',false) == false && source.get('benefit',false) == false;
     }
     function mayRemoveReview(key) {
       return signedIn() && (get(/databases/$(database)/documents/reviewLinks/$(key)).data.uid == request.auth.uid || isAdmin());
@@ -157,7 +157,7 @@ service cloud.firestore {
         function validReview() {
           let data = request.resource.data;
           return data.keys().hasOnly(['kind', 'reportId', 'rating', 'text', 'updatedAt', 'revision', 'consent', 'alias', 'benefit', 'topic'])
-            && data.consent is bool && data.benefit == false
+            && data.consent is bool && data.get('benefit',false) == false
             && (data.alias == '익명' || (data.consent && data.alias.matches('^[가-힣a-zA-Z]••$')))
             && (data.kind == 'date' || data.topic == data.kind)
             && data.rating is int && data.rating >= 1 && data.rating <= 5
@@ -171,7 +171,7 @@ service cloud.firestore {
         function moderate() {
           let change = request.resource.data;
           return isAdmin() && resource.data.consent == true
-            && change.diff(resource.data).affectedKeys().hasOnly(['decision','publication','benefit']) && change.benefit is bool
+            && change.diff(resource.data).affectedKeys().hasOnly(['decision','publication'])
             && ((change.decision == 'approved' && change.publication.matches('^[a-zA-Z0-9]{20}$'))
               || (change.decision in ['확인 중','개인정보 포함','광고 또는 도배','욕설 또는 비방','리포트와 무관'] && change.publication == ''));
         }

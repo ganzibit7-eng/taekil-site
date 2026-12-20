@@ -82,7 +82,7 @@ function review(name,expected,kind='newyear',options={}){
   const path='users/'+uid+'/reportReviews/'+kind+'_'+id;
   const ref=annual?'newyearReports/'+digest(uid)+'_2027':'users/'+uid+'/'+kind+'Reports/'+id;
   const doc=annual?{ownerUid:uid,status:'ready'}:{ready:true,report:{body:['chapter'],event:'계약'}};
-  const payload={kind,consent:false,alias:'익명',benefit:false,topic:kind,reportId:id,rating:4,text:'도움이 되었어요.',revision:1,updatedAt:instant};
+  const payload={kind,consent:false,alias:'익명',topic:kind,reportId:id,rating:4,text:'도움이 되었어요.',revision:1,updatedAt:instant};
   const {patch,source,method='create',...other}=options;
   check('review '+name,expected,{path,method,docs:{[ref]:{...doc,...source}},payload:{...payload,...patch},...other});
 }
@@ -116,7 +116,7 @@ review('full name denied','DENY','newyear',{patch:{alias:'김가상',consent:tru
 review('owner cannot publish','DENY','seohwa',{patch:{decision:'approved'}});
 const post='abcdef0123456789abcd';
 const privateReview='users/'+uid+'/reportReviews/newyear_2027';
-const copy={text:'가상 문장',rating:2,alias:'가••',benefit:false,topic:'newyear'};
+const copy={text:'가상 문장',rating:2,alias:'가••',topic:'newyear'};
 const original={...copy,consent:true,revision:1,kind:'newyear',reportId:'2027',updatedAt:instant};
 const approved={...original,decision:'approved',publication:post};
 const refPath='reviewLinks/'+post;
@@ -145,6 +145,6 @@ check('moderator can add notice','ALLOW',{path:'reviewBoards/all/notices/'+post,
 for (const kind of ['newyear','seohwa','dogyeom','ijun','mujin','date','relationship']) {
   review(kind+' coupon reader','ALLOW',kind,{source:{couponGrantId:'mock-used-pass'},patch:{alias:'김••',consent:true}});
 }
-check('disclose sponsored pass on approval','ALLOW',{...apply,payload:{...approved,benefit:true}});
+check('moderation cannot attach a reward to a review','DENY',{...apply,payload:{...approved,benefit:true}});
 check('disclosure must match','DENY',{...visitor,existing:{...copy,benefit:true}});
 module.exports = tests;
