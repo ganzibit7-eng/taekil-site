@@ -1720,7 +1720,8 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   color:#754937;
   font:650 13px/1.5 var(--sans);
 }
-#view-newyear .annual-purchase-excerpt blockquote {
+#view-newyear .annual-purchase-choices .annual-purchase-excerpt blockquote {
+  text-wrap:pretty;
   margin:0;
   color:#362820;
   font:500 clamp(16px,3.9vw,19px)/1.8 var(--serif);
@@ -2980,4 +2981,38 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
     animation:annual-first-snow 4s ease-out both;
   }
   @keyframes annual-first-snow {from{transform:translate(5%,-2%);opacity:.18}to{transform:translate(-3%,20%);opacity:.94}}
+}
+
+/* From the last comic frame into a dated reading, without another panel. */
+#view-newyear .annual-trial-case .trial-path-reading {
+  margin:36px 0 4px;scroll-margin-top:88px;font-size:clamp(21px,5.4vw,26px);
+}
+#view-newyear .annual-trial-case .trial-season-date {
+  margin:0 0 21px;color:#67554a;font:500 14px/1.65 var(--sans);font-variant-numeric:tabular-nums;
+}
+#view-newyear .annual-trial-case .trial-season-route[hidden] {display:none}
+#view-newyear .trial-season-route h5 {
+  margin:0 0 16px;color:#794231;letter-spacing:-.02em;font:600 17px/1.65 "Annual Maru Buri",var(--serif);
+}
+#view-newyear .trial-season-route dl {margin:0;padding:0 0 0 19px;position:relative}
+#view-newyear .trial-season-route dt {
+  position:relative;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;
+  margin:0 0 6px;color:#512f25;font:600 17px/1.6 var(--sans);break-after:avoid;
+}
+#view-newyear .trial-season-route dt::before {
+  content:"";position:absolute;left:-18px;top:.58em;width:7px;height:7px;border-radius:50%;background:#975d39;
+}
+#view-newyear .trial-season-route dt:last-of-type::before {background:#2c6560}
+#view-newyear .trial-season-route dt span {font:500 14px/1.6 var(--sans);color:#70574a;word-break:keep-all}
+#view-newyear .trial-season-route dd {
+  margin:0;padding:0;position:relative;color:#332820;word-break:keep-all;overflow-wrap:anywhere;
+  text-wrap:pretty;font:400 clamp(16px,4.25vw,18px)/1.86 var(--sans);
+}
+#view-newyear .trial-season-route dd:not(:last-child) {padding-bottom:18px}
+#view-newyear .trial-season-route dd:not(:last-child)::before {
+  content:"";position:absolute;top:-13px;bottom:-7px;left:-15px;width:1px;background:#aa805980;
+}
+@media print {
+  #view-newyear .annual-trial-case .trial-season-route[hidden] {display:block!important}
+  #view-newyear .trial-season-route {break-inside:avoid;margin-bottom:1em}
 }

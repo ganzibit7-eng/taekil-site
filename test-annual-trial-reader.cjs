@@ -86,3 +86,34 @@ test('the trial index identifies both local start dates and highlights only the 
     assert.deepEqual(periods.map(chapter=>chapter.selected),[selected===0,selected===1]);
   }
 });
+
+test('the two dialogue routes keep both date windows in order and match the readers actual stems',()=>{
+  const topics=['연애·결혼','수입·자산','직업·사업','가족·건강관리'];
+  for(const topic of topics){
+    const first=new Set(),second=new Set();
+    for(const day of ['甲子','乙丑','丙寅','丁卯','戊辰','己巳','庚午','辛未','壬申','癸酉']){
+      const record={...saved,topic,pillars:{day}};
+      const {timeline}=build(record).find(s=>s.type==='choice-case');
+      assert.equal(timeline.boundary,'7월 7일 16시 37분');
+      assert.deepEqual(timeline.periods.map(p=>p.label),['소서 전','소서 이후']);
+      const [early,late]=timeline.periods;
+      assert.match(early.basis,/^병오월 · 월간 /);
+      assert.match(late.basis,/^정미월 · 월간 /);
+      const prompts=[...early.prompts,...late.prompts];
+      assert(prompts.every(s=>typeof s==='string'&&s.length>12));
+      assert.equal(new Set(prompts).size,4);
+      first.add(early.prompts[0]);second.add(early.prompts[1]);
+    }
+    assert.equal(first.size,5);assert.equal(second.size,5);
+  }
+});
+test('an alternate source applies to the selected window only and does not reorder the dates',()=>{
+  const pick=r=>build(r).find(s=>s.type==='choice-case').timeline.periods;
+  const late=pick({...saved,evidence:'상관'});
+  assert.deepEqual(late.map(s=>s.basis),['병오월 · 월간 비견','정미월 · 월지 본기 상관']);
+  assert.match(late[1].prompts[0],/포장/);
+  const early=pick({...saved,evidence:'겁재',period:{...saved.period,
+    from:'2027-07-01 00:00:00 KST',untilExclusive:saved.period.from,monthGanZhi:'丙午'}});
+  assert.deepEqual(early.map(s=>s.basis),['병오월 · 월지 본기 겁재','정미월 · 월간 겁재']);
+  assert.deepEqual(pick({...saved,evidence:'invalid'}),pick(saved));
+});

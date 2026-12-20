@@ -359,6 +359,93 @@
     role:'기대받는 일 가운데 내가 정할 수 있는 부분과 먼저 합의해야 할 부분은 무엇일까요?',
     support:'결정하기 전에 누구에게 어떤 경험을 물어보면 내 생각이 조금 더 또렷해질까요?'
   };
+  // The choice only changes the example. Periods and evidence are from the saved reading.
+  const scenePrompts={
+    '연애·결혼':[
+      {
+        peer:'책방에 가고 싶다고 먼저 말한 뒤, 돌아갈 시간은 둘이 함께 정해 보세요.',
+        voice:'다음에 같이 읽고 싶은 책의 한 문장을 보내 보세요. 말로 꺼내기 어려웠던 취향이 드러나요.',
+        value:'한 시간 산책을 마치고 집에 왔을 때, 다음 약속을 잡을 만큼 여유가 남았는지 떠올려 보세요.',
+        role:'늦게까지 함께 있고 싶어도 내일 일정이 있다면, 헤어질 시간을 만날 때 미리 말해 두세요.',
+        support:'문 닫은 책방 앞에서 서로 고른 책을 기억하나요? 왜 그 책을 골랐는지 다음에 물어보세요.',
+        again:'다음 만남에서는 장소를 바꿔 골라 보세요. 같은 한 시간이라도 어디에서 대화가 더 편했나요?'
+      },{
+        peer:'토요일은 혼자 쉬고 싶다고 말한 뒤, 상대에게도 편한 저녁을 하나 골라 달라고 해 보세요.',
+        voice:'쉬고 싶다는 말이 마음에 걸리면 “수요일에 같이 책을 고르고 싶어요”라고 덧붙여 보세요.',
+        value:'하루를 온전히 쉬고 나서도 그 사람과 나누고 싶은 이야기가 떠오르는지 살펴보세요.',
+        role:'약속을 미룬 사람이 다시 연락하기로 했다면, 어느 저녁에 시간을 확인할지 정해 두세요.',
+        support:'수요일의 영업시간을 찾아준 마음이 고마웠다면 어떤 점이 좋았는지 그대로 전해 보세요.',
+        again:'쉬고 난 뒤 먼저 연락했을 때 두 사람의 대화는 어땠나요? 다음 약속에도 혼자 쉴 틈을 남겨 보세요.'
+      }
+    ],
+    '수입·자산':[
+      {
+        peer:'주말 주문을 맡기 전, 인쇄와 포장 중 내가 끝낼 일에만 밑줄을 그어 보세요.',
+        voice:'엽서 한 묶음만 먼저 포장해 보세요. 접고 묶고 주소를 쓰는 데까지 몇 분이 걸리나요?',
+        value:'재료비와 배송비를 빼고 남는 금액을, 실제로 쓴 주말 하루와 나란히 놓아 보세요.',
+        role:'토요일에 인쇄가 끝나면 누가 수량을 확인하고 봉투를 가져갈지 주문서에 남겨 두세요.',
+        support:'비슷한 주문을 받아 본 사람에게 마감 직전에 가장 오래 걸렸던 일이 무엇이었는지 물어보세요.',
+        again:'빈 일요일 저녁을 지킬 수 있었나요? 다음 주문에도 남겨 두고 싶은 시간부터 달력에 표시해 보세요.'
+      },{
+        peer:'매달 주문을 받는다면 새 그림을 고를 사람과 최종 수정을 결정할 사람을 구분해 보세요.',
+        voice:'다음 달에 보낼 시안 한 장을 먼저 보여 주세요. 수정 요청이 어느 단계에서 나오는지 알 수 있어요.',
+        value:'장부에 빠진 수정 시간을 더해 보세요. 같은 금액으로 다음 달에도 맡을 만한 분량인가요?',
+        role:'매달 받는 금액에 수정이 몇 번까지 포함되는지 첫 주문서에 한 줄로 적어 보세요.',
+        support:'지난 주문의 메시지를 다시 읽어 보세요. 늦은 밤에 들어온 요청 중 미리 알 수 있던 것은 무엇인가요?',
+        again:'한 달을 마치고 실제로 고친 횟수를 세어 보세요. 다음 주문에는 어떤 조건을 바꿔 적고 싶나요?'
+      }
+    ],
+    '직업·사업':[
+      {
+        peer:'첫 호 전체를 맡아도 혼자 다 만들 필요는 없어요. 표지와 원고 중 동료에게 부탁할 일을 하나 골라 보세요.',
+        voice:'책자의 첫 문장을 직접 소리 내어 읽어 보세요. 이 문장을 보고 누가 장터를 찾아올까요?',
+        value:'책자 마감과 엽서 납품이 겹치는 날이에요. 두 일을 모두 맡으려면 어떤 시간을 내어 줘야 할까요?',
+        role:'담당자 칸에 이름을 쓰기 전, 어느 부분까지 직접 결정할 수 있는지 물어보세요.',
+        support:'지난 행사를 준비한 사람에게 인쇄를 넘긴 뒤에도 바뀌었던 내용이 있었는지 물어보세요.',
+        again:'첫 호를 넘긴 날, 직접 결정해서 좋았던 일과 다음엔 함께하고 싶은 일을 하나씩 적어 보세요.'
+      },{
+        peer:'인터뷰 한 면을 맡는다면 누구를 만날지, 누가 원고를 정리할지부터 동료와 나눠 보세요.',
+        voice:'첫 손님에게 꼭 묻고 싶은 질문을 한 줄 써 보세요. 그 대답이 책자의 첫 문장이 될 수도 있어요.',
+        value:'인터뷰 한 번에 쓴 시간에 녹음을 풀고 원고를 고친 시간도 더해 보세요. 다음 호에도 가능한가요?',
+        role:'완성한 한 면을 누구에게 언제 보여 줄지 먼저 정해 두세요. 책자가 인쇄되기 전에 고칠 틈이 생겨요.',
+        support:'책방 주인이 간직한 엽서부터 살펴보세요. 오래 남은 물건에 관해 물으면 구체적인 이야기가 나와요.',
+        again:'이번 한 면을 만들며 가장 기다려졌던 순간은 언제였나요? 다음 호에 더 맡고 싶은 일의 단서예요.'
+      }
+    ],
+    '가족·건강관리':[
+      {
+        peer:'토요일 저녁에 누가 장을 보고 누가 앞치마를 맬지 정하기 전에, 서로 먹고 싶은 것부터 물어보세요.',
+        voice:'식탁을 차리기 전에 꿰매 둔 앞치마 끈을 봤다고 말해 보세요. 그 한마디로 이야기가 시작될 수 있어요.',
+        value:'저녁 준비와 설거지 사이에 둘이 앉아 차를 마실 시간도 남겨 두세요.',
+        role:'혼자 저녁 준비를 다 맡기로 했다면, 상을 치우는 일만큼은 함께하자고 미리 부탁해 보세요.',
+        support:'엄마에게 그 앞치마를 처음 맨 날을 기억하는지 물어보세요. 오래된 사진 한 장을 같이 찾아도 좋아요.',
+        again:'집에 돌아오는 길에 어떤 순간이 가장 선명했나요? 다음 식사에서는 그 시간을 조금 더 길게 잡아 보세요.'
+      },{
+        peer:'저녁에 전화를 걸기 좋은 시간을 서로 골라 보세요. 두 사람의 식사 시간이 꼭 같을 필요는 없어요.',
+        voice:'별일 없는 날에는 밥상 사진 한 장을 보내 보세요. 오늘 먹은 음식만으로도 안부를 건넬 수 있어요.',
+        value:'식사를 하며 통화한 날과 식사 뒤 짧게 이야기한 날 중 어느 쪽이 더 편했나요?',
+        role:'통화가 어려운 날에는 “오늘은 늦으니 내일 전화할게”라고 미리 알려 주세요.',
+        support:'말없이 수저 소리만 들리던 순간이 좋았다면, 다음 통화에서 그 얘기부터 꺼내 보세요.',
+        again:'먼저 전화를 걸어 보고 싶던 저녁은 언제였나요? 그 시간에 짧게 안부를 건네 보세요.'
+      }
+    ]
+  };
+  function caseTimeline(c){
+    const term=c.periods[1].term;
+    const routes=scenePrompts[c.topic];
+    let previousGroup;
+    const periods=c.periods.map((period,index)=>{
+      const relation=period.selected&&c.evidence||period.relation;
+      const source=period.selected&&c.evidenceSource==='월지 본기'?'월지 본기':'월간';
+      const group=roles[relation].group;
+      // When two adjacent stems belong to the same family, check back on the initial choice.
+      const key=previousGroup===group?'again':group;
+      previousGroup=group;
+      return {label:term+(index?' 이후':' 전'),basis:period.name+'월 · '+source+' '+relation,
+        prompts:routes.map(route=>route[key])};
+    });
+    return {boundary:dateLabel(c.periods[1].from),periods};
+  }
   function choiceCase(c){
     const story=choiceExamples[c.topic],picked=c.periods[c.selectedIndex],other=c.periods[1-c.selectedIndex];
     const term=c.periods[1].term,when=term+(c.selectedIndex?' 뒤':' 전');
@@ -370,7 +457,7 @@
     const closing=otherWhen+' '+other.name+'월에는 윗글자에서 '+other.relation+'의 관계를 읽어요. '+(otherGroup===roles[role].group
       ?'두 시기를 건너도 앞의 물음을 다시 꺼내 볼 만해요. 첫 선택을 해 본 뒤의 내 대답은 처음과 같은가요?'
       :'같은 상황에 이때의 물음을 더해 볼게요. '+caseQuestions[otherGroup]);
-    return {type:'choice-case',label:'내 관심 주제로 읽는 가상 장면',title:story.title,strip:story.strip,paragraphs:[story.opening,anchor],closing,
+    return {type:'choice-case',timeline:caseTimeline(c),label:'내 관심 주제로 읽는 가상 장면',title:story.title,strip:story.strip,paragraphs:[story.opening,anchor],closing,
       choices:[{title:story.first,paragraphs:[story.firstText,story.firstResult]},{title:story.second,paragraphs:[story.secondText,story.secondResult]}]};
   }
   function build(result){
