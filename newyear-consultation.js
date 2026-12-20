@@ -498,7 +498,7 @@
       target.append(el('p','입력한 출생 정보 · '+formatEntryBirth(enteredProfile),'annual-confirmed-birth'));
     }
   }
-  function purchaseChoices(headingTag){
+  function purchaseChoices(headingTag,trialMonth=null){
     const choices=el('section',null,'annual-purchase-choices report-access-folio');
     choices.id='annual-purchase-choices';
     choices.dataset.annualPurchaseTarget='';
@@ -506,14 +506,16 @@
     heading.id='annual-purchase-title';
     choices.setAttribute('aria-labelledby',heading.id);
     const length=el('p',null,'report-offer-length');
-    length.append(el('strong','A4 기준 약 30쪽'),' · 개인 풀이에 따라 달라요');
-    const introduction=el('p','내 사주로 열두 달을 읽고, 궁금한 두 달을 골라 비교해 보세요.','annual-purchase-intro');
+    length.append(el('strong','A4 기준 약 30쪽'),' · 한 해 총평과 열두 달 풀이');
+    const introduction=el('p',trialMonth
+      ? trialMonth+'월과 다른 달을 골라, 같은 고민에 어떤 선택이 달라지는지 비교해 보세요.'
+      : '계정당 한 분의 풀이예요. 결제 후 생년월일을 확인해요. 태어난 시간은 몰라도 돼요.','annual-purchase-intro');
     choices.append(heading,introduction,length);
     if(view.classList.contains('annual-personal-checkout'))appendConfirmedBirth(choices);
     const benefits=el('ul',null,'annual-offer-contents');
     for(const [label,description] of [
-      ['한 해의 총평','내 사주에서 2027년에 달라지는 흐름을 일·돈·관계·생활로 나눠 읽어요.'],
-      ['열두 달 풀이와 두 달 비교','이사나 이직처럼 시기가 고민될 때, 두 달을 골라 각각 무엇을 준비하면 좋을지 나란히 읽어요.']
+      ['궁금한 두 달을 나란히','이직을 3월에 준비할지, 7월에 시작할지 고민된다면 두 달을 골라 보세요. 각 달에 먼저 해볼 일과 살펴볼 조건을 비교할 수 있어요.'],
+      ['읽던 달로 돌아오기','목차에서 읽던 쪽을 다시 펼치고, 올해 해보고 싶은 일을 실천 메모에 남겨 보세요. 책갈피와 메모는 이 기기에 저장돼요.']
     ]){
       const item=el('li');
       item.append(el('strong',label),el('span',description));
@@ -525,12 +527,26 @@
     choices.append(payment);
     const coupon=signedIn?annualCoupon():button('리포트 쿠폰 사용',signInForPurchase);
     coupon.classList.add('report-access-coupon');
-    choices.append(purchaseButton(signedIn?'신년운세 결제하기':'로그인 후 결제하기',true),pausedNotice(),coupon);
+    choices.append(purchaseButton(signedIn?'신년운세 결제하기':'로그인 후 결제하기',true),pausedNotice());
+    if(readingPublicExample){
+      const links=el('div',null,'annual-access-links');
+      const library=button('내 리포트 찾기',checkAnnualLibrary);
+      library.classList.add('annual-check-library');
+      links.append(coupon,library);
+      choices.append(links);
+    }else choices.append(coupon);
     const excerpt=el('figure',null,'annual-purchase-excerpt');
-    excerpt.append(el('figcaption','연우가 전하는 말 · 리포트 발췌'),
-      el('blockquote','당신이 감당한 책임들이 실제로 당신의 기준에서 나온 것인지, 아니면 다른 사람의 기대에 맞추려고 떠안은 것인지 구분할 수 있나요. 그 질문을 판단하기 위해 챙길 정보는 올해 동안 당신이 한 약속들과 그것들을 지키기 위해 사용한 시간과 돈의 기록입니다.'));
+    excerpt.append(el('figcaption','연우가 전하는 말 · 가상 리포트 중에서'),
+      el('blockquote','당신이 감당한 책임들이 실제로 당신의 기준에서 나온 것인지, 아니면 다른 사람의 기대에 맞추려고 떠안은 것인지 구분할 수 있나요.'));
     choices.append(window.TaekilPurchaseFolios('newyear'),excerpt,benefits);
-    if(!signedIn)choices.append(el('p','구매한 리포트와 등록한 쿠폰은 로그인한 계정에서 다시 찾을 수 있어요.','report-access-account'));
+    if(readingPublicExample){
+      const trial=el('div',null,'annual-before-trial');
+      trial.append(el('strong','한 달만 먼저 읽어볼까요?'),
+        el('p','생년월일을 입력하고 주제를 고르면 눈여겨볼 한 달을 풀어드려요. 로그인하면 계정당 한 번 무료예요.'),
+        button('내 사주 한 달 무료 풀이',()=>window.TaekilAnnualReader.startPersonalTrial()));
+      choices.append(trial);
+    }
+    if(!signedIn)choices.append(el('p','쿠폰을 쓰거나 구매한 리포트를 다시 볼 때는 같은 계정으로 로그인해 주세요.','report-access-account'));
     return choices;
   }
   function pausedNotice() {
@@ -879,7 +895,7 @@
         if(saved.access||saved.status==='ready')offer.replaceChildren(button('내 신년운세 전체 열기',openFullAccount,true));
         else if(saved.paymentCheckRequired||['pending','review'].includes(saved.paymentState))offer.replaceChildren(button('결제 상태 확인하기',openFullAccount));
         else {
-          offer.append(window.TaekilPaidPageSample.lockedSpread('newyear'),purchaseChoices('h3'));
+          offer.append(window.TaekilPaidPageSample.lockedSpread('newyear'),purchaseChoices('h3',selectedMonth));
           const questions={
             '직업·사업':'일에서 먼저 제안할 달과 방향을 다시 살필 달은 언제일까요?',
             '수입·자산':'돈이 들어오는 흐름과 지출을 살필 시기는 어떻게 다를까요?',
@@ -1485,10 +1501,11 @@
     offer.prepend(note);
     reveal(offer,note);
   }
-  view.querySelector('[data-year-account-jump]').addEventListener('click',()=>{
+  function checkAnnualLibrary(){
     if(!loggedIn()){signInFrom(libraryLoginKey);return;}
     void openFullAccount(true);
-  });
+  }
+  view.querySelector('[data-year-account-jump]').addEventListener('click',checkAnnualLibrary);
   purchaseEntry?.addEventListener('click',openPurchaseEntry);
   document.querySelectorAll('[data-year-account-entry]').forEach(entry=>{
     entry.addEventListener('click',()=>{intakeMode(false);openYear();jumpToAccount();});

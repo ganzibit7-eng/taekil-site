@@ -1788,10 +1788,35 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 #view-newyear .annual-purchase-choices .annual-choice-price {margin:0 0 11px}
 #view-newyear .annual-purchase-choices .annual-choice-price span {font:500 .83rem/1.5 var(--sans)}
 #view-newyear .annual-purchase-choices > .purchase-folios {margin-block-start:14px;padding-block-start:12px}
+#view-newyear .annual-purchase-choices .annual-purchase-intro {text-wrap:balance}
+#view-newyear .annual-access-links {
+  display:flex;align-items:baseline;justify-content:space-between;gap:2px 12px;
+  flex-wrap:wrap;margin-top:4px;
+}
+#view-newyear .annual-access-links .report-coupon-use {margin:0;padding:0;border:none;min-width:0}
+#view-newyear .annual-access-links .report-coupon-use[open] {width:100%}
+#view-newyear .annual-access-links .report-coupon-use[open]+button {display:none}
+#view-newyear .annual-access-links > button.btn,
+#view-newyear .annual-access-links .report-coupon-use > summary,
+#view-newyear .annual-before-trial > button.btn {
+  min-height:44px;min-width:0;width:auto;background:transparent;border:0;box-shadow:none;
+  color:#613448;font:600 clamp(14px,3.9vw,16px)/1.55 var(--sans);letter-spacing:-.02em;
+  text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ab7c78;
+  margin:0;padding:10px 0;word-break:keep-all;
+}
+#view-newyear .annual-access-links > button.annual-check-library {font-weight:500;color:#59443a}
+#view-newyear .annual-before-trial {padding:8px 0 14px;border-bottom:1px solid #ceb99d}
+#view-newyear .annual-before-trial strong {font:600 1.2rem/1.6 var(--annual-title-face);color:#3e2c26}
+#view-newyear .annual-before-trial p,
+#view-newyear .annual-purchase-choices .report-access-account {
+  margin:6px 0 0;font:400 .93rem/1.72 var(--sans);color:#544239;word-break:keep-all;text-wrap:pretty;
+}
+#view-newyear .annual-purchase-choices .report-access-account {margin-top:16px;font-size:.87rem}
 #view-newyear .annual-purchase-choices .purchase-folios-note {margin-bottom:.65rem}
 #view-newyear .annual-purchase-excerpt {padding:0;border-inline-start:0}
 @media screen and (max-width:359px) {
-  #view-newyear .annual-purchase-choices.report-access-folio {padding-block-start:18px}
+  #view-newyear.annual-public-preview:not(.has-report,.is-generating,.is-trial) .newyear-account:has(.annual-purchase-choices) .report-access-folio {padding-block-start:16px}
+  #view-newyear .annual-purchase-choices > .purchase-folios {margin-block-start:7px;padding-block-start:8px}
   #view-newyear .annual-purchase-choices > .report-offer-length {margin-bottom:8px}
   #view-newyear .annual-purchase-choices .annual-choice-price {margin-bottom:7px}
   #view-newyear .annual-purchase-choices > button.report-access-coupon {margin-block:2px}
