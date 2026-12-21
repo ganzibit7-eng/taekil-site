@@ -285,10 +285,17 @@
         sketch.append(line);
       }
       insert.append(sketch);
+    }else if(season==='fall'){
+      const print=make('img',null,'mountain-detail mountain-detail-print');
+      print.src='/assets/annual-autumn-mountain-print.webp';
+      print.alt='노을빛 산 그림 엽서와 그 아래 놓인 봉투';
+      print.loading='lazy';
+      print.decoding='async';
+      insert.append(print);
     }else{
       const panel=make('span',null,'mountain-detail');
       panel.setAttribute('role','img');
-      panel.setAttribute('aria-label',season==='spring'?'첫 손님이 고른 산 그림':'노을빛 산 그림을 봉투에 넣는 손');
+      panel.setAttribute('aria-label','첫 손님이 고른 산 그림');
       insert.append(panel);
     }
     insert.append(make('strong',words,'beat-pause'));

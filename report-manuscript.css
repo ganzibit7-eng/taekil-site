@@ -2899,6 +2899,9 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
 #view-newyear .postcard-story [data-season=spring] .mountain-detail {
   background-size:260% auto;background-position:24% 19%;
 }
+#view-newyear .postcard-story .mountain-detail-print {
+  width:100%;object-fit:cover;object-position:50% 55%;background:none;
+}
 #view-newyear .postcard-story .mountain-clue .beat-pause {margin:14px auto 0}
 #view-newyear .postcard-story [data-season=summer] .mountain-clue {
   width:min(94%,300px);transform:rotate(-2deg);padding:18px 8px 22px;

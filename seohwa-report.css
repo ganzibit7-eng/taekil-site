@@ -827,6 +827,7 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 .riverside-paper .riverside-front img {
   width:100%;height:auto;aspect-ratio:8/9;object-fit:cover;object-position:right center;
 }
+.riverside-paper .riverside-front .riverside-lilacs {object-position:12% center}
 .riverside-front span {margin-top:10px;font-size:14px}
 .riverside-back {gap:.2em;line-height:1.85;letter-spacing:-.02em}
 .riverside-back span:nth-child(3) {margin-top:1.15em}

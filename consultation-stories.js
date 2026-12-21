@@ -811,9 +811,9 @@
     const paper=make('span','','riverside-paper');
     paper.setAttribute('aria-atomic','true');
     const front=make('span','','riverside-front');
-    const image=make('img');
+    const image=make('img','','riverside-lilacs');
     image.alt='아침 햇살이 비치는 강과 보랏빛 라일락';
-    image.src='/assets/serial-ijun-2.webp';
+    image.src='/assets/serial-photo-lilacs.webp';
     image.loading='lazy';
     image.decoding='async';
     front.append(image,make('span','토요일 아침, 같은 강변에서'));
@@ -839,6 +839,14 @@
     return print;
   }
 
+  const serialStillUpdates = {
+    wealth: ['serial-pottery-shelves.webp','볕을 받은 공방 선반의 비취색 찻잔'],
+    career: ['serial-double-alert.webp','책상 위 휴대전화에 연달아 뜬 알림'],
+    couple: ['serial-riverside-umbrellas.webp','비에 젖은 강변 벤치에 놓인 두 우산'],
+    move: ['serial-olive-window.webp','햇살이 드는 새집의 올리브나무와 이삿짐'],
+    bakery: ['serial-salt-rolls.webp','식힘망에 놓인 갓 구운 소금빵과 포장 봉투']
+  };
+
   function makeSerial(key, personal = false, service = null) {
     const serial = service || serials[key];
     const {feature,tone} = service || stories[key];
@@ -863,7 +871,9 @@
         plate.style.display='none';
         if(i===0)words.style.marginTop='0';
       },{once:true});
-      image.src=base+['-0','','-1','-2'][i]+'.webp';
+      const updatedStill=i===1 && serialStillUpdates[key];
+      image.src=updatedStill ? '/assets/'+updatedStill[0] : base+['-0','','-1','-2'][i]+'.webp';
+      if(updatedStill)image.alt=updatedStill[1];
       if(i===1)plate.dataset.playOnce='';
       plate.append(image);
       const note = make('p',copy,'serial-note');
@@ -883,13 +893,25 @@
         const detail=storyDetails[key];
         const inset=make('figure','','serial-inset');
         const strip=make('img');
-        strip.alt=detail.alt;strip.loading='lazy';strip.decoding='async';
-        strip.src='/assets/story-'+feature.media+'.webp';
+        strip.alt=key==='love'?'비 내리는 창가에 놓인 두 개의 찻잔':detail.alt;
+        strip.loading='lazy';strip.decoding='async';
+        strip.src=key==='love'?'/assets/serial-two-teacups.webp':'/assets/story-'+feature.media+'.webp';
         strip.addEventListener('error',()=>strip.remove(),{once:true});
         inset.append(strip,make('figcaption',detail.pause));
         scene.append(inset);
       }
       if(i===1&&personal&&key==='career')scene.append(make('p',storyDetails[key].pause,'serial-note serial-pause'));
+      if(i===3&&key==='wealth'){
+        const vase=make('img');
+        vase.src='/assets/serial-student-vase.webp';
+        vase.alt='가마에서 꺼낸, 한쪽으로 살짝 기운 비취색 꽃병';
+        vase.loading='lazy';
+        vase.decoding='async';
+        const ending=make('figure','','serial-inset');
+        ending.append(vase);
+        vase.addEventListener('error',()=>ending.remove(),{once:true});
+        scene.append(ending);
+      }
       if(i===3&&serial.coda)scene.append(make('p',serial.coda,'serial-note serial-pause'));
       if(i===3&&key==='reunion')scene.append(riversidePrint());
       book.append(scene);
