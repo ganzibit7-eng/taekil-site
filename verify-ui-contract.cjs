@@ -148,6 +148,13 @@ console.log('PASS: original scripts/actions, IDs, profile image/name, authentica
 const detailFiles=cp.execFileSync('git',['ls-files','*.html'],{encoding:'utf8'}).trim().split('\n').filter(f=>f.endsWith('/index.html')||f==='404.html');
 const anchors=html=>[...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/gi)].map(m=>m[1]);
 for(const file of detailFiles){
+ if(file==='eunwol/index.html'){
+   const page=fs.readFileSync(file,'utf8');
+   assert.equal((page.match(/<h1>/g)||[]).length,1);
+   assert.match(page,/<video class="hero-film" data-src="eunwol-river\.mp4" muted playsinline preload="none"/);
+   assert.ok(fs.statSync('eunwol/eunwol-river.mp4').size<1024*1024);
+   continue;
+ }
  const readingSlugs = ['lunar-birthday-guide', 'five-elements-reading', 'son-eomneun-nal-2027'];
  if (readingSlugs.some(slug => file === slug + '/index.html')) {
    const page=fs.readFileSync(file,'utf8');
