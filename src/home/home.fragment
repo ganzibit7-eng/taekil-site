@@ -26,8 +26,8 @@
         </article>
         <article class="cover-volume" data-cover-topic="연애">
           <a href="#topic-love" aria-label="서화의 연애·관계운 보기">
-            <img src="assets/consultant-seohwa-choice-waiting.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
-            <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-seohwa-choice-waiting.mp4" aria-hidden="true"></video>
+            <img src="assets/home-cover-seohwa.webp" width="540" height="960" alt="" decoding="async" loading="lazy">
+            <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/home-cover-seohwa.mp4" data-video-fallback="assets/home-cover-seohwa.webm" aria-hidden="true"></video>
             <div class="cover-caption">
               <span>서화의 풀이</span>
               <h2>연애·관계운</h2>
@@ -37,8 +37,8 @@
         </article>
         <article class="cover-volume" data-cover-topic="재물">
           <a href="#topic-wealth" aria-label="도겸의 재물운 보기">
-            <img src="assets/consultant-dogyeom-choice-opportunity.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
-            <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-dogyeom-choice-opportunity.mp4" aria-hidden="true"></video>
+            <img src="assets/home-cover-dogyeom.webp" width="540" height="960" alt="" decoding="async" loading="lazy">
+            <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/home-cover-dogyeom.mp4" data-video-fallback="assets/home-cover-dogyeom.webm" aria-hidden="true"></video>
             <div class="cover-caption">
               <span>도겸의 풀이</span>
               <h2>재물운</h2>
@@ -48,8 +48,8 @@
         </article>
         <article class="cover-volume" data-cover-topic="직업">
           <a href="#topic-career" aria-label="무진의 직업·이직운 보기">
-            <img src="assets/consultant-mujin-choice-work-style.webp" width="600" height="800" alt="" decoding="async" loading="lazy">
-            <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/consultant-mujin-choice-work-style.mp4" aria-hidden="true"></video>
+            <img src="assets/home-cover-mujin.webp" width="540" height="960" alt="" decoding="async" loading="lazy">
+            <video class="yeonwoo-story-video" data-cover-film loop muted playsinline preload="none" data-video-src="assets/home-cover-mujin.mp4" data-video-fallback="assets/home-cover-mujin.webm" aria-hidden="true"></video>
             <div class="cover-caption">
               <span>무진의 풀이</span>
               <h2>직업·이직운</h2>

@@ -23,13 +23,48 @@
  const activeCover=v=>!isCover(v) || !!v.closest('.cover-volume.is-front');
  const canPlay=v=>allowed(v)&&visible(v)&&activeCover(v)&&v.dataset.videoPaused===undefined&&!(v.classList.contains('ai-chat-bgvideo')&&v.closest('.reading-focus'));
  function pause(v){states.get(v).pending=false;v.pause();v.classList.remove('yeonwoo-playing');}
- function sync(v){const s=states.get(v);if(s.failed||!v.dataset.videoSrc||!canPlay(v)){pause(v);return;}
-  if(!v.getAttribute('src')){v.src=v.dataset.videoSrc;v.load();}
-  if(s.pending||!v.paused)return;
+ function playFallback(v){
+  const fallback=v.dataset.videoFallback;
+  if(!fallback||v.getAttribute('src')===fallback)return false;
+  pause(v);
+  states.get(v).failed=false;
+  v.src=fallback;
+  v.load();
+  sync(v);
+  return true;
+ }
+ function sync(v){
+  const state=states.get(v);
+  if(state.failed||!v.dataset.videoSrc||!canPlay(v)){
+   pause(v);
+   return;
+  }
+  if(!v.getAttribute('src')){
+   const {videoSrc,videoFallback}=v.dataset;
+   const needsFallback=videoFallback&&!v.canPlayType('video/mp4; codecs="avc1.64001f"');
+   v.src=needsFallback?videoFallback:videoSrc;
+   v.load();
+  }
+  if(state.pending||!v.paused)return;
   if(v.ended&&v.loop)v.currentTime=0;
-  else if(v.ended){v.classList.add('yeonwoo-playing');return;}
-  const request=Symbol();s.pending=request;
-  const play=v.play();Promise.resolve(play).then(()=>{if(s.pending!==request)return;s.pending=false;if(!canPlay(v))pause(v);else v.classList.add('yeonwoo-playing');}).catch(()=>{if(s.pending!==request)return;s.pending=false;s.failed=true;pause(v);});
+  else if(v.ended){
+   v.classList.add('yeonwoo-playing');
+   return;
+  }
+  const request=Symbol();
+  state.pending=request;
+  Promise.resolve(v.play()).then(()=>{
+   if(state.pending!==request)return;
+   state.pending=false;
+   if(!canPlay(v))pause(v);
+   else v.classList.add('yeonwoo-playing');
+  }).catch(error=>{
+   if(state.pending!==request)return;
+   state.pending=false;
+   if(error?.name==='NotSupportedError'&&playFallback(v))return;
+   state.failed=true;
+   pause(v);
+  });
  }
  function syncStageMedia(){
   const personas=window.TaekilConsultationPersonas;
@@ -80,6 +115,7 @@
   if(isCover(v)){v.controls=false;v.disablePictureInPicture=true;}
   states.set(v,{visible:!observer&&isCover(v),failed:false,pending:false});
   v.addEventListener('error',()=>{
+   if(playFallback(v))return;
    states.get(v).failed=true;
    pause(v);
   });

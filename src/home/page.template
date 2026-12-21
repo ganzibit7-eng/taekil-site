@@ -339,7 +339,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
     <video data-advisor="mujin" data-story-preview-video data-video-src="/assets/consultant-mujin-chapter-film.mp4" aria-hidden="true" muted loop playsinline preload="none" hidden></video>
   </div>
 </dialog>
-<link rel="stylesheet" href="yeonwoo-video.css?v=cover-play-2"><script src="yeonwoo-video.js?v=cover-play-2"></script><script src="premium-motion.js" defer></script>
+<link rel="stylesheet" href="yeonwoo-video.css?v=cover-play-2"><script src="yeonwoo-video.js?v=cover-play-3"></script><script src="premium-motion.js" defer></script>
 <script src="consultation-draft-core.js?v=shared-annual-entry-dec04"></script>
 <script src="consultation-stage.js?v=advisor-restore-1"></script>
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
