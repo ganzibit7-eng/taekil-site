@@ -57,7 +57,7 @@
         : folk ? '손없는 날 가점이 반영된 후보'
         : '출생일과 후보일의 오행 비교가 중심인 후보',
       eventNote:eventFit
-        ? `${event}에 우선 반영하는 오행에 ${candidate.element}이 포함돼 가점이 붙었어요.`
+        ? `${event}에 우선 반영하는 오행에 ${candidate.element}${particle(candidate.element,"이","가")} 포함돼 가점이 붙었어요.`
         : `후보일의 ${candidate.element} 기운에는 ${event} 유형 가점이 없어요. 이 항목에서 감점되지는 않아요.`,
       folkNote:folk ? `음력 ${candidate.lunarDay}일이 손없는 날에 해당해 민속 기준 가점이 붙었어요.`
         : `음력 ${candidate.lunarDay}일에는 손없는 날 가점이 없어요.`,
@@ -70,12 +70,12 @@
     const element = candidate.element;
     const main = people.map(person => {
       const relation = person.weight > 1
-        ? `태어난 날의 오행과 ${element}이 서로 돕는 상생 관계예요.`
+        ? `태어난 날의 오행과 ${element}${particle(element,"이","가")} 서로 돕는 상생 관계예요.`
         : person.weight === 1
           ? `태어난 날과 후보일에 같은 ${element} 기운이 놓여요.`
           : person.weight < 0
-            ? `태어난 날의 오행과 후보일의 ${element}이 서로 제어하는 상극 관계예요.`
-            : `후보일의 ${element}과 비교한 오행 반영값은 0이에요.`;
+            ? `태어난 날의 오행과 후보일의 ${element}${particle(element,"이","가")} 서로 제어하는 상극 관계예요.`
+            : `후보일의 ${element}${particle(element,"과","와")} 비교한 오행 반영값은 0이에요.`;
       return person.label + ' · ' + relation;
     });
     const {factors,difference} = dateComparison([candidate,baseline]);
