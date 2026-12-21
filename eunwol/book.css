@@ -95,3 +95,75 @@ footer:before,footer:after{display:inline-block;content:'';width:2em;height:1px;
 .contents-leaf .toc span{min-width:0}
 .closing-leaf .epilogue-art{border-radius:10px;max-width:100%;height:auto}
 .saved-reading-link{display:flex;justify-content:center;align-items:center;min-height:44px}
+
+/* 은월 · 금실과 강물 */
+#book,#preview{background:#112b29;display:flow-root}
+#book nav{background:#112b29;color:#f4e6ca}
+#book nav button{padding-inline:5px}
+#book .cover{padding:11% 7% 0;background-position:50% 56%}
+.cover-title{padding:4% 0 0;background:radial-gradient(ellipse,#0b2224b0,transparent 72%)}
+.cover-title h1{font-size:clamp(32px,9.5cqw,72px);color:#fff2ce;line-height:1.3}
+.cover-title p{font-size:clamp(17px,4.3cqw,32px);margin:.35em 0 .75em}
+.cover-title small{font-size:clamp(12px,3.2cqw,20px);text-shadow:0 1px 3px #03100f,0 2px 12px #03100f}
+.cover-title .cover-person{color:#f7f2e7}
+#book .leaf,#preview .leaf{
+ background:linear-gradient(90deg,#e7e7d794,#f9f5e9da 20%,#faf7efd9 65%,#efeada8a),url('/assets/annual-book-paper-2027.jpg') center/100% 100% no-repeat,#f7f2e5;
+ color:#192f2d;padding:9% 8% 6%;font-size:clamp(16px,3.55cqw,22px);line-height:1.86
+}
+#book .leaf:focus{outline:none}
+#book .leaf:before,#preview .leaf:before{border:1px solid #91734152;inset:2% 2.6%}
+#preview .leaf,#book .leaf:last-child{margin-bottom:0}
+#preview .leaf .reader-art,.leaf .art,.leaf .epilogue-art{border-radius:8px;box-shadow:none;mask-image:linear-gradient(transparent,#000 9% 90%,transparent)}
+.leaf .chapter-label,.leaf>small{text-align:center;color:#3e6157;font-size:.83em}
+.leaf h2{line-height:1.47;font-size:1.56em;letter-spacing:-.045em;color:#113f37;margin:.4em 0 .7em}
+.leaf .line b{color:#755121;margin-bottom:.22em}
+.leaf .line{padding-top:.8em}
+.leaf p,.leaf .line{letter-spacing:-.025em}
+.leaf blockquote{color:#165750;font-size:1.16em;line-height:1.65;margin:1em 0}
+.leaf .pillars{padding-block:.55em;border-block:1px solid #9b764b66}
+.leaf .pillars span{flex:1;border-left:1px solid #9b764b44}
+.leaf .pillars span:first-child{border:0}
+.leaf .pillars strong{font-size:1.48em}
+.leaf .toc{display:grid;grid-template-columns:2.2em 1fr auto;gap:6px;padding:.65em 0;color:#805d30}
+.leaf .toc b{font-size:.85em;color:#77603a;font-weight:500}
+.leaf .toc span{font-size:1.05em}
+.month-jumps{display:flex;align-items:center;font-size:.87em;gap:.6em;color:#325549}
+.month-jumps span{margin-right:auto}
+.month-jumps button,.to-months{color:#1b5146;font-weight:600;font-size:inherit;padding:3px;min-width:44px}
+.to-months{font-size:.86em;text-decoration:underline;text-underline-offset:5px;align-self:center;margin-top:auto}
+#book .to-months+footer{margin-top:0}
+.leaf .month{min-height:max(44px,2.55em);font-size:.95em}
+.leaf .month.matched,.leaf .month-note{color:#774e1d;font-weight:600}
+.leaf .month-note{font-size:.9em;text-align:center;text-wrap:balance}
+.leaf .month+small{margin-top:1em}
+#book .closing-leaf{background:linear-gradient(#0a2426f5,#092423ed 69%,#081f20b5),url(eunwol-epilogue.webp) center bottom/cover;color:#fff6e4}
+#book .closing-leaf :is(h2,small,.line b,footer){color:#f3d7a2}
+#book .closing-leaf :is(h2,.line){border-color:#edd3a14d}
+#book .closing-leaf:before{border-color:#e5c5917a}
+.preview-next{background:#f3eee1;color:#193f35;padding:30px 7% 0;border-top:1px solid #cbb995}
+.preview-next small,.preview-next dt{color:#795120}
+.preview-next dt{border-top-color:#97764d55;padding-top:.9em}
+.preview-next dd{color:#26463e;margin:.15em 0 1em}
+.preview-next .link{color:#26564a;font-size:15px}
+.preview-next .primary{background:#193d36;color:#fff7e5;margin-bottom:24px}
+#start{padding-bottom:78px}
+@media print{
+ #book{background:white;width:210mm}
+ #book .leaf,#book .cover{margin:0;width:210mm;height:297mm;min-height:297mm;padding:18mm 17mm 15mm;font-size:14pt}
+ #book .cover{padding-top:32mm}
+ #book .leaf .month{min-height:2.1em}
+ #book .to-months{display:none}
+ #book .to-months+footer{margin-top:auto}
+ #book *{animation:none!important}
+}
+
+
+#book .closing-leaf .epilogue-art{height:34cqw;object-position:center 64%}
+@media print{#book .closing-leaf .epilogue-art{height:50mm}}
+
+
+.ask-eunwol{align-self:flex-start;min-height:44px;margin-top:auto;padding:10px 0;color:#21564a;font-size:.9em;text-align:left;text-decoration:underline;text-decoration-color:#996e3ca8;text-underline-offset:5px;font-weight:600}
+#book .ask-eunwol+footer{margin-top:0}
+#book .closing-leaf .ask-eunwol{color:#ffe1ab}
+#book .ask-eunwol+.to-months{align-self:flex-start;margin-top:0;font-size:.85em;padding:0;text-decoration:none}
+@media print{#book .ask-eunwol{display:none}#book .ask-eunwol+footer{margin-top:auto}}

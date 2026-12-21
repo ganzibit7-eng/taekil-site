@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
 <script src="/home-layout.js?v=first-frame-1"></script>
-<link rel="stylesheet" href="/home-layout.css?v=rank-badge-2">
+<link rel="stylesheet" href="/home-layout.css?v=eunwol-6">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
 <meta name="description" content="로그인 없이 내 오행과 기본 성향을 확인하세요. 연애·재물·재회·직업 리포트의 첫 장, 2027 신년운세와 고민별 상담사를 만나보세요.">
@@ -312,14 +312,14 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="admin-shortcuts.js?v=admin-desk"></script>
 
 <link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
-<script src="consultation-personas.js?v=20261118-chat-films"></script>
+<script src="consultation-personas.js?v=eunwol-1"></script>
 <link rel="stylesheet" href="consultation-stories.css?v=scene-letter-1">
 <script src="consultation-additional-stories.js?v=20261118-questions"></script>
 <!-- story-reading-templates -->
 <script src="seohwa-reading-core.js?v=4"></script>
 <script src="wealth-interactions.js?v=wealth8"></script>
 <script src="featured-report-core.js?v=reading-decisions-2"></script>
-<script src="consultation-stories.js?v=scene-art-3"></script>
+<script src="consultation-stories.js?v=unranked-6"></script>
 <dialog id="seohwaReportDialog" class="seohwa-report-dialog" aria-label="서화의 연애 리포트">
   <div class="sr-toolbar">
     <span tabindex="-1" autofocus>서화의 연애 리포트</span>
@@ -345,8 +345,8 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
-<link rel="stylesheet" href="report-review.css?v=reading-note-2">
-<script src="report-review.js?v=cover-play-2"></script>
+<link rel="stylesheet" href="report-review.css?v=preview-link-1">
+<script src="report-review.js?v=preview-link-1"></script>
 <script src="consultation-experience.js?v=my-letter-1"></script>
 
 <script src="navigation-stability.js?v=next-action-1"></script>
@@ -381,8 +381,8 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="preview-funnel.js?v=20261119-daily"></script>
 <link rel="stylesheet" href="date-comparison.css?v=date-edition-dec07">
 <script src="account-report-client.js?v=coupon-switch-1"></script>
-<link rel="stylesheet" href="eunwol-access.css?v=2">
-<script src="eunwol-access.js?v=2"></script>
+<link rel="stylesheet" href="eunwol-access.css?v=3">
+<script src="eunwol-access.js?v=3"></script>
 <script src="report-decision-core.js?v=reading-decisions-2"></script>
 <link rel="stylesheet" href="opening-report.css?v=opening-dock-dec11">
 <script src="opening-report.js?v=reading-decisions-2"></script>

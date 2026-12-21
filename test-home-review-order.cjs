@@ -49,3 +49,15 @@ test('reload avoids repeating the first visible review when there is another cho
  rotateHomeFirst(rows);
  assert.deepEqual(rows.map(r=>r.id),['b','a']);
 });
+test('public reviews link to product previews without expanding or starting a purchase',()=>{
+  const map=source.slice(source.indexOf('const previewRoutes='),source.indexOf('function refs('));
+  const routes=Function(map+';return previewRoutes')();
+  assert.deepEqual(routes,{
+    newyear:'newyear-example',seohwa:'topic-love',dogyeom:'topic-wealth',ijun:'topic-reunion',
+    mujin:'topic-career',relationship:'relationship-report',moving:'moving',opening:'opening',date:'tool',eunwol:'eunwol'
+  });
+  const slide=source.slice(source.indexOf('function slide('),source.indexOf('function homeReviewQueue('));
+  assert.ok(slide.includes("row.href='/#'+previewRoutes[data.topic]"));
+  assert.doesNotMatch(slide,/전문 읽기|is-expanded|payment|checkout/);
+  assert.ok(source.includes("if(moved&&event.detail)"));
+});

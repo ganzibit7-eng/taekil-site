@@ -4,6 +4,12 @@
   else root.TaekilConsultationPersonas = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
   const profiles = new Map([
+    ['eunwol', {id:'eunwol', name:'은월', specialty:'귀인운·인연의 경계', portrait:'eunwol/eunwol.webp',
+      motion:{entry:'eunwol/eunwol-river.mp4?v=2',chat:'eunwol/eunwol-river.mp4?v=2'}, questions:[
+      ['나를 돕는 사람','제 사주를 보면 어떤 방식으로 도움을 주는 사람이 잘 맞나요? 가까운 사람 중에서 알아볼 단서도 알려주세요.'],
+      ['첫 부탁','도움이 필요하지만 부담을 주고 싶지 않아요. 제 성향에 맞춰 부탁을 시작할 한마디를 같이 정해 주세요.'],
+      ['지켜야 할 선','친한 사람이 부탁할 때 무리해서 떠맡지 않으려면 어디까지 돕는 게 좋을까요? 제 사주를 참고해 거절할 말도 알려주세요.']
+    ]}],
     ['yeonwoo', {id:'yeonwoo', name:'연우', specialty:'종합 사주 상담', portrait:'ai-consultant-poster.jpg'}],
     ['seohwa', {id:'seohwa', name:'서화', specialty:'연애·관계', portrait:'assets/portrait-love.jpg',
       motion:{entry:'assets/consultant-seohwa-entry.mp4',chat:'assets/consultant-seohwa-chat.mp4'}, questions:[

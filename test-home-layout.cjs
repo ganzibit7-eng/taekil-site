@@ -105,7 +105,7 @@ test('the directory links straight to the annual report while the Yeonwoo landin
   assert.match(hero, /id="directoryHeroTitle"/);
   assert.doesNotMatch(hero, /data-browse-advisors/);
   assert.doesNotMatch(hero,/data-home-film-control|<button\b/);
-  assert.equal((directory.match(/data-(?:home-directory-video|cover-film) loop muted playsinline/g)||[]).length,5);
+  assert.equal((directory.match(/data-(?:home-directory-video|cover-film) loop muted playsinline/g)||[]).length,6);
   assert.match(directory, /class="directory-feature" data-open-basic-report/);
   assert.doesNotMatch(hero, /연우의 AI 사주 상담|연애와 일, 돈과 관계|연우와 상담 시작하기|처음 가입하면 질문 3개 무료/);
   assert.match(hero, /2027년 신년운세/);

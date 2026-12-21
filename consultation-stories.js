@@ -15,31 +15,6 @@
     return countRequest;
   }
 
-  // Rank the five covers from one snapshot. Ties share a rank.
-  async function showCoverRanks(covers) {
-    const counts=await visitCounts();
-    const values=covers.map(note=>counts[note.dataset.reportVisitCount]);
-    const complete=values.length===5&&values.every(n=>Number.isSafeInteger(n)&&n>=0);
-    covers.forEach((note,i)=>{
-      note.hidden=!complete||!values[i];
-      const link=note.closest('a');
-      if(note.hidden){
-        note.textContent='';
-        delete note.dataset.rank;
-        note.removeAttribute('title');
-        if(link?.dataset.rankLabel)link.setAttribute('aria-label',link.dataset.rankLabel);
-        return;
-      }
-      const rank=1+values.filter(n=>n>values[i]).length;
-      note.dataset.rank=String(rank);
-      note.replaceChildren(make('span','인기','cover-rank-kind'),make('strong',rank+'위','cover-rank-number'));
-      note.title='대표 리포트 5종 누적 방문순 · 재방문 및 기존 홈 카드 선택 기록 포함';
-      if(!link)return;
-      link.dataset.rankLabel??=link.getAttribute('aria-label')||'리포트 보기';
-      link.setAttribute('aria-label',link.dataset.rankLabel+' · 누적 방문 '+rank+'위');
-    });
-  }
-
   async function showVisitCount(note) {
     const counts = await visitCounts();
     const count = counts[note.dataset.reportVisitCount];
@@ -65,22 +40,18 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const covers=[...document.querySelectorAll('#homeDirectory .cover-visit-count')];
-    const notes = document.querySelectorAll('[data-report-visit-count]:not(.cover-visit-count)');
+    const notes = document.querySelectorAll('[data-report-visit-count]');
     if (!('IntersectionObserver' in window)) {
-      if(covers.length)showCoverRanks(covers);
       notes.forEach(showVisitCount);
       return;
     }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
-          if(entry.target.id==='directoryCoverShelf')showCoverRanks(covers);
-          else entry.target.querySelectorAll('[data-report-visit-count]:not(.cover-visit-count)').forEach(showVisitCount);
+          entry.target.querySelectorAll('[data-report-visit-count]').forEach(showVisitCount);
         }
       }
     });
-    if(covers.length)observer.observe(document.getElementById('directoryCoverShelf'));
     notes.forEach(note => observer.observe(note.parentElement));
   });
 

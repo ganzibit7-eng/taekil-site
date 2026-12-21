@@ -5,7 +5,11 @@
     if(text)element.textContent=text;
     return element;
   };
-  const topics={newyear:'2027 신년운세',seohwa:'연애',dogyeom:'재물운',mujin:'직업·이직',ijun:'재회',relationship:'두 사람 관계',moving:'이사',opening:'개업 준비',date:'정밀 택일'};
+  const topics={eunwol:'귀인운',newyear:'2027 신년운세',seohwa:'연애',dogyeom:'재물운',mujin:'직업·이직',ijun:'재회',relationship:'두 사람 관계',moving:'이사',opening:'개업 준비',date:'정밀 택일'};
+  const previewRoutes={
+    newyear:'newyear-example',seohwa:'topic-love',dogyeom:'topic-wealth',mujin:'topic-career',
+    ijun:'topic-reunion',relationship:'relationship-report',moving:'moving',opening:'opening',date:'tool',eunwol:'eunwol'
+  };
   function refs(key,topic){
     const notice=name=>db.collection('reviewBoards').doc(name).collection('notices').doc(key);
     return {copy:db.collection('reviewCopies').doc(key),link:db.collection('reviewLinks').doc(key),
@@ -177,7 +181,7 @@
     return timestamp?.toDate?.().toLocaleDateString('ko-KR',{year:'numeric',month:'long',...(!publicView&&{day:'numeric'}),timeZone:'Asia/Seoul'})||'';
   }
   function entry(data,date,publicView=false){
-    const piece=node('article');
+    const piece=node(publicView?'a':'article');
     piece.className='review-entry';
     const top=node('header');
     const score=node('span','★ '+data.rating+' / 5');
@@ -312,7 +316,7 @@
       clearTimeout(playing);
       if(!inView||document.hidden||!list.clientWidth||holding)return;
       if(!complete&&index>=count()-2)loadMore();
-      if(count()<2||reduced.matches||paused||keyboard||wrapper.querySelector('details[open],.is-expanded'))return;
+      if(count()<2||reduced.matches||paused||keyboard||wrapper.querySelector('details[open]'))return;
       playing=setTimeout(()=>step(1),4000);
     }
     function step(n){
@@ -339,14 +343,11 @@
       }
       const previous=index;
       index=loop&&position>=count()?0:Math.min(count()-1,position);
-      // iOS may briefly snap to another slide when the expanded text changes
-      // height. Do not leave a hidden expanded review blocking the timer.
-      for(const open of list.querySelectorAll('.is-expanded')){
-        if(open!==list.children[index])setExpanded(open,false);
-      }
       if(previous!==index){
-        list.children[previous]?.querySelector('button')?.setAttribute('tabindex','-1');
-        list.children[index]?.querySelector('button')?.removeAttribute('tabindex');
+        const follow=document.activeElement===list.children[previous]&&keyboard;
+        list.children[previous]?.setAttribute('tabindex','-1');
+        list.children[index]?.removeAttribute('tabindex');
+        if(follow)list.children[index]?.focus({preventScroll:true});
       }
       if(loop&&position>=count())list.scrollTo({left:0,behavior:'instant'});
       else if(Math.abs(list.scrollLeft-index*stride)>1)list.scrollTo({left:index*stride,behavior:'instant'});
@@ -359,20 +360,16 @@
       list.setAttribute('aria-label',multiple?'이용 후기. 좌우 방향키로 이동하고 스페이스바로 자동 넘김을 멈추거나 시작하세요.':'이용 후기');
       for(const item of list.children){
         if(item===loop)continue;
-        const copy=item.querySelector('p'),button=item.querySelector('button');
-        if(list.clientWidth&&!item.classList.contains('is-expanded'))button.hidden=copy.scrollHeight<=copy.clientHeight+1;
-        button.tabIndex=item===list.children[index]?0:-1;
+        item.tabIndex=item===list.children[index]?0:-1;
       }
       if(complete&&multiple){
         if(!loop){
           loop=list.firstElementChild.cloneNode(true);
           loop.dataset.loop='';
           loop.setAttribute('aria-hidden','true');
-          loop.setAttribute('inert','');
-          setExpanded(loop,false);
+          loop.tabIndex=-1;
           list.append(loop);
         }
-        loop.querySelector('button').hidden=list.firstElementChild.querySelector('button').hidden;
       }
       schedule();
     }
@@ -383,25 +380,26 @@
     const observe=new AbortController();
     const options={signal:observe.signal};
     list.addEventListener('pointerdown',event=>{
-      if(!event.isPrimary||event.button!==0||count()<2||event.target.closest('button'))return;
+      if(!event.isPrimary||event.button!==0)return;
       holding=true;moved=false;clearTimeout(playing);
-      if(event.pointerType==='mouse'){
-        drag={x:event.clientX,left:list.scrollLeft};
-        list.setPointerCapture(event.pointerId);
-      }
+      drag={x:event.clientX,y:event.clientY,left:list.scrollLeft,mouse:event.pointerType==='mouse'};
+      // Capture on the link itself so a mouse click still reaches the card.
+      if(drag.mouse)event.target.closest('a')?.setPointerCapture(event.pointerId);
     },options);
     list.addEventListener('pointermove',event=>{
       if(!drag||!event.isPrimary)return;
       const distance=event.clientX-drag.x;
-      if(!moved&&Math.abs(distance)<5)return;
+      if(!moved&&Math.hypot(distance,event.clientY-drag.y)<8)return;
       moved=true;
+      if(!drag.mouse||count()<2)return;
       list.classList.add('is-dragging');
       list.scrollLeft=drag.left-distance;
     },options);
     function release(event){
       if(!holding||!event.isPrimary)return;
       holding=false;
-      if(drag&&moved){
+      if(event.type==='pointercancel')moved=true;
+      if(drag?.mouse&&moved&&count()>1){
         const delta=drag.x-event.clientX;
         list.classList.remove('is-dragging');
         step(Math.abs(delta)>24?Math.sign(delta):0);
@@ -410,12 +408,20 @@
     }
     for(const event of ['pointerup','pointercancel','lostpointercapture'])list.addEventListener(event,release,options);
     list.addEventListener('click',event=>{
-      if(event.target.closest('button')){schedule();return;}
-      const mouse=event.pointerType==='mouse'||(!event.pointerType&&matchMedia('(hover: hover)').matches);
-      if(!moved&&mouse)step(event.clientX-list.getBoundingClientRect().left<width()/2?-1:1);
+      const link=event.target.closest('a.review-entry');
+      if(!link||event.defaultPrevented)return;
+      if(moved&&event.detail){event.preventDefault();return;}
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      if(link.hash==='#tool'){
+        const comparison=document.querySelector('#homeDirectory [data-direct-date-comparison]');
+        if(comparison){comparison.click();return;}
+      }
+      goTo(link.hash.slice(1));
+      if(link.hash==='#newyear-example')window.TaekilFocusAnnualExample?.();
     },options);
     list.addEventListener('keydown',event=>{
-      if(event.target!==list)return;
+      if(event.target!==list&&!event.target.closest('.review-entry'))return;
       if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
         event.preventDefault();step(event.key==='ArrowRight'?1:-1);
       }else if(event.key===' '&&!reduced.matches){
@@ -443,12 +449,6 @@
     };
     return {measure};
   }
-  function setExpanded(row,open){
-    const button=row.querySelector('button');
-    row.classList.toggle('is-expanded',open);
-    button.textContent=open?'접기':'전문 읽기';
-    button.setAttribute('aria-expanded',String(open));
-  }
   function slide(data,date,home){
     const row=entry(data,date,true);
     if(home){
@@ -461,12 +461,9 @@
     }
     const score=row.querySelector('header span');
     score.textContent='★'.repeat(data.rating)+'☆'.repeat(5-data.rating);
-    const expand=action('전문 읽기',()=>{
-      setExpanded(row,!row.classList.contains('is-expanded'));
-    });
-    expand.hidden=true;
-    expand.setAttribute('aria-expanded','false');
-    row.append(expand);
+    row.href='/#'+previewRoutes[data.topic];
+    row.draggable=false;
+    row.setAttribute('aria-label',topics[data.topic]+' 리포트 미리보기 · '+data.rating+'점 · '+data.text);
     return row;
   }
   // Public notice keys are random Firestore IDs. Start at a fresh key, wrap
@@ -579,7 +576,7 @@
               try{
                 const read=await db.collection('reviewCopies').doc(doc.id).get({source:'server'});
                 const value=read.data();
-                if(value&&topics[value.topic]&&(topic==='all'||value.topic===topic))return {id:doc.id,row:slide(value,doc.data().at,topic==='all')};
+                if(value&&Object.hasOwn(previewRoutes,value.topic)&&(topic==='all'||value.topic===topic))return {id:doc.id,row:slide(value,doc.data().at,topic==='all')};
               }catch(error){if(error.code!=='permission-denied')throw error;}
             }));
             if(!valid())return;

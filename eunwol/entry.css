@@ -1,5 +1,5 @@
 #intake{--entry-ink:#101d1c;--entry-accent:#e7cca1;min-height:min(var(--entry-viewport,90svh),810px);display:flex;flex-direction:column;justify-content:space-between;position:relative;isolation:isolate;background:#101b1b;scroll-margin-top:72px}
-#intake::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0b1819a6 0%,#0d1b1e27 19%,#101b1bcc 45%,#101b1b 76%),url(eunwol.webp) center top/100% auto no-repeat}
+#intake::before{content:"";position:absolute;inset:0;z-index:-1}
 .eunwol-entry-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:center;padding:12px 5% 0;color:#fff4df}
 .eunwol-entry-nav>div{display:grid;text-align:center;line-height:1.4;gap:3px}
 .eunwol-entry-nav strong{font:600 clamp(16px,4.7vw,21px) Maru,serif}
@@ -26,3 +26,26 @@
 #intake #error{margin:.8em 0 0;font-size:.9rem}
 #intake #error:empty{margin:0}
 @media (max-width:360px){.eunwol-entry-nav{padding-inline:4%;gap:4px}#intake #birth{padding-inline:6%}.entry-date{gap:5px}}
+
+#intake{min-height:var(--entry-viewport,100svh);overflow:clip}
+.entry-film{position:absolute;inset:0;z-index:-2;height:auto;aspect-ratio:3/4;object-position:center top;opacity:0}
+.entry-film.playing{opacity:1}
+
+.entry-meter{position:absolute;inset:73px 7% auto;height:2px;background:#ffffff26}
+.entry-meter::after{content:'';display:block;background:#ead1a2;width:var(--progress);height:100%}
+#intake #birth{padding-top:clamp(112px,calc(var(--entry-viewport,100svh) * .23),270px);text-shadow:0 1px 10px #071813}
+#intake #birth input,#intake #birth select{background:#102726db;color:#fffaef}
+#intake .entry-date{gap:12px;align-items:center}
+#intake .entry-date input{font-variant-numeric:tabular-nums;padding-inline:12px}
+#intake .entry-calendar button{min-width:49px}
+#intake .entry-review{grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;align-items:center}
+.entry-review button{color:#efcf9a;font-size:14px;min-width:44px;text-align:right}
+.entry-review dd{font-weight:600}
+#intake .note{color:#cedbd4;font-size:14px;line-height:1.65}
+#intake .primary{font-size:17px}
+@media(prefers-reduced-motion:no-preference){.entry-meter::after{transition:width .35s}.entry-film{transition:opacity .4s}#intake [data-entry-step]{animation:arrive .38s ease-out}}
+@media(max-width:359px){#intake .entry-date{gap:6px}#intake .entry-calendar button{min-width:44px}#entryLeave{padding:0 4px}#intake .entry-review{font-size:14px}}
+
+
+#intake::before{background:linear-gradient(#081b1dc9,transparent 22%,#101b1ba6 44%,#101b1b 68%),url(eunwol.webp) center top/100% auto no-repeat}
+#intake:has(.playing)::before{background:linear-gradient(#081b1dc9,transparent 22%,#101b1ba6 44%,#101b1b 68%)}

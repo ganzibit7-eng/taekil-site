@@ -4,6 +4,11 @@
   if (!view) return;
   const frame=view.querySelector('iframe');
   const panel=view.querySelector('dialog');
+  const gate=view.querySelector('#eunwolGate');
+  const dock=view.querySelector('.ew-dock');
+  const dockButton=dock.querySelector('button');
+  const topbar=document.querySelector('.topbar');
+  const topHeight=()=>Math.ceil(topbar?.getBoundingClientRect().height||0);
   const title=panel.querySelector('h2');
   const status=panel.querySelector('[role=status]');
   const actions=panel.querySelector('.eunwol-actions');
@@ -39,14 +44,58 @@
     return element;
   }
   function scroll(top) {
-    if(visible())window.scrollTo({top:Math.max(0,window.scrollY+frame.getBoundingClientRect().top+top-76),behavior:'instant'});
+    if(visible())window.scrollTo({top:Math.max(0,window.scrollY+frame.getBoundingClientRect().top+top-topHeight()),behavior:'instant'});
   }
+  // The document scrolls in the parent. Keep the dock out of the tall reader iframe.
+  function updateDock(){
+    const mode=view.dataset.reader;
+    const story=mode==='story', demo=mode==='demo';
+    const target=story||demo?frame:gate;
+    const {bottom,top}=target.getBoundingClientRect();
+    const reached=story||demo?bottom<=window.innerHeight+220:top<=window.innerHeight-68;
+    dock.hidden=!visible()||!['story','preview','demo'].includes(mode)||panel.open||reached;
+  }
+  function setMode(mode){
+    view.dataset.reader=mode;
+    if(mode!=='preview'){
+      gate.hidden=true;
+      gate.querySelector('.eunwol-actions').replaceChildren();
+      gate.querySelector('[role=status]').replaceChildren();
+      selected=null;
+      reopenOffer=false;
+    }
+    dockButton.textContent=mode==='preview'?'전체 리포트 열기 · 결제 또는 쿠폰':'내 귀인운 무료 첫 장 읽기';
+    setReaderViewport();
+    updateDock();
+  }
+  function toGate(){
+    if(!visible()||gate.hidden)return;
+    const top=window.scrollY+gate.getBoundingClientRect().top-topHeight();
+    window.scrollTo({top:Math.max(0,top),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    gate.querySelector('h2').focus({preventScroll:true});
+  }
+  dockButton.onclick=()=>view.dataset.reader==='preview'?toGate():reader()?.start();
+  // Safari may lay out the new iframe size a frame after the step transition.
+  if('ResizeObserver' in window){
+    const dockLayout=new ResizeObserver(()=>requestAnimationFrame(updateDock));
+    dockLayout.observe(frame);
+    dockLayout.observe(gate);
+  }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(updateDock,{rootMargin:'0px 0px -68px 0px'}).observe(gate);
+  }
+  let tick=0;
+  window.addEventListener('scroll',()=>{
+    if(tick||!visible()||!['story','demo','preview'].includes(view.dataset.reader))return;
+    tick=requestAnimationFrame(()=>{tick=0;updateDock();});
+  },{passive:true});
   function resetPanel(heading) {
     revision++;
     title.textContent=heading;
     status.textContent='';
     actions.replaceChildren();
     if(!panel.open)panel.showModal();
+    updateDock();
     return revision;
   }
   function current(token,version) {
@@ -74,25 +123,38 @@
     else openAuthModal();
   }
 
-  function offer(input,{openCoupon=false}={}) {
-    if(!visible())return;
+  function offer(input,{openCoupon=false,jump=false}={}) {
+    if(view.dataset.reader!=='preview')return;
     selected=input;
-    const version=resetPanel(name);
+    const version=++revision;
+    const status=gate.querySelector('[role=status]');
+    const actions=gate.querySelector('.eunwol-actions');
+    const folios=gate.querySelector('.ew-folios');
+    if(!folios.children.length&&window.TaekilPurchaseFolios){
+      const gallery=window.TaekilPurchaseFolios(route);
+      gallery.querySelector('report-reviews')?.remove();
+      folios.append(gallery);
+    }
+    gate.hidden=false;
+    status.replaceChildren();
+    actions.replaceChildren();
+    requestAnimationFrame(updateDock);
+    if(jump)requestAnimationFrame(toGate);
     const token=accountStore.snapshot();
     if(!token.owner){
-      status.textContent='로그인하면 결제하거나 등록한 쿠폰으로 이어 읽을 수 있어요.';
-      actions.append(button('로그인하고 이어 읽기',()=>login(false),true),
-        button('로그인하고 쿠폰 사용',()=>login(true)));
+      status.textContent='로그인 후에도 입력한 정보가 그대로 이어져요.';
+      actions.append(button('로그인 후 5,900원 결제하기',()=>login(false),true),
+        button('로그인 후 쿠폰 사용',()=>login(true)));
       return;
     }
     const buy=button(price.toLocaleString('ko-KR')+'원 결제하기',async()=>{
-      if(!current(token,version)||!panel.open||!checkout.requireOpen())return;
+      if(!current(token,version)||gate.hidden||!checkout.requireOpen())return;
       try{
         await checkout.run(async()=>{
-          if(!await checkout.loadSdk()||!current(token,version)||!panel.open)return false;
+          if(!await checkout.loadSdk()||!current(token,version)||gate.hidden)return false;
           const data=await client.withDiscount(price,benefit=>send({operation:'prepare',comparison:input,checkout:true,
-            allowResume:true,expectedPrice:price,...benefit},token),()=>current(token,version)&&panel.open);
-          if(!data||!current(token,version)||!panel.open)return false;
+            allowResume:true,expectedPrice:price,...benefit},token),()=>current(token,version)&&!gate.hidden);
+          if(!data||!current(token,version)||gate.hidden)return false;
           switch(data.state){
             case 'ready': display(data);return false;
             case 'resume': return client.showResume(status,data,pendingKey,price);
@@ -112,13 +174,17 @@
     },true);
     buy.dataset.checkoutAction='';
     const useCoupon=window.TaekilReportCouponUse.control(product,async(passId,passOwner)=>{
-      if(!current(passOwner,version)||!panel.open)return;
+      if(!current(passOwner,version)||gate.hidden)return;
       const data=await send({operation:'coupon-open',comparison:input,passId,switchToPass:true},passOwner);
-      if(current(passOwner,version)&&panel.open)display(data);
+      if(current(passOwner,version)&&!gate.hidden)display(data);
     },{openUsed:()=>void library()});
-    const note=document.createElement('p');
-    note.textContent='결제 승인일부터 1년간 열람';
-    actions.append(note,buy,useCoupon);
+    const paused=document.createElement('p');
+    paused.dataset.checkoutPaused='';
+    paused.textContent='현재 신규 결제를 잠시 중단했어요.';
+    actions.append(buy,paused,checkout.statusNote(),useCoupon);
+    useCoupon.addEventListener('toggle',()=>{
+      if(useCoupon.open&&visible()&&!gate.hidden)useCoupon.scrollIntoView({block:'nearest',behavior:'instant'});
+    });
     if(openCoupon)useCoupon.open=true;
     client.resumeCoupon(route,input,useCoupon);
   }
@@ -233,22 +299,90 @@
     updated.searchParams.delete('eunwolReport');
     history.replaceState(null,'',updated);
   }
+  let mounted=false;
   function mount() {
+    if(chatReturn&&!document.getElementById('view-home').classList.contains('visible'))setChatReturn(null);
+    if(mounted===visible())return;
+    mounted=visible();
     if(!visible()){
       if(panel.open)panel.close();
       return;
     }
-    if(!frame.getAttribute('src'))frame.src='/eunwol/index.html?v=2';
+    if(!frame.getAttribute('src'))frame.src='/eunwol/index.html?v=3';
     setReaderViewport();
+    if(selected&&!gate.hidden)offer(selected);
     returnFromCheckout();
   }
 
+  let chatReturn=null;
+  const chatExit=document.getElementById('consultationExit');
+  function setChatReturn(ticket){
+    chatReturn=ticket;
+    if(!chatExit)return;
+    chatExit.textContent=ticket?'리포트로':'홈으로';
+    chatExit.setAttribute('aria-label',ticket?'은월 리포트 읽던 쪽으로 돌아가기':'상담 화면에서 홈으로 돌아가기');
+  }
+  function returnToReading(){
+    const saved=chatReturn;
+    setChatReturn(null);
+    if(!saved||!accountStore.current(saved.owner))return;
+    if(document.getElementById('aiChatSetup').style.display==='block')document.getElementById('consultationExit').click();
+    goTo(route);
+    requestAnimationFrame(()=>{if(visible()&&accountStore.current(saved.owner))reader()?.resume(saved.page);});
+  }
+  chatExit?.addEventListener('click',()=>{
+    if(chatReturn&&(!chatReturn.conversation||(chatReturn.conversation===window.__aiConversationId&&window.__aiConsultantId==='eunwol')))returnToReading();
+    else if(chatReturn)setChatReturn(null);
+  });
+  async function ask(profile,question,page){
+    if(!visible()||view.dataset.reader!=='book')return;
+    const owner=accountStore.snapshot();
+    if(!owner.owner){openAuthModal();return;}
+    setChatReturn(null);
+    goTo('home');
+    const chat=document.getElementById('aiChatPanel');
+    if(chat.style.display==='flex')document.getElementById('consultationExit').click();
+    const ticket={owner,page,conversation:null};
+    setChatReturn(ticket);
+    try{
+      showAiChatSetupStep({deferAgeConfirmation:true});
+      fillAiChatDateSelects();
+      const years=document.getElementById('aiChatYear');
+      if(profile.y<1940&&!Array.from(years.options).some(opt=>opt.value===String(profile.y))){
+        years.add(new Option(profile.y+'년',String(profile.y)));
+      }
+      for(const [field,value] of Object.entries({SavedProfile:'',Year:profile.y,Month:profile.m,Day:profile.d,
+        CalType:'solar',Hour:profile.hourValue,Gender:'unknown',ProfileName:'나',Relation:'본인',CompareProfile:'',CompareProfile2:''})){
+        const element=document.getElementById('aiChat'+field);
+        if(element)element.value=String(value);
+      }
+      document.getElementById('aiChatLeap').checked=false;
+      window.__freeReportSnapshot=undefined;
+      window.dispatchEvent(new CustomEvent('taekilso:freeReportHandoff'));
+      await startAiChat({source:'free-report',consultantId:'eunwol'});
+      if(chatReturn!==ticket||!accountStore.current(owner))return;
+      if(chat.style.display!=='flex'||window.__aiConsultantId!=='eunwol'){
+        if(document.getElementById('view-home').classList.contains('visible'))returnToReading();
+        return;
+      }
+      ticket.conversation=window.__aiConversationId;
+      window.prepareAiQuestion?.(question);
+    }catch{
+      if(chatReturn===ticket&&accountStore.current(owner)){
+        returnToReading();
+        showToast('상담을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      }
+    }
+  }
+
   function setReaderViewport(){
-    if(visible())reader()?.viewport?.(Math.max(420,window.innerHeight-132));
+    if(!visible())return;
+    reader()?.viewport?.(Math.max(420,window.innerHeight-topHeight()));
+    updateDock();
   }
 
   panel.querySelector('[data-eunwol-close]').onclick=()=>panel.close();
-  panel.addEventListener('close',()=>{if(!panel.open)revision++;});
+  panel.addEventListener('close',()=>{if(!panel.open){revision++;updateDock();if(!gate.hidden&&selected&&visible())offer(selected);}});
   savedButton.addEventListener('click',()=>void loadSaved());
   frame.addEventListener('load',()=>{
     setReaderViewport();
@@ -259,7 +393,7 @@
     }
     const returned=visible()&&window.TaekilAccountAge.takeReturnedOffer(route);
     if(returned&&reader()){
-      try{reader().read(returned);offer(returned);}
+      try{reader().read(returned);requestAnimationFrame(toGate);}
       catch{selected=null;}
     }
   });
@@ -272,23 +406,25 @@
       savedStatus.textContent='나를 돕는 인연과 열두 달의 흐름';
     }
     if(owner&&next!==owner){
+      setChatReturn(null);
       readyReport=null;
       reopenOffer=false;
       selected=null;
       if(panel.open)panel.close();
       reader()?.clear();
-    }else if(next&&!owner&&reopenOffer&&selected&&visible()){
+    }else if(next&&next!==owner&&selected&&!gate.hidden){
+      offer(selected,{jump:reopenOffer});
       reopenOffer=false;
-      offer(selected);
     }
     owner=next;
     returnFromCheckout();
   });
   window.addEventListener('pageshow',returnFromCheckout);
   window.addEventListener('resize',setReaderViewport);
-  new MutationObserver(mount).observe(view,{attributes:true,attributeFilter:['class']});
+  const viewChanges=new MutationObserver(mount);
+  for(const element of [view,document.getElementById('view-home')])viewChanges.observe(element,{attributes:true,attributeFilter:['class']});
   window.TaekilEunwolAccess=Object.freeze({
-    height(px){if(Number.isSafeInteger(px)&&px>0&&frame.style.height!==px+'px')frame.style.height=px+'px';},
+    height(px){if(Number.isSafeInteger(px)&&px>0&&frame.style.height!==px+'px'){frame.style.height=px+'px';updateDock();}},
     profiles(){
       if(!accountStore.owner())return [];
       return getSajuVault().filter(profile=>profile.relation==='본인').flatMap(profile=>{
@@ -297,7 +433,7 @@
         return [{name:String(profile.name||'나').slice(0,20),ymd,cal:profile.calType==='lunar'?(profile.isLeap?2:1):0}];
       });
     },
-    scroll,offer,showHistory
+    scroll,offer,showHistory,setMode,ask
   });
   mount();
 })();

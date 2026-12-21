@@ -1,5 +1,17 @@
 <div class="view" id="view-eunwol">
   <iframe title="은월의 귀인운 웹툰과 리포트" loading="lazy"></iframe>
+  <section id="eunwolGate" hidden aria-labelledby="eunwolGateTitle">
+    <p class="ew-kicker">은월의 귀인운 · 2027</p>
+    <h2 id="eunwolGateTitle" tabindex="-1">전체 리포트로 이어 읽기</h2>
+    <p class="ew-outline">표지와 목차를 포함한 <strong>A4 기준 25쪽</strong></p>
+    <div class="ew-folios"></div>
+    <h3>결제 또는 쿠폰 사용</h3>
+    <div class="ew-price"><strong>5,900원</strong> 1회 결제 · 승인일부터 1년간 열람</div>
+    <div class="eunwol-actions"></div>
+    <p role="status" class="ew-feedback"></p>
+    <p class="ew-terms">입력한 한 분의 사주로 작성해요. 리포트를 연 뒤에는 출생 정보를 바꿀 수 없어요. 내 기록에서 다시 읽을 수 있어요. 은월에게 이어 묻는 AI 상담은 일반 상담 횟수 또는 질문권을 사용해요.</p>
+  </section>
+  <div class="ew-dock" hidden><button type="button"></button></div>
   <dialog class="eunwol-offer" aria-labelledby="eunwolOfferTitle">
     <div class="eunwol-offer-heading">
       <h2 id="eunwolOfferTitle">은월의 귀인운 리포트</h2>

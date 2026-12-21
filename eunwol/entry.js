@@ -36,7 +36,11 @@
   for(const [name,value] of values){
    const term=document.createElement('dt'),description=document.createElement('dd');
    term.textContent=name;description.textContent=value;
-   details.append(term,description);
+   const edit=document.createElement('button');
+   edit.type='button';edit.textContent='수정';edit.setAttribute('aria-label',name+' 수정');
+   const target=details.children.length/3;
+   edit.onclick=()=>visit(target);
+   details.append(term,description,edit);
   }
  }
 
@@ -48,6 +52,7 @@
 
  function visit(index){
   step=index;
+  wizard.style.setProperty('--progress',((step+1)*100/panes.length)+'%');
   panes.forEach((pane,position)=>{pane.hidden=position!==step;});
   $('entryProgress').textContent=(step+1)+' / '+panes.length;
   $('entryBack').setAttribute('aria-label',step?'이전 단계':'웹툰으로 돌아가기');
@@ -57,6 +62,7 @@
   if(step===panes.length-1)showReview();
   if(step===0)updateSaved();
   if(wizard.hidden)show('intake');
+  resize();
   moveTo(wizard);
   panes[step].querySelector('h2').focus({preventScroll:true});
  }
@@ -76,7 +82,7 @@
 
  topics.forEach((control,index)=>control.addEventListener('click',()=>{topic=index;select(topics,topic);visit(1);}));
  saved.addEventListener('change',()=>{
-  if(saved.value==='')return;
+  if(saved.value===''){ymd.value=time.value=nickname.value='';calendar=0;updateCalendar();return;}
   const profile=savedProfiles[Number(saved.value)];
   if(!profile)return;
   ymd.value=birthText(profile.ymd);time.value='';nickname.value=profile.name;
@@ -87,6 +93,7 @@
   ymd.value=birthText(ymd.value.replace(/\D/g,''));
   ymd.removeAttribute('aria-invalid');error.textContent='';
  });
+ time.addEventListener('input',()=>{error.textContent='';});
  $('entryUnknownTime').addEventListener('click',()=>{time.value='';visit(3);});
  $('entryBack').addEventListener('click',()=>step?visit(step-1):leave());
  $('entryLeave').addEventListener('click',leave);

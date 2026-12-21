@@ -109,37 +109,6 @@ html[data-home-layout="directory"] #homeFaqSection {display:none!important}
   letter-spacing: -.055em;
 }
 #homeDirectory .cover-caption p { margin: 0; color: #f1e9df; font: 500 13px/1.5 var(--sans); }
-#homeDirectory .cover-visit-count:not([hidden]) {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: 12px;
-  inset-inline-end: 12px;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 5px 9px;
-  border: 0;
-  border-radius: 6px;
-  background: #1d1b20ed;
-  color: #e3dfdc;
-  font: 650 12px/1.3 var(--sans);
-  box-shadow: 0 2px 8px #0e090b22;
-  white-space: nowrap;
-  cursor: inherit;
-}
-#homeDirectory .cover-visit-count[data-rank="1"] {
-  color: #fff9f0;
-}
-#homeDirectory .cover-rank-kind {
-  color: #c8c3c7;
-  font-size: 10px;
-  font-weight: 600;
-}
-#homeDirectory .cover-rank-number {
-  font-size: 13px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
 .cover-rotation-toggle {
   position: absolute; bottom: 0; right: 6%; width: 44px; height: 38px;
   border: 0; background: transparent; color: #d8c4a6; font: 600 14px/1 var(--sans);

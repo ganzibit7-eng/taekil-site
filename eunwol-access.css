@@ -12,3 +12,35 @@
 .eunwol-actions .btn{min-height:44px}
 .eunwol-actions .btn-primary{background:#ead0a0;color:#122a29;border-color:transparent}
 .eunwol-offer [role=status]:empty{display:none}
+
+/* Match the full-width first chapter and single fixed action of the story reports. */
+body.site-menu-ready.has-service-tabs:has(#view-eunwol.visible[data-reader]){padding-bottom:0!important}
+body.has-service-tabs:has(#view-eunwol.visible[data-reader]) #bottomTabbar,
+body:has(#view-eunwol.visible) #tmTop,
+#view-eunwol :is(.ew-dock,#eunwolGate)[hidden],
+body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden])) .ew-dock{display:none!important}
+#view-eunwol{padding:0;max-width:none}
+#view-eunwol:not([data-reader=book]) iframe{max-width:560px}
+#view-eunwol .ew-dock{position:fixed;z-index:64;inset:auto 0 0;background:linear-gradient(transparent,#071b1bc7 40%);max-width:560px;margin:auto;padding:16px 10px calc(9px + env(safe-area-inset-bottom,0px));pointer-events:none}
+.ew-dock button{pointer-events:auto;display:block;cursor:pointer;width:100%;min-height:52px;padding:10px 6px;border:0;border-radius:9px;font:700 clamp(15px,4vw,17px)/1.4 var(--sans,system-ui);letter-spacing:-.035em;background:#edd1a2;color:#182622;box-shadow:0 4px 18px #07181633}
+#eunwolGate{max-width:560px;margin:auto;padding:30px clamp(20px,6vw,38px) max(40px,env(safe-area-inset-bottom));color:#1a3531;background:#f3eee1;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+#eunwolGate .ew-kicker{font-size:14px;letter-spacing:.04em;font-weight:700;margin:0;color:#6e4c2a}
+#eunwolGate h2{font:600 clamp(23px,6.2vw,31px)/1.45 var(--serif,serif);letter-spacing:-.045em;margin:6px 0;color:inherit;outline:none}
+#eunwolGate h3{font-size:17px;margin:24px 0 4px;color:inherit}
+#eunwolGate .purchase-folios{margin-top:16px;padding-top:12px}
+#eunwolGate .ew-outline,#eunwolGate .ew-terms,#eunwolGate .ew-price{font-size:14px;margin:0;color:#41544b}
+#eunwolGate .ew-terms{padding-top:14px;margin-top:16px;border-top:1px solid #b5ab9266}
+#eunwolGate .ew-price strong{color:#183a34;margin-right:.3em;font-size:18px}
+#eunwolGate .eunwol-actions{margin-top:14px;gap:5px}
+#eunwolGate .eunwol-actions .btn{border-color:#45645b;color:#183a34;background:transparent;font-size:16px;min-height:48px;line-height:1.4}
+#eunwolGate .eunwol-actions .btn-primary{background:#163d36;color:#fff7e5;font-weight:700;min-height:54px}
+#eunwolGate .eunwol-actions p,#eunwolGate .ew-feedback,#eunwolGate .checkout-connection{color:#24463d;font-size:14px}
+#eunwolGate .ew-feedback:empty{display:none}
+#eunwolGate details{scroll-margin-block:86px 20px}
+#eunwolGate .report-coupon-entry input{min-height:48px;font-size:16px}
+
+
+body.consultation-open .ai-chat-stage[data-chat-consultant="eunwol"] #aiChatPrivacyNote{color:#fff6e5;text-shadow:0 1px 3px #001712,0 0 8px #001712}
+body.consultation-open .ai-chat-stage[data-chat-consultant="eunwol"] .ai-chat-inputrow{background:#102624f5!important;border-color:#bca477!important}
+body.consultation-open .ai-chat-stage[data-chat-consultant="eunwol"] #aiChatInput:focus{outline:none}
+body.consultation-open .ai-chat-stage[data-chat-consultant="eunwol"] .ai-chat-inputrow:focus-within{outline:2px solid #e2c18e;outline-offset:2px}
