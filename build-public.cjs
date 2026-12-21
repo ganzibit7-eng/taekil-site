@@ -9,7 +9,7 @@ const destination = path.join(root, 'dist');
 const files = cp.execFileSync('git', ['ls-files', '-z'], {cwd: root, encoding: 'utf8'}).split('\0').filter(Boolean);
 const publicFile = file => {
   if (file.startsWith('.') || file.startsWith('src/') || file.startsWith('docs/') || file.startsWith('firebase/')) return false;
-  if (file.startsWith('assets/')) return /\.(?:png|jpe?g|webp|svg|ico|mp4|woff2?)$/i.test(file);
+  if (file.startsWith('assets/')) return /\.(?:png|jpe?g|webp|svg|ico|mp4|webm|woff2?)$/i.test(file);
   if (file.startsWith('eunwol/')) return /^eunwol\/[^/]+\.(?:html|js|css|webp|mp4|webm|woff2|txt)$/i.test(file);
   if (file.startsWith('content/')) return file.endsWith('.json') && !file.startsWith('content/search-');
   if (file.includes('/')) return file.endsWith('.html');
