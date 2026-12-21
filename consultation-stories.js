@@ -25,12 +25,14 @@
       const link=note.closest('a');
       if(note.hidden){
         note.textContent='';
+        delete note.dataset.rank;
         note.removeAttribute('title');
         if(link?.dataset.rankLabel)link.setAttribute('aria-label',link.dataset.rankLabel);
         return;
       }
       const rank=1+values.filter(n=>n>values[i]).length;
-      note.textContent='인기 '+rank+'위';
+      note.dataset.rank=String(rank);
+      note.replaceChildren(make('span','인기','cover-rank-kind'),make('strong',rank+'위','cover-rank-number'));
       note.title='대표 리포트 5종 누적 방문순 · 재방문 및 기존 홈 카드 선택 기록 포함';
       if(!link)return;
       link.dataset.rankLabel??=link.getAttribute('aria-label')||'리포트 보기';
