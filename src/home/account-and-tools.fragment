@@ -362,9 +362,14 @@
           </div>
         </section>
         <section class="date-report-library" aria-labelledby="eunwolLibraryTitle">
-          <h2 id="eunwolLibraryTitle">은월의 귀인운 리포트</h2>
-          <p>결제하거나 쿠폰으로 연 리포트를 다시 볼 수 있어요.</p>
-          <a class="btn" href="#eunwol" data-open-eunwol-history>내 은월 리포트 보기</a>
+          <div class="history-report-header">
+            <div>
+              <h2 id="eunwolLibraryTitle">은월의 귀인운</h2>
+              <p id="eunwolLibraryStatus" role="status">나를 돕는 인연과 열두 달의 흐름</p>
+            </div>
+            <button type="button" id="eunwolLoadLibrary" class="btn">귀인운 리포트 보기</button>
+          </div>
+          <div id="eunwolLibraryList" class="relationship-library-list"></div>
         </section>
         <section class="date-report-library" aria-labelledby="relationshipLibraryTitle">
           <div class="history-report-header">

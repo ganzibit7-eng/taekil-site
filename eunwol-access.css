@@ -1,5 +1,7 @@
 #view-eunwol iframe{display:block;width:100%;max-width:760px;height:640px;border:0;margin:auto}
-#view-eunwol .eunwol-toolbar{display:flex;justify-content:flex-end;margin:auto;max-width:760px;padding:8px 14px}
+.eunwol-library-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line,#53504a)}
+.eunwol-library-item .btn{flex:none;min-height:44px}
+.eunwol-library-item p{margin:.3em 0 0}
 #view-eunwol .eunwol-offer{width:min(calc(100% - 28px),460px);max-height:min(80dvh,690px);padding:20px;color:#f5f3ea;background:#132826;border:1px solid #618882;border-radius:12px}
 #view-eunwol .eunwol-offer::backdrop{background:#0a1718b8}
 .eunwol-offer-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}

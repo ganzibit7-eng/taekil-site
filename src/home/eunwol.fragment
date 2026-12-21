@@ -1,5 +1,4 @@
 <div class="view" id="view-eunwol">
-  <div class="eunwol-toolbar"><button type="button" class="btn" data-eunwol-library>내 은월 리포트</button></div>
   <iframe title="은월의 귀인운 웹툰과 리포트" loading="lazy"></iframe>
   <dialog class="eunwol-offer" aria-labelledby="eunwolOfferTitle">
     <div class="eunwol-offer-heading">

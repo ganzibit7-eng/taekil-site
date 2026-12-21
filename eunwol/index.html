@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>은월의 귀인운  ·  택일소</title>
-<link rel="stylesheet" href="book.css"><link rel="stylesheet" href="episode.css?v=1">
+<link rel="stylesheet" href="book.css?v=2"><link rel="stylesheet" href="episode.css?v=2"><link rel="stylesheet" href="entry.css?v=1">
 <header><a href="/">택일소</a><span>은월의 귀인운</span><button id="back" hidden>이전</button></header>
 <main id="story">
 <div class="hero">
 <img src="eunwol.webp" alt="달빛 아래 금실을 든 청록 한복의 은월">
-<video class="hero-film" data-src="eunwol-river.mp4" data-fallback="eunwol-river.webm" muted playsinline preload="none" aria-hidden="true"></video>
+<video class="hero-film" data-src="eunwol-river.mp4?v=2" data-fallback="eunwol-river.webm?v=2" muted playsinline preload="none" aria-hidden="true"></video>
 <div><small>銀 月　 ·　 인연을 읽는 매듭장</small><h1>은월의 귀인운</h1><a href="#start" class="skip">내 무료 풀이로 바로 가기</a></div></div>
 <section class="episode" aria-label="은월의 이야기">
 <h2><small>은월의 첫 장터</small>그날 나를 구한 건<br>어느 쪽 편지였을까?</h2>
@@ -76,13 +76,57 @@
 </section>
 <article id="start" tabindex="-1"><small>은월의 귀인운　·　무료 첫 장</small><h2>내가 먼저 말을 건넬 사람은<br>어떤 사람일까요?</h2>
 <p>지금 고민을 골라 주세요. 내 사주에서 어떤 도움을 눈여겨볼지, 그 사람에게 어떻게 부탁할지 함께 읽어 드릴게요.</p>
-<form id="birth">
-<label>생년월일<input required inputmode="numeric" maxlength="8" name="ymd" placeholder="예 19930202" pattern="[0-9]{8}"></label>
-<div class="choices"><label>달력<select name="cal"><option>양력</option><option>음력</option><option>음력 윤달</option></select></label><label>출생 시각 · 선택<input type="time" name="time"></label></div>
-<label>지금 가장 궁금한 인연<select name="topic"><option>일과 진로</option><option>돈과 거래</option><option>친구와 가까운 사이</option></select></label>
-<p class="note">만 14세 이상 본인의 정보를 입력해 주세요. 무료 첫 장은 기기에서 계산하며, 전체 리포트를 열 때 풀이에 필요한 정보를 서버로 전송합니다.</p>
-<p id="error" role="alert"></p><button class="primary">내 귀인운 첫 장 읽기</button>
-<button type="button" class="link" id="demo">가상 인물로 먼저 읽어보기</button></form></article>
+<button type="button" class="primary" id="startReading">내 귀인운 첫 장 읽기</button>
+<button type="button" class="link" id="demo">가상 인물로 먼저 읽어보기</button>
+<a class="link saved-reading-link" href="/#history" id="savedReadingLink">구매한 리포트 보기</a></article>
+</main>
+<main hidden id="intake" aria-label="은월 리포트 출생 정보 입력">
+ <div class="eunwol-entry-nav">
+  <button type="button" id="entryBack" aria-label="이전 단계"><span aria-hidden="true">‹</span></button>
+  <div><strong>은월의 귀인운</strong><span id="entryProgress" aria-live="polite"></span></div>
+  <button type="button" id="entryLeave">나중에 이어하기</button>
+ </div>
+ <form id="birth" novalidate>
+  <section data-entry-step aria-labelledby="entryTopicTitle">
+   <p class="entry-message">지금 떠오르는 상황부터 이야기해 주세요.</p>
+   <h2 id="entryTopicTitle" tabindex="-1">어떤 인연이 궁금하세요?</h2>
+   <label id="entrySavedLabel" hidden>저장된 사주<select id="entrySavedProfile"></select></label>
+   <div class="entry-options" role="group" aria-label="궁금한 인연">
+    <button type="button" data-topic="0" aria-pressed="true">일과 진로</button>
+    <button type="button" data-topic="1" aria-pressed="false">돈과 거래</button>
+    <button type="button" data-topic="2" aria-pressed="false">친구와 가까운 사이</button>
+   </div>
+  </section>
+  <section data-entry-step aria-labelledby="entryDateTitle" hidden>
+   <p class="entry-message">은월이 당신의 사주를 살펴볼게요.</p>
+   <h2 id="entryDateTitle" tabindex="-1">언제 태어나셨나요?</h2>
+   <label for="eunwolBirthDate">생년월일</label>
+   <div class="entry-date"><input id="eunwolBirthDate" type="text" name="ymd" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="YYYY.MM.DD" aria-describedby="eunwolBirthHint">
+    <div class="entry-calendar" role="group" aria-label="달력 기준"><button type="button" data-calendar="0" aria-pressed="true">양력</button><button type="button" data-calendar="1" aria-pressed="false">음력</button></div>
+   </div>
+   <label class="entry-leap" hidden><input type="checkbox" name="leap"> 윤달에 태어났어요</label>
+   <p class="note" id="eunwolBirthHint">만 14세 이상 본인의 생년월일을 입력해 주세요.</p>
+  </section>
+  <section data-entry-step aria-labelledby="entryTimeTitle" hidden>
+   <p class="entry-message">태어난 시각에 따라 풀이에 쓰는 글자가 달라져요.</p>
+   <h2 id="entryTimeTitle" tabindex="-1">태어난 시간도 아시나요?</h2>
+   <label>출생 시각 · 한국 시간<input type="time" name="time"></label>
+   <button type="button" class="entry-skip" id="entryUnknownTime">시간 모름</button>
+  </section>
+  <section data-entry-step aria-labelledby="entryNameTitle" hidden>
+   <p class="entry-message">이름은 지금 읽는 첫 장에서만 사용해요.</p>
+   <h2 id="entryNameTitle" tabindex="-1">어떻게 불러드릴까요?</h2>
+   <label>이름 또는 별명 · 선택<input type="text" name="nickname" maxlength="20" placeholder="비워 두셔도 돼요" autocomplete="off"></label>
+  </section>
+  <section data-entry-step aria-labelledby="entryReviewTitle" hidden>
+   <p class="entry-message">확인한 정보로 첫 장을 무료로 읽어요.</p>
+   <h2 id="entryReviewTitle" tabindex="-1">입력한 정보를 확인해 주세요</h2>
+   <dl class="entry-review" id="entryReview"></dl>
+   <p class="note">무료 첫 장은 이 기기에서 계산합니다. 전체 리포트를 열 때 풀이에 필요한 출생 정보와 고민을 서버로 보냅니다.</p>
+  </section>
+  <p id="error" role="alert"></p>
+  <button class="primary" id="entryNext" type="submit">다음</button>
+ </form>
 </main>
 <main hidden id="preview"></main><main hidden id="book"></main>
-<script src="lunar-1.7.5.js"></script><script src="reading.js"></script><script src="book.js?v=1"></script></html>
+<script src="lunar-1.7.5.js"></script><script src="reading.js"></script><script src="book.js?v=2"></script><script src="entry.js?v=1"></script></html>

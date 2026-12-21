@@ -7,6 +7,9 @@
   const title=panel.querySelector('h2');
   const status=panel.querySelector('[role=status]');
   const actions=panel.querySelector('.eunwol-actions');
+  const savedStatus=document.getElementById('eunwolLibraryStatus');
+  const savedList=document.getElementById('eunwolLibraryList');
+  const savedButton=document.getElementById('eunwolLoadLibrary');
   const product='taekilso_eunwol_report';
   const name='은월의 귀인운 리포트';
   const price=5900;
@@ -21,6 +24,7 @@
   let revision=0;
   let readyReport=null;
   let checkingReturn=false;
+  let listVersion=0;
 
   const visible=()=>view.classList.contains('visible');
   const reader=()=>frame.contentWindow?.TaekilEunwolReader;
@@ -113,8 +117,8 @@
       if(current(passOwner,version)&&panel.open)display(data);
     },{openUsed:()=>void library()});
     const note=document.createElement('p');
-    note.textContent=client.retentionNotice;
-    actions.append(note,buy,useCoupon,button('내 리포트 다시 읽기',()=>void library()));
+    note.textContent='결제 승인일부터 1년간 열람';
+    actions.append(note,buy,useCoupon);
     if(openCoupon)useCoupon.open=true;
     client.resumeCoupon(route,input,useCoupon);
   }
@@ -122,7 +126,7 @@
   async function library(before=null) {
     const token=accountStore.snapshot();
     const pending=token.owner?accountStore.getItem(pendingKey):null;
-    const version=resetPanel('내 은월 리포트');
+    const version=resetPanel('구매한 리포트 확인');
     if(!token.owner){
       actions.append(button('로그인',()=>{selected=null;login(false)},true));
       return;
@@ -162,6 +166,52 @@
     }catch(error){if(current(token,version))status.textContent=error.message;}
   }
 
+  async function loadSaved(before=null) {
+    const token=accountStore.snapshot();
+    if(!token.owner){openAuthModal();return;}
+    const version=++listVersion;
+    const currentList=()=>version===listVersion&&accountStore.current(token);
+    savedButton.disabled=true;
+    if(!before)savedList.replaceChildren();
+    savedStatus.textContent='구매한 리포트를 불러오고 있어요.';
+    try{
+      const data=await send({operation:'list',summaryOnly:true,...(before?{before}:{})},token);
+      if(!currentList())return;
+      const fmt=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeZone:'Asia/Seoul'});
+      for(const report of data.reports||[]){
+        if(!validId(report.id))continue;
+        const row=document.createElement('article');
+        row.className='eunwol-library-item';
+        const copy=document.createElement('div');
+        const added=document.createElement('strong');
+        added.textContent=report.createdAtMs?fmt.format(report.createdAtMs):name;
+        copy.append(added);
+        const expiry=client.libraryExpiry(report.expiresAtMs);
+        if(expiry)copy.append(expiry);
+        const open=button('리포트 읽기',async()=>{
+          open.disabled=true;
+          try{
+            const saved=await send({operation:'open',id:report.id},token);
+            if(!accountStore.current(token)||!document.getElementById('view-history')?.classList.contains('visible'))return;
+            if(saved.state==='ready'){goTo(route);mount();display(saved);}
+            else savedStatus.textContent=saved.state==='expired'?client.expiryMessage:'저장된 리포트를 확인하지 못했어요.';
+          }catch(error){if(accountStore.current(token))savedStatus.textContent=error.message;}
+          finally{open.disabled=false;}
+        });
+        row.append(copy,open);
+        savedList.append(row);
+      }
+      if(validId(data.next)){
+        const more=button('더 보기',()=>{more.remove();void loadSaved(data.next);});
+        savedList.append(more);
+      }
+      savedStatus.textContent=savedList.childElementCount?'발급된 귀인운 리포트를 다시 읽을 수 있어요.':'저장된 귀인운 리포트가 아직 없어요.';
+    }catch(error){if(currentList())savedStatus.textContent=error.message;}
+    finally{if(currentList())savedButton.disabled=false;}
+  }
+
+  function showHistory(){openReportHistory();void loadSaved();}
+
   async function returnFromCheckout() {
     const url=new URL(window.location.href);
     const token=accountStore.snapshot();
@@ -188,20 +238,20 @@
       if(panel.open)panel.close();
       return;
     }
-    if(!frame.getAttribute('src'))frame.src='/eunwol/index.html';
+    if(!frame.getAttribute('src'))frame.src='/eunwol/index.html?v=2';
+    setReaderViewport();
     returnFromCheckout();
+  }
+
+  function setReaderViewport(){
+    if(visible())reader()?.viewport?.(Math.max(420,window.innerHeight-132));
   }
 
   panel.querySelector('[data-eunwol-close]').onclick=()=>panel.close();
   panel.addEventListener('close',()=>{if(!panel.open)revision++;});
-  view.querySelector('[data-eunwol-library]').onclick=()=>void library();
-  document.querySelector('[data-open-eunwol-history]')?.addEventListener('click',event=>{
-    event.preventDefault();
-    goTo(route);
-    mount();
-    void library();
-  });
+  savedButton.addEventListener('click',()=>void loadSaved());
   frame.addEventListener('load',()=>{
+    setReaderViewport();
     if(readyReport&&visible()){
       const data=readyReport;
       readyReport=null;
@@ -215,6 +265,12 @@
   });
   window.addEventListener('taekilso:authChanged',()=>{
     const next=accountStore.owner();
+    if(next!==owner){
+      listVersion++;
+      savedButton.disabled=false;
+      savedList.replaceChildren();
+      savedStatus.textContent='나를 돕는 인연과 열두 달의 흐름';
+    }
     if(owner&&next!==owner){
       readyReport=null;
       reopenOffer=false;
@@ -229,10 +285,19 @@
     returnFromCheckout();
   });
   window.addEventListener('pageshow',returnFromCheckout);
+  window.addEventListener('resize',setReaderViewport);
   new MutationObserver(mount).observe(view,{attributes:true,attributeFilter:['class']});
   window.TaekilEunwolAccess=Object.freeze({
-    height(px){if(Number.isSafeInteger(px)&&px>0)frame.style.height=px+'px';},
-    scroll,offer
+    height(px){if(Number.isSafeInteger(px)&&px>0&&frame.style.height!==px+'px')frame.style.height=px+'px';},
+    profiles(){
+      if(!accountStore.owner())return [];
+      return getSajuVault().filter(profile=>profile.relation==='본인').flatMap(profile=>{
+        const ymd=String(profile.y)+String(profile.m).padStart(2,'0')+String(profile.d).padStart(2,'0');
+        if(!/^\d{8}$/.test(ymd))return [];
+        return [{name:String(profile.name||'나').slice(0,20),ymd,cal:profile.calType==='lunar'?(profile.isLeap?2:1):0}];
+      });
+    },
+    scroll,offer,showHistory
   });
   mount();
 })();

@@ -85,9 +85,10 @@ const retiredPrintScripts = new Set([
 const scopedObserver = "  const dateCards = document.getElementById('dateCards');\n  if (dateCards) mo.observe(dateCards, {childList:true});";
 assert(current.includes(scopedObserver));
 assert(!scripts(current).some(([attrs]) => /html2canvas|jspdf/i.test(attrs)));
-assert.equal(normalizedScripts.filter(([attrs])=>attrs===' src="eunwol-access.js"').length,1);
+const eunwolScript=' src="eunwol-access.js?v=2"';
+assert.equal(normalizedScripts.filter(([attrs])=>attrs===eunwolScript).length,1);
 new Function(fs.readFileSync('eunwol-access.js','utf8'));
-const beforeObserverChange = normalizedScripts.filter(([attrs])=>attrs!==' src="eunwol-access.js"').map(([attrs, body]) => [attrs,
+const beforeObserverChange = normalizedScripts.filter(([attrs])=>attrs!==eunwolScript).map(([attrs, body]) => [attrs,
   body.replace(scopedObserver, '  mo.observe(document.body,{subtree:true,childList:true});')]);
 assert.deepEqual(beforeObserverChange,scripts(baseline).filter(([attrs]) => !retiredPrintScripts.has(attrs)),'Preserve all other existing inline and external scripts');
 new Function(fs.readFileSync('premium-motion.js','utf8'));
@@ -151,7 +152,9 @@ for(const file of detailFiles){
  if(file==='eunwol/index.html'){
    const page=fs.readFileSync(file,'utf8');
    assert.equal((page.match(/<h1>/g)||[]).length,1);
-   assert.match(page,/<video class="hero-film" data-src="eunwol-river\.mp4" data-fallback="eunwol-river\.webm" muted playsinline preload="none"/);
+   assert.match(page,/<video class="hero-film" data-src="eunwol-river\.mp4\?v=2" data-fallback="eunwol-river\.webm\?v=2" muted playsinline preload="none"/);
+   assert.equal((page.match(/\bdata-entry-step\b/g)||[]).length,5);
+   assert.match(page,/src="entry\.js\?v=1"/);
    assert.ok(fs.statSync('eunwol/eunwol-river.mp4').size<1024*1024);
    assert.ok(fs.statSync('eunwol/eunwol-river.webm').size<1024*1024);
    continue;

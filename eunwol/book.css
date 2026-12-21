@@ -75,3 +75,23 @@ footer:before,footer:after{display:inline-block;content:'';width:2em;height:1px;
 .leaf .month b{font-variant-numeric:tabular-nums}
 .leaf blockquote:before{content:"";height:1px;background:linear-gradient(90deg,transparent,#b7955b,transparent);display:block;width:32%;margin:0 auto .65em}
 @media print{.leaf .month{min-height:2.4em}}
+.cover-title{position:relative;padding:5% 4% 12%;background:radial-gradient(ellipse closest-side,#091f22ca,transparent);text-shadow:0 2px 15px #091519}
+.cover-title h1{font-size:clamp(32px,8.3vw,69px);letter-spacing:-.055em;margin:.35em 0}
+.cover-title p{margin:.5em 0 1.45em}
+.cover-title small{color:#f5d6a3}
+.reading-meta{margin:0 auto 1.35em;text-align:center}
+.reading-meta small{line-height:1.6}
+.preview-leaf h3{font:inherit;font-weight:700;color:#31584f;margin:1em 0 .25em}
+.preview-leaf .reader-art{border-radius:10px;max-width:100%;height:auto;margin:1.4em 0;box-shadow:0 4px 16px #172f2b26}
+.reader-basis{border-top:1px solid #9e855865;margin:1em 0;padding-top:.85em;font-size:.86em}
+.reader-basis summary{cursor:pointer;color:#23544a}
+.preview-next{padding-block:35px 28px;background:#13322e;color:#fff5e1}
+.preview-next dl{margin:0 0 1.5rem}
+.preview-next dt{border-top:1px solid #c8d2a64d;padding-top:.65rem;color:#ffe1ad;font-weight:700}
+.preview-next dd{margin:0 0 .65rem;color:#deece3}
+.preview-next .note{text-align:center;margin:.75em 0 0;color:#ebdec0}
+.contents-leaf .book-contents{width:100%;margin:.25em auto 1.2em}
+.contents-leaf .toc{width:100%;text-align:left;gap:14px;font-variant-numeric:tabular-nums;border-color:#a28c634d}
+.contents-leaf .toc span{min-width:0}
+.closing-leaf .epilogue-art{border-radius:10px;max-width:100%;height:auto}
+.saved-reading-link{display:flex;justify-content:center;align-items:center;min-height:44px}
