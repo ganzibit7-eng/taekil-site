@@ -23,7 +23,13 @@ if(film&&'IntersectionObserver' in window){
   void film.play().catch(()=>film.classList.remove('playing'));
  };
  film.addEventListener('playing',()=>film.classList.toggle('playing',!calmMotion.matches));
- film.addEventListener('error',()=>film.classList.remove('playing'));
+ film.addEventListener('error',()=>{
+  film.classList.remove('playing');
+  if(film.getAttribute('src')===film.dataset.src){
+   film.src=film.dataset.fallback;
+   playFilm();
+  }
+ });
  document.addEventListener('visibilitychange',playFilm);
  calmMotion.addEventListener('change',playFilm);
  new IntersectionObserver(([entry])=>{

@@ -151,8 +151,9 @@ for(const file of detailFiles){
  if(file==='eunwol/index.html'){
    const page=fs.readFileSync(file,'utf8');
    assert.equal((page.match(/<h1>/g)||[]).length,1);
-   assert.match(page,/<video class="hero-film" data-src="eunwol-river\.mp4" muted playsinline preload="none"/);
+   assert.match(page,/<video class="hero-film" data-src="eunwol-river\.mp4" data-fallback="eunwol-river\.webm" muted playsinline preload="none"/);
    assert.ok(fs.statSync('eunwol/eunwol-river.mp4').size<1024*1024);
+   assert.ok(fs.statSync('eunwol/eunwol-river.webm').size<1024*1024);
    continue;
  }
  const readingSlugs = ['lunar-birthday-guide', 'five-elements-reading', 'son-eomneun-nal-2027'];
