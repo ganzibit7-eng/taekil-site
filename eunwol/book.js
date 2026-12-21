@@ -53,7 +53,7 @@ document.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{
  $('answer').textContent=btn.dataset.pick==='0'?'“떠나지 마세요!” 뱃사공을 붙잡고 나니 한 가지가 마음에 걸렸어요. 상단은 왜 삯을 안 적었을까요?':'당신도 그 매듭이 눈에 밟혔군요. 청록 실을 두 번 감고 끝을 짧게 자른 매듭. 어디서 본 걸까요?';
 });
 const p=s=>'<p>'+s+'</p>',quote=s=>'<blockquote>“'+s+'”</blockquote>',art=s=>'<div class="art '+s+'"></div>';
-const badge=r=>'<small>'+(r.demo?'가상 인물　·　':'')+'양력 '+r.date.replaceAll('-','.')+'　·　'+(r.time||'시각 미상')+'</small>';
+const badge=(r,timeLabel)=>'<small>'+(r.demo?'가상 인물　·　':'')+'양력 '+r.date.replaceAll('-','.')+'　·　'+(r.time?(timeLabel||r.time):'시각 미상')+'</small>';
 const line=(k,s)=>'<div class="line"><b>'+k+'</b>'+s+'</div>';
 const num=i=>String(i).padStart(2,'0');
 
@@ -70,16 +70,27 @@ const situations={
  편인:['다들 좋은 자리라고 말한다면 그 자리에서 오래 버티기 어려웠던 이유도 들어보세요.','거래가 중간에 멈춘 사례를 물어보세요. 되돌려 받을 수 있는 비용이 보입니다.','답장이 늦었다면 이유를 짐작하기 전에 평소와 달라진 사정이 있는지 물어보세요.'],
  정인:['먼저 그 일을 시작한 사람에게 첫 주에 다시 한다면 무엇부터 바꿀지 물으세요.','전에 같은 계약을 해 본 사람에게 실제 정산 내역을 어떻게 확인했는지 물어보세요.','지난번에 마음이 풀렸을 때 상대가 어떤 말로 대화를 시작했는지 떠올려 보세요.']
 };
-function free(r,input,displayName){
+const nextActions=[
+ ['지금 떠오르는 사람에게 보낼 메시지','“전에 비슷한 일 맡으셨을 때 처음 한 달에 뭘 확인하셨어요? 15분만 여쭤봐도 될까요?”','답을 듣고 바로 승낙하기보다 실제로 내가 맡을 일과 권한을 한 줄로 남겨 두세요. 소개해 준 사람의 말과 일을 맡길 사람의 답이 다르면, 두 사람이 같은 자리에서 그 한 줄을 확인할 때까지 결정을 미루세요.'],
+ ['돈 이야기를 시작할 때 건넬 말','“먼저 내는 비용이랑 나중에 돌려받는 돈을 따로 적어 볼까요? 중간에 그만두면 어디까지 부담하는지도 정하고 싶어요.”','조건이 복잡할수록 ‘돈이 들어오는 날’과 ‘내 돈이 나가는 날’을 따로 적으세요. 상대가 양쪽을 정확히 설명할 수 있는지 보면, 소개만 해 준 사람과 끝까지 책임질 사람이 구분돼요.'],
+ ['가까운 사람에게 건넬 첫 마디','“내가 생각을 정리하도록 들어 줄 수 있어? 오늘은 해결책부터 듣기보다 어디서 막혔는지 같이 보고 싶어.”','대화를 마칠 때 내 마음이 조금이라도 또렷해졌는지 살펴보세요. 상대의 이야기를 듣느라 내 고민이 더 흐릿해졌다면, 다음번에는 10분만 부탁하고 무엇을 듣고 싶은지 처음에 말해 두세요.']
+];
+function free(r,input,displayName,timeLabel){
  const s=scenes[r.topic],a=r.a;
  const situation=situations[a[0]][r.topic];
  const hints=['제안을 건넨 사람과 실제로 일을 맡길 사람을 어떻게 구분할까요?','좋은 소개를 받아도 어느 조건까지 직접 확인해야 할까요?','마음을 털어놓을 사람과 부탁을 맡길 사람은 어떻게 다를까요?'];
  const cta=r.demo||!host()?'<button id="openBook" class="primary">'+(r.demo?'내 정보로 첫 장 읽기':'택일소에서 이어 읽기')+'</button>':'<button type="button" class="link" data-edit-eunwol>입력한 정보 수정</button>';
- preview.innerHTML='<section class="leaf preview-leaf"><small>은월의 귀인운 · '+(r.demo?'가상 인물 예시':'무료 첫 장')+'</small><h2>'+a[1]+'</h2><div class="reading-meta"><small class="reader-name" hidden></small>'+badge(r)+'</div>'+
+ preview.innerHTML='<section class="leaf preview-leaf"><small>은월의 귀인운 · '+(r.demo?'가상 인물 예시':'무료 첫 장')+'</small><h2>'+a[1]+'</h2><div class="reading-meta"><small class="reader-name" hidden></small>'+badge(r,timeLabel)+'</div>'+
   p(a[2])+p(a[3])+'<img class="reader-art" src="eunwol-reading.webp" width="1296" height="724" alt="찻잔을 건네며 이야기를 듣는 은월"><h3>'+s[0]+' · '+s[1]+'</h3>'+p(situation)+p(s[2])+quote(s[4])+
   line('이런 부탁에는 선을 그으세요',a[4])+
   '<details class="reader-basis"><summary>내 사주에서 이렇게 읽은 이유</summary>'+p('나를 나타내는 일간 '+r.chapters[2][0]+'와 태어난 달의 첫 글자 '+r.chapters[1][0]+' 사이의 관계를 ‘'+a[0]+'’이라 불러요. 이 관계에서 밖으로 드러나는 도움의 방식을 읽었어요.')+
   (r.time?'':p('출생 시각을 몰라 시주는 풀이에서 뺐어요.'))+'</details><footer aria-label="1쪽">01</footer></section>'+
+  '<section class="leaf preview-leaf preview-followup"><small>은월의 귀인운 · 이어지는 풀이</small><h2>도움을 청할 한 사람을 골라 보세요</h2>'+
+  p('처음에는 ‘'+a[1]+'’ 같은 사람이 길을 열어 줍니다. 그 사람에게 전부 기대기보다, 가까이에서 내 결정을 돌아봐 줄 이가 누구인지도 따로 보세요. 내 곁을 읽는 일지에서는 ‘'+r.z[1]+'’의 방식이 단서가 돼요.')+
+  p(a[0]===r.z[0]?'소개를 받고 나서도 같은 기준을 써 보세요. '+a[7]:'처음 만났을 때는 '+a[7]+' 결정하기 직전에는 다른 질문도 해 보세요. '+r.z[7])+
+  '<h3>'+nextActions[r.topic][0]+'</h3>'+quote(nextActions[r.topic][1].replace(/^[“]|[”]$/g,''))+p(nextActions[r.topic][2])+
+  '<h3>이번 주에 해 볼 일</h3>'+p('지금 가장 부담스러운 결정 하나를 적으세요. 이번에는 ‘'+a[6]+'’에 초점을 맞춰 보세요. 도움이 될 사람 한 명에게만 짧게 연락해 보세요. 대화가 끝나면 달라진 선택 하나만 남겨 두면 됩니다.')+
+  '<footer aria-label="2쪽">02</footer></section>'+
   '<article class="preview-next"><small>전체 리포트에서 공개</small><h2>'+hints[r.topic]+'</h2><dl><dt>나의 천을귀인</dt><dd>내 사주에서 도움의 단서가 되는 두 글자와 그 글자가 나타나는 자리를 짚어요.</dd><dt>인연의 경계</dt><dd>처음 손을 내밀 사람과 오래 곁에 둘 사람을 나눠 보고, 부담스러운 부탁에 답할 말도 골라요.</dd><dt>2027년 열두 달의 인연</dt><dd>안부를 건네기 좋은 달을 표시하고 매달 먼저 꺼낼 질문과 확인할 조건을 알려 드려요.</dd></dl>'+cta+'</article>';
  if(displayName){
   const name=preview.querySelector('.reader-name');
@@ -90,9 +101,9 @@ function free(r,input,displayName){
  if(!r.demo)host()?.offer(input);
  revealPages(preview);
 }
-function read(input,demo=false,displayName=''){
+function read(input,demo=false,displayName='',timeLabel=''){
  const {ymd,cal,time,topic}=input;
- free({...readChart(ymd,cal,time,topic),demo},input,displayName);
+ free({...readChart(ymd,cal,time,topic),demo},input,displayName,timeLabel);
 }
 $('demo').onclick=()=>read({ymd:'19930202',cal:0,time:'',topic:0},true);
 $('savedReadingLink').addEventListener('click',event=>{

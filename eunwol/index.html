@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>은월의 귀인운  ·  택일소</title>
-<link rel="stylesheet" href="book.css?v=3"><link rel="stylesheet" href="episode.css?v=2"><link rel="stylesheet" href="entry.css?v=3">
+<link rel="stylesheet" href="book.css?v=4"><link rel="stylesheet" href="episode.css?v=2"><link rel="stylesheet" href="entry.css?v=3">
 <header><a href="/">택일소</a><span>은월의 귀인운</span><button id="back" hidden>이전</button></header>
 <main id="story">
 <div class="hero">
@@ -112,7 +112,9 @@
   <section data-entry-step aria-labelledby="entryTimeTitle" hidden>
    <p class="entry-message">태어난 시각에 따라 풀이에 쓰는 글자가 달라져요.</p>
    <h2 id="entryTimeTitle" tabindex="-1">태어난 시간도 아시나요?</h2>
-   <label>출생 시각 · 한국 시간<input type="time" name="time"></label>
+   <label>출생 시각 · 한국 시간<select name="timeRange" aria-describedby="entryTimeHint"></select></label>
+   <label id="entryExactTime" hidden>정확한 시각<input type="time" name="time" aria-describedby="entryTimeHint"></label>
+   <p id="entryTimeHint" class="note">아는 시간대를 선택해 주세요. 정확한 시각을 알고 있다면 직접 입력할 수 있어요.</p>
    <button type="button" class="entry-skip" id="entryUnknownTime">시간 모름</button>
   </section>
   <section data-entry-step aria-labelledby="entryNameTitle" hidden>
@@ -131,4 +133,4 @@
  </form>
 </main>
 <main hidden id="preview"></main><main hidden id="book"></main>
-<script src="lunar-1.7.5.js"></script><script src="reading.js"></script><script src="book.js?v=3"></script><script src="entry.js?v=3"></script></html>
+<script src="lunar-1.7.5.js"></script><script src="/birth-time-range.js?v=1"></script><script src="reading.js"></script><script src="book.js?v=4"></script><script src="entry.js?v=4"></script></html>

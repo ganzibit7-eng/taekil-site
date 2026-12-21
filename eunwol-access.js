@@ -308,7 +308,7 @@
       if(panel.open)panel.close();
       return;
     }
-    if(!frame.getAttribute('src'))frame.src='/eunwol/index.html?v=3';
+    if(!frame.getAttribute('src'))frame.src='/eunwol/index.html?v=4';
     setReaderViewport();
     if(selected&&!gate.hidden)offer(selected);
     returnFromCheckout();
@@ -430,7 +430,7 @@
       return getSajuVault().filter(profile=>profile.relation==='본인').flatMap(profile=>{
         const ymd=String(profile.y)+String(profile.m).padStart(2,'0')+String(profile.d).padStart(2,'0');
         if(!/^\d{8}$/.test(ymd))return [];
-        return [{name:String(profile.name||'나').slice(0,20),ymd,cal:profile.calType==='lunar'?(profile.isLeap?2:1):0}];
+        return [{name:String(profile.name||'나').slice(0,20),ymd,hourValue:String(profile.hourValue??'unknown'),cal:profile.calType==='lunar'?(profile.isLeap?2:1):0}];
       });
     },
     scroll,offer,showHistory,setMode,ask

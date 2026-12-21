@@ -167,3 +167,5 @@ footer:before,footer:after{display:inline-block;content:'';width:2em;height:1px;
 #book .closing-leaf .ask-eunwol{color:#ffe1ab}
 #book .ask-eunwol+.to-months{align-self:flex-start;margin-top:0;font-size:.85em;padding:0;text-decoration:none}
 @media print{#book .ask-eunwol{display:none}#book .ask-eunwol+footer{margin-top:auto}}
+
+#preview .leaf + .preview-followup{margin-top:clamp(10px,2.5vw,16px)}
