@@ -3,6 +3,21 @@ const form=$('birth'), preview=$('preview'),book=$('book');
 const embedded=window.parent!==window;
 const host=()=>embedded?window.parent.TaekilEunwolAccess:null;
 
+let intakeReady=false;
+let intakeRequested=false;
+function requestIntake(){
+ if(!intakeReady){intakeRequested=true;return;}
+ window.dispatchEvent(new Event('eunwol:start-intake'));
+}
+window.addEventListener('eunwol:intake-ready',()=>{
+ intakeReady=true;
+ if(intakeRequested||location.hash==='#intake'){
+  intakeRequested=false;
+  if(location.hash==='#intake')history.replaceState(null,'',location.pathname+location.search);
+  requestIntake();
+ }
+},{once:true});
+
 const calmMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 if('IntersectionObserver' in window)for(const film of document.querySelectorAll('.hero-film,.entry-film')){
  let visible=false;
@@ -96,7 +111,7 @@ function free(r,input,displayName,timeLabel){
   const name=preview.querySelector('.reader-name');
   name.textContent=displayName+'님의 첫 장';name.hidden=false;
  }
- if($('openBook'))$('openBook').onclick=()=>{if(r.demo)$('startReading').click();else location.href='/#eunwol';};
+ if($('openBook'))$('openBook').onclick=()=>{if(r.demo)requestIntake();else location.href='/#eunwol';};
  show('preview',r.demo?'demo':'preview');
  if(!r.demo)host()?.offer(input);
  revealPages(preview);
@@ -241,7 +256,7 @@ if(embedded){
   }).observe(document.body);
  }
  window.TaekilEunwolReader=Object.freeze({
-  start(){$('startReading').click();},
+  start:requestIntake,
   resume(page){if(!book.hidden&&$(page)){resize();moveTo($(page));}},
   read(input){window.dispatchEvent(new CustomEvent('eunwol:restore-intake',{detail:input}));read(input);},
   viewport(px){$('intake').style.setProperty('--entry-viewport',px+'px');},

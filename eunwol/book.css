@@ -30,6 +30,7 @@ label{display:block;min-width:0;margin:9px 0;color:#dbede9;font-size:14px}
 input,select,.choices button{display:block;min-width:0;width:100%;color:#fffdf2;border:1px solid #82a29988;background:#122f2e;border-radius:9px;padding:11px 8px;margin-top:6px;font-size:16px;height:52px}
 .choices button[aria-pressed=true],.primary{color:#082926;background:var(--gold);font-weight:700}
 .primary,.link{width:100%;min-height:54px;border-radius:9px}
+#startReading{display:grid;place-items:center;text-align:center}
 .link,.note{font-size:14px;color:#b8ccc7}.link{text-decoration:underline;text-underline-offset:5px}
 #error{color:#ffc3a9}#answer{color:var(--gold)}
 #book{max-width:760px}

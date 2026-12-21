@@ -150,8 +150,10 @@
  $('entryUnknownTime').addEventListener('click',()=>{fillTime('unknown');visit(3);});
  $('entryBack').addEventListener('click',()=>step?visit(step-1):leave());
  $('entryLeave').addEventListener('click',leave);
- $('startReading').addEventListener('click',()=>visit(step));
- document.querySelector('.skip').addEventListener('click',event=>{event.preventDefault();visit(step);});
+ function start(event){event.preventDefault();visit(step);}
+ $('startReading').addEventListener('click',start);
+ document.querySelector('.skip').addEventListener('click',start);
+ window.addEventListener('eunwol:start-intake',()=>visit(step));
  $('preview').addEventListener('click',event=>{if(event.target.closest('[data-edit-eunwol]'))visit(1);});
  window.addEventListener('eunwol:clear-intake',()=>{
   step=topic=calendar=0;savedProfiles=[];saved.replaceChildren();
@@ -172,4 +174,5 @@
   try{read({...birthDate(),time:selectedTime(),topic},false,nickname.value.trim(),timeLabel());}
   catch(failure){visit(2);error.textContent=failure.message;}
  });
+ window.dispatchEvent(new Event('eunwol:intake-ready'));
 })();

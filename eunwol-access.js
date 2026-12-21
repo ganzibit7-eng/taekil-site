@@ -308,7 +308,7 @@
       if(panel.open)panel.close();
       return;
     }
-    if(!frame.getAttribute('src'))frame.src='/eunwol/index.html?v=4';
+    if(!frame.getAttribute('src'))frame.src='/eunwol/?v=5';
     setReaderViewport();
     if(selected&&!gate.hidden)offer(selected);
     returnFromCheckout();
