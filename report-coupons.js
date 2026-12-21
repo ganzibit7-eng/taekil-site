@@ -7,6 +7,7 @@
     taekilso_mujin_story_report: ['무진의 직업·이직 리포트', '/consultation/career/', 'topic-career'],
     taekilso_newyear_2027_report: ['2027 신년운세 리포트', '/consultation/newyear/'],
     taekilso_relationship_report: ['두 사람 관계 리포트', '#relationship-report', 'relationship-report'],
+    taekilso_eunwol_report: ['은월의 귀인운 리포트', '#eunwol', 'eunwol'],
     taekilso_date_report: ['정밀 택일 리포트', '#tool', 'tool']
   };
   const states = {issued:'미등록', redeemed:'등록 완료', revoked:'회수', expired:'기한 만료'};
@@ -17,6 +18,7 @@
     taekilso_mujin_story_report:'내게 맞는 일의 조건과 이직을 고민할 시기를 살펴봐요. 무진과의 채팅 상담 3회가 포함돼요.',
     taekilso_newyear_2027_report:'내 사주로 2027년의 큰 흐름과 열두 달의 운세를 읽는 신년 리포트예요.',
     taekilso_relationship_report:'두 사람의 일주를 비교해 잘 맞는 점, 자주 엇갈리는 상황과 써볼 만한 대화 방법을 읽어요.',
+    taekilso_eunwol_report:'천을귀인과 열두 달의 인연, 도움을 청할 때 건넬 말을 내 사주로 읽어요.',
     taekilso_date_report:'이사·결혼 등 중요한 일정의 후보일 2~5개를 비교해 날짜별 순위와 풀이 근거를 확인해요.'
   };
   const deadlineFormat = new Intl.DateTimeFormat('ko-KR',{

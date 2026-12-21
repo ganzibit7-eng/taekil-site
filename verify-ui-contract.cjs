@@ -85,7 +85,9 @@ const retiredPrintScripts = new Set([
 const scopedObserver = "  const dateCards = document.getElementById('dateCards');\n  if (dateCards) mo.observe(dateCards, {childList:true});";
 assert(current.includes(scopedObserver));
 assert(!scripts(current).some(([attrs]) => /html2canvas|jspdf/i.test(attrs)));
-const beforeObserverChange = normalizedScripts.map(([attrs, body]) => [attrs,
+assert.equal(normalizedScripts.filter(([attrs])=>attrs===' src="eunwol-access.js"').length,1);
+new Function(fs.readFileSync('eunwol-access.js','utf8'));
+const beforeObserverChange = normalizedScripts.filter(([attrs])=>attrs!==' src="eunwol-access.js"').map(([attrs, body]) => [attrs,
   body.replace(scopedObserver, '  mo.observe(document.body,{subtree:true,childList:true});')]);
 assert.deepEqual(beforeObserverChange,scripts(baseline).filter(([attrs]) => !retiredPrintScripts.has(attrs)),'Preserve all other existing inline and external scripts');
 new Function(fs.readFileSync('premium-motion.js','utf8'));

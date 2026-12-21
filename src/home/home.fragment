@@ -125,6 +125,10 @@
         <p class="directory-report-note">무료 미리보기 · 주제별 리포트 구매 시 채팅 3회</p>
       </div>
       <div class="directory-characters" role="group" aria-label="사주 리포트 목록">
+        <a class="directory-character" href="#eunwol">
+          <span class="directory-portrait"><img src="eunwol/eunwol.webp" width="480" height="640" alt="" loading="lazy" decoding="async"></span>
+          <span class="directory-character-copy"><strong>귀인운</strong><span>은월</span><small>내 곁에 남길 인연은?</small></span>
+        </a>
         <a class="directory-character" href="/#newyear-example" data-newyear-preview>
           <span class="directory-portrait"><img src="assets/yeonwoo-reading.jpg" width="1122" height="1402" alt="" loading="lazy" decoding="async"></span>
           <span class="directory-character-copy"><strong>2027년 신년운세</strong><span>연우</span><small>열두 달 중, 내가 먼저 나설 때는?</small></span>

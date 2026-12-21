@@ -88,7 +88,7 @@
     }
   }
   function setLoginOffer(offer) {
-    loginOffer = ['tool','relationship-report'].includes(offer?.route) ? offer : null;
+    loginOffer = ['tool','relationship-report','eunwol'].includes(offer?.route) ? offer : null;
   }
   function takeReturnedOffer(route) {
     if (returnedOffer?.route !== route) return null;

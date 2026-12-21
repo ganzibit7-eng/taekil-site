@@ -1,0 +1,12 @@
+#view-eunwol iframe{display:block;width:100%;max-width:760px;height:640px;border:0;margin:auto}
+#view-eunwol .eunwol-toolbar{display:flex;justify-content:flex-end;margin:auto;max-width:760px;padding:8px 14px}
+#view-eunwol .eunwol-offer{width:min(calc(100% - 28px),460px);max-height:min(80dvh,690px);padding:20px;color:#f5f3ea;background:#132826;border:1px solid #618882;border-radius:12px}
+#view-eunwol .eunwol-offer::backdrop{background:#0a1718b8}
+.eunwol-offer-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eunwol-offer-heading h2{margin:0;font-size:clamp(19px,5.6vw,24px)}
+.eunwol-offer-heading button{font-size:24px;width:44px;height:44px;border:0;background:none;color:inherit;flex:none}
+.eunwol-actions{display:grid;gap:10px}
+.eunwol-actions p{margin-block:.5em;color:#c3dad5}
+.eunwol-actions .btn{min-height:44px}
+.eunwol-actions .btn-primary{background:#ead0a0;color:#122a29;border-color:transparent}
+.eunwol-offer [role=status]:empty{display:none}
