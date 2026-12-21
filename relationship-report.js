@@ -181,6 +181,7 @@
     const expiry=client.expiryNote(expiresAtMs);
     if(expiry)card.append(expiry);
     const links=[];
+    if(!example)window.TaekilPaidBrief?.append(card,report.brief,'두 사람이 먼저 맞춰 볼 것');
     const intro=el('div','','relationship-first-page');
     const conversationTitle=el('h4','지금 꺼내고 싶은 말');
     const conversations=el('ol','','relationship-topic-index');

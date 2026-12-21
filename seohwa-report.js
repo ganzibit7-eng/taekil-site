@@ -1812,7 +1812,10 @@
     }
     const opening=el('section',null,'sr-paid-opening');
     if(openingLine)opening.append(el('h3',reading.name+(reading.id==='seohwa'?'가':'이')+' 먼저 짚은 한 문장'),el('p',openingLine,'sr-paid-conclusion'));
-    opening.append(balance);contents.append(opening,...front,natalChart,book);
+    opening.append(balance);
+    contents.append(opening);
+    window.TaekilPaidBrief?.append(contents,report.brief,'내 고민에서 먼저 볼 것');
+    contents.append(...front,natalChart,book);
     for(const [index,chapter] of [report.first,...report.body].entries()){
       const page=paper(chapter,index,reading,openingLine);
       const evidence=page.querySelector('.sr-evidence');

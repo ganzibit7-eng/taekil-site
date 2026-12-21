@@ -225,6 +225,7 @@
     box.append(node('p',example?'공개 예시 · 가상의 '+report.event+' 후보':'내 리포트 · 정밀 택일','report-folio'),title);
     if (moving || opening) box.append(node('p',`후보일 ${report.candidates.length}개 · ${report.withPartner ? '두 사람' : '본인'}의 일간 오행 기준`,moving?'moving-report-scope':'opening-report-scope'));
     box.dataset.edition=example?'example':'personal';
+    if(!example)window.TaekilPaidBrief?.append(box,report.brief,'날짜를 정하기 전, 다섯 가지');
     const expiry=client.expiryNote(expiresAtMs);
     if(expiry)box.append(expiry);
     if (moving) {

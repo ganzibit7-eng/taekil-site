@@ -1182,6 +1182,7 @@
 
   function decisionGuide(guide,year,monthHeadings){
     const focus=section('분야별로 먼저 살펴볼 시기',year+'년 달력에서 각 분야와 맞닿는 전통적 풀이가 겹치는 구간을 골랐어요. 실제 사건이 일어날 날짜나 확률을 뜻하지 않아요.');
+    if(guide.brief)focus.append(el('p','해당 분야의 십성을 먼저 보고, 확인된 원국과 월운에 합·충이나 같은 지지가 겹치는지도 반영했어요. 충은 조정할 일이 있는지 살펴볼 단서예요.'));
     const shared=sharedMonthAdvice(guide.areas);
     if(shared)focus.append(el('p',shared));
     for(const item of guide.areas){
@@ -1191,7 +1192,7 @@
       const windows=el('ol',null,'newyear-focus-list');
       for(const part of item.windows){
         const row=el('li');
-        row.append(el('strong',part.month+'월 · '+part.theme),el('p',part.basis));
+        row.append(el('strong',part.month+'월 · '+part.theme),el('p',[part.basis,...(part.links||[])].join(' · ')));
         const span=readingWindow(part);
         if(span)row.append(el('p',span,'annual-reading-window'));
         const jump=el('button',part.month+'월 본문 읽기','annual-month-reference');
@@ -1396,7 +1397,9 @@
     const chapterOrder=sections.slice(1).filter(chapter=>chapter!==cautions)
       .map(chapter=>chapter===opportunities?decisions:chapter);
     manuscript.append(contents,overview,...(introduction?[introduction]:[]),...chapterOrder);
-    content.append(cover,record,manuscript);
+    content.append(cover);
+    window.TaekilPaidBrief?.append(content,data.decisionGuide?.brief,'올해 먼저 짚을 다섯 가지');
+    content.append(record,manuscript);
     const monthIndex=el('nav',null,'newyear-month-index');
     monthIndex.setAttribute('aria-label','월별 풀이 바로가기');
     monthIndex.tabIndex=-1;
