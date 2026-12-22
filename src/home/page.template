@@ -150,11 +150,11 @@ const ADMIN_EMAIL = "green092432@gmail.com";
   <form method="dialog"><button value="cancel" autofocus>취소</button><button value="confirm">네, 만 14세 이상이에요</button></form>
 </dialog>
 <section hidden id="aiTransferScreen" class="ai-transfer-screen" aria-labelledby="aiTransferTitle" aria-describedby="aiTransferSummary">
-    <h2 id="aiTransferTitle" tabindex="-1">AI 상담 국외 이전 동의</h2>
-    <p id="aiTransferSummary">답변에 필요한 사주 계산값과 현재 질문을 미국 소재 OpenAI에 보냅니다. 오류 시 Anthropic이 대신 처리할 수 있어요.</p>
+    <h2 id="aiTransferTitle" tabindex="-1">AI 상담·리포트 국외 이전 동의</h2>
+    <p id="aiTransferSummary">상담과 리포트 작성에 필요한 사주 계산값, 질문 또는 선택한 고민을 미국 소재 OpenAI에 보냅니다. 오류 시 Anthropic이 대신 처리할 수 있어요.</p>
     <details>
       <summary>이전 시기·처리 지역·보관 기간</summary>
-      <p>질문 전송·신년 리포트 생성 요청 시 암호화해 전달합니다. 두 업체 모두 미국 외 지역에서 처리할 수 있어요.</p>
+      <p>질문 전송 및 AI 리포트 생성 요청 시 암호화해 전달합니다. 두 업체 모두 미국 외 지역에서 처리할 수 있어요.</p>
       <p><strong>OpenAI OpCo, LLC</strong> · 보안 확인용 기록 최대 30일. <a href="https://privacy.openai.com/" target="_blank" rel="noopener noreferrer">업체 문의</a></p>
       <p><strong>Anthropic, PBC</strong> · 입력과 답변을 미국에서 기본 30일 보관. <a href="mailto:privacy@anthropic.com">업체 문의</a></p>
       <p>보안 조사나 법적 의무가 있으면 더 오래 보관될 수 있어요.</p>
@@ -277,7 +277,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="checkout-availability.js?v=coupon-switch-1"></script>
 <script src="metrics-preference.js?v=1"></script>
 <script src="/account-age.js?v=eunwol-offer-1"></script>
-<script src="privacy-controls.js?v=next-action-1"></script>
+<script src="privacy-controls.js?v=modal-host-1"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.5/lunar.min.js" integrity="sha384-qgrj9Ih88CpqQEaDKCVdEY+GvClfNBHPQECl6AaMJnZm/lkMtciFybNl4K6WlT7E" crossorigin="anonymous"></script>
 <script src="birth-time-range.js?v=1"></script>
@@ -357,7 +357,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="report-pillar-guide.js?v=scene-practice-1"></script>
 <link rel="stylesheet" href="newyear-consultation.css?v=trial-stable-1">
 <link rel="stylesheet" href="report-pages-preview.css?v=ink-episode-1">
-<script src="report-pages-preview.js?v=first-frame-1"></script><script src="report-write-estimate.js?v=wealth-v14-time"></script>
+<script src="report-pages-preview.js?v=first-frame-1"></script><script src="report-write-estimate.js?v=eunwol-time"></script>
 <script src="report-art.js?v=winter-proof-1"></script>
 <script src="report-purchase-folios.js?v=review-book-1"></script>
 <script src="annual-reading-layout.js?v=annual-clock-1"></script>
@@ -382,8 +382,8 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="preview-funnel.js?v=20261119-daily"></script>
 <link rel="stylesheet" href="date-comparison.css?v=date-edition-dec07">
 <script src="account-report-client.js?v=coupon-switch-1"></script>
-<link rel="stylesheet" href="eunwol-access.css?v=3">
-<script src="eunwol-access.js?v=7"></script>
+<link rel="stylesheet" href="eunwol-access.css?v=4">
+<script src="eunwol-access.js?v=9"></script>
 <script src="report-decision-core.js?v=reading-decisions-2"></script>
 <link rel="stylesheet" href="opening-report.css?v=opening-dock-dec11">
 <script src="opening-report.js?v=reading-decisions-2"></script>

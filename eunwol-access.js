@@ -10,6 +10,12 @@
   const topbar=document.querySelector('.topbar');
   const topHeight=()=>Math.ceil(topbar?.getBoundingClientRect().height||0);
   const title=panel.querySelector('h2');
+  const generationBody=panel.querySelector('.ew-generation-body');
+  const meter=generationBody.querySelector('.ew-generation-meter');
+  const progress=meter.querySelector('progress');
+  const progressLabel=meter.querySelector('.sr-generation-meter-label span');
+  const progressNumber=meter.querySelector('strong');
+  const progressTime=meter.querySelector('.sr-generation-eta');
   const status=panel.querySelector('[role=status]');
   const actions=panel.querySelector('.eunwol-actions');
   const savedStatus=document.getElementById('eunwolLibraryStatus');
@@ -32,10 +38,11 @@
   let readyReport=null;
   let checkingReturn=false;
   let listVersion=0;
+  let progressTimer=0;
 
   const visible=()=>view.classList.contains('visible');
   const reader=()=>frame.contentWindow?.TaekilEunwolReader;
-  const send=(payload,token)=>client.request(endpoint,payload,token);
+  const send=(payload,token)=>client.request(endpoint,payload,token,payload.operation==='generate'?155000:undefined);
   const validId=id=>typeof id==='string'&&/^[0-9a-f]{64}$/.test(id);
   function button(label,fn,primary=false) {
     const element=document.createElement('button');
@@ -127,6 +134,11 @@
   },{passive:true});
   function resetPanel(heading) {
     revision++;
+    clearInterval(progressTimer);
+    meter.hidden=true;
+    setReadingProgress(0);
+    progressLabel.textContent='예상 진행률';
+    progressTime.hidden=false;
     title.textContent=heading;
     status.textContent='';
     actions.replaceChildren();
@@ -145,10 +157,82 @@
     if(accountStore.getItem(pendingKey)===data.id)accountStore.removeItem(pendingKey);
     if(panel.open)panel.close();
   }
+  const hasReading=data=>['ready','paid','generating'].includes(data?.state)&&validId(data.id);
+  function setReadingProgress(percent){
+    progress.value=percent;
+    progressNumber.textContent=percent+'%';
+  }
+  async function openReading(data,token){
+    if(!accountStore.current(token)||!visible()||!hasReading(data))return;
+    if(data.state==='ready'){display(data);return;}
+    accountStore.setItem(pendingKey,data.id);
+    const version=resetPanel('은월의 귀인운 본편');
+    const active=()=>current(token,version)&&panel.open;
+    const showProgress=(serverStart)=>{
+      clearInterval(progressTimer);
+      const started=Math.min(Date.now(),Number.isFinite(serverStart)?serverStart:Date.now());
+      const update=()=>{
+        if(!active())return;
+        const estimate=window.TaekilWriteEstimate('eunwol',Date.now()-started);
+        setReadingProgress(Math.max(progress.value,estimate.percent));
+        progressTime.textContent=estimate.text;
+      };
+      meter.hidden=false;
+      title.textContent='은월이 본편을 쓰고 있어요';
+      status.textContent='사주와 고른 고민을 바탕으로 열두 달의 인연을 풀고 있어요.';
+      update();
+      const clock=setInterval(()=>active()?update():clearInterval(clock),450);
+      progressTimer=clock;
+    };
+    const retry=(message)=>{
+      meter.hidden=true;
+      title.textContent='은월의 귀인운 본편';
+      status.textContent=message;
+      actions.replaceChildren(button('본편 만들기',()=>void openReading({...data,state:'paid'},token),true));
+    };
+    try{
+      let result=data;
+      if(data.state==='paid'){
+        status.textContent='본편 작성에 필요한 AI 동의를 확인하고 있어요.';
+        const agreed=await window.TaekilPrivacy?.confirmAI(generationBody);
+        if(!active())return;
+        if(!agreed){retry('본편을 만들려면 AI 풀이 안내를 확인해 주세요. 리포트 이용 내역은 내 기록에 남아 있어요.');return;}
+        showProgress();
+        result=await send({operation:'generate',id:data.id},token);
+      }
+      if(active()&&result.state==='generating')showProgress(result.startedAtMs);
+      const started=Date.now();
+      while(active()&&result.state==='generating'&&Date.now()-started<165000){
+        await new Promise(resolve=>setTimeout(resolve,3000));
+        if(!active())return;
+        result=await send({operation:'open',id:data.id},token);
+      }
+      if(!active())return;
+      if(result.state==='ready'){
+        clearInterval(progressTimer);
+        title.textContent='은월의 리포트가 완성됐어요';
+        progressLabel.textContent='작성 완료';
+        progressTime.hidden=true;
+        setReadingProgress(100);
+        status.textContent='잠시 후 본편이 열려요.';
+        await new Promise(resolve=>setTimeout(resolve,650));
+        if(active())display(result);
+      }else if(result.state==='paid') {
+        retry('본편이 아직 완성되지 않았어요. 추가 결제 없이 다시 만들 수 있어요.');
+      }else{
+        meter.hidden=true;
+        status.textContent=result.state==='expired'?client.expiryMessage:'본편 상태는 내 기록에서 다시 확인할 수 있어요.';
+      }
+    }catch(error){
+      if(active())retry(error.message||'본편을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }finally{
+      if(active())clearInterval(progressTimer);
+    }
+  }
   async function openSaved(id,token,version) {
     const data=await send({operation:'open',id},token);
     if(!current(token,version))return;
-    if(data.state==='ready')display(data);
+    if(hasReading(data))void openReading(data,token);
     else if(data.state==='expired')status.textContent=client.expiryMessage;
     else status.textContent='아직 열 수 없어요. 결제 승인 뒤 다시 확인해 주세요.';
   }
@@ -192,7 +276,9 @@
             allowResume:true,expectedPrice:price,...benefit},token),()=>current(token,version)&&!gate.hidden);
           if(!data||!current(token,version)||gate.hidden)return false;
           switch(data.state){
-            case 'ready': display(data);return false;
+            case 'ready':
+            case 'paid':
+            case 'generating': void openReading(data,token);return false;
             case 'resume': return client.showResume(status,data,pendingKey,price);
             case 'pending':
               if(validId(data.id))accountStore.setItem(pendingKey,data.id);
@@ -212,7 +298,7 @@
     const useCoupon=window.TaekilReportCouponUse.control(product,async(passId,passOwner)=>{
       if(!current(passOwner,version)||gate.hidden)return;
       const data=await send({operation:'coupon-open',comparison:input,passId,switchToPass:true},passOwner);
-      if(current(passOwner,version)&&!gate.hidden)display(data);
+      if(current(passOwner,version)&&!gate.hidden)void openReading(data,passOwner);
     },{openUsed:()=>void library()});
     const paused=document.createElement('p');
     paused.dataset.checkoutPaused='';
@@ -242,7 +328,7 @@
       try {
         const data=await send({operation:'open',id:pending},token);
         if(!current(token,version))return;
-        if(data.state==='ready'){display(data);return;}
+        if(hasReading(data)){void openReading(data,token);return;}
         if(data.state==='expired')accountStore.removeItem(pendingKey);
         else actions.append(button('결제 승인 다시 확인',()=>void reopen(pending),true));
       }catch(error){
@@ -295,7 +381,7 @@
           try{
             const saved=await send({operation:'open',id:report.id},token);
             if(!accountStore.current(token)||!document.getElementById('view-history')?.classList.contains('visible'))return;
-            if(saved.state==='ready'){goTo(route);mount();display(saved);}
+            if(hasReading(saved)){goTo(route);mount();void openReading(saved,token);}
             else savedStatus.textContent=saved.state==='expired'?client.expiryMessage:'저장된 리포트를 확인하지 못했어요.';
           }catch(error){if(accountStore.current(token))savedStatus.textContent=error.message;}
           finally{open.disabled=false;}
@@ -425,7 +511,12 @@
   }
 
   panel.querySelector('[data-eunwol-close]').onclick=()=>panel.close();
-  panel.addEventListener('close',()=>{if(!panel.open){revision++;updateDock();if(!gate.hidden&&selected&&visible())offer(selected);}});
+  panel.addEventListener('close',()=>{
+    if(panel.open)return;
+    clearInterval(progressTimer);
+    revision++;updateDock();
+    if(!gate.hidden&&selected&&visible())offer(selected);
+  });
   savedButton.addEventListener('click',()=>void loadSaved());
   frame.addEventListener('load',()=>{
     setReaderViewport();

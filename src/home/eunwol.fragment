@@ -9,7 +9,7 @@
     <div class="ew-price"><strong>5,900원</strong> 1회 결제 · 승인일부터 1년간 열람</div>
     <div class="eunwol-actions"></div>
     <p role="status" class="ew-feedback"></p>
-    <p class="ew-terms">입력한 한 분의 사주로 작성해요. 리포트를 연 뒤에는 출생 정보를 바꿀 수 없어요. 내 기록에서 다시 읽을 수 있어요. 은월에게 이어 묻는 AI 상담은 일반 상담 횟수 또는 질문권을 사용해요.</p>
+    <p class="ew-terms">결제 또는 쿠폰 사용 후 사주와 선택한 고민에 맞춰 AI가 본편을 써요. 작성이 시작되면 출생 정보를 바꿀 수 없어요. 완성된 본편은 내 기록에서 다시 읽을 수 있어요. 은월에게 이어 묻는 상담은 일반 상담 횟수 또는 질문권을 사용해요.</p>
   </section>
   <div class="ew-dock" hidden><button type="button"></button></div>
   <dialog class="eunwol-offer" aria-labelledby="eunwolOfferTitle">
@@ -17,7 +17,14 @@
       <h2 id="eunwolOfferTitle">은월의 귀인운 리포트</h2>
       <button type="button" data-eunwol-close aria-label="닫기">×</button>
     </div>
-    <p role="status"></p>
-    <div class="eunwol-actions"></div>
+    <div class="ew-generation-body">
+      <p role="status"></p>
+      <div class="sr-generation-meter ew-generation-meter" hidden>
+        <div class="sr-generation-meter-label"><span>예상 진행률</span><strong aria-hidden="true">0%</strong></div>
+        <progress value="0" max="100" aria-label="은월 리포트 예상 진행률"></progress>
+        <p class="sr-generation-eta"></p>
+      </div>
+      <div class="eunwol-actions"></div>
+    </div>
   </dialog>
 </div>

@@ -91,6 +91,8 @@
   }
   async function confirmAI(host) {
     if (!host || !consentScreen || !currentOwner()) return false;
+    const dialog = host.closest('dialog');
+    const hostIsOpen = () => !dialog || dialog.open;
     const user = window.firebase?.auth()?.currentUser;
     if (!user || !await window.TaekilAccountAge.ensure(user)) return false;
     if (pendingConsent) return false;
@@ -102,7 +104,7 @@
       if (owner===currentOwner()) showToast(error.message || '동의 상태를 확인하지 못했어요.');
       return false;
     } finally { pendingConsent = null; }
-    if (owner!==currentOwner() || !host.closest('.view')?.classList.contains('visible')) return false;
+    if (owner!==currentOwner() || !hostIsOpen() || !host.closest('.view')?.classList.contains('visible')) return false;
     applyConsent(data);
     if (data.state==='granted') return true;
     const view = host.closest('.view'), previousFocus = document.activeElement;
@@ -113,7 +115,7 @@
     saveStatus.textContent = '';
     pendingConsent = new Promise(resolve => {
       const observer = new MutationObserver(() => {
-        if (!view?.classList.contains('visible')) finish(false);
+        if (!view?.classList.contains('visible') || !hostIsOpen()) finish(false);
       });
       const onChoice = async event => {
         const choice = event.target.closest('[data-ai-consent]');
@@ -134,7 +136,7 @@
       function finish(selected) {
         if (finished) return;
         finished = true;
-        const agreed = selected && owner===currentOwner() && view?.classList.contains('visible');
+        const agreed = selected && owner===currentOwner() && hostIsOpen() && view?.classList.contains('visible');
         if (agreed) consentOwner = owner;
         observer.disconnect();
         consentScreen.removeEventListener('click',onChoice);
@@ -150,6 +152,7 @@
       }
       cancelConsent = () => finish(false);
       if (view) observer.observe(view,{attributes:true,attributeFilter:['class']});
+      if (dialog) observer.observe(dialog,{attributes:true,attributeFilter:['open']});
       consentScreen.addEventListener('click',onChoice);
       host.before(consentScreen);
       host.setAttribute('data-awaiting-ai-consent','');
