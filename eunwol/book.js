@@ -19,7 +19,7 @@ window.addEventListener('eunwol:intake-ready',()=>{
 },{once:true});
 
 const calmMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-if('IntersectionObserver' in window)for(const film of document.querySelectorAll('.hero-film,.entry-film')){
+if('IntersectionObserver' in window)for(const film of document.querySelectorAll('.hero-film')){
  let visible=false;
  const playFilm=()=>{
   if(!visible||document.hidden||calmMotion.matches){
@@ -55,10 +55,10 @@ function resize(){
  if(host())host().height(Math.ceil(document.body.getBoundingClientRect().height));
 }
 function show(id,mode=id){
- host()?.setMode(mode);
  document.querySelector('header').hidden=embedded||id==='book'||id==='intake';
  for(const name of ['story','intake','preview','book'])$(name).hidden=id!==name;
  $('back').hidden=id==='story';
+ host()?.setMode(mode);
  resize();
  if(host())host().scroll(0);else window.scrollTo(0,0);
 }

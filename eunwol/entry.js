@@ -112,13 +112,13 @@
   if(step===0)updateSaved();
   if(wizard.hidden)show('intake');
   resize();
-  moveTo(wizard);
   panes[step].querySelector('h2').focus({preventScroll:true});
+  moveTo(wizard);
  }
 
  function validateDate(){
   const value=birthDate();
-  try{readChart(value.ymd,value.cal,'12:00',value.topic);return true;}
+  try{readChart(value.ymd,value.cal,'12:00',topic);return true;}
   catch(failure){
    error.textContent=failure.message;
    ymd.setAttribute('aria-invalid','true');
