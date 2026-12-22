@@ -14,10 +14,11 @@
 .eunwol-offer [role=status]:empty{display:none}
 .ew-generation-meter[hidden]{display:none}
 .ew-generation-meter .sr-generation-meter-label,.ew-generation-meter .sr-generation-eta{color:#d9e6de}
-.ew-generation-meter progress{background:#375651}
-.ew-generation-meter progress::-webkit-progress-bar{background:#375651}
-.ew-generation-meter progress::-webkit-progress-value{background:linear-gradient(90deg,#7ba89d,#e9c58b)}
-.ew-generation-meter progress::-moz-progress-bar{background:linear-gradient(90deg,#7ba89d,#e9c58b)}
+#view-eunwol .ew-generation-meter progress{background:#375651}
+#view-eunwol .ew-generation-meter progress::-webkit-progress-bar{background:#375651}
+#view-eunwol .ew-generation-meter progress::-webkit-progress-value{background:linear-gradient(90deg,#7ba89d,#e9c58b)}
+#view-eunwol .ew-generation-meter progress::-moz-progress-bar{background:linear-gradient(90deg,#7ba89d,#e9c58b)}
+.eunwol-offer-heading h2:focus{outline:none}
 
 /* Match the full-width first chapter and single fixed action of the story reports. */
 body.site-menu-ready.has-service-tabs:has(#view-eunwol.visible[data-reader]){padding-bottom:0!important}

@@ -14,7 +14,7 @@
   <div class="ew-dock" hidden><button type="button"></button></div>
   <dialog class="eunwol-offer" aria-labelledby="eunwolOfferTitle">
     <div class="eunwol-offer-heading">
-      <h2 id="eunwolOfferTitle">은월의 귀인운 리포트</h2>
+      <h2 id="eunwolOfferTitle" tabindex="-1" autofocus>은월의 귀인운 리포트</h2>
       <button type="button" data-eunwol-close aria-label="닫기">×</button>
     </div>
     <div class="ew-generation-body">

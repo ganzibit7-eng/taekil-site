@@ -14,6 +14,7 @@
     if((type==='newyear'||type==='newyearTrial'||type==='eunwol') && ratio<=1){
       const duration=n=>n<60?n+'초':Math.floor(n/60)+'분'+(n%60?' '+n%60+'초':'');
       const remaining=Math.max(5,Math.ceil((mean-seconds)/5)*5);
+      if(type==='eunwol'&&seconds>=5)return {percent,text:'약 '+duration(remaining)+' 남음'};
       return {percent,text:'예상 소요 시간 약 '+duration(rounded)+(seconds>=5?' · 약 '+duration(remaining)+' 남음':'')};
     }
     return {percent,text};
