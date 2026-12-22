@@ -434,3 +434,22 @@ body.consultation-open .ai-chat-stage:has(.consultation-guided-entry[style*="blo
   .consultation-guided-entry .consultation-setup-heading h2 {font-size:25px}
   .consultation-gender-choices button {min-height:52px}
 }
+/* Eunwol uses the common report form with a first step for the reading topic. */
+#aiChatSetup[data-entry-topic="eunwol"] :is(.eunwol-concern-choices,.eunwol-exact-time)[hidden] {
+  display:none!important;
+}
+#aiChatSetup[data-entry-topic="eunwol"] .eunwol-concern-choices button:first-child {
+  grid-row:auto;
+  min-height:62px;
+  border-color:#f0ebe136;
+  background:#1c1a1c66;
+  color:inherit;
+  font-size:18px;
+}
+#aiChatSetup[data-entry-topic="eunwol"] .eunwol-concern-choices button[aria-pressed="true"] {
+  border-color:#c6aa7670;
+  background:#c6aa7626;
+  color:#f0e2c5;
+}
+.eunwol-exact-time {grid-column:1/-1;}
+.eunwol-exact-time input {display:block;width:100%;margin-top:6px;}

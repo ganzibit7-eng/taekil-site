@@ -270,11 +270,38 @@
   field('Gender').parentElement.append(genderChoices);
   field('Gender').hidden = true;
   field('Gender').previousElementSibling.hidden = true;
+  const eunwolConcerns = ['일과 진로','돈과 거래','친구와 가까운 사이'];
+  const eunwolChoices = document.createElement('div');
+  eunwolChoices.className = 'consultation-gender-choices eunwol-concern-choices';
+  eunwolChoices.setAttribute('role','group');
+  eunwolChoices.setAttribute('aria-label','궁금한 인연');
+  eunwolChoices.hidden = true;
+  eunwolChoices.append(...eunwolConcerns.map((label,index)=>{
+    const choice=document.createElement('button');
+    choice.type='button';choice.textContent=label;
+    choice.addEventListener('click',()=>{
+      reportChoice=index;
+      render(1,true);
+    });
+    return choice;
+  }));
+  panes[0].append(eunwolChoices);
+  function isEunwolEntry() { return reportMode&&selectedTopic==='eunwol'; }
   function syncChoices() {
+    const eunwol=isEunwolEntry();
+    field('Gender').parentElement.hidden=eunwol;
+    field('Relation').hidden=eunwol;
+    eunwolChoices.hidden=!eunwol;
+    [...eunwolChoices.children].forEach((choice,index)=>choice.setAttribute('aria-pressed',String(index===reportChoice)));
+    const ownProfiles=eunwol&&member()?new Set(getSajuVault().filter(profile=>profile.relation==='본인').map(profile=>profile.id)):null;
+    for(const option of saved.options){
+      const restricted=Boolean(option.value&&ownProfiles&&!ownProfiles.has(option.value));
+      option.hidden=option.disabled=restricted;
+    }
     for (const choice of genderChoices.children) choice.setAttribute('aria-pressed',String(choice.dataset.value === field('Gender').value));
-    scroll.querySelector('.ai-chat-profile-picker').hidden = !member() || saved.options.length < 2;
+    scroll.querySelector('.ai-chat-profile-picker').hidden = !member() || !Array.from(saved.options).some(option=>option.value&&!option.disabled);
     const compare = scroll.querySelector('.consultation-compare');
-    if (compare) compare.hidden = !member() || saved.options.length < 2;
+    if (compare) compare.hidden = eunwol || !member() || saved.options.length < 2;
   }
   new MutationObserver(syncChoices).observe(saved,{childList:true});
   move(scroll.querySelector('.ai-chat-setup-row'), 1);
@@ -309,6 +336,7 @@
     const atEnd = caret === birthInput.value.length;
     birthInput.value = parsed.text;
     if (!atEnd) birthInput.setSelectionRange(caret,caret);
+    allowEunwolYear(parsed.y);
     field('Year').value = parsed.y; field('Month').value = parsed.m; field('Day').value = parsed.d;
     error.textContent = ''; birthInput.removeAttribute('aria-invalid');
     next.disabled = !parsed.complete;
@@ -322,6 +350,19 @@
   unknownTime.addEventListener('click', () => { field('Hour').value = 'unknown'; field('Hour').dispatchEvent(new Event('change',{bubbles:true})); render(3,true); });
   field('Hour').parentElement.classList.add('entry-time-line');
   field('Hour').parentElement.append(unknownTime);
+  const eunwolTimeLabel=document.createElement('label');
+  eunwolTimeLabel.className='eunwol-exact-time';
+  eunwolTimeLabel.hidden=true;
+  eunwolTimeLabel.textContent='정확한 시각';
+  const eunwolTime=document.createElement('input');
+  eunwolTime.type='time';
+  eunwolTime.setAttribute('aria-label','정확한 출생 시각');
+  eunwolTimeLabel.append(eunwolTime);
+  field('Hour').parentElement.append(eunwolTimeLabel);
+  field('Hour').addEventListener('change',()=>syncEunwolTime());
+  function syncEunwolTime(){
+    eunwolTimeLabel.hidden=!(isEunwolEntry()&&field('Hour').value==='eunwol-exact');
+  }
   field('Hour').previousElementSibling.textContent = '출생시간 · 한국 시간';
   scroll.querySelector('.ai-chat-birth-extra')?.remove();
   const review = document.createElement('dl');
@@ -419,6 +460,11 @@
   const next = button('다음', 'entry-next', async () => {
     if (step===0&&selectedTopic==='newyear'&&!await window.TaekilPrivacy?.requestAge())return;
     if (step === 1 && !validateDate()) return;
+    if (step === 2 && isEunwolEntry() && field('Hour').value==='eunwol-exact' && !eunwolTime.value) {
+      error.textContent='정확한 시각을 입력하거나 시간대를 선택해 주세요.';
+      eunwolTime.focus({preventScroll:true});
+      return;
+    }
     render(step + 1, true);
   });
   actions.append(submit);
@@ -444,7 +490,8 @@
   let selectedTopic = '', reportChoice = 0, reportMode=false;
   const reportCatalog=window.TaekilFeaturedReports;
   const annualReport={title:'연우의 2027 신년운세',stories:[]};
-  const entryReport=topic=>topic==='newyear'?annualReport:reportCatalog.forTopic(topic);
+  const eunwolReport={title:'은월의 귀인운',stories:eunwolConcerns.map(label=>({label}))};
+  const entryReport=topic=>topic==='newyear'?annualReport:topic==='eunwol'?eunwolReport:reportCatalog.forTopic(topic);
   const currentReport=()=>reportMode?entryReport(selectedTopic):null;
   const draftReport=draft=>(draft.reportMode??draft.topic==='love')?entryReport(draft.topic):null;
   let previousQuestion = '';
@@ -453,13 +500,35 @@
     selectedTopic = core.normalizeTopic(topic);
     const card = topics.get(selectedTopic);
     entryTitle.textContent = currentReport()?.title||card?.title||'연우와의 첫 대화';
-    if (card || selectedTopic==='newyear') {
+    const exact=field('Hour').querySelector('option[value="eunwol-exact"]');
+    if(isEunwolEntry()&&!exact){
+      field('Hour').add(new Option('정확한 시각 입력','eunwol-exact'),field('Hour').querySelector('optgroup'));
+    }else if(!isEunwolEntry()&&exact){
+      if(exact.selected)field('Hour').value='unknown';
+      exact.remove();
+    }
+    if(!isEunwolEntry())field('Year').querySelectorAll('[data-eunwol-year]').forEach(option=>option.remove());
+    if (card || selectedTopic==='newyear' || isEunwolEntry()) {
       setup.dataset.entryTopic = selectedTopic;
     } else {
       delete setup.dataset.entryTopic;
     }
   }
 
+  function entryProfile() {
+    return {y:+field('Year').value,m:+field('Month').value,d:+field('Day').value,calType:field('CalType').value,
+      isLeap:field('CalType').value==='lunar'&&field('Leap').checked,hourValue:field('Hour').value,gender:field('Gender').value};
+  }
+  function allowEunwolYear(value){
+    const year=Number(value);
+    if(!isEunwolEntry()||year<1900||year>=1940||!Number.isInteger(year))return;
+    const years=field('Year');
+    if(!Array.from(years.options).some(option=>Number(option.value)===year)){
+      const option=new Option(year+'년',String(year));
+      option.dataset.eunwolYear='';
+      years.add(option,years.options[1]);
+    }
+  }
   function validateDate() {
     const y = +field('Year').value, m = +field('Month').value, d = +field('Day').value;
     if (!y || !m || !d) {
@@ -468,6 +537,20 @@
       birthInput.setAttribute('aria-invalid','true');
       birthInput.focus({preventScroll:true});
       return false;
+    }
+    if(isEunwolEntry()){
+      try{
+        if(!window.TaekilEunwolChart)throw Error('풀이 계산을 불러오지 못했어요. 페이지를 새로고침해 주세요.');
+        window.TaekilEunwolChart.checkEntryDate(entryProfile(),reportChoice);
+        error.textContent='';
+        birthInput.removeAttribute('aria-invalid');
+        return true;
+      }catch(e){
+        error.textContent=e.message;
+        birthInput.setAttribute('aria-invalid','true');
+        birthInput.focus({preventScroll:true});
+        return false;
+      }
     }
     const date = resolveBirthDate(`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, field('CalType').value, field('CalType').value === 'lunar' && field('Leap').checked);
     error.textContent = date ? '' : '달력에 없는 날짜예요. 생일과 달력 종류를 확인해 주세요.';
@@ -480,8 +563,9 @@
       ['상담할 분', (field('ProfileName').value.trim() || '나') + ' · ' + selected('Relation')],
       ['성별', selected('Gender')],
       ['생일', `${field('Year').value}.${field('Month').value}.${field('Day').value} · ${selected('CalType')}${field('CalType').value === 'lunar' && field('Leap').checked ? ' 윤달' : ''}`],
-      ['출생시간', selected('Hour')]
+      ['출생시간', isEunwolEntry()&&field('Hour').value==='eunwol-exact'?eunwolTime.value:selected('Hour')]
     ];
+    if(isEunwolEntry())entries.splice(1,1);
     if (currentReport()) {
       const choice=currentReport().stories[reportChoice];
       if(choice)entries.push(['고른 고민',choice.label]);
@@ -524,10 +608,11 @@
     syncCalendar();
     entryCount.textContent = `${position} / ${total}`;
     setup.dataset.entryStep = String(step);
-    heading.querySelector('h2').textContent = report&&step===5?'리포트에 사용할 정보를 확인해요':step === 4 && selectedTopic
+    heading.querySelector('h2').textContent = isEunwolEntry()&&step===0?'어떤 인연이 궁금하세요?':report&&step===5?'리포트에 사용할 정보를 확인해요':step === 4 && selectedTopic
       ? '이 질문으로 시작할까요?' : steps[step][0];
     heading.querySelector('p:not(.consultation-entry-progress)').textContent = step === 0 && selectedTopic
       ? consultant + (report?' 리포트에 사용할 사주 정보를 알려주세요.':' 상담에 사용할 사주 정보를 알려주세요.') : steps[step][1];
+    syncEunwolTime();
     if (step === 4) renderConcernChoices();
     concernHint.textContent = '예시를 골라 내 상황을 덧붙이거나 직접 작성해 보세요.';
     back.hidden = step === 0;
@@ -553,6 +638,14 @@
     if (focus) persist();
   }
   saved.addEventListener('change', () => {
+    if(isEunwolEntry()&&saved.value){
+      const profile=getSajuVault().find(candidate=>candidate.id===saved.value&&candidate.relation==='본인');
+      if(!profile){saved.value='';loadAiSavedProfile('');}
+      else{allowEunwolYear(profile.y);field('Year').value=String(profile.y);}
+      birthFromFields();
+      render(0);
+      return;
+    }
     birthFromFields();
     if (saved.value && validateDate()) render(5, true);
     else render(0);
@@ -623,8 +716,29 @@
   }
   function applyRequestedEntry() {
     if (!requestedEntry) return;
-    const { topic, storyQuestion, report, resetStep, fromResult } = requestedEntry;
+    const { topic, storyQuestion, report, resetStep, fromResult, eunwolProfile, eunwolChoice, eunwolClock } = requestedEntry;
     requestedEntry = null;
+    if(topic==='eunwol'&&report){
+      reportMode=true;
+      reportChoice=eunwolChoice??0;
+      saved.value='';loadAiSavedProfile('');field('ProfileName').value='';
+      field('CompareProfile').value='';
+      field('CompareProfile2').value='';
+      question.value='';previousQuestion='';awaitingAuth=false;
+      showTopic(topic);
+      if(eunwolProfile){
+        allowEunwolYear(eunwolProfile.y);
+        for(const [fieldName,value] of Object.entries({
+          Year:eunwolProfile.y,Month:eunwolProfile.m,Day:eunwolProfile.d,CalType:eunwolProfile.calType,
+          Hour:eunwolProfile.hourValue||'unknown',ProfileName:eunwolProfile.name||''
+        }))field(fieldName).value=String(value);
+        field('Leap').checked=Boolean(eunwolProfile.isLeap);
+      }
+      eunwolTime.value=eunwolClock||'';
+      birthFromFields();
+      render(eunwolProfile?1:0,true);
+      return;
+    }
     if((topic==='newyear')!==(selectedTopic==='newyear')){
       step=0;saved.value='';loadAiSavedProfile('');birthFromFields();
       previousQuestion='';question.value='';awaitingAuth=false;
@@ -709,7 +823,7 @@
     core.fields.forEach(id => { values[id] = field(id).value; });
     try {
       const selections = Object.fromEntries(['SavedProfile','CompareProfile','CompareProfile2'].map(id => [id, owner() ? field(id).value : '']));
-      sessionStorage.setItem(key, JSON.stringify({version:1,at:Date.now(),owner:owner(),awaitingAuth,paused,step,values,selections,leap:field('Leap').checked,question:question.value,previousQuestion,birthText:birthInput.value,topic:selectedTopic,reportMode,reportChoice}));
+      sessionStorage.setItem(key, JSON.stringify({version:1,at:Date.now(),owner:owner(),awaitingAuth,paused,step,values,selections,leap:field('Leap').checked,question:question.value,previousQuestion,birthText:birthInput.value,topic:selectedTopic,reportMode,reportChoice,...(isEunwolEntry()?{eunwolTime:eunwolTime.value}:{})}));
       return true;
     } catch (_) { return false; }
   }
@@ -724,6 +838,16 @@
     start(options={}){
       requestedEntry={topic:'newyear',report:true,resetStep:Boolean(options?.resetStep)};
       if(document.getElementById('aiChatPanel').style.display==='flex')document.getElementById('consultationExit').click();
+      goTo('home',undefined,{skipHistory:true});
+      showAiChatSetupStep({deferAgeConfirmation:true});
+      if(visible&&setup.style.display==='block')applyRequestedEntry();
+    }
+  };
+
+  window.TaekilGuidedEunwol={
+    start(options={}){
+      if(document.getElementById('aiChatPanel').style.display==='flex')leaveReportStage();
+      requestedEntry={topic:'eunwol',report:true,...options};
       goTo('home',undefined,{skipHistory:true});
       showAiChatSetupStep({deferAgeConfirmation:true});
       if(visible&&setup.style.display==='block')applyRequestedEntry();
@@ -751,22 +875,24 @@
       });
     }
   }
-  let annualNavigating=false;
-  function leaveAnnualStage(){
-    annualNavigating=true;
+  let reportNavigating=false;
+  function leaveReportStage(){
+    reportNavigating=true;
     try{document.getElementById('consultationExit').click();}
-    finally{annualNavigating=false;}
+    finally{reportNavigating=false;}
   }
   document.getElementById('consultationExit').addEventListener('click',()=>{
-    if(!annualNavigating&&selectedTopic==='newyear'&&document.getElementById('view-home').classList.contains('visible')){
+    if(!reportNavigating&&selectedTopic==='newyear'&&document.getElementById('view-home').classList.contains('visible')){
       window.TaekilAnnualReader?.cancelCouponEntry();
       goTo('home');
     }
+    if(!reportNavigating&&isEunwolEntry()&&document.getElementById('view-home').classList.contains('visible'))goTo('eunwol');
   });
   window.addEventListener('popstate',()=>{
+    if(isEunwolEntry()&&setup.style.display==='block'&&routeAtLocation()!=='eunwol')leaveReportStage();
     if(selectedTopic==='newyear'&&setup.style.display==='block'&&!['newyear','newyear-personal'].includes(routeAtLocation())){
       window.TaekilAnnualReader?.cancelCouponEntry();
-      leaveAnnualStage();
+      leaveReportStage();
     }
   });
   pause.addEventListener('click', () => {
@@ -776,7 +902,10 @@
       return;
     }
     focusResume = true;
-    document.getElementById('consultationExit').click();
+    if(isEunwolEntry()){
+      leaveReportStage();
+      goTo('home');
+    }else document.getElementById('consultationExit').click();
     refreshResumeCard();
   });
   resumeCard.addEventListener('click', () => {
@@ -792,10 +921,12 @@
     if (!draft) return false;
     fillAiChatDateSelects();
     ['SavedProfile','CompareProfile','CompareProfile2'].forEach(id => { field(id).value = draft.selections[id]; });
-    core.fields.forEach(id => { field(id).value = draft.values[id]; });
-    field('Leap').checked = draft.leap; question.value = draft.question; previousQuestion = draft.previousQuestion;
     reportMode=Boolean(draftReport(draft));
     showTopic(draft.topic);
+    allowEunwolYear(draft.values.Year);
+    core.fields.forEach(id => { field(id).value = draft.values[id]; });
+    eunwolTime.value=draft.eunwolTime||'';
+    field('Leap').checked = draft.leap; question.value = draft.question; previousQuestion = draft.previousQuestion;
     reportChoice=draft.reportChoice??draft.seohwaChoice??0;
     birthFromFields(); if (draft.birthText) birthInput.value = draft.birthText;
     awaitingAuth = draft.awaitingAuth;
@@ -836,15 +967,29 @@
   }
   async function submitEntry(resumeCheckout=false) {
     if (!validateDate()) { render(1, true); validateDate(); return; }
+    if(isEunwolEntry()){
+      const profile={...entryProfile(),name:field('ProfileName').value.trim()};
+      let prepared;
+      try{
+        prepared=window.TaekilEunwolChart.prepareEntry(profile,reportChoice,eunwolTime.value);
+      }catch(e){
+        render(2,true);
+        error.textContent=e.message||'출생 시각을 확인해 주세요.';
+        return;
+      }
+      try{sessionStorage.removeItem(key);}catch{}
+      leaveReportStage();
+      window.TaekilEunwolAccess.openPreview(prepared,profile,eunwolTime.value);
+      return;
+    }
     if(currentReport()&&(selectedTopic==='newyear'||window.TaekilSeohwaReport)){
-      const profile={y:+field('Year').value,m:+field('Month').value,d:+field('Day').value,calType:field('CalType').value,
-        isLeap:field('CalType').value==='lunar'&&field('Leap').checked,hourValue:field('Hour').value,gender:field('Gender').value};
+      const profile=entryProfile();
       if(selectedTopic==='newyear'){
         try{
           profile.name=field('ProfileName').value.trim()||'나';
           window.TaekilAnnualReader.checkBirth(profile);
           try{sessionStorage.removeItem(key);}catch{}
-          leaveAnnualStage();
+          leaveReportStage();
           window.TaekilAnnualReader.open(profile);
         }catch(e){error.textContent=e.message||'신년운세를 열지 못했어요.';}
         return;
@@ -876,11 +1021,12 @@
     if (!window.resumeGuidedConsultation()) {
       read();
       if (changed) {
-        const annualEntryOpen=selectedTopic==='newyear'&&setup.style.display==='block';
+        const activeReport=(selectedTopic==='newyear'||isEunwolEntry())&&setup.style.display==='block'?selectedTopic:'';
+        eunwolTime.value='';
         question.value = ''; previousQuestion = ''; birthInput.value = ''; awaitingAuth = false;
-        reportMode=annualEntryOpen;
-        showTopic(annualEntryOpen?'newyear':'');
-        if(annualEntryOpen){
+        reportMode=Boolean(activeReport);
+        showTopic(activeReport);
+        if(activeReport){
           refreshAiProfileSelectors();
           saved.value='';loadAiSavedProfile('');birthFromFields();
           render(0);

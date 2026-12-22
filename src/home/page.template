@@ -311,8 +311,8 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="admin-analytics.js?v=admin-desk"></script>
 <script src="admin-shortcuts.js?v=admin-desk"></script>
 
-<link rel="stylesheet" href="consultation-stage.css?v=chat-layers-1121">
-<script src="consultation-personas.js?v=eunwol-1"></script>
+<link rel="stylesheet" href="consultation-stage.css?v=eunwol-shared-entry">
+<script src="consultation-personas.js?v=eunwol-2"></script>
 <link rel="stylesheet" href="consultation-stories.css?v=scene-letter-1">
 <script src="consultation-additional-stories.js?v=20261118-questions"></script>
 <!-- story-reading-templates -->
@@ -339,9 +339,10 @@ const ADMIN_EMAIL = "green092432@gmail.com";
     <video data-advisor="mujin" data-story-preview-video data-video-src="/assets/consultant-mujin-chapter-film.mp4" aria-hidden="true" muted loop playsinline preload="none" hidden></video>
   </div>
 </dialog>
-<link rel="stylesheet" href="yeonwoo-video.css?v=cover-play-2"><script src="yeonwoo-video.js?v=cover-play-3"></script><script src="premium-motion.js" defer></script>
-<script src="consultation-draft-core.js?v=shared-annual-entry-dec04"></script>
-<script src="consultation-stage.js?v=advisor-restore-1"></script>
+<link rel="stylesheet" href="yeonwoo-video.css?v=cover-play-2"><script src="yeonwoo-video.js?v=cover-play-4"></script><script src="premium-motion.js" defer></script>
+<script src="/eunwol/reading.js?v=2"></script>
+<script src="consultation-draft-core.js?v=eunwol-shared-entry"></script>
+<script src="consultation-stage.js?v=eunwol-shared-entry"></script>
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
@@ -382,7 +383,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="date-comparison.css?v=date-edition-dec07">
 <script src="account-report-client.js?v=coupon-switch-1"></script>
 <link rel="stylesheet" href="eunwol-access.css?v=3">
-<script src="eunwol-access.js?v=6"></script>
+<script src="eunwol-access.js?v=7"></script>
 <script src="report-decision-core.js?v=reading-decisions-2"></script>
 <link rel="stylesheet" href="opening-report.css?v=opening-dock-dec11">
 <script src="opening-report.js?v=reading-decisions-2"></script>

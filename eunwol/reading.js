@@ -1,4 +1,5 @@
 // Local reading. Use the same day stem, hidden stem and solar term convention as relationship-report-periods.
+(function(root){
 const stars={
  比肩:['비견','나란히 뛰는 동료','자기 몫을 끝까지 해내는 사람과 짝을 지으세요.','상대가 먼저 만든 초안을 보면 내 계획의 빈칸이 빨리 보입니다.','말없이 대신 끝내 주면 다음에도 그 몫이 남아요.','각자 한 장씩 써 와서 바꿔 읽을까요?','역할을 나누기','같은 일을 해 본 사람에게 걸린 시간을 물어보세요.'],
  劫财:['겁재','사람을 모으는 기획자','혼자 모으기 어려운 사람을 한자리에 불러 줄 이가 귀합니다.','판을 넓히는 힘은 좋지만 사람마다 기대하는 대가가 달라요.','소개 한 번과 계속 맡을 일을 섞지 마세요.','누구를 소개해 주실 수 있는지 먼저 알려 주실래요?','기여를 구분하기','둘이 함께 얻은 성과를 어떻게 나눌지 먼저 적으세요.'],
@@ -48,3 +49,41 @@ function readChart(ymd,cal,time,topic){
  });
  return {pair,date:date.toYmd(),time,topic,chapters:[civil.getYear(),civil.getMonth(),b.getDay(),time?b.getTime():'미상'],a:star(civil.getMonthGan()),z:root(b.getDayZhi()),outer:root(civil.getMonthZhi()),later:time?star(b.getTimeGan()):star(civil.getYearGan()),months};
 }
+
+function checkEntryDate(profile,topic){
+ if(typeof Solar==='undefined'||typeof Lunar==='undefined'||typeof LunarUtil==='undefined'){
+  throw Error('풀이 계산을 불러오지 못했어요. 페이지를 새로고침해 주세요.');
+ }
+ const ymd=String(profile.y)+String(profile.m).padStart(2,'0')+String(profile.d).padStart(2,'0');
+ const cal=profile.calType==='lunar'?(profile.isLeap?2:1):0;
+ readChart(ymd,cal,'12:00',topic);
+ return {ymd,cal,topic};
+}
+function prepareEntry(profile,topic,exactTime){
+ const input=checkEntryDate(profile,topic);
+ const hour=profile.hourValue;
+ const birthTimes=root.TaekilBirthTime;
+ const clock=minutes=>String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+ let time='';
+ let label='';
+ if(hour==='eunwol-exact'){
+  if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(exactTime))throw Error('정확한 시각을 입력하거나 시간대를 선택해 주세요.');
+  time=label=exactTime;
+ }else if(hour&&hour!=='unknown'){
+  const range=birthTimes.range(hour);
+  if(!range&&!/^(?:[0-9]|1[0-9]|2[0-3])$/.test(hour))throw Error('출생 시간대를 다시 골라 주세요.');
+  const from=range?.from??Number(hour)*60;
+  const to=range?.to??from+59;
+  const begin=readChart(input.ymd,input.cal,clock(from),topic);
+  const end=readChart(input.ymd,input.cal,clock(to),topic);
+  if(begin.chapters.slice(0,3).some((pillar,index)=>pillar!==end.chapters[index])){
+   throw Error('선택한 시간대 안에서 사주 기둥이 바뀌어요. 정확한 시각을 입력해 주세요.');
+  }
+  time=clock((range?.pillarHour??Number(hour))*60);
+  label=birthTimes.label(hour);
+ }
+ readChart(input.ymd,input.cal,time,topic);
+ return {input:{...input,time},timeLabel:label};
+}
+root.TaekilEunwolChart=Object.freeze({readChart,scenes,checkEntryDate,prepareEntry});
+})(globalThis);

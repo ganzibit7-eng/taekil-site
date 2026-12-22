@@ -78,10 +78,13 @@
    if(image.getAttribute('src')!==poster)image.src=poster;
    // The sibling image stays visible until playback starts. A video poster
    // would fetch it eagerly even while the entire consultation is hidden.
-   if(video.dataset.videoSrc===source)continue;
+   const fallback=phase==='entry'?persona.motion?.entryFallback:undefined;
+   if(video.dataset.videoSrc===source&&video.dataset.videoFallback===fallback)continue;
    const loaded=video.hasAttribute('src');
    pause(video);
    video.dataset.videoSrc=source;
+   if(fallback)video.dataset.videoFallback=fallback;
+   else delete video.dataset.videoFallback;
    const state=states.get(video);
    state.failed=false;
    if(loaded){video.removeAttribute('src');video.load();}

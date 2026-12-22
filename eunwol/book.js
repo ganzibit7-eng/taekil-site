@@ -1,11 +1,14 @@
 const $=id=>document.getElementById(id);
 const form=$('birth'), preview=$('preview'),book=$('book');
+const {readChart,scenes}=window.TaekilEunwolChart;
 const embedded=window.parent!==window;
 const host=()=>embedded?window.parent.TaekilEunwolAccess:null;
 
 let intakeReady=false;
 let intakeRequested=false;
 function requestIntake(){
+ if(!embedded){location.assign('/?eunwolIntake=1#eunwol');return;}
+ if(host()?.startIntake){host().startIntake();return;}
  if(!intakeReady){intakeRequested=true;return;}
  window.dispatchEvent(new Event('eunwol:start-intake'));
 }
@@ -258,7 +261,10 @@ if(embedded){
  window.TaekilEunwolReader=Object.freeze({
   start:requestIntake,
   resume(page){if(!book.hidden&&$(page)){resize();moveTo($(page));}},
-  read(input){window.dispatchEvent(new CustomEvent('eunwol:restore-intake',{detail:input}));read(input);},
+  read(input,displayName='',timeLabel=''){
+   window.dispatchEvent(new CustomEvent('eunwol:restore-intake',{detail:input}));
+   read(input,false,displayName,timeLabel);
+  },
   viewport(px){$('intake').style.setProperty('--entry-viewport',px+'px');},
   open(report,expiresAtMs){build(report,expiresAtMs);show('book')},
   clear(){book.replaceChildren();preview.replaceChildren();form.reset();window.dispatchEvent(new Event('eunwol:clear-intake'));show('story')}

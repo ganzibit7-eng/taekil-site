@@ -10,7 +10,7 @@
     'career-start', 'side-job', 'saving', 'career-growth',
     'study-routine', 'exam-planning', 'major-choice', 'new-learning',
     'first-home', 'family-boundaries', 'work-rest', 'friendships',
-    'move-planning', 'opening-plan', 'contract-prep','newyear']);
+    'move-planning', 'opening-plan', 'contract-prep','newyear','eunwol']);
   const normalizeTopic = value => topics.has(value) ? value : '';
   function birth(raw) {
     const digits = String(raw || '').replace(/\D/g,'').slice(0,8);
@@ -31,6 +31,7 @@
       return {version:1,at:data.at,owner:String(data.owner || ''),awaitingAuth:data.awaitingAuth === true,
         paused:data.paused === true,step:Math.min(5,Math.max(0,Number.isInteger(data.step) ? data.step : 0)),values,
         leap:data.leap === true,question:String(data.question || '').slice(0,200),birthText:birth(data.birthText).text,
+        ...(data.topic==='eunwol'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.eunwolTime)?{eunwolTime:data.eunwolTime}:{}),
         topic:normalizeTopic(data.topic),previousQuestion:String(data.previousQuestion || '').slice(0,200),
         ...(data.topic==='love' && [0,1,2].includes(data.seohwaChoice)?{seohwaChoice:data.seohwaChoice}:{}),
         ...(typeof data.reportMode==='boolean'?{reportMode:data.reportMode}:{}),

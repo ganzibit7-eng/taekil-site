@@ -150,11 +150,12 @@
  $('entryUnknownTime').addEventListener('click',()=>{fillTime('unknown');visit(3);});
  $('entryBack').addEventListener('click',()=>step?visit(step-1):leave());
  $('entryLeave').addEventListener('click',leave);
- function start(event){event.preventDefault();visit(step);}
+ function start(event){event.preventDefault();requestIntake();}
  $('startReading').addEventListener('click',start);
  document.querySelector('.skip').addEventListener('click',start);
  window.addEventListener('eunwol:start-intake',()=>visit(step));
- $('preview').addEventListener('click',event=>{if(event.target.closest('[data-edit-eunwol]'))visit(1);});
+ $('preview').addEventListener('click',event=>{if(!event.target.closest('[data-edit-eunwol]'))return;
+  if(host()?.startIntake)host().startIntake(true);else visit(1);});
  window.addEventListener('eunwol:clear-intake',()=>{
   step=topic=calendar=0;savedProfiles=[];saved.replaceChildren();
   select(topics,topic);updateCalendar();fillTime('unknown');

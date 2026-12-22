@@ -24,6 +24,8 @@
   const client=window.TaekilAccountReport;
   const checkout=window.TaekilCheckout;
   let selected=null;
+  let latestEntry=null;
+  let pendingPreview=null;
   let reopenOffer=false;
   let owner=accountStore.owner();
   let revision=0;
@@ -74,7 +76,41 @@
     window.scrollTo({top:Math.max(0,top),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     gate.querySelector('h2').focus({preventScroll:true});
   }
-  dockButton.onclick=()=>view.dataset.reader==='preview'?toGate():reader()?.start();
+  function startIntake(edit=false){
+    const guided=window.TaekilGuidedEunwol;
+    if(!guided){showToast('입력 화면을 불러오지 못했어요. 새로고침한 뒤 다시 시도해 주세요.');return;}
+    if(!edit||!selected){guided.start();return;}
+    const {ymd,cal,time,topic}=selected;
+    const known=latestEntry&&['ymd','cal','time','topic'].every(key=>latestEntry.input[key]===selected[key]);
+    guided.start({
+      eunwolChoice:topic,
+      eunwolClock:known?latestEntry.exactTime:time,
+      eunwolProfile:known?latestEntry.profile:{
+        y:+ymd.slice(0,4),m:+ymd.slice(4,6),d:+ymd.slice(6,8),calType:cal?'lunar':'solar',
+        isLeap:cal===2,hourValue:time?'eunwol-exact':'unknown'
+      }
+    });
+  }
+
+  function openPreview({input,timeLabel},profile,exactTime){
+    latestEntry={input,profile,exactTime};
+    pendingPreview={input,timeLabel,name:profile.name};
+    goTo(route);
+    mount();
+    if(!showPendingPreview())frame.loading='eager';
+  }
+
+  function showPendingPreview(){
+    const target=reader();
+    if(!pendingPreview||!visible()||!target)return false;
+    const {input,timeLabel,name}=pendingPreview;
+    pendingPreview=null;
+    try{target.read(input,name,timeLabel);}
+    catch{showToast('무료 첫 장을 열지 못했어요. 입력을 다시 확인해 주세요.');}
+    return true;
+  }
+
+  dockButton.onclick=()=>view.dataset.reader==='preview'?toGate():startIntake();
   // Safari may lay out the new iframe size a frame after the step transition.
   if('ResizeObserver' in window){
     const dockLayout=new ResizeObserver(()=>requestAnimationFrame(updateDock));
@@ -308,7 +344,14 @@
       if(panel.open)panel.close();
       return;
     }
-    if(!frame.getAttribute('src'))frame.src='/eunwol/?v=6';
+    const entryUrl=new URL(location.href);
+    if(entryUrl.searchParams.get('eunwolIntake')==='1'){
+      entryUrl.searchParams.delete('eunwolIntake');
+      history.replaceState(null,'',entryUrl);
+      startIntake();
+      return;
+    }
+    if(!frame.getAttribute('src'))frame.src='/eunwol/?v=7';
     setReaderViewport();
     if(selected&&!gate.hidden)offer(selected);
     returnFromCheckout();
@@ -391,6 +434,7 @@
       readyReport=null;
       display(data);
     }
+    if(showPendingPreview())return;
     const returned=visible()&&window.TaekilAccountAge.takeReturnedOffer(route);
     if(returned&&reader()){
       try{reader().read(returned);requestAnimationFrame(toGate);}
@@ -408,6 +452,8 @@
     if(owner&&next!==owner){
       setChatReturn(null);
       readyReport=null;
+      pendingPreview=null;
+      latestEntry=null;
       reopenOffer=false;
       selected=null;
       if(panel.open)panel.close();
@@ -433,7 +479,7 @@
         return [{name:String(profile.name||'나').slice(0,20),ymd,hourValue:String(profile.hourValue??'unknown'),cal:profile.calType==='lunar'?(profile.isLeap?2:1):0}];
       });
     },
-    scroll,offer,showHistory,setMode,ask
+    scroll,offer,showHistory,setMode,ask,startIntake,openPreview
   });
   mount();
 })();

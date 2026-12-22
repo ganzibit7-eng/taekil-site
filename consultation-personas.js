@@ -5,7 +5,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
   const profiles = new Map([
     ['eunwol', {id:'eunwol', name:'은월', specialty:'귀인운·인연의 경계', portrait:'eunwol/eunwol.webp',
-      motion:{entry:'eunwol/eunwol-river.mp4?v=2',chat:'eunwol/eunwol-river.mp4?v=2'}, questions:[
+      motion:{entry:'eunwol/eunwol-river.mp4?v=2',entryFallback:'eunwol/eunwol-river.webm?v=2',chat:'eunwol/eunwol-river.mp4?v=2'}, questions:[
       ['나를 돕는 사람','제 사주를 보면 어떤 방식으로 도움을 주는 사람이 잘 맞나요? 가까운 사람 중에서 알아볼 단서도 알려주세요.'],
       ['첫 부탁','도움이 필요하지만 부담을 주고 싶지 않아요. 제 성향에 맞춰 부탁을 시작할 한마디를 같이 정해 주세요.'],
       ['지켜야 할 선','친한 사람이 부탁할 때 무리해서 떠맡지 않으려면 어디까지 돕는 게 좋을까요? 제 사주를 참고해 거절할 말도 알려주세요.']
@@ -90,7 +90,7 @@
     ['jeongon', {id:'jeongon', name:'정온', specialty:'계약 전 점검', portrait:'assets/topic-contract-prep-portrait.webp', motion:{entry:'assets/consultant-jeongon-intro.mp4',chat:'assets/consultant-jeongon-chat.mp4',chapter:'assets/consultant-jeongon-chapter-film.mp4'}, questions:[["맡을 업무가 어디까지인지 모르겠어요","업무 계약을 앞두고 어디까지 맡게 되는지 모르겠어요. 제 사주에서 역할을 감당하는 방식을 살피고 서명하기 전에 물어볼 첫 질문을 알려주세요."],["보수와 부담이 맞는지 궁금해요","업무 조건을 계약서로 받았는데 보수와 부담이 균형이 맞는지 고민이에요. 제 사주를 바탕으로 제안을 비교할 조건을 알려주세요."],["상대에게 확인할 말을 정하고 싶어요","계약 전 업무 범위와 변경 때의 기준을 확인하고 싶어요. 제 사주를 참고해 관계를 해치지 않고 물어볼 말을 만들어 주세요."]]}]
   ]);
   const topics = new Map([
-    ['love','seohwa'], ['first-date','harin'], ['reunion','ijun'],
+    ['eunwol','eunwol'], ['love','seohwa'], ['first-date','harin'], ['reunion','ijun'],
     ['wealth','dogyeom'], ['saving','daon'],
     ['career','mujin'], ['career-start','haeon'], ['side-job','taeyul'], ['career-growth','sihyeon'],
     ['marriage','yeonseo'], ['wedding','sodam'],
