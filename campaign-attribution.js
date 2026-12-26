@@ -16,6 +16,11 @@
  }
  try{localStorage.removeItem('taekilso_campaign_v1');sessionStorage.removeItem('taekilso_preview_funnel_v1');}catch(_){}
  const sent=new Set(),pending=new Set();
+ const instagramSignup='taekilso_ig_annual_signup_at';
+ const instagramStages=new Set(['igAnnualLanding','igAnnualStart','igAnnualPreview','igAnnualLogin','igAnnualSignup','igAnnualTrial']);
+ function instagramAnnual(field){
+   if(instagramStages.has(field))void emit({kind:'funnel',field});
+ }
  async function post(event,actor){
   const headers={'Content-Type':'application/json'};
   if(actor&&!actor.isAnonymous)headers.Authorization='Bearer '+await actor.getIdToken();
@@ -45,8 +50,24 @@
  document.addEventListener('click',event=>{
    const card=event.target.closest?.('#homeDirectory [data-story-topic]');
    if(card&&!reportTopics.includes(card.dataset.storyTopic))activity('card_'+card.dataset.storyTopic);
-   if(event.target.closest?.('#authOverlay button[data-provider]:not(:disabled)'))activity('loginStart');
+   const provider=event.target.closest?.('#authOverlay button[data-provider]:not(:disabled)');
+   if(provider){
+     activity('loginStart');
+     try{
+       if(provider.closest('.annual-instagram-auth[data-instagram-annual-ad]')){
+         sessionStorage.setItem(instagramSignup,String(Date.now()));
+         instagramAnnual('igAnnualLogin');
+       }else sessionStorage.removeItem(instagramSignup);
+     }catch(_){}
+   }
  },true);
+ window.addEventListener('taekilso:signupCreated',()=>{
+   try{
+     const age=Date.now()-Number(sessionStorage.getItem(instagramSignup));
+     sessionStorage.removeItem(instagramSignup);
+     if(age>=0&&age<15*60000)instagramAnnual('igAnnualSignup');
+   }catch(_){}
+ });
  async function activity(field){
   if(!['taekilso.com','www.taekilso.com'].includes(location.hostname)||!enabled()||!allowedActions.has(field))return;
   await firebaseAuthSettled;
@@ -56,7 +77,7 @@
    try{const r=await post(event,null);if(!r || r.status<500)return;}catch(_){}
   }
  }
- window.TaekilCampaign={analytics:()=>enabled()?{seoSlug:typeof getSeoAttribution==='function'?getSeoAttribution()?.slug||'':''}:{disabled:true},emit,activity};
+ window.TaekilCampaign={analytics:()=>enabled()?{seoSlug:typeof getSeoAttribution==='function'?getSeoAttribution()?.slug||'':''}:{disabled:true},emit,activity,instagramAnnual};
  // Observe route entry, including direct links and back/forward restoration.
  // A transport retry reuses the original event ID inside activity().
  const reportViews={

@@ -276,7 +276,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="account-session-core.js?v=20261111-1"></script>
 <script src="checkout-availability.js?v=coupon-switch-1"></script>
 <script src="metrics-preference.js?v=1"></script>
-<script src="/account-age.js?v=eunwol-offer-1"></script>
+<script src="/account-age.js?v=annual-instagram-1"></script>
 <script src="privacy-controls.js?v=modal-host-1"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.5/lunar.min.js" integrity="sha384-qgrj9Ih88CpqQEaDKCVdEY+GvClfNBHPQECl6AaMJnZm/lkMtciFybNl4K6WlT7E" crossorigin="anonymous"></script>
@@ -308,7 +308,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <!-- include experience.fragment -->
 <script src="admin-payment-baseline.js?v=payment-traffic-1"></script><script src="admin-analytics-core.js?v=report-visits-dec07"></script>
 <script src="admin-stat-reads.js?v=member-recovery-dec06"></script>
-<script src="admin-analytics.js?v=admin-desk"></script>
+<script src="admin-analytics.js?v=instagram-funnel-1"></script>
 <script src="admin-shortcuts.js?v=admin-desk"></script>
 
 <link rel="stylesheet" href="consultation-stage.css?v=eunwol-shared-entry">
@@ -355,14 +355,14 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="paid-brief.css?v=1">
 <script src="paid-brief.js?v=1"></script>
 <script src="report-pillar-guide.js?v=scene-practice-1"></script>
-<link rel="stylesheet" href="newyear-consultation.css?v=trial-stable-1">
+<link rel="stylesheet" href="newyear-consultation.css?v=instagram-reading-1">
 <link rel="stylesheet" href="report-pages-preview.css?v=ink-episode-1">
 <script src="report-pages-preview.js?v=first-frame-1"></script><script src="report-write-estimate.js?v=eunwol-time"></script>
 <script src="report-art.js?v=winter-proof-1"></script>
 <script src="report-purchase-folios.js?v=review-book-1"></script>
 <script src="annual-reading-layout.js?v=annual-clock-1"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=personal-brief-1"></script><script src="newyear-example.js?v=scene-art-3"></script>
+<script src="newyear-consultation.js?v=instagram-reading-1"></script><script src="newyear-example.js?v=instagram-page-2"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=purchase-paths-dec06"></script>
@@ -378,7 +378,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="report-coupons.css?v=next-report-1">
 <script src="report-coupons.js?v=eunwol-coupon-1"></script>
 <script src="report-coupon-use.js?v=next-action-1"></script>
-<script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=report-visits-dec07"></script>
+<script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=instagram-funnel-2"></script>
 <script src="preview-funnel.js?v=20261119-daily"></script>
 <link rel="stylesheet" href="date-comparison.css?v=date-edition-dec07">
 <script src="account-report-client.js?v=coupon-switch-1"></script>

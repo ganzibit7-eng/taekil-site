@@ -61,6 +61,12 @@
     sync();
     return intent;
   }
+  function reuseGuestConfirmation() {
+    if (!ageRow.hidden && window.TaekilPrivacy?.confirmAge()) {
+      checkbox.checked = true;
+      sync();
+    }
+  }
   function endProvider(name) {
     if (activeProvider !== name) return;
     activeProvider = null;
@@ -226,6 +232,6 @@
     job.promise = verify(job,ref).finally(() => { if (lookup === job) lookup = null; });
     return job.promise;
   }
-  window.TaekilAccountAge = {entry,open,sync,beginProvider,endProvider,connect,setLoginOffer,takeReturnedOffer,takeCouponIntent,rememberRedirect,returnRoute,takeRedirect,observe,ensure,
+  window.TaekilAccountAge = {entry,open,sync,beginProvider,endProvider,reuseGuestConfirmation,connect,setLoginOffer,takeReturnedOffer,takeCouponIntent,rememberRedirect,returnRoute,takeRedirect,observe,ensure,
     confirmed:() => !!verifiedUid && verifiedUid === uidNow()};
 })();

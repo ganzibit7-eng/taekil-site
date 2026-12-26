@@ -184,9 +184,18 @@
     const reviewNotice=reviewCount?`<button type="button" class="aa-review-jump" data-aa-review-jump><span>이용권 지급 확인 필요</span><strong>${fmt(reviewCount)}건</strong></button>`:'';
     const b=baselineData?.ok.orders?{revenue:baselineData.orders.filter(A.settledPaid).reduce((n,o)=>n+A.number(o.amount),0),count:baselineData.orders.filter(A.settledPaid).length}:null;
     const correction=b?`테스트 주문 제외 후 조회된 누적 결제 <b>${fmt(b.revenue)}원 · ${fmt(b.count)}건</b>`:baselineData?'주문 기록을 불러오지 못했습니다.':'최근 주문 집계는 오늘 보기에서 확인할 수 있어요.';
+    const instagramSteps=[
+      ['igAnnualLanding','광고 랜딩 도착'],['igAnnualStart','정보 입력 시작'],['igAnnualPreview','짧은 풀이 확인'],
+      ['igAnnualLogin','소셜 로그인 시도'],['igAnnualSignup','신규 가입 완료'],['igAnnualTrial','한 달 풀이 완료']
+    ].map(([field,label])=>[label,data.funnel.filter(day=>day.date>=start&&day.date<=end)
+      .reduce((total,day)=>total+A.number(day[field]),0)]);
     root.querySelector('#aaReport').innerHTML=`<div class="aa-kpis">${kpi('방문 기록',visitsOK?fmt(r.visits):'—',visitsOK?delta(r.visits,p.visits)+' · 방문 집계 기준':'방문 기록 조회 실패')}${kpi('신규 가입 이벤트',funnelOK?fmt(r.signups):'—',funnelOK?delta(r.signups,p.signups):'행동 기록 조회 실패')}${kpi('완료 주문 저장 금액',paidOK?fmt(r.revenue)+'원':'—',paidOK?'주문에 저장된 금액 · 테스트 제외 · 실제 매출 대조 필요'+(data.capped?' · 부분 집계':''):'주문 원장 조회 실패')}${kpi('완료 주문 / 평균 주문금액',paidOK?fmt(r.paid)+'건':'—',paidOK?'완료 주문당 '+(r.aov==null?'계산할 주문 없음':fmt(r.aov)+'원'):'주문 원장 조회 실패')}</div>
     ${reviewNotice}
     ${reportStages(r.productActivity,start,end)}
+    <section class="aa-panel"><h3>인스타그램 신년운세 광고</h3><p>새 광고 화면에서 집계한 단계별 건수입니다. 로그인 시도와 한 달 풀이에는 기존 회원도 포함됩니다.</p>${funnelOK
+      ?table(['단계','건수'],instagramSteps.map(([label,count])=>[label,fmt(count)]),'선택한 기간에 기록이 없습니다.')
+        +`<p>신규 가입 ÷ 광고 랜딩 도착 · ${instagramSteps[0][1]?ratio(instagramSteps[4][1],instagramSteps[0][1]):'—'}</p>`
+      :'<p class="aa-empty">가입 단계 집계를 불러오지 못했습니다.</p>'}</section>
     ${paymentDetails(r.transactions,paidOK)}
     <details class="aa-breakdown"${expandedBreakdown?' open':''}><summary>일별 추이와 유입 상세</summary>
     <aside class="aa-baseline"><span class="aa-eyebrow">테스트 매출 구분</span><p>${correction}</p><small>운영자가 테스트로 확인한 2026년 11월 11일 01:36:26 이전 생성 주문을 제외했습니다.</small></aside>

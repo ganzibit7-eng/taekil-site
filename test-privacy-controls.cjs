@@ -10,7 +10,7 @@ test('consent is a separate pre-entry screen with cancellation, repeat entry, an
   let click; const confirmButton={disabled:false}, progress={textContent:''};
   const screen = {hidden:true,querySelector:selector=>selector.startsWith('[data-') ? confirmButton : {focus(){}},scrollIntoView(){},addEventListener(_,fn){click=fn;},removeEventListener(){click=null;}};
   const view = {classList:{contains:()=>true}};
-  const host = {closest:()=>view,before(){},setAttribute(){},removeAttribute(){}};
+  const host = {closest:selector=>selector==='.view'?view:null,before(){},setAttribute(){},removeAttribute(){}};
   const document = {getElementById:id=>({authAgeConfirmed:checkbox,aiTransferScreen:screen,aiConsentSaveStatus:progress}[id]),addEventListener(){}};
   const sessionStorage = {getItem:k=>rows.get(k),setItem:(k,v)=>rows.set(k,v),removeItem:k=>rows.delete(k)};
   let saved={noticeVersion:'2026-11-19-v1',revision:0,state:'not_granted'};
@@ -25,6 +25,9 @@ test('consent is a separate pre-entry screen with cancellation, repeat entry, an
   assert.equal(rows.has('taekilso_kakao_access_token'),false);
   assert.equal(privacy.confirmAge(),true);
   assert.equal(privacy.hasAIConsent(),false);
+  const closedHost={...host,closest:selector=>selector==='dialog'?{open:false}:host.closest(selector)};
+  assert.equal(await privacy.confirmAI(closedHost),false);
+  assert.equal(screen.hidden,true);
   const cancel=privacy.confirmAI(host);await new Promise(setImmediate);
   assert.equal(screen.hidden,false);
   click({target:{closest:()=>({dataset:{aiConsent:'cancel'}})}});

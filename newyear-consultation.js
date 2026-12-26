@@ -18,6 +18,16 @@
   const button=(text,action,primary=false)=>{const b=el('button',text,'btn'+(primary?' btn-primary':''));b.type='button';b.addEventListener('click',action);return b;};
   const loggedIn=()=>!!((typeof getKakaoUser==='function'&&getKakaoUser())||(typeof firebaseAuthUser!=='undefined'&&firebaseAuthUser&&!firebaseAuthUser.isAnonymous));
   const owner=()=>typeof getCurrentUserKey==='function'?getCurrentUserKey():null;
+  const trialTopics=['직업·사업','수입·자산','연애·결혼','가족·건강관리'];
+  const landingUrl=new URL(location.href);
+  const instagramCampaign=['/','/consultation/newyear/'].includes(landingUrl.pathname)&&
+    landingUrl.searchParams.get('utm_campaign')?.trim()==='instagram_newyear_2027';
+  if(instagramCampaign&&['','#newyear','#newyear-example'].includes(landingUrl.hash)&&
+    !['code','error','annualOrder'].some(key=>landingUrl.searchParams.has(key))){
+    landingUrl.hash='newyear-trial';
+    history.replaceState(history.state,'',landingUrl);
+  }
+  const instagramEvent=field=>{if(instagramCampaign||instagramAdEntry)window.TaekilCampaign?.instagramAnnual?.(field);};
   async function request(operation,profile,extra={},action='newyear-report'){
     const accountToken=window.accountStore.snapshot();
     const actor=owner(),headers=await getAiRequestHeaders();
@@ -80,7 +90,8 @@
     dockButton.textContent=trialResult?'전체 풀이 보기':dockLabel;
     const guestEntrance=!trialOpen&&!loggedIn()&&!content.firstElementChild&&
       !view.matches('.has-report,.is-generating')&&!new URLSearchParams(location.search).has('annualOrder');
-    dockEligible=active&&!view.matches('.annual-intake,.annual-personal-checkout')&&(!!target||guestEntrance);
+    const compactLanding=view.classList.contains('annual-trial-route');
+    dockEligible=active&&!compactLanding&&!view.matches('.annual-intake,.annual-personal-checkout')&&(!!target||guestEntrance);
     view.classList.toggle('has-purchase-dock',dockEligible);
     syncReaderLayout();
     if(dockTarget!==target){
@@ -106,10 +117,16 @@
   const entryNext=entryReading.querySelector('[data-entry-next]');
   const entryKey='taekilso_annual_birth_entry_v1';
   let enteredProfile=null,enteredBy=null,enteredMode=null;
+  let instagramTopic='';
+  let instagramAdEntry=false;
+  let continueInstagramTrial=false;
+  const authTrialCopy='방금 입력한 생년월일과 주제로 이어집니다. 처음 오시면 선택한 계정으로 가입돼요. 한 달 풀이는 계정당 한 번 무료예요.';
   function intakeMode(on){
     view.classList.toggle('annual-intake',on);syncDock();
   }
   function startAnnualEntry(resetStep=false){
+    instagramTopic='';
+    instagramAdEntry=false;
     window.TaekilGuidedAnnual?.start({resetStep});
   }
   function formatEntryBirth(profile){
@@ -132,7 +149,13 @@
       guideEl=el('p',null,'annual-entry-next-note');
       entryNext.before(guideEl);
     }
-    if(loggedIn()){
+    if(instagramTopic&&loggedIn()){
+      guideEl.textContent='내 사주와 주제에 맞는 한 달, 그 이유와 오늘 해볼 일까지 알려드려요. 계정당 1회 무료예요.';
+      entryNext.textContent='내 한 달 무료 풀이 이어 읽기';
+    }else if(instagramTopic){
+      guideEl.textContent='한 달을 골라 그 이유와 오늘 해볼 일을 짚어드려요. 처음 로그인하면 가입돼요. 계정당 1회 무료예요.';
+      entryNext.textContent='로그인하고 내 한 달 무료로 보기';
+    }else if(loggedIn()){
       guideEl.textContent='계정당 1회 무료 체험이에요. 아래에서 보고 싶은 주제를 고르면 방금 입력한 생년월일로 한 달 풀이가 바로 이어져요.';
       entryNext.textContent='아래에서 주제 고르기';
     }else{
@@ -142,6 +165,9 @@
   }
   function clearEntry(){
     enteredProfile=null;enteredBy=null;enteredMode=null;entryReading.hidden=true;
+    instagramTopic='';
+    instagramAdEntry=false;
+    continueInstagramTrial=false;
     view.classList.remove('has-entry-reading','annual-personal-checkout');
     entryReading.querySelector('h2').textContent='';entryReading.querySelector('p[data-entry-reading-copy]').textContent='';
     entryReading.querySelector('.annual-entry-profile')?.remove();
@@ -150,7 +176,7 @@
   }
   function rememberEntry(loginKey=null){
     if(!enteredProfile)return;
-    try{sessionStorage.setItem(entryKey,JSON.stringify({profile:enteredProfile,by:enteredBy,mode:enteredMode,loginKey,at:Date.now()}));}catch{}
+    try{sessionStorage.setItem(entryKey,JSON.stringify({profile:enteredProfile,by:enteredBy,mode:enteredMode,loginKey,instagramTopic,instagramAdEntry,at:Date.now()}));}catch{}
   }
   function restoreEntry(loginKey=null,guest=false){
     try{
@@ -165,6 +191,8 @@
         enteredProfile=saved.profile;
         enteredBy=guestEntry?null:owner();
         enteredMode=saved.mode;
+        instagramTopic=saved.mode==='trial'&&trialTopics.includes(saved.instagramTopic)?saved.instagramTopic:'';
+        instagramAdEntry=!!instagramTopic&&saved.instagramAdEntry===true;
         if(signedInFromEntry)rememberEntry();
         if(loginKey)paintEntryReading(birth);
         return birth;
@@ -187,6 +215,166 @@
     }
     return birth;
   }
+  // A date without a birth time can span a change of solar term. Match the
+  // server's KST civil day and UTC+8 lunar engine, and only use a common month.
+  function previewNatalRelation(birth,stem){
+    if(typeof Solar==='undefined'||typeof LunarUtil==='undefined')return null;
+    const y=birth.getFullYear(),m=birth.getMonth(),d=birth.getDate();
+    const previous=new Date(Date.UTC(y,m,d-1));
+    try{
+      const first=Solar.fromYmdHms(previous.getUTCFullYear(),previous.getUTCMonth()+1,previous.getUTCDate(),23,0,0).getLunar().getMonthInGanZhiExact();
+      const last=Solar.fromYmdHms(y,m+1,d,22,59,59).getLunar().getMonthInGanZhiExact();
+      if(first!==last)return null;
+      return LunarUtil.SHI_SHEN[stem+first[0]]||null;
+    }catch{return null;}
+  }
+
+  function previewByTopic(topic,natal,annual,day){
+    // Birth-month tendencies and 2027 choices are separate from the trial's
+    // server-selected month. Do not imply a month, rank, event or outcome here.
+    const topics={
+      '수입·자산':{
+        title:'재물운',next:'내가 번 돈이 손에 남으려면, 어느 달을 눈여겨봐야 할까요?',
+        questions:{
+          상관:'내가 한 일에 제값을 받으려면, 어느 달을 눈여겨봐야 할까요?',
+          식신:'익숙한 일을 새 수입으로 잇고 싶다면, 어느 달을 살펴볼까요?',
+          편재:'새 일에 돈을 쓰기 전, 어느 달의 흐름부터 볼까요?',
+          겁재:'다른 사람과 돈을 나눌 때, 어느 달을 더 살펴봐야 할까요?'
+        },
+        habits:{
+          比肩:'돈 문제에선 내가 직접 값을 정할 수 있어야 마음이 편해요.',
+          劫财:'함께 돈을 쓸 때 내 몫보다 더 부담하고도 말을 못 꺼내기 쉬워요.',
+          食神:'한 번 해 본 일을 더 잘해서 다시 돈을 받는 데 강점이 있어요.',
+          伤官:'다른 사람이 불편해하던 걸 손봐 줄 때 내 실력이 돈이 돼요.',
+          正财:'한꺼번에 큰돈을 받는 일보다 정해진 날에 돈이 들어와야 계획을 잘 세워요.',
+          偏财:'돈이 될 만한 일은 빨리 알아봐요. 여러 건에 조금씩 손대다 비용도 같이 커지기 쉬워요.',
+          正官:'돈이 새기 쉬운 순간은 서로 생각한 일의 범위가 다를 때예요.',
+          七杀:'급한 부탁을 받으면 내 시간에 값을 매기는 일부터 뒤로 미루기 쉬워요.',
+          正印:'배워 둔 걸 누군가에게 설명해 주거나 대신 해 줄 때 수입의 실마리가 보여요.',
+          偏印:'다들 그냥 지나치는 불편에서 돈이 될 만한 아이디어를 잘 찾아요.'
+        },
+        choices:{
+          상관:'2027년엔 직접 고치기 전과 후를 보여주세요. “이렇게 바꾸면 매번 한 시간이 줄어요”라고 할 수 있는 일이 제값을 받기 좋아요.',
+          식신:'올해는 두 번째 부탁에 주목하세요. 한 번 만들어 둔 걸 다시 쓸 수 있다면 같은 돈을 받아도 손에 더 남아요.',
+          겁재:'올해 같이 벌자는 제안이 오면 비용을 누가 먼저 낼지부터 정하세요. 수익을 반씩 나눠도 준비 비용을 혼자 내면 계산이 달라져요.',
+          비견:'올해는 상대가 부르는 값에 바로 맞추지 마세요. 그 금액에 어디까지 해 줄 수 있는지 먼저 말해 두세요.',
+          정인:'올해는 새 수업을 결제하기 전에 이미 배운 걸로 작은 일 하나를 맡아보세요. 무엇을 더 배워야 할지도 그때 보여요.',
+          편인:'올해는 아이디어에 돈부터 쓰지 마세요. 견본 하나를 보여주고 실제로 얼마를 내고 쓸지 물어보세요.',
+          정관:'올해는 돈을 받기로 한 조건을 한 줄로 남기세요. 특히 나중에 추가된 일까지 처음 값에 묶이지 않게 하세요.',
+          편관:'올해는 급한 일을 받아주기 전에 밀리는 일부터 세어 보세요. 더 받는 돈보다 포기하는 몫이 클 수 있어요.',
+          정재:'올해는 매달 자동으로 빠지는 돈 한 가지부터 줄여보세요. 한 번 아낀 돈과 열두 번 남는 돈의 차이가 커요.',
+          편재:'올해 새 수입원을 시험한다면 첫 주문이 들어올 때까지 장비 구입은 미루세요. 작은 규모로도 돈이 남는지부터 보세요.'
+        }
+      },
+      '직업·사업':{
+        title:'일과 진로',next:'내 일을 한 단계 더 키우려면 어느 달을 살펴볼까요?',
+        questions:{
+          편관:'책임이 늘기 전에, 어느 달에 내 일정을 점검할까요?',
+          정관:'내 성과를 제대로 인정받으려면 어느 달을 눈여겨봐야 할까요?',
+          상관:'새로운 방식을 제안하고 싶다면 어느 달을 살펴볼까요?',
+          비견:'내가 주도할 일을 고른다면, 어느 달에 주목할까요?'
+        },
+        habits:{
+          比肩:'일의 순서를 스스로 정할 때 실력이 잘 드러나요.',
+          劫财:'여럿이 함께한 일에서 막상 내가 해낸 부분은 설명하지 않고 넘어가기 쉬워요.',
+          食神:'말로 길게 설득하는 자리보다 직접 만든 걸 보여주는 자리에서 강해요.',
+          伤官:'다들 당연하게 하는 일에서 굳이 두 번 할 필요 없는 절차를 잘 찾아내요.',
+          正财:'매일 빠뜨리지 않고 해 온 일이 쌓일수록 신뢰를 얻는 쪽이에요.',
+          偏财:'새로운 제안의 장점을 빨리 봐요. 그만큼 벌여 놓은 일을 끝낼 시간이 부족해지기 쉬워요.',
+          正官:'어디까지 해내야 인정받는지 분명할 때 집중력이 좋아요.',
+          七杀:'남들이 난감해하는 일에 먼저 손이 가요. 그러다 마무리까지 혼자 맡기 쉬워요.',
+          正印:'좋은 선례를 보고 내 것으로 익힐 시간이 있을 때 성장 속도가 빨라요.',
+          偏印:'정해진 답이 없는 문제에서 남들이 떠올리지 못한 방법을 시험하는 데 강해요.'
+        },
+        choices:{
+          상관:'올해는 회의에서 문제부터 지적하면 좋은 생각도 묻히기 쉬워요. 내가 고친 예시 하나를 먼저 보여주세요.',
+          식신:'올해는 결과물을 작게라도 끝내서 보여주세요. 뭘 더 준비할지 고민될 때 꺼내 보여줄 한 장이 긴 설명보다 힘이 있어요.',
+          겁재:'올해 함께 일할 때는 누가 최종 설명을 맡을지 정해 두세요. 내 아이디어를 직접 설명할 기회를 놓치지 마세요.',
+          비견:'올해 새 역할을 제안받으면 “제가 직접 결정해도 되는 건 어디까지인가요?”부터 물어보세요.',
+          정인:'올해 자리를 옮길 생각이라면 첫 달에 누구에게 일을 배울지 물어보세요. 막혔을 때 물어볼 사람이 있는지가 중요해요.',
+          편인:'올해는 새 방법을 작은 일에 먼저 써 보세요. 시간이나 실수가 얼마나 줄었는지 기록하면 다음 제안이 쉬워져요.',
+          정관:'올해는 일을 시작하기 전에 평가 기준을 맞추세요. 속도를 기대하는 자리에 완성도만 높여 가면 애쓴 만큼 알아주기 어려워요.',
+          편관:'올해 급한 일을 맡을 땐 “그럼 지금 하던 일 중 뭘 미룰까요?”를 같이 물으세요. 둘 다 제때 하겠다는 약속은 피하세요.',
+          정재:'올해는 매번 반복되는 일도 기록에 남기세요. 지난달보다 줄인 시간이나 비용이 내 기여를 설명할 근거가 돼요.',
+          편재:'올해 제안이 겹치면 다음 일로 연결될 한 건을 남기세요. 지금 일이 끝난 뒤 누구에게 무엇을 보여줄 수 있을지가 기준이에요.'
+        }
+      },
+      '연애·결혼':{
+        title:'인연과 관계',next:'마음을 전할지 조금 더 기다릴지, 어느 달을 살펴볼까요?',
+        questions:{
+          정관:'오래 갈 인연을 알아보려면, 어느 달을 눈여겨봐야 할까요?',
+          정재:'서로의 일상을 맞춰 가려면 어느 달을 살펴볼까요?',
+          편관:'관계의 속도를 조절하고 싶다면 어느 달을 살펴볼까요?',
+          식신:'먼저 만남을 제안하고 싶다면 어느 달에 주목할까요?'
+        },
+        habits:{
+          比肩:'좋아하는 사람이 생겨도 혼자 보내는 시간이 있어야 만남이 편안해요.',
+          劫财:'처음부터 상대에게 일정을 다 맞춰 주면 마음이 깊어질수록 내가 먼저 지쳐요.',
+          食神:'함께 밥을 먹을 때 말이 끊겨도 편한 사람에게 마음이 오래 가요.',
+          伤官:'서운해도 몇 번은 넘기다가 막상 말할 때는 표현이 날카로워지기 쉬워요.',
+          正财:'바쁜 날에도 시간을 조금씩 내주는 모습에서 애정을 느끼는 편이에요.',
+          偏财:'마음이 움직이면 다음 만남부터 먼 계획까지 한꺼번에 그리고 싶어져요.',
+          正官:'지나가듯 한 작은 약속까지 기억하고 지키는 사람에게 믿음이 가요.',
+          七杀:'상대가 서두를 때 내 마음을 살필 틈도 없이 대답부터 하기 쉬워요.',
+          正印:'힘들었다는 말을 꾸미지 않고 꺼낼 수 있는 사람에게 마음이 열려요.',
+          偏印:'답장이 짧아지면 그 이유를 혼자 여러 가지로 짚어보는 편이에요.'
+        },
+        choices:{
+          상관:'올해는 상대가 알아주길 기다리기보다 원하는 걸 짧게 말하세요. “답이 늦어질 땐 한마디만 남겨줘” 정도면 충분해요.',
+          식신:'올해 마음에 드는 사람이 있다면 같이 해보고 싶은 일 하나를 가볍게 건네세요. 다음엔 상대도 제안을 보태는지 보세요.',
+          겁재:'올해는 다른 사람의 연애 속도에 맞춰 결론을 서두르지 마세요. 둘이 편하게 만날 수 있는 횟수부터 이야기하세요.',
+          비견:'올해는 상대가 원하는 걸 묻기 전에 내 의견도 하나 꺼내세요. 서로 다른 취향을 어떻게 맞추는지 볼 수 있어요.',
+          정인:'올해는 내 얘기를 들은 뒤 판단을 미뤄주는 사람을 눈여겨보세요. 고마운 마음에 원치 않는 약속까지 잡을 필요는 없어요.',
+          편인:'올해는 말뜻이 애매할 때 혼자 답을 정하지 마세요. “나중에 보자는 건 다음 주쯤일까?”처럼 한 번만 확인하세요.',
+          정관:'올해는 약속이 어긋난 다음을 보세요. 미안하다는 말과 함께 다른 날짜를 먼저 내놓는지가 좋은 단서예요.',
+          편관:'올해는 대답을 재촉받을 때 하루쯤 생각할 시간을 요청하세요. 내 속도를 존중해 주는지도 중요한 답이에요.',
+          정재:'올해는 특별한 날보다 평범한 평일 저녁을 같이 보내보세요. 피곤한 날 서로 어떻게 배려하는지가 보여요.',
+          편재:'올해는 늘 가던 곳을 벗어나 함께 해보고 싶던 일을 하나 골라보세요. 처음 가는 곳에서 서로의 의견을 어떻게 듣는지 살펴보세요.'
+        }
+      },
+      '가족·건강관리':{
+        title:'가족과 생활 리듬',next:'나를 위한 시간을 먼저 비워 둘 달은 언제일까요?',
+        questions:{
+          겁재:'가족과 역할을 다시 나눌 때, 어느 달에 주목할까요?',
+          정재:'가족과 지출을 함께 점검하려면 어느 달을 살펴볼까요?',
+          정인:'혼자 해 오던 일을 나누고 싶다면 어느 달을 살펴볼까요?',
+          식신:'내 생활 리듬을 되찾으려면 어느 달을 눈여겨봐야 할까요?'
+        },
+        habits:{
+          比肩:'가족과 잘 지내더라도 내 뜻대로 쓸 시간이 꼭 필요한 편이에요.',
+          劫财:'한 번만 도와주겠다고 한 일이 어느새 내 고정 일정이 되기 쉬워요.',
+          食神:'끼니를 편하게 챙길 여유가 하루 전체의 리듬에 큰 영향을 줘요.',
+          伤官:'집안일이 불공평하다고 느끼면 참아 온 이야기까지 한꺼번에 꺼내기 쉬워요.',
+          正财:'가족을 챙길 때도 시간과 비용이 미리 정해져 있어야 마음이 놓여요.',
+          偏财:'사람을 만날 약속을 먼저 채우다 보면 정작 쉬는 날이 빠지기 쉬워요.',
+          正官:'한 번 가족에게 약속하면 사정이 달라져도 끝까지 지키려는 편이에요.',
+          七杀:'갑자기 챙길 일이 생기면 내 잠부터 줄여서 시간을 만들기 쉬워요.',
+          正印:'누군가 내 얘기를 들어주면 혼자 고민하던 일도 정리가 잘돼요.',
+          偏印:'잠들기 전까지 내일 할 일을 머릿속으로 되짚는 편이에요.'
+        },
+        choices:{
+          상관:'올해는 가족에게 부탁할 때 고쳐야 할 점을 늘어놓지 마세요. “이번 주 장보기는 맡아줄래?”처럼 한 가지를 정확히 말하세요.',
+          식신:'올해는 바쁜 날에도 지킬 수 있는 식사 시간 하나를 정하세요. 그 시간만큼은 다른 약속을 받지 않는 게 좋아요.',
+          겁재:'올해 가족 일을 나눌 땐 언제까지 맡을지도 정하세요. 다음번에 누가 할지 정해야 내 쉴 시간이 남아요.',
+          비견:'올해는 달력에 혼자 쉴 시간부터 표시하세요. 남은 시간에 약속을 넣어야 나중에 무리해서 취소할 일이 줄어요.',
+          정인:'올해는 도움이 필요할 때 “좀 도와줘”에서 한 걸음 더 나가세요. 대신 맡아줬으면 하는 일과 시간을 콕 집어 말하세요.',
+          편인:'올해는 생활 습관을 여럿 바꾸기보다 밤에 한 가지를 덜어내세요. 내일 할 일을 적어두고 오늘은 거기서 마치는 식이에요.',
+          정관:'올해 집안일은 담당을 분명히 나누세요. 바쁜 주에 대신할 사람까지 정해 두면 같은 부탁을 매번 꺼내지 않아도 돼요.',
+          편관:'올해 갑자기 일정이 겹치면 잠을 줄이기 전에 미뤄도 되는 약속 하나부터 고르세요.',
+          정재:'올해는 가족과 정기적으로 나가는 돈을 함께 적어보세요. 각자 부담할 몫을 정하면 매번 눈치 볼 일이 줄어요.',
+          편재:'올해는 외출이 겹친 주말에 반나절은 비워 두세요. 이동 시간까지 세어 보면 어떤 약속을 옮길지 보여요.'
+        }
+      }
+    };
+    const area=topics[topic];
+    // Follow the annual report's inner/outer pattern. The main hidden stem of
+    // the day branch remains available when the birth month is ambiguous.
+    const inner=typeof LunarUtil!=='undefined'&&day
+      ?LunarUtil.SHI_SHEN[day[0]+LunarUtil.ZHI_HIDE_GAN[day[1]]?.[0]]:null;
+    const lens={'比肩':'비견','劫财':'겁재','食神':'식신','伤官':'상관','正财':'정재','偏财':'편재','正官':'정관','七杀':'편관','正印':'정인','偏印':'편인'}[inner];
+    return {title:area.title,lead:area.habits[natal||inner],choice:area.choices[annual],next:area.questions[lens]||area.questions[annual]||area.next};
+  }
+
   function paintEntryReading(birth){
     const day=dayGanjiIndex(birth);
     // The annual stem is 丁 after Lichun in 2027. Preserve the day stem's polarity.
@@ -202,8 +390,20 @@
       壬:['임수','정재','되풀이해서 손에 남는 몫에 눈이 가는 흐름이에요. 큰 제안 하나보다 다음 달에도 같은 조건으로 이어갈 수 있는 일이 더 중요한 단서가 돼요.'],
       癸:['계수','편재','익숙한 범위 밖에서 자원을 활용할 기회를 살피는 해로 읽어요. 제안의 크기보다 내가 잘 아는 것을 어디에 새로 쓸 수 있는지부터 보세요.']
     }[ganjiHanja(day)[0]];
-    entryReading.querySelector('h2').textContent=ganjiFull(day)+' 일주의 새해';
-    entryReading.querySelector('p[data-entry-reading-copy]').textContent=reading+' '+name+' 일간에서 보면 2027년 입춘 뒤의 정화(丁火)가 '+star+'에 해당하기 때문이에요.';
+    const heading=entryReading.querySelector('h2'),copy=entryReading.querySelector('p[data-entry-reading-copy]');
+    entryReading.classList.toggle('annual-instagram-result',!!instagramTopic);
+    entryReading.querySelector('[data-entry-edit]').textContent=instagramTopic?'생년월일·주제 수정':'출생 정보 수정';
+    if(instagramTopic){
+      const relation=previewNatalRelation(birth,ganjiHanja(day)[0]);
+      const preview=previewByTopic(instagramTopic,relation,star,ganjiHanja(day));
+      heading.textContent=ganjiFull(day)+' 일주의 '+preview.title;
+      copy.replaceChildren();
+      if(preview.lead)copy.append(el('strong',preview.lead,'annual-instagram-lead'));
+      copy.append(el('span',preview.choice),el('span',preview.next,'annual-instagram-advice'));
+    }else{
+      heading.textContent=ganjiFull(day)+' 일주의 새해';
+      copy.textContent=reading+' '+name+' 일간에서 보면 2027년 입춘 뒤의 정화(丁火)가 '+star+'에 해당하기 때문이에요.';
+    }
     syncEntryGuide();
     view.classList.add('has-entry-reading');
     entryReading.hidden=false;
@@ -235,6 +435,135 @@
     startAnnualEntry(true);
     return true;
   }
+  function mountInstagramEntry(){
+    const marks={
+      '직업·사업':'M4 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 11Q12 15 21 11M12 12v3',
+      '수입·자산':'M14 7a6 2.6 0 1 1-12 0 6 2.6 0 1 1 12 0ZM2 7v9c0 1.7 3.3 2.8 7.1 2.5M2 11.5c0 1.6 3 2.6 6.6 2.6M14 7v1.6M22 15a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0ZM16.5 13v4',
+      '연애·결혼':'M12 20.5C10 18.7 2.5 14.1 2.5 8.8 2.5 3.6 9 2.1 12 7c3-4.9 9.5-3.4 9.5 1.8 0 5.3-7.5 9.9-9.5 11.7Z',
+      '가족·건강관리':'M12 21v-6C12 9 7 7 2 7q0 9 10 9Zm0-8C12 5 17 3 22 3q0 10-10 10Z',
+      date:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7.5 3v4m9-4v4M3 10h18M8 14h.1M12 14h.1M16 14h.1M8 17h.1M12 17h.1',
+      arrow:'M3 12h17m-6-6 6 6-6 6'
+    };
+    function icon(key){
+      const ns='http://www.w3.org/2000/svg';
+      const svg=document.createElementNS(ns,'svg'),line=document.createElementNS(ns,'path');
+      svg.setAttribute('viewBox','0 0 24 24');
+      svg.setAttribute('aria-hidden','true');
+      line.setAttribute('d',marks[key]);
+      svg.append(line);
+      return svg;
+    }
+    const page=el('section',null,'annual-instagram-page');
+    page.setAttribute('aria-labelledby','annualInstagramTitle');
+    const heading=el('header',null,'annual-instagram-heading');
+    const title=el('h1','내 사주로 ');
+    title.append(el('span','한 달 무료 풀이'));
+    title.id='annualInstagramTitle';title.tabIndex=-1;
+    heading.append(el('p','연우의 2027 신년운세','annual-instagram-rubric'),title);
+    const form=el('form',null,'annual-instagram-intake');
+    form.noValidate=true;
+    const birth=el('input');
+    birth.id='annualInstagramBirth';birth.type='text';birth.inputMode='numeric';birth.maxLength=10;
+    birth.placeholder='예) 1993.02.02';birth.autocomplete='off';birth.required=true;birth.enterKeyHint='done';
+    birth.setAttribute('aria-describedby','annualBirthHint');
+    const dateLabel=el('label','생년월일');dateLabel.htmlFor=birth.id;
+    const birthHint=el('span','숫자 8자리','annual-instagram-hint');birthHint.id='annualBirthHint';
+    const dateHeader=el('div',null,'annual-instagram-date-header');dateHeader.append(dateLabel,birthHint);
+    const calendar=el('select');calendar.setAttribute('aria-label','달력 기준');
+    for(const [key,label] of [['solar','양력'],['lunar','음력'],['leap','음력 윤달']])calendar.add(new Option(label,key));
+    const calendarWrap=el('div',null,'annual-instagram-calendar');calendarWrap.append(calendar);
+    const birthRow=el('div',null,'annual-instagram-date');birthRow.append(icon('date'),birth,calendarWrap);
+    const topics=el('fieldset',null,'annual-instagram-topics');
+    const choices=el('div',null,'annual-instagram-choices');
+    topics.append(el('legend','어떤 주제가 궁금하세요?'),choices);
+    for(const label of trialTopics){
+      const choice=el('label');
+      const radio=el('input');radio.type='radio';radio.name='annualInstagramTopic';radio.value=label;radio.required=true;
+      choice.append(radio,icon(label),el('span',label));choices.append(choice);
+    }
+    const error=el('p',null,'newyear-input-error');error.setAttribute('role','alert');error.id='annualInstagramError';
+    const submit=el('button','내 풀이 먼저 보기','btn btn-primary');submit.type='submit';
+    submit.append(icon('arrow'));
+    form.append(dateHeader,birthRow,topics,error,submit,
+      el('p','짧은 풀이는 로그인 없이 바로 볼 수 있어요.','annual-instagram-hint'));
+    const example=el('a','신년운세 예시 둘러보기','annual-instagram-example');
+    example.href='/#newyear-example';
+    page.append(heading,form,example);reader.prepend(page);
+    birth.addEventListener('input',event=>{
+      if(event.isComposing)return;
+      const raw=birth.value,caret=birth.selectionStart;
+      const formatted=window.TaekilConsultationDraft.birth(raw).text;
+      if(formatted===raw)return;
+      const before=window.TaekilConsultationDraft.birth(raw.slice(0,caret)).text.length;
+      birth.value=formatted;
+      birth.setSelectionRange(before,before);
+    });
+    function clearError(){
+      error.textContent='';
+      birth.removeAttribute('aria-invalid');
+      birth.setAttribute('aria-describedby',birthHint.id);
+      topics.removeAttribute('aria-describedby');
+    }
+    form.addEventListener('input',clearError);
+    form.addEventListener('focusin',()=>instagramEvent('igAnnualStart'),{once:true});
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      clearError();
+      if(!await window.TaekilPrivacy.requestAge())return;
+      let topicMissing=false;
+      try{
+        const date=window.TaekilConsultationDraft.birth(birth.value);
+        if(!date.complete)throw Error('생년월일을 여덟 자리로 입력해 주세요.');
+        const profile={name:'나',y:Number(date.y),m:Number(date.m),d:Number(date.d),calType:calendar.value==='solar'?'solar':'lunar',
+          isLeap:calendar.value==='leap',hourValue:'unknown',gender:'unknown'};
+        if(profile.calType==='solar'){
+          const solar=new Date(profile.y,profile.m-1,profile.d);
+          if(solar.getFullYear()!==profile.y||solar.getMonth()+1!==profile.m||solar.getDate()!==profile.d){
+            throw Error('달력에 없는 날짜예요. 생년월일을 확인해 주세요.');
+          }
+        }
+        const cutoff=new Date();cutoff.setFullYear(cutoff.getFullYear()-14);
+        if(checkedBirth(profile)>cutoff)throw Error('만 14세 미만의 출생 정보는 입력할 수 없어요.');
+        const topic=new FormData(form).get('annualInstagramTopic');
+        if(!trialTopics.includes(topic)){
+          topicMissing=true;
+          throw Error('궁금한 주제를 하나 골라 주세요.');
+        }
+        couponEntry=null;
+        setPaidIntake(null);
+        window.TaekilAnnualReader.open(profile,topic);
+        instagramEvent('igAnnualPreview');
+      }catch(err){
+        error.textContent=err.message;
+        if(topicMissing){
+          topics.after(error);
+          topics.setAttribute('aria-describedby',error.id);
+          choices.querySelector('input').focus();
+        }else{
+          birthRow.after(error);
+          birth.setAttribute('aria-invalid','true');
+          birth.setAttribute('aria-describedby',error.id);
+          birth.focus();
+        }
+      }
+    });
+    editInstagramEntry=()=>{
+      if(enteredProfile){
+        const {y,m,d,calType,isLeap}=enteredProfile;
+        birth.value=y+'.'+String(m).padStart(2,'0')+'.'+String(d).padStart(2,'0');
+        calendar.value=isLeap?'leap':calType;
+        for(const choice of choices.querySelectorAll('input'))choice.checked=choice.value===instagramTopic;
+      }
+      goTo('newyear-trial');
+    };
+    const countLanding=()=>{
+      if(view.matches('.visible.annual-trial-route'))instagramEvent('igAnnualLanding');
+    };
+    new MutationObserver(countLanding).observe(view,{attributes:true,attributeFilter:['class']});
+    window.addEventListener('DOMContentLoaded',countLanding,{once:true});
+  }
+  let editInstagramEntry;
+  mountInstagramEntry();
   window.TaekilAnnualReader={
     inPaidIntake,
     checkBirth:checkedBirth,
@@ -248,10 +577,12 @@
       readingPublicExample=false;
       startAnnualEntry(true);
     },
-    open(profile){
+    open(profile,topic=''){
       const birth=checkedBirth(profile);
       enteredProfile=profile;enteredBy=loggedIn()?owner():null;
       enteredMode=accountStore.current(couponEntry)?'coupon':inPaidIntake()?'paid':'trial';
+      instagramTopic=enteredMode==='trial'&&trialTopics.includes(topic)?topic:'';
+      instagramAdEntry=!!instagramTopic&&(instagramCampaign||instagramAdEntry);
       rememberEntry();
       if(enteredMode!=='trial'){
         setPaidIntake(null);
@@ -277,8 +608,16 @@
       });
     }
   };
-  entryReading.querySelector('[data-entry-edit]').addEventListener('click',()=>startAnnualEntry(true));
+  entryReading.querySelector('[data-entry-edit]').addEventListener('click',()=>{
+    if(instagramTopic&&editInstagramEntry)editInstagramEntry();
+    else startAnnualEntry(true);
+  });
   entryNext.addEventListener('click',()=>{
+    if(instagramTopic&&loggedIn()){
+      continueInstagramTrial=true;
+      void openTrial();
+      return;
+    }
     if(trialOpen&&content.querySelector('#newyearTrialTopic,.annual-trial-reading')){
       const target=content.querySelector('.annual-trial-reading,h2')||account;
       reveal(target,target.querySelector?.('h2')||target,window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth');
@@ -294,11 +633,23 @@
       for(const other of loginKeys)if(other!==key)sessionStorage.removeItem(other);
       sessionStorage.setItem(key,String(Date.now()));
     }catch{}
+    const instagramTrial=key===trialLoginKey&&!!instagramTopic;
     openAuthModal();
+    if(instagramTrial){
+      authOverlay.classList.add('annual-instagram-auth');
+      authOverlay.toggleAttribute('data-instagram-annual-ad',instagramAdEntry);
+      window.TaekilAccountAge.reuseGuestConfirmation?.();
+    }
   }
   function signInForPurchase(){signInFrom(loginReturnKey);}
   const authOverlay=document.getElementById('authOverlay');
+  const trialAuthNote=el('p',authTrialCopy,'annual-instagram-auth-note');
+  authOverlay.querySelector('.auth-entry-copy').after(trialAuthNote);
   if(authOverlay)new MutationObserver(()=>{
+    if(authOverlay.style.display==='none'){
+      authOverlay.classList.remove('annual-instagram-auth');
+      authOverlay.removeAttribute('data-instagram-annual-ad');
+    }
     if(authOverlay.style.display!=='none'||loggedIn())return;
     try{for(const key of loginKeys)sessionStorage.removeItem(key);}catch{}
   }).observe(authOverlay,{attributes:true,attributeFilter:['style']});
@@ -318,7 +669,10 @@
       sessionStorage.removeItem(key);
       const age=Date.now()-time;
       const valid=time>0&&age>=0&&age<15*60*1000;
-      if(valid)restoreEntry(key);
+      if(valid){
+        restoreEntry(key);
+        if(key===trialLoginKey&&instagramTopic)continueInstagramTrial=true;
+      }
       return valid;
     }catch{return false;}
   }
@@ -644,7 +998,9 @@
     window.TaekilDateEntry?.mountParts(dateGroup,year,month,day,'신년 리포트 생년월일');
     if(!profiles[0]?._annualEntry&&draft&&draftOwner===owner()){select.value='new';name.value=draft.name||'';calendar.value=draft.calType||'solar';year.value=String(draft.y);month.value=String(draft.m);day.value=String(draft.d);leap.checked=!!draft.isLeap;hour.value=draft.hourValue||'unknown';gender.value=draft.gender||'unknown';}
     const topic=el('select');topic.id='newyearTrialTopic';
-    for(const value of ['직업·사업','수입·자산','연애·결혼','가족·건강관리']){const option=el('option',value);option.value=value;topic.append(option);}
+    for(const value of trialTopics){const option=el('option',value);option.value=value;topic.append(option);}
+    const confirmedInstagram=trial&&instagramTopic&&profiles[0]?._annualEntry;
+    if(confirmedInstagram)topic.value=instagramTopic;
     const confirmation=el('label',null,'newyear-confirm'),check=el('input'),confirmText=document.createTextNode(trial?'선택한 생년월일을 확인했어요.':'선택한 생년월일을 확인했습니다. 이 사주로 나만의 신년 리포트를 작성합니다.');check.type='checkbox';confirmation.append(check,confirmText);
     const error=el('p',null,'newyear-input-error');error.setAttribute('role','alert');
     const generate=button(trial?'내 한 달 풀이 받기':'연우의 2027 신년 리포트 작성하기',async()=>{
@@ -664,6 +1020,9 @@
         }
         if(!trial&&select.value==='new'){draft={...profile};draftOwner=actor;}select.disabled=true;check.disabled=true;topic.disabled=true;
         if(trial){
+          if(confirmedInstagram){
+            try{sessionStorage.setItem('taekilso_ig_annual_trial_owner',actor);}catch{}
+          }
           message('연우가 내 사주와 2027년 월운을 비교하고 있어요.');
           showProgress(Date.now(),true);
           const data=await request('generate',profile,{topic:topic.value},'newyear-trial');
@@ -694,11 +1053,21 @@
     });
     function reset(){check.checked=false;generate.disabled=true;error.textContent='';form.hidden=select.value!=='new';leapLabel.hidden=calendar.value!=='lunar';if(calendar.value!=='lunar')leap.checked=false;}
     select.addEventListener('change',reset);form.addEventListener('input',reset);form.addEventListener('change',reset);reset();
+    if(confirmedInstagram){
+      check.checked=true;generate.disabled=false;
+      confirmation.hidden=true;
+      select.addEventListener('change',()=>{confirmation.hidden=false;},{once:true});
+    }
     content.append(label,select,childPrivacy,form);
     if(trial)content.append(field('보고 싶은 주제',topic));
     content.append(confirmation,error,generate);
     if(trial)content.append(exitTrial());
     else content.append(el('p','리포트 작성은 일반 질문 횟수에서 차감하지 않습니다. 작성 후에는 같은 계정에서 다시 읽을 수 있어요.','newyear-muted'));
+    if(confirmedInstagram&&continueInstagramTrial){
+      continueInstagramTrial=false;
+      const expected=version;
+      queueMicrotask(()=>{if(active&&version===expected&&generate.isConnected)generate.click();});
+    }
   }
 
   async function openFullAccount(showOwnership=false){
@@ -1002,6 +1371,12 @@
       const r=data.result;
       const chapters=await trialChapters(r);
       if(!active||!trialOpen||expected!==version||!accountStore.current(actor))return;
+      try{
+        if(owner()&&sessionStorage.getItem('taekilso_ig_annual_trial_owner')===owner()){
+          instagramEvent('igAnnualTrial');
+          sessionStorage.removeItem('taekilso_ig_annual_trial_owner');
+        }
+      }catch{}
       stopProgress();
       entryReading.hidden=true;
       view.classList.remove('has-entry-reading');
@@ -1762,7 +2137,7 @@
     content.style.minHeight='';
     content.replaceChildren(purchaseChoices('h2'));
   }
-  let publicRoute=false,personalRoute=false;
+  let publicRoute=false,personalRoute=false,trialRoute=false;
   async function resumePersonalEntry(){
     const generation=version;
     await waitForAuthSettled(4000).catch(()=>{});
@@ -1787,6 +2162,15 @@
   }
   function enterAnnualView(){
     const returning=awaitingAnnualReturn();
+    if(trialRoute){
+      intakeMode(false);
+      trialOpen=false;
+      view.classList.remove('is-trial');
+      requestAnimationFrame(()=>{
+        if(active&&trialRoute)document.getElementById('annualInstagramTitle').focus({preventScroll:true});
+      });
+      return;
+    }
     if(publicRoute&&!returning){
       showPublicExample();
       requestAnimationFrame(()=>{
@@ -1812,11 +2196,13 @@
     const next=view.classList.contains('visible');
     const nextPublicRoute=next&&view.classList.contains('annual-public-preview');
     const nextPersonalRoute=next&&view.classList.contains('annual-personal-route');
-    if(next===active&&nextPublicRoute===publicRoute&&nextPersonalRoute===personalRoute)return;
+    const nextTrialRoute=next&&view.classList.contains('annual-trial-route');
+    if(next===active&&nextPublicRoute===publicRoute&&nextPersonalRoute===personalRoute&&nextTrialRoute===trialRoute)return;
     const leavingPublicRoute=publicRoute&&!nextPublicRoute;
     active=next;
     publicRoute=nextPublicRoute;
     personalRoute=nextPersonalRoute;
+    trialRoute=nextTrialRoute;
     ++version;revealPurchaseWhenReady=false;clearTimeout(timer);stopProgress();
     readingPublicExample=false;
     if(!active&&!['newyear','newyear-personal'].includes(routeAtLocation())){
