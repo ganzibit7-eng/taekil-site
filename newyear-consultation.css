@@ -703,7 +703,16 @@ body:has(#view-newyear.visible.annual-trial-route) #bottomTabbar{display:none!im
   color:var(--trial-muted);font-size:14px;margin:9px 0 0;padding:0;border:0;
   background:none;text-align:start;text-wrap:pretty;
 }
+#view-newyear .annual-instagram-result .annual-entry-next-note small {
+  display:block;margin-top:6px;color:#72585c;font:400 13px/1.55 var(--sans);word-break:keep-all;
+}
 #view-newyear .annual-instagram-result [data-entry-next]{margin-top:14px}
+@media (max-height:760px) and (orientation:portrait) {
+  #view-newyear .annual-instagram-result .newyear-kicker{padding-top:17px}
+  #view-newyear .annual-instagram-result .annual-entry-profile{padding-bottom:13px;margin-bottom:13px}
+  #view-newyear .annual-instagram-result .annual-instagram-advice{margin-top:15px;padding-top:13px}
+  #view-newyear .annual-instagram-result [data-entry-reading-copy]{line-height:1.7}
+}
 #view-newyear .annual-instagram-result [data-entry-edit]{
   color:var(--trial-muted);background:none;display:block;width:auto;margin:5px auto 0;
   text-decoration:underline;text-underline-offset:4px;font:500 14px/1.5 var(--sans);

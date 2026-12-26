@@ -120,7 +120,12 @@
   let instagramTopic='';
   let instagramAdEntry=false;
   let continueInstagramTrial=false;
-  const authTrialCopy='방금 입력한 생년월일과 주제로 이어집니다. 처음 오시면 선택한 계정으로 가입돼요. 한 달 풀이는 계정당 한 번 무료예요.';
+  const trialFocus={
+    '직업·사업':'일에서 먼저 움직일지, 조건을 더 살필지',
+    '수입·자산':'수입을 늘릴지, 새는 돈부터 줄일지',
+    '연애·결혼':'마음을 먼저 전할지, 한 걸음 기다릴지',
+    '가족·건강관리':'가족과의 약속과 내 휴식을 어떻게 조율할지'
+  };
   function intakeMode(on){
     view.classList.toggle('annual-intake',on);syncDock();
   }
@@ -149,12 +154,12 @@
       guideEl=el('p',null,'annual-entry-next-note');
       entryNext.before(guideEl);
     }
-    if(instagramTopic&&loggedIn()){
-      guideEl.textContent='내 사주와 주제에 맞는 한 달, 그 이유와 오늘 해볼 일까지 알려드려요. 계정당 1회 무료예요.';
-      entryNext.textContent='내 한 달 무료 풀이 이어 읽기';
-    }else if(instagramTopic){
-      guideEl.textContent='한 달을 골라 그 이유와 오늘 해볼 일을 짚어드려요. 처음 로그인하면 가입돼요. 계정당 1회 무료예요.';
-      entryNext.textContent='로그인하고 내 한 달 무료로 보기';
+    if(instagramTopic){
+      guideEl.replaceChildren(
+        el('span','열두 달 중 한 달을 골라 '+trialFocus[instagramTopic]+' 짚어드려요.'),
+        el('small',loggedIn()?'한 달 풀이는 계정당 1회 무료예요.':'처음 로그인하면 가입돼요. 계정당 1회 무료예요.')
+      );
+      entryNext.textContent=loggedIn()?'내 한 달 무료 풀이 이어 읽기':'로그인하고 내 한 달 무료로 보기';
     }else if(loggedIn()){
       guideEl.textContent='계정당 1회 무료 체험이에요. 아래에서 보고 싶은 주제를 고르면 방금 입력한 생년월일로 한 달 풀이가 바로 이어져요.';
       entryNext.textContent='아래에서 주제 고르기';
@@ -164,6 +169,7 @@
     }
   }
   function clearEntry(){
+    resetInstagramEntry();
     enteredProfile=null;enteredBy=null;enteredMode=null;entryReading.hidden=true;
     instagramTopic='';
     instagramAdEntry=false;
@@ -182,7 +188,7 @@
     try{
       const saved=JSON.parse(sessionStorage.getItem(entryKey)||'null');
       if(!saved)return;
-      if(Date.now()-saved.at>=900000||Date.now()<saved.at){clearEntry();return;}
+      if(!Number.isFinite(saved.at)||Date.now()-saved.at>=900000||Date.now()<saved.at){clearEntry();return;}
       const memberEntry=saved.by&&saved.by===owner()&&loggedIn();
       const signedInFromEntry=loginKey&&loginKey===saved.loginKey&&!saved.by&&loggedIn();
       const guestEntry=guest&&!saved.by&&!loggedIn();
@@ -464,7 +470,7 @@
     form.noValidate=true;
     const birth=el('input');
     birth.id='annualInstagramBirth';birth.type='text';birth.inputMode='numeric';birth.maxLength=10;
-    birth.placeholder='예) 1993.02.02';birth.autocomplete='off';birth.required=true;birth.enterKeyHint='done';
+    birth.placeholder='예) 1993.02.02';birth.autocomplete='off';birth.required=true;birth.enterKeyHint='next';
     birth.setAttribute('aria-describedby','annualBirthHint');
     const dateLabel=el('label','생년월일');dateLabel.htmlFor=birth.id;
     const birthHint=el('span','숫자 8자리','annual-instagram-hint');birthHint.id='annualBirthHint';
@@ -489,6 +495,25 @@
     const example=el('a','신년운세 예시 둘러보기','annual-instagram-example');
     example.href='/#newyear-example';
     page.append(heading,form,example);reader.prepend(page);
+    // Remove a digit with its separator so backspace cannot get stuck at a dot.
+    birth.addEventListener('beforeinput',event=>{
+      const pos=birth.selectionStart;
+      if(!event.cancelable||event.isComposing||pos!==birth.selectionEnd)return;
+      const back=event.inputType==='deleteContentBackward'&&pos>=2&&birth.value[pos-1]==='.';
+      const forward=event.inputType==='deleteContentForward'&&birth.value[pos]==='.';
+      if(!back&&!forward)return;
+      event.preventDefault();
+      birth.setRangeText('',back?pos-2:pos,back?pos:pos+2,'start');
+      birth.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    birth.addEventListener('paste',event=>{
+      const parts=event.clipboardData?.getData('text').normalize('NFKC').trim()
+        .match(/^(\d{4})[.\s/년-]+(\d{1,2})[.\s/월-]+(\d{1,2})[일.]?$/);
+      if(!parts)return;
+      event.preventDefault();
+      birth.value=parts[1]+'.'+parts[2].padStart(2,'0')+'.'+parts[3].padStart(2,'0');
+      birth.dispatchEvent(new Event('input',{bubbles:true}));
+    });
     birth.addEventListener('input',event=>{
       if(event.isComposing)return;
       const raw=birth.value,caret=birth.selectionStart;
@@ -505,6 +530,13 @@
       topics.removeAttribute('aria-describedby');
     }
     form.addEventListener('input',clearError);
+    birth.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'||event.isComposing||choices.querySelector(':checked')||
+        !window.TaekilConsultationDraft.birth(birth.value).complete)return;
+      event.preventDefault();
+      choices.querySelector('input').focus();
+    });
+    choices.addEventListener('change',()=>{birth.enterKeyHint='done';});
     form.addEventListener('focusin',()=>instagramEvent('igAnnualStart'),{once:true});
     form.addEventListener('submit',async event=>{
       event.preventDefault();
@@ -547,11 +579,18 @@
         }
       }
     });
+    resetInstagramEntry=()=>{
+      form.reset();
+      birth.enterKeyHint='next';
+      clearError();
+    };
     editInstagramEntry=()=>{
+      clearError();
       if(enteredProfile){
         const {y,m,d,calType,isLeap}=enteredProfile;
         birth.value=y+'.'+String(m).padStart(2,'0')+'.'+String(d).padStart(2,'0');
         calendar.value=isLeap?'leap':calType;
+        birth.enterKeyHint='done';
         for(const choice of choices.querySelectorAll('input'))choice.checked=choice.value===instagramTopic;
       }
       goTo('newyear-trial');
@@ -562,7 +601,7 @@
     new MutationObserver(countLanding).observe(view,{attributes:true,attributeFilter:['class']});
     window.addEventListener('DOMContentLoaded',countLanding,{once:true});
   }
-  let editInstagramEntry;
+  let editInstagramEntry,resetInstagramEntry;
   mountInstagramEntry();
   window.TaekilAnnualReader={
     inPaidIntake,
@@ -579,6 +618,7 @@
     },
     open(profile,topic=''){
       const birth=checkedBirth(profile);
+      continueInstagramTrial=false;
       enteredProfile=profile;enteredBy=loggedIn()?owner():null;
       enteredMode=accountStore.current(couponEntry)?'coupon':inPaidIntake()?'paid':'trial';
       instagramTopic=enteredMode==='trial'&&trialTopics.includes(topic)?topic:'';
@@ -636,6 +676,7 @@
     const instagramTrial=key===trialLoginKey&&!!instagramTopic;
     openAuthModal();
     if(instagramTrial){
+      trialAuthNote.textContent='선택하신 ‘'+instagramTopic+'’ 주제와 생년월일로 이어갈게요. 처음 로그인하면 가입돼요. 이미 무료 풀이를 받으셨다면 저장된 풀이가 열려요.';
       authOverlay.classList.add('annual-instagram-auth');
       authOverlay.toggleAttribute('data-instagram-annual-ad',instagramAdEntry);
       window.TaekilAccountAge.reuseGuestConfirmation?.();
@@ -643,7 +684,7 @@
   }
   function signInForPurchase(){signInFrom(loginReturnKey);}
   const authOverlay=document.getElementById('authOverlay');
-  const trialAuthNote=el('p',authTrialCopy,'annual-instagram-auth-note');
+  const trialAuthNote=el('p',null,'annual-instagram-auth-note');
   authOverlay.querySelector('.auth-entry-copy').after(trialAuthNote);
   if(authOverlay)new MutationObserver(()=>{
     if(authOverlay.style.display==='none'){
@@ -1361,12 +1402,23 @@
     const reflection=article.parentElement.querySelector('.annual-trial-reflection');
     if(reflection)register(reflection,reflection.querySelector('h3'));
   }
-  async function renderTrial(data,completed=false){
+  async function renderTrial(data,completed=false,previewFirst=false){
     if(data.access||data.paymentCheckRequired||['pending','review'].includes(data.paymentState))intakeMode(false);
     lastStatusAt=Date.now();
     clearTimeout(timer);
     if(data.status==='ready'&&data.result){
       if(!completed && progressView?.bar.isConnected){finishProgress(data,true);return;}
+      // A returning member may be previewing a different birthday or topic.
+      // Only replace the short reading with their saved month on explicit request.
+      continueInstagramTrial=false;
+      if(previewFirst&&instagramTopic&&!entryReading.hidden){
+        const topic=trialTopics.includes(data.result.topic)?'‘'+data.result.topic+'’ ':'';
+        entryReading.querySelector('.annual-entry-next-note').textContent=
+          '이 계정은 무료 풀이를 이미 받으셨어요. 이전에 저장한 '+topic+'풀이를 다시 읽을 수 있어요.';
+        entryNext.textContent='저장된 한 달 풀이 보기';
+        message('');
+        return;
+      }
       const actor=accountStore.snapshot(),expected=version;
       const r=data.result;
       const chapters=await trialChapters(r);
@@ -1439,7 +1491,7 @@
     if(entryReading.hidden)reveal(content.querySelector('h2'));
     else scrollReaderToTop();
   }
-  async function openTrial(poll=false){
+  async function openTrial(poll=false,previewFirst=false){
     readingPublicExample=false;
     intakeMode(false);
     if(!active||generatingVersion===version)return;
@@ -1460,7 +1512,7 @@
     if(poll!==true){message('한 달 체험 이용 상태를 확인하고 있어요.');if(entryReading.hidden)reveal(status);}
     try{
       const data=await request('status',null,{},'newyear-trial');
-      if(active&&token===version)await renderTrial(data);
+      if(active&&token===version)await renderTrial(data,false,previewFirst);
     }catch(e){
       if(active&&token===version){stopProgress();message(e.message);content.replaceChildren(trialRefresh(),exitTrial());reveal(status);}
     }
@@ -2151,6 +2203,7 @@
         view.classList.toggle('annual-personal-checkout',!trial);
         if(trial)paintEntryReading(birth);
         else if(enteredMode==='coupon')couponEntry=accountStore.snapshot();
+        if(trialOpen&&instagramTopic)return openTrial(false,true);
       }else if(!loggedIn()){
         message('');
         content.replaceChildren(el('h2','내 출생 정보를 다시 입력해 주세요.'),
@@ -2223,7 +2276,7 @@
   document.getElementById('consultationExit')?.addEventListener('click',()=>{window.__newyearChatContext=false;pendingChat=false;});
   window.addEventListener('taekilso:freeReportHandoff',()=>{window.__newyearChatContext=false;pendingChat=false;});
   window.addEventListener('focus',()=>{
-    if(!active||readingPublicExample||(personalRoute&&!content.firstElementChild)||content.querySelector('.newyear-checkout-notice'))return;
+    if(!active||trialRoute||readingPublicExample||(personalRoute&&!content.firstElementChild)||content.querySelector('.newyear-checkout-notice'))return;
     const settled=!!content.querySelector('#newyearProfile,.annual-report-cover,.annual-trial-reading');
     if(settled&&Date.now()-lastStatusAt<30000)return;
     void load(settled);
