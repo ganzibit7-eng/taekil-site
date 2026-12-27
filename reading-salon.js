@@ -858,54 +858,7 @@
     link.setAttribute('aria-label',h.textContent.trim()+' '+link.textContent);link.append(icon('more'));
     const line=el('div','salon-heading-row');h.before(line);line.append(h,link);
   }
-  // Keep the original route anchors and videos. Mouse arrows reuse the carousel's own controls.
-  const hero=directory.querySelector('.directory-hero');
-  const heroNav=el('div','salon-hero-nav');
-  for(const [dir,label,mark] of [[-1,'이전 표지','back'],[1,'다음 표지','more']]){
-    heroNav.append(button('salon-slide',label,()=>{
-      const dots=[...hero.querySelectorAll('.cover-position button')];
-      const pos=dots.findIndex(n=>n.getAttribute('aria-pressed')==='true');
-      dots[(pos+dir+dots.length)%dots.length]?.click();
-    },mark,true));
-  }
-  hero.append(heroNav);
-  const desktopLinks=el('nav','salon-desktop-nav');
-  desktopLinks.setAttribute('aria-label','홈 둘러보기');
-  const sections=[];
-  for(const [label,id] of [['무료 풀이','directoryFeaturedTitle'],['리포트','directoryTopicsTitle'],['택일·궁합','directoryServicesTitle'],['채팅 상담','directoryChatTitle']]){
-    const section=button('salon-jump',label,()=>{
-      const target=document.getElementById(id);
-      target.focus({preventScroll:true});
-      target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    });
-    const heading=document.getElementById(id);
-    heading.tabIndex=-1;
-    section.setAttribute('aria-controls',id);
-    sections.push({button:section,heading});
-    desktopLinks.append(section);
-  }
-  toolbar.before(desktopLinks);
   directory.classList.add('salon-home');
-  const desktop=matchMedia('(min-width:760px)');
-  let navFrame=0,currentSection;
-  function updateSection(){
-    navFrame=0;
-    if(!desktopLinks.getClientRects().length)return;
-    const line=desktopLinks.getBoundingClientRect().bottom+Math.min(140,innerHeight*.16);
-    let current;
-    for(const entry of sections)if(entry.heading.getBoundingClientRect().top<=line)current=entry.button;
-    if(current===currentSection)return;
-    currentSection?.removeAttribute('aria-current');
-    current?.setAttribute('aria-current','location');
-    currentSection=current;
-  }
-  function scheduleSection(){
-    if(desktop.matches&&!navFrame)navFrame=requestAnimationFrame(updateSection);
-  }
-  window.addEventListener('scroll',scheduleSection,{passive:true});
-  window.addEventListener('resize',scheduleSection);
-  window.addEventListener('pageshow',scheduleSection);
-  scheduleSection();
   if(window.TaekilReadingCompass){
     compass=window.TaekilReadingCompass({
       readerSlot,button,el,body,bottom,open,dismiss,root,markSection,markFor:id=>marks[id],
