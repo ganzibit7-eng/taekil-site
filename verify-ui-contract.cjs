@@ -88,7 +88,10 @@ assert(!scripts(current).some(([attrs]) => /html2canvas|jspdf/i.test(attrs)));
 const eunwolScript=' src="eunwol-access.js?v=9"';
 assert.equal(normalizedScripts.filter(([attrs])=>attrs===eunwolScript).length,1);
 new Function(fs.readFileSync('eunwol-access.js','utf8'));
-const beforeObserverChange = normalizedScripts.filter(([attrs])=>attrs!==eunwolScript).map(([attrs, body]) => [attrs,
+const salonScripts=[' src="/reading-salon-core.js?v=1"',' src="/reading-compass.js?v=1"',' src="/reading-salon.js?v=1"'];
+assert.deepEqual(normalizedScripts.slice(-salonScripts.length),salonScripts.map(attrs=>[attrs,'']));
+for(const file of ['reading-salon-core.js','reading-compass.js','reading-salon.js'])new Function(fs.readFileSync(file,'utf8'));
+const beforeObserverChange = normalizedScripts.slice(0,-salonScripts.length).filter(([attrs])=>attrs!==eunwolScript).map(([attrs, body]) => [attrs,
   body.replace(scopedObserver, '  mo.observe(document.body,{subtree:true,childList:true});')]);
 assert.deepEqual(beforeObserverChange,scripts(baseline).filter(([attrs]) => !retiredPrintScripts.has(attrs)),'Preserve all other existing inline and external scripts');
 new Function(fs.readFileSync('premium-motion.js','utf8'));

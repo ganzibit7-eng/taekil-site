@@ -12,7 +12,7 @@
     document.getElementById('adminWithdrawalDialog')?.close();
     if(typeof adminPermState!=='undefined')adminPermState={uid:'',label:'',mode:'grant',type:'credits',count:1};
     if(typeof closeAdminPermissionModal==='function')closeAdminPermissionModal();
-    store.clearGuest(['taekilso_locked_birth','taekilso_history','taekilso_my_inquiries','taekilso_ai_conversations_v1','taekilso_ai_active_session_v1','taekilso_saju_vault','taekilso_pending_paid_ai_question_v1','taekilso_pending_today_fortune_question_v1']);
+    store.clearGuest(['taekilso_reading_pins_v1','taekilso_locked_birth','taekilso_history','taekilso_my_inquiries','taekilso_ai_conversations_v1','taekilso_ai_active_session_v1','taekilso_saju_vault','taekilso_pending_paid_ai_question_v1','taekilso_pending_today_fortune_question_v1']);
     window.__aiConversationId=null;window.__aiChatHistory=[];window.__aiChatSubjects=[];window.__aiChatProfile=null;window.__aiChatSaju='';window.__freeReportSnapshot=null;window.__newyearChatContext=false;window.__pendingCategoryQuestion=null;window.__pendingPaidAiQuestion='';
     window.__aiConsultantId='yeonwoo';
     window.__chronological=null;window.__ctx=null;window.__visibleResultCandidates=[];window.__resultCompareSelections=new Set();window.__dayDetailResult=null;
@@ -57,7 +57,7 @@
   window.logout=function(){window.TaekilDateEntry?.clearDrafts();store.beginSignOut();clearPrivateView();return originalLogout.apply(this,arguments);};
   window.clearDeletedAccountCache=function(uid,{storedOnly=false}={}){
     if(!uid)return;
-    store.removeOwner(['taekilso_reading_library_v1','taekilso_locked_birth','taekilso_history','taekilso_my_inquiries','taekilso_ai_conversations_v1','taekilso_ai_active_session_v1','taekilso_pending_paid_ai_question_v1','taekilso_pending_today_fortune_question_v1','taekilso_pending_date_report','taekilso_pending_relationship_report','taekilso_last_order_id','taekilso_last_purchase_at'],uid);
+    store.removeOwner(['taekilso_reading_pins_v1','taekilso_reading_library_v1','taekilso_locked_birth','taekilso_history','taekilso_my_inquiries','taekilso_ai_conversations_v1','taekilso_ai_active_session_v1','taekilso_pending_paid_ai_question_v1','taekilso_pending_today_fortune_question_v1','taekilso_pending_date_report','taekilso_pending_relationship_report','taekilso_last_order_id','taekilso_last_purchase_at'],uid);
     try{localStorage.removeItem('taekilso_saju_vault_'+uid);}catch(_){}
     if(!storedOnly&&uid===store.owner())clearPrivateView();
   };

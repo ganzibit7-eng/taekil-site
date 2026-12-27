@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
-<script src="/home-layout.js?v=first-frame-1"></script>
+<script src="/home-layout.js?v=salon-seven-1"></script>
 <link rel="stylesheet" href="/home-layout.css?v=eunwol-6">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
@@ -374,7 +374,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="consultation-quality.js?v=admin-desk"></script>
 <link rel="stylesheet" href="site-menu.css?v=annual-example-dec07"><script src="site-menu.js?v=next-action-1"></script>
 <link rel="stylesheet" href="interaction-refinement.css?v=home-chat-button-1">
-<script src="account-session.js?v=member-login-1129"></script>
+<script src="account-session.js?v=salon-pins-1"></script>
 <link rel="stylesheet" href="report-coupons.css?v=next-report-1">
 <script src="report-coupons.js?v=eunwol-coupon-1"></script>
 <script src="report-coupon-use.js?v=next-action-1"></script>
@@ -390,7 +390,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="date-report.js?v=personal-brief-1"></script>
 <script src="date-comparison.js?v=personal-guidance-v2"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
-<script src="date-entry.js?v=nov20-resume"></script>
+<script src="date-entry.js?v=salon-quick-1"></script>
 <link rel="stylesheet" href="relationship-report.css?v=scene-practice-1">
 <script src="relationship-report.js?v=personal-brief-1"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=scene-art-3">
@@ -400,5 +400,9 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="topic-report-choices.js?v=1"></script>
 <script src="seohwa-report.js?v=personal-brief-1"></script>
 <link rel="stylesheet" href="report-manuscript.css?v=scene-art-3">
+<link rel="stylesheet" href="/reading-salon.css?v=1">
+<script src="/reading-salon-core.js?v=1"></script>
+<script src="/reading-compass.js?v=1"></script>
+<script src="/reading-salon.js?v=1"></script>
 </body>
 </html>

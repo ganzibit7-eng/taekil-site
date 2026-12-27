@@ -103,23 +103,23 @@
         <div class="free-shelf" role="group" aria-labelledby="directoryFeaturedTitle">
         <button type="button" class="directory-feature" data-open-basic-report>
           <img src="assets/home-scene-basic.jpg" width="480" height="640" alt="" loading="lazy" decoding="async">
-          <span class="directory-feature-copy"><strong>내 사주 첫 풀이</strong><small>생년월일로 읽는 나의 오행과 성향</small></span>
+          <span class="directory-feature-copy"><strong>내 사주 첫 풀이</strong><small>오행으로 읽는<br>나의 기질</small></span>
         </button>
         <button type="button" class="free-reading-row" onclick="openSajuInsight('love')">
           <img src="assets/free-love-knot.jpg" width="480" height="640" alt="" loading="lazy" decoding="async">
-          <span><strong>나의 연애 성향</strong><small>가까워질 때 드러나는 나의 표현 방식</small></span>
+          <span><strong>나의 연애 성향</strong><small>마음을 표현하는<br>나만의 방식</small></span>
         </button>
         <a class="free-reading-row" href="#tool">
           <img src="assets/free-date-sphere.jpg" width="480" height="640" alt="" loading="lazy" decoding="async">
-          <span><strong>좋은 날짜 찾기</strong><small>결혼·이사·개업·계약의 기본 택일</small></span>
+          <span><strong>좋은 날짜 찾기</strong><small>결혼·이사·개업<br>계약 날짜 택일</small></span>
         </a>
         <a class="free-reading-row" href="/dream-guide/">
           <img src="assets/dream-moon-thumb.webp" width="480" height="320" alt="" loading="lazy" decoding="async">
-          <span><strong>무료 꿈해몽</strong><small>기억나는 소재와 장면으로 읽는 풀이</small></span>
+          <span><strong>무료 꿈해몽</strong><small>기억에 남은<br>꿈속 장면의 뜻</small></span>
         </a>
         <a class="free-reading-row directory-year-preview" href="/#newyear-example" data-newyear-preview>
           <img src="assets/moonlit-almanac.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-          <span class="directory-feature-copy"><strong>신년운세 예시</strong><small>가상 인물의 2027년 월별 풀이</small></span>
+          <span class="directory-feature-copy"><strong>신년운세 예시</strong><small>가상 인물의<br>세 달 풀이</small></span>
         </a>
       </div>
       </div>
@@ -128,7 +128,7 @@
     <section class="directory-section directory-report-mode" aria-labelledby="directoryTopicsTitle">
       <div class="directory-mode-heading">
         <h2 id="directoryTopicsTitle" tabindex="-1">사주 리포트</h2>
-        <p class="directory-report-note">무료 미리보기 · 주제별 리포트 구매 시 채팅 3회</p>
+        <p class="directory-report-note">먼저 읽어보고, 궁금한 주제를 한 권으로 만나세요.</p>
       </div>
       <div class="directory-characters" role="group" aria-label="사주 리포트 목록">
         <a class="directory-character" href="#eunwol">

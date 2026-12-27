@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {parse,gregorian}=require('./date-entry');
 
 test('dates can be entered or pasted with or without separators',()=>{
- for(const value of ['19900101','1990-01-01','1990.1.1',' 1990/01/01 ']) {
+ for(const value of ['19900101','1990-01-01','1990.1.1',' 1990/01/01 ','1990년 1월 1일','1990. 01. 01.','１９９００１０１']) {
   assert.deepEqual(parse(value),{year:1990,month:1,day:1,iso:'1990-01-01'});
  }
  for(const value of ['1990','199001','19901301','19900100','1990x01x01','1990-01-01 text','1899-01-01']) {

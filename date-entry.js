@@ -6,9 +6,11 @@
   'use strict';
 
   function parse(value) {
-    const compact=String(value||'').trim().match(/^(\d{4})(\d{2})(\d{2})$/);
-    const separated=String(value||'').trim().match(/^(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})$/);
-    const match=compact||separated;
+    const text=String(value||'').trim().normalize('NFKC');
+    const compact=text.match(/^(\d{4})(\d{2})(\d{2})$/);
+    const separated=text.match(/^(\d{4})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})\.?$/);
+    const korean=text.match(/^(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일$/);
+    const match=compact||separated||korean;
     if (!match) return null;
     const [year,month,day]=match.slice(1).map(Number);
     if (year<1900 || month<1 || month>12 || day<1 || day>31) return null;
@@ -36,31 +38,53 @@
     input.inputMode='numeric';
     input.autocomplete='off';
     input.placeholder='예 19900101';
-    input.maxLength=14;
+    input.maxLength=24;
+    input.enterKeyHint='done';
     input.setAttribute('aria-label',label+' 8자리');
     const applyButton=document.createElement('button');
     applyButton.type='button';
     applyButton.textContent='적용';
     const error=document.createElement('p');
     error.setAttribute('role','status');
-    const setDate=()=>{
+    const setDate=(focusSummary=true)=>{
       const date=parse(input.value);
       const message=date ? apply(date) : '연도 4자리, 월과 일을 입력해 주세요. 예 19900101';
       if (message) {
         input.setAttribute('aria-invalid','true');
         error.textContent=message;
-        return;
+        input.focus();
+        return false;
       }
       details.open=false;
-      summary.focus({preventScroll:true});
+      if(focusSummary)summary.focus({preventScroll:true});
+      return true;
     };
     summary.addEventListener('click',()=>{
       if (details.open) return;
       input.value=read();
       error.textContent='';
       input.removeAttribute('aria-invalid');
+      if(daily)requestAnimationFrame(()=>{if(details.open){input.focus(); input.select();}});
     });
-    applyButton.addEventListener('click',setDate);
+    input.addEventListener('input',()=>{
+      input.removeAttribute('aria-invalid');
+      error.textContent='';
+    });
+    applyButton.addEventListener('click',()=>setDate());
+    // A direct tap on the daily reading button must not submit the old dropdown values.
+    const daily=parent.closest('#fortuneModal');
+    if(daily){
+      daily.querySelector('.form-submit')?.addEventListener('click',event=>{
+        if(details.open&&!setDate(false)){
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },true);
+      const abandon=()=>{details.open=false;input.value='';};
+      parent.addEventListener('change',event=>{if(event.isTrusted)abandon();});
+      new MutationObserver(()=>{if(!daily.classList.contains('show'))abandon();})
+        .observe(daily,{attributes:true,attributeFilter:['class']});
+    }
     input.addEventListener('keydown',event=>{
       if (event.key==='Enter') { event.preventDefault(); setDate(); }
     });
@@ -77,6 +101,7 @@
       read:()=>fields.every(el=>el.value)?fields.map(el=>el.value).join('-'):'',
       apply:date=>{
         if (fields.some(field=>field.disabled)) return '생년월일 고정을 먼저 해제해 주세요.';
+        if (year.id==='fortuneYear'&&document.querySelector('#fortuneCalType [data-type="solar"][aria-pressed="true"]')&&!gregorian(date)) return '양력에 없는 날짜예요. 월과 일을 다시 확인해 주세요.';
         if (![...year.options].some(option=>option.value===String(date.year))) return '이 화면에서 선택할 수 있는 연도를 입력해 주세요.';
         const old=fields.map(el=>el.value);
         function assign([y,m,d]) {
