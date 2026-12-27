@@ -138,10 +138,10 @@
     }
   }
   const toolbar=document.querySelector('.nav-right');
-  const searchBtn=button('salon-trigger','풀이와 상담사 찾기',()=>open('find'),'search',true);
-  const savedBtn=button('salon-trigger','책갈피',()=>open('saved'),'bookmark',true);
   const readerSlot=el('div','salon-reader-slot');
-  toolbar.querySelector('.site-menu-trigger').before(readerSlot,searchBtn,savedBtn);
+  toolbar.querySelector('.site-menu-trigger').before(readerSlot);
+  const searchBtn=button('salon-menu-action','풀이 검색',()=>open('find'),'search');
+  const savedBtn=button('salon-menu-action','내 책갈피',()=>open('saved'),'bookmark');
   for(const btn of [searchBtn,savedBtn]){
     btn.setAttribute('aria-haspopup','dialog');
     btn.setAttribute('aria-controls',root.id);
@@ -149,7 +149,7 @@
   function setCount(){
     warning.textContent='';
     savedBtn.classList.toggle('has-pins',saved.length>0);
-    savedBtn.setAttribute('aria-label',saved.length?'책갈피 '+saved.length+'개':'책갈피');
+    savedBtn.setAttribute('aria-label',saved.length?'내 책갈피 '+saved.length+'개':'내 책갈피');
     for(const b of document.querySelectorAll('[data-salon-pin]')){
       const on=saved.includes(b.dataset.salonPin);
       b.setAttribute('aria-pressed',String(on));
@@ -812,8 +812,7 @@
   const compactHome=directory.querySelector('.daily-opening');
   compactHome.after(shortcuts('salon-quick-row'));
   const topMenu=el('div','salon-menu-tools');
-  topMenu.append(button('salon-menu-action','풀이 찾기',()=>open('find'),'search'),
-    button('salon-menu-action','내 책갈피',()=>open('saved'),'bookmark'));
+  topMenu.append(searchBtn,savedBtn);
   menu.querySelector('.site-menu-account').after(topMenu);
   const extra=el('section','site-menu-group salon-menu-free');
   function allOf(filter){

@@ -400,9 +400,9 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="topic-report-choices.js?v=1"></script>
 <script src="seohwa-report.js?v=personal-brief-1"></script>
 <link rel="stylesheet" href="report-manuscript.css?v=scene-art-3">
-<link rel="stylesheet" href="/reading-salon.css?v=single-2">
+<link rel="stylesheet" href="/reading-salon.css?v=menu-3">
 <script src="/reading-salon-core.js?v=1"></script>
 <script src="/reading-compass.js?v=1"></script>
-<script src="/reading-salon.js?v=single-2"></script>
+<script src="/reading-salon.js?v=menu-3"></script>
 </body>
 </html>

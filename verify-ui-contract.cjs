@@ -88,7 +88,7 @@ assert(!scripts(current).some(([attrs]) => /html2canvas|jspdf/i.test(attrs)));
 const eunwolScript=' src="eunwol-access.js?v=9"';
 assert.equal(normalizedScripts.filter(([attrs])=>attrs===eunwolScript).length,1);
 new Function(fs.readFileSync('eunwol-access.js','utf8'));
-const salonScripts=[' src="/reading-salon-core.js?v=1"',' src="/reading-compass.js?v=1"',' src="/reading-salon.js?v=single-2"'];
+const salonScripts=[' src="/reading-salon-core.js?v=1"',' src="/reading-compass.js?v=1"',' src="/reading-salon.js?v=menu-3"'];
 assert.deepEqual(normalizedScripts.slice(-salonScripts.length),salonScripts.map(attrs=>[attrs,'']));
 for(const file of ['reading-salon-core.js','reading-compass.js','reading-salon.js'])new Function(fs.readFileSync(file,'utf8'));
 const beforeObserverChange = normalizedScripts.slice(0,-salonScripts.length).filter(([attrs])=>attrs!==eunwolScript).map(([attrs, body]) => [attrs,

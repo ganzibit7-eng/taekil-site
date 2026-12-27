@@ -95,6 +95,12 @@ test('the home uses the shared reader column and cover dots on every screen',()=
   assert.doesNotMatch(styles,/--reader-width\s*:/);
   assert.match(fs.readFileSync('home-layout.js','utf8'),/const interval\s*=\s*7000;/);
 });
+test('search and bookmarks live only in the full menu, leaving the reader slot in the toolbar',()=>{
+  const script=fs.readFileSync('reading-salon.js','utf8');
+  assert.match(script,/topMenu\.append\(searchBtn,savedBtn\)/);
+  assert.match(script,/\.before\(readerSlot\);/);
+  assert.doesNotMatch(script,/salon-trigger/);
+});
 test('directory stays local, does not import checkout code or construct HTML from search input',()=>{
   for(const name of ['reading-salon.js','reading-compass.js','reading-salon-core.js']){
     assert.doesNotMatch(fs.readFileSync(name,'utf8'),/\bfetch\s*\(|\binnerHTML\s*=|document\.write\(|\.pay\(|\.collection\(|sendBeacon\(/);
