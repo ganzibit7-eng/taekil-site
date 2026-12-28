@@ -41,6 +41,8 @@
   const dock=el('div',null,'annual-purchase-dock');
   const dockLabel='전체 리포트 열기 · '+price.toLocaleString('ko-KR')+'원';
   const dockButton=button(dockLabel,openPurchaseEntry,true);
+  dockButton.dataset.previewPrice=price;
+  dockButton.dataset.couponLabel='전체 열기 · {off} 할인 → {price}';
   dockButton.dataset.yearOpenOffer='';
   dock.append(dockButton);
   dock.hidden=true;view.append(dock);
@@ -87,7 +89,11 @@
     const trialResult=trialOpen&&!!content.querySelector('.annual-trial-reading');
     const target=content.querySelector('[data-annual-purchase-target]')||
       (trialResult?content.querySelector('.annual-trial-offer:not([hidden])'):null);
-    dockButton.textContent=trialResult?'전체 풀이 보기':dockLabel;
+    if(dockButton.dataset.trial!==String(!!trialResult)){
+      dockButton.dataset.trial=String(!!trialResult);
+      dockButton.textContent=trialResult?'전체 풀이 보기':dockLabel;
+      window.TaekilReportCoupons?.previewPrice(dockButton,price,dockButton.dataset.couponLabel);
+    }
     const guestEntrance=!trialOpen&&!loggedIn()&&!content.firstElementChild&&
       !view.matches('.has-report,.is-generating')&&!new URLSearchParams(location.search).has('annualOrder');
     const compactLanding=view.classList.contains('annual-trial-route');
@@ -966,6 +972,7 @@
     }
     const payment=el('p',null,'annual-choice-price');
     payment.append(el('strong',price.toLocaleString('ko-KR')+'원'),el('span','1회 결제 · 승인일부터 1년간 열람'));
+    window.TaekilReportCoupons?.previewPrice(payment.firstElementChild,price);
     const signedIn=loggedIn();
     choices.append(payment);
     const coupon=signedIn?annualCoupon():button('리포트 쿠폰 사용',signInForPurchase);

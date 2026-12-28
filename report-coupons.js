@@ -120,13 +120,17 @@
     }
     return data;
   }
-  function invalidate() { cache = null; }
+  function invalidate() {
+    cache = null;
+    clearTimeoutForCode();
+    refreshPrices();
+  }
   function wallet(token) {
-    if (!token?.owner || !store.current(token)) return Promise.resolve([]);
+    if (!token?.owner || !store.current(token)) return Promise.resolve({passes:[]});
     if (cache && store.current(cache.token) && cache.until > Date.now()) return cache.promise;
     const next = {token, until:Date.now() + 30000};
-    next.promise = request({action:'wallet'}, token).then(data => data.passes).catch(error => {
-      if (cache === next) invalidate();
+    next.promise = request({action:'wallet',nextReport:true}, token).catch(error => {
+      if (cache === next) cache=null;
       throw error;
     });
     cache = next;
@@ -137,7 +141,7 @@
   }
   async function available(product, token = store.snapshot()) {
     if (product===discountProduct || !Object.hasOwn(products, product) || !token.owner) return null;
-    const passes = await wallet(token);
+    const {passes} = await wallet(token);
     if (!store.current(token)) throw new Error(signInMessage);
     return passes.filter(pass => pass.product === product && isAvailable(pass)).sort((a,b) => a.expiresAtMs - b.expiresAtMs)[0] || null;
   }
@@ -189,7 +193,95 @@
     select.addEventListener('change', () => {send.disabled = !select.value;result.textContent = '';});
     panel.append(node('p','지급하면 회원 프로필에 바로 등록되며, 지급일부터 1년간 사용할 수 있어요.'),select,send,result);
   }
-  window.TaekilReportCoupons = Object.freeze({available, redeem, invalidate, focusRedeem, enableGiftPaste, mountMemberGrant, productName:key=>products[key]?.[0]});
+  // Display only. Never request an order, reserve a coupon or change expectedPrice here.
+  const prices=new WeakMap(), inView=new Set();
+  let priceObserver, priceFrame=0, codeTimer=0;
+  function clearTimeoutForCode(){
+    if(codeTimer)clearTimeout(codeTimer);
+    codeTimer=0;
+  }
+  const won=n=>n.toLocaleString('ko-KR')+'원';
+  function previewPrice(item,price,label) {
+    if(!price){
+      priceObserver?.unobserve(item);
+      inView.delete(item);
+      prices.delete(item);
+      delete item.dataset.previewPrice;
+      delete item.dataset.couponLabel;
+      return item;
+    }
+    const original=item.textContent;
+    prices.set(item,{price,original,label});
+    if(!priceObserver){
+      item.dataset.previewPrice=price;
+      if(label)item.dataset.couponLabel=label;
+    }else priceObserver.observe(item);
+    if(inView.has(item))refreshPrices();
+    return item;
+  }
+  function paintPrice(item,offer) {
+    const {price,original,label}=prices.get(item);
+    const amount=offer?.amount;
+    const pass=offer?.discountPassId;
+    const valid=!pass||offer.codes?.some(c=>c.couponId===pass&&c.expiresAtMs>Date.now());
+    const discounted=offer?.state==='available'&&valid&&[1000,2000].includes(amount)&&amount<price;
+    if(label){
+      const text=discounted?label.replace('{price}',won(price-amount)).replace('{off}',won(amount)):original;
+      if(item.textContent!==text)item.textContent=text;
+      return;
+    }
+    const note=discounted?(amount===2000?'첫 가입 쿠폰':pass?'등록 쿠폰':'첫 구매 감사 쿠폰')+' '+won(amount)+' 할인'
+      :offer?.state==='reserved'?'쿠폰이 미결제 주문에 적용 중이에요':'';
+    if(!note){
+      if(item.dataset.couponNote){delete item.dataset.couponNote;item.textContent=original;}
+      return;
+    }
+    if(item.dataset.couponNote===note)return;
+    item.dataset.couponNote=note;
+    item.replaceChildren(node('small',note,'preview-coupon-note'));
+    if(discounted)item.append(node('del',won(price),'preview-list-price'),' ',won(price-amount));
+    else item.append(original);
+  }
+  function refreshPrices(){
+    if(!inView.size||priceFrame)return;
+    priceFrame=requestAnimationFrame(()=>{
+      priceFrame=0;
+      const token=store.snapshot();
+      for(const item of inView){
+        if(!item.isConnected)inView.delete(item);
+        else if(!token.owner||!cache||!store.current(cache.token))paintPrice(item,null);
+      }
+      if(!token.owner||!inView.size||document.hidden)return;
+      const promise=wallet(token);
+      promise.then(({nextReport})=>{
+        if(!store.current(token)||cache?.promise!==promise)return;
+        for(const item of inView)paintPrice(item,nextReport);
+        clearTimeoutForCode();
+        if(nextReport?.state==='available'&&nextReport.discountPassId){
+          const code=nextReport.codes?.find(c=>c.couponId===nextReport.discountPassId);
+          const left=code?.expiresAtMs-Date.now();
+          if(left>0&&left<2147483000)codeTimer=setTimeout(invalidate,left+50);
+        }
+      }).catch(()=>{
+        if(store.current(token)&&!cache)for(const item of inView)paintPrice(item,null);
+      });
+    });
+  }
+  function watchPrices(){
+    if(typeof IntersectionObserver!=='function')return;
+    priceObserver=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        if(!prices.has(target))continue;
+        if(isIntersecting&&target.isConnected)inView.add(target);
+        else {inView.delete(target);paintPrice(target,null);}
+      }
+      refreshPrices();
+    },{rootMargin:'500px 0px'});
+    for(const item of document.querySelectorAll('[data-preview-price]')){
+      previewPrice(item,Number(item.dataset.previewPrice),item.dataset.couponLabel);
+    }
+  }
+  window.TaekilReportCoupons = Object.freeze({available, redeem, invalidate, previewPrice, focusRedeem, enableGiftPaste, mountMemberGrant, productName:key=>products[key]?.[0]});
 
   function node(tag, label, className) {
     const el = document.createElement(tag);
@@ -572,6 +664,7 @@
   }
   function init() {
     welcomeOffer();
+    watchPrices();
     if (!byId('couponIssueForm') || !byId('couponRedeemForm')) return;
     const clearIntent=()=>sessionStorage.removeItem('taekilso_profile_login_next');
     for(const btn of document.querySelectorAll('[data-profile-login]'))btn.addEventListener('click',()=>{
@@ -598,7 +691,7 @@
     byId('couponRefresh').addEventListener('click',() => showAdminList(store.snapshot()));
     const observer = new MutationObserver(syncViews);
     for (const id of ['view-profile','view-admin','adminFoldCoupons']) observer.observe(byId(id),{attributes:true,attributeFilter:['class']});
-    window.addEventListener('taekilso:authChanged',syncViews);
+    window.addEventListener('taekilso:authChanged',()=>{syncViews();refreshPrices();});
     window.addEventListener('taekilso:signupCreated',()=>{
       invalidate();
       if(profileOpen&&store.owner())showWallet(store.snapshot());

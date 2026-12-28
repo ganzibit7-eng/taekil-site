@@ -191,7 +191,7 @@
   </div>
   <div class="annual-cover-offer">
     <p class="annual-cover-includes">일·재물·관계·생활과 12개월 풀이</p>
-    <p class="annual-cover-term"><strong>9,900원</strong><span>1회 결제 · 승인일부터 1년간 열람</span></p>
+    <p class="annual-cover-term"><strong data-preview-price="9900">9,900원</strong><span>1회 결제 · 승인일부터 1년간 열람</span></p>
     <div class="annual-trial-links">
       <button type="button" class="newyear-account-link" data-year-example-jump>무료 예시 읽기</button>
       <button type="button" class="newyear-account-link" data-year-trial-entry>내 사주 한 달 무료 풀이</button>
@@ -251,7 +251,7 @@
     </div>
     <img src="/assets/relationship-report-couple.webp" width="432" height="432" alt="" loading="lazy" class="relationship-hero-photo" decoding="async">
     <div class="relationship-hero-meta">
-      <p class="report-offer-price"><strong>7,900원</strong><span>리포트 1건 · 결제 승인일부터 1년간 열람·보관</span></p>
+      <p class="report-offer-price"><strong data-preview-price="7900">7,900원</strong><span>리포트 1건 · 결제 승인일부터 1년간 열람·보관</span></p>
       <p class="report-offer-length"><strong>표지 포함 약 26쪽</strong> · 두 사람의 풀이에 따라 달라요.</p>
     </div>
   </header>
@@ -277,7 +277,7 @@
         <p>같은 “괜찮아”도 두 사람에게는 다르게 들릴 수 있어요. 두 사람의 일주를 바탕으로 약속이 어긋났을 때 먼저 건넬 말과 함께 해볼 4주 실천법을 읽어요.</p>
         <p class="report-offer-length"><strong>표지 포함 약 26쪽</strong> · 상황별 풀이 12가지와 대화 예시 3편</p>
         <p data-checkout-paused>신규 결제를 잠시 중단했어요. 위에서 실제 구성 예시를 읽을 수 있어요.</p><div class="checkout-connection"><span role="status">구매 가능 여부를 확인하고 있어요.</span><span role="status">구매 가능 여부를 확인하지 못했어요.</span><button type="button" onclick="TaekilCheckout.retry()">다시 확인</button></div>
-        <button type="button" class="btn btn-primary" id="buyRelationshipReport" data-checkout-action>7,900원 · 관계 리포트 구매</button>
+        <button type="button" class="btn btn-primary" id="buyRelationshipReport" data-preview-price="7900" data-coupon-label="관계 풀이 · {off} 할인 → {price}" data-checkout-action>7,900원 · 관계 리포트 구매</button>
         <p class="report-expiry-note">결제 승인일부터 1년간 열람·보관</p>
       </div>
       <p id="relationshipPurchaseStatus" role="status"></p>
@@ -461,7 +461,7 @@
       <h3>내 후보일로 전체 리포트 읽기</h3>
       <p>후보일 최대 5개의 비교표, 날짜마다 다른 사주·민속 기준, 첫 후보의 일정이 맞지 않을 때 확인할 대안까지 담아요. 직접 적은 이사 일정은 가족과 공유할 한 장 요약에 함께 저장할 수 있어요.</p>
       <p class="report-offer-length"><strong>A4 기준 약 9~12쪽</strong> · 후보일 2~5개 기준</p>
-      <p><strong>5,900원</strong> · 결제 승인일부터 1년간 내 기록에서 열람</p>
+      <p><strong data-preview-price="5900">5,900원</strong><span class="moving-price-separator"> · </span>결제 승인일부터 1년간 내 기록에서 열람</p>
       <button type="button" class="btn btn-primary" data-open-date-comparison data-direct-date-comparison onclick="goTo('tool','이사')">내 후보일 두 개 비교하기</button>
     </div>
   </section>
@@ -558,14 +558,14 @@
   <section class="opening-next" aria-labelledby="opening-next-title">
     <h2 id="opening-next-title">이미 정해둔 날짜가 있나요?</h2>
     <p class="report-offer-length"><strong>A4 기준 약 11~14쪽</strong> · 후보일 2~5개 기준</p>
-    <p>후보 두 날짜의 기본 결과는 무료예요. 날짜별 해석과 일정표가 포함된 전체 리포트는 <strong>5,900원</strong>이며, 정밀 택일 쿠폰으로도 열 수 있어요.</p>
+    <p>후보 두 날짜의 기본 결과는 무료예요. 날짜별 해석과 일정표가 포함된 전체 리포트는 <strong data-preview-price="5900" data-coupon-label="5,900원(쿠폰가 {price})">5,900원</strong>이며, 정밀 택일 쿠폰으로도 열 수 있어요.</p>
     <div class="opening-actions">
       <button type="button" class="sr-primary" data-opening-compare data-open-date-comparison data-direct-date-comparison>내 후보일 무료로 비교하기</button>
       <button type="button" class="btn opening-secondary" data-opening-range onclick="goTo('tool','개업')">후보일 찾아보기</button>
     </div>
   </section>
   <div class="opening-quick" data-opening-quick hidden>
-    <button type="button" class="sr-primary" data-opening-jump="opening-next-title">전체 리포트 열기 · 5,900원 또는 쿠폰</button>
+    <button type="button" class="sr-primary" data-opening-jump="opening-next-title" data-preview-price="5900" data-coupon-label="전체 열기 · {off} 할인 → {price}">전체 리포트 열기 · 5,900원 또는 쿠폰</button>
   </div>
 </section>
 

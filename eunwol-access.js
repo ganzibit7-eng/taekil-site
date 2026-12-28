@@ -74,6 +74,7 @@
       reopenOffer=false;
     }
     dockButton.textContent=mode==='preview'?'전체 리포트 열기 · 결제 또는 쿠폰':'내 귀인운 무료 첫 장 읽기';
+    window.TaekilReportCoupons.previewPrice(dockButton,mode==='preview'?price:null,'전체 열기 · {off} 할인 → {price}');
     setReaderViewport();
     updateDock();
   }
@@ -309,6 +310,7 @@
     const paused=document.createElement('p');
     paused.dataset.checkoutPaused='';
     paused.textContent='현재 신규 결제를 잠시 중단했어요.';
+    window.TaekilReportCoupons.previewPrice(buy,price,'{price} 결제하기');
     actions.append(buy,paused,checkout.statusNote(),useCoupon);
     useCoupon.addEventListener('toggle',()=>{
       if(useCoupon.open&&visible()&&!gate.hidden)useCoupon.scrollIntoView({block:'nearest',behavior:'instant'});

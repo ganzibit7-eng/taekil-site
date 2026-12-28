@@ -14,7 +14,7 @@ test('the home signup offer is an informational notice with two dismissal choice
 const product = 'taekilso_dogyeom_story_report';
 const now = Date.now();
 const pass = (id,expiresAtMs) => ({product, state:'available', couponId:id, expiresAtMs});
-function client(reply, uid = 'member') {
+function client(reply, uid = 'member', context = {}) {
   let owner = uid, generation = 0;
   const calls = [];
   const store = {
@@ -23,7 +23,7 @@ function client(reply, uid = 'member') {
   };
   const window = {accountStore:store};
   vm.runInNewContext(src,{
-    window, document:{readyState:'loading', addEventListener() {}},
+    window, document:{readyState:'loading', addEventListener() {}}, ...context,
     getAiRequestHeaders:async () => ({Authorization:'Bearer fixture'}),
     AI_CHAT_URL:'https://api.example/api/ai-chat', AbortSignal, Event,
     async fetch(url, options) {
@@ -37,6 +37,33 @@ function client(reply, uid = 'member') {
   });
   return {api:window.TaekilReportCoupons, calls, store, change(next) { owner = next; generation++; }};
 }
+test('visible previews share one read-only quote, ignore held benefits and reset on account changes',async()=>{
+  let init, intersect,frame,offer={state:'available',amount:2000};
+  const prices=[9900,8900,7900,6900,5900].map(price=>({
+    textContent:'정가',isConnected:true,dataset:{previewPrice:String(price),couponLabel:'{off} 할인 → {price}'}
+  }));
+  const {api,calls,change}=client(async()=>({ok:true,passes:[],nextReport:offer}),'first',{
+    document:{readyState:'loading',addEventListener(_,f){init=f;},getElementById(){return null;},querySelectorAll(){return prices;}},
+    IntersectionObserver:class{constructor(fn){intersect=fn;} observe(){}},
+    requestAnimationFrame(fn){frame=fn;return 1;}
+  });
+  init();
+  const flush=async()=>{frame();await new Promise(resolve=>setImmediate(resolve));};
+  intersect(prices.map(target=>({target,isIntersecting:true})));
+  await flush();
+  assert.deepEqual(calls,[{action:'wallet',nextReport:true}]);
+  assert.deepEqual(prices.map(p=>p.textContent),['7,900','6,900','5,900','4,900','3,900'].map(n=>'2,000원 할인 → '+n+'원'));
+  for(const state of ['none','reserved','used','review','unavailable']){
+    offer={state,amount:2000};api.invalidate();await flush();
+    assert.ok(prices.every(p=>p.textContent==='정가'));
+  }
+  offer={state:'available',amount:1000};api.invalidate();await flush();
+  assert.equal(prices[0].textContent,'1,000원 할인 → 8,900원');
+  const count=calls.length;
+  change(null);api.invalidate();await flush();
+  assert.equal(calls.length,count);
+  assert.ok(prices.every(p=>p.textContent==='정가'));
+});
 test('wallet chooses the first expiring matching available pass, shares one read and refreshes after use',async () => {
   const passes = [pass('later',now+50000),pass('first',now+20000),pass('expired',now-1),
     {...pass('used',now+10000), state:'used'}, {...pass('other',now+9000), product:'taekilso_date_report'}];

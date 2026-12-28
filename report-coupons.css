@@ -1,3 +1,20 @@
+/* Keep the amount in the report's own ink colour on both paper and dark previews. */
+body strong[data-coupon-note] {
+  display:inline-block;vertical-align:baseline;max-width:100%;white-space:normal;
+  font-variant-numeric:tabular-nums;
+}
+body strong[data-coupon-note] > small.preview-coupon-note {
+  display:block;margin:0 0 4px;color:inherit;font:600 14px/1.5 var(--sans);
+  letter-spacing:-.02em;white-space:normal;word-break:keep-all;
+}
+body strong[data-coupon-note] > del.preview-list-price {
+  margin-right:8px;color:inherit;opacity:.78;font:500 15px/1.45 var(--sans);
+  letter-spacing:0;text-decoration:line-through;
+}
+#eunwolGate .ew-price strong[data-coupon-note], .moving-edition-note strong[data-coupon-note] {
+  display:block;margin-bottom:3px;
+}
+.moving-edition-note strong[data-coupon-note] + .moving-price-separator {display:none}
 .coupon-panel {
   color: #efe8df;
   --coupon-line: #625952;

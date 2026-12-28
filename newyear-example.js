@@ -607,6 +607,9 @@
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
     access.append(make('p','작가에게는 3월의 첫 손님과 11월의 책방이 하나의 이야기로 이어졌어요. 내 열두 달을 나란히 놓으면, 어떤 제안에 바로 답하고 어떤 약속은 조금 미뤄 둘지 살펴볼 수 있어요.'));
     const purchaseLink=make('button','내 열두 달 전체 풀이 · 9,900원','annual-personal-entry annual-personal-entry-bottom');
+    purchaseLink.dataset.previewPrice='9900';
+    purchaseLink.dataset.couponLabel='열두 달 풀이 · 쿠폰가 {price}';
+    window.TaekilReportCoupons?.previewPrice(purchaseLink,9900,purchaseLink.dataset.couponLabel);
     purchaseLink.type='button';
     purchaseLink.addEventListener('click',()=>window.TaekilAnnualReader.openPurchaseEntry());
     if(report.seasons?.length)access.append(window.TaekilPaidPageSample.lockedSpread('newyear'));

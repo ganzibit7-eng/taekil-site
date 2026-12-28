@@ -595,6 +595,7 @@
       } catch(error) { status.textContent = error.message; }
     },opening?'sr-primary':'btn btn-primary');
     buy.setAttribute('data-checkout-action','');
+    if(!adminPreview)window.TaekilReportCoupons.previewPrice(buy,5900,opening?'{price} 결제하기':'정밀 비교 · {off} 할인 → {price}');
     if(recordPreview)window.TaekilCampaign?.activity('preview_date');
     const methods=opening?node('section','','sr-access-methods'):card;
     if(opening){
@@ -602,6 +603,7 @@
       gate.append(node('h3','전체 리포트로 이어 읽기'));
       const price=node('p','','sr-payment-note report-offer-price');
       price.append(node('strong','5,900원'),node('span',client.retentionNotice+' · 자동 갱신 없음'));
+      if(!adminPreview)window.TaekilReportCoupons.previewPrice(price.firstElementChild,5900);
       if(!adminPreview){price.dataset.checkoutAction='';gate.append(price);}
       methods.append(node('h4',adminPreview?'관리자 열람':'결제 또는 쿠폰 사용'));
       gate.append(methods);
@@ -630,6 +632,7 @@
     if(opening){
       const quick=node('div','','opening-quick opening-offer-quick');
       quick.append(action(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 5,900원 또는 쿠폰',()=>window.TaekilOpeningReport.jump(methods.querySelector('h4')),'sr-primary'));
+      if(!adminPreview)window.TaekilReportCoupons.previewPrice(quick.firstElementChild,5900,'전체 열기 · {off} 할인 → {price}');
       card.append(quick);
       window.TaekilOpeningReport.trackDock(quick,adminPreview?included:methods);
     }

@@ -809,6 +809,14 @@
     contents.append(menu,gate);
     const quick=el('div',null,'sr-wealth-quick');
     const jump=button(adminPreview?'관리자 열람으로 이동':'전체 6장 열기 · '+won.format(reading.PRICE)+'원 또는 쿠폰','sr-primary',showMethods);
+    if(!adminPreview){
+      const coupons=window.TaekilReportCoupons;
+      coupons.previewPrice(paymentNote.firstElementChild,reading.PRICE);
+      coupons.previewPrice(pay,reading.PRICE,'{price} 결제하기');
+      coupons.previewPrice(jump,reading.PRICE,'전체 6장 · {off} 할인 → {price}');
+      const next=chapter.querySelector('.sr-recommended-next button');
+      if(next)coupons.previewPrice(next,reading.PRICE,'전체 6장과 상담 3회 · {price}');
+    }
     quick.append(jump);
     layout.append(contents);
     show([cover,layout,quick],{menu});
