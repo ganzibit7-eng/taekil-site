@@ -552,11 +552,6 @@
     }
     banner.querySelector('.welcome-close').onclick=()=>dismiss(false);
     banner.querySelector('.welcome-today').onclick=()=>dismiss(true);
-    banner.querySelector('.welcome-join').onclick=()=>{
-      if(!eligible()){hide();return;}
-      dismiss(false);
-      openAuthModal();
-    };
     document.addEventListener('keydown',e=>{if(!banner.hidden&&e.key==='Escape')dismiss(false);});
     const observer=new MutationObserver(schedule);
     observer.observe(home,{attributes:true,attributeFilter:['class']});

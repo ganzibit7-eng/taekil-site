@@ -3,6 +3,14 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const src = fs.readFileSync(require.resolve('./report-coupons.js'),'utf8');
+test('the home signup offer is an informational notice with two dismissal choices',()=>{
+  const page=require('./render-home.cjs')();
+  const notice=page.match(/<aside id="welcomeOffer"[^>]*>([\s\S]*?)<\/aside>/)[1];
+  assert.deepEqual([...notice.matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(m=>m[1]),['오늘은 그만 보기','닫기']);
+  assert.doesNotMatch(notice,/<a\b|onclick=|welcome-join/);
+  assert.doesNotMatch(src,/welcome-join/);
+  assert.match(page,/id="bottomProfileTab"/);
+});
 const product = 'taekilso_dogyeom_story_report';
 const now = Date.now();
 const pass = (id,expiresAtMs) => ({product, state:'available', couponId:id, expiresAtMs});
