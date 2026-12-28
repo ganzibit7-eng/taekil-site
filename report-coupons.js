@@ -523,28 +523,32 @@
     if(!banner||!home)return;
     const key='taekilso_signup_coupon_day';
     const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
-    let closed=false, timer;
+    let closed=false, ready=false, timer=0;
     const eligible=()=>{
-      if(closed||store.owner()||firebaseAuthUser&&!firebaseAuthUser.isAnonymous)return false;
-      if(document.hidden||!home.classList.contains('visible')||scrollY>innerHeight*.55)return false;
+      if(!ready||closed||document.hidden||!home.classList.contains('visible'))return false;
+      if(typeof firebaseAuthUser!=='undefined'&&firebaseAuthUser&&!firebaseAuthUser.isAnonymous)return false;
+      if(store?.owner?.())return false;
       if(document.documentElement.classList.contains('site-menu-open')||document.querySelector('dialog[open]'))return false;
       if(document.querySelector('#authOverlay')?.getClientRects().length)return false;
-      try{if(localStorage.getItem(key)===today()||sessionStorage.getItem(key)===today())return false;}catch{}
+      try{if(localStorage.getItem(key)===today())return false;}catch{}
       return true;
     };
     const hide=()=>{
-      closed=true;
       clearTimeout(timer);
+      timer=0;
       banner.hidden=true;
     };
     const schedule=()=>{
-      clearTimeout(timer);
-      if(!eligible()){banner.hidden=true;return;}
-      if(banner.hidden)timer=setTimeout(()=>{if(eligible())banner.hidden=false;},1100);
+      if(!eligible()){hide();return;}
+      if(banner.hidden&&!timer)timer=setTimeout(()=>{
+        timer=0;
+        if(eligible())banner.hidden=false;
+      },800);
     };
     function dismiss(day){
+      closed=true;
       hide();
-      try{(day?localStorage:sessionStorage).setItem(key,today());}catch{}
+      if(day)try{localStorage.setItem(key,today());}catch{}
     }
     banner.querySelector('.welcome-close').onclick=()=>dismiss(false);
     banner.querySelector('.welcome-today').onclick=()=>dismiss(true);
@@ -554,20 +558,26 @@
       openAuthModal();
     };
     document.addEventListener('keydown',e=>{if(!banner.hidden&&e.key==='Escape')dismiss(false);});
-    window.addEventListener('scroll',()=>{if(!banner.hidden&&scrollY>innerHeight*.55)hide();},{passive:true});
-    firebaseAuthSettled.then(()=>{
-      const observer=new MutationObserver(schedule);
-      observer.observe(home,{attributes:true,attributeFilter:['class']});
-      observer.observe(byId('authOverlay'),{attributes:true,attributeFilter:['style']});
-      observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-      for(const event of ['taekilso:authChanged','pageshow','storage'])window.addEventListener(event,schedule);
-      document.addEventListener('visibilitychange',schedule);
+    const observer=new MutationObserver(schedule);
+    observer.observe(home,{attributes:true,attributeFilter:['class']});
+    const overlay=byId('authOverlay');
+    if(overlay)observer.observe(overlay,{attributes:true,attributeFilter:['style','class','hidden']});
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    for(const event of ['taekilso:authChanged','pageshow','focus','storage'])window.addEventListener(event,schedule);
+    document.addEventListener('visibilitychange',schedule);
+    document.addEventListener('close',schedule,true);
+    // A slow auth restore must not block a public notice. Recheck on late sign-in.
+    function start(){
+      clearTimeout(fallback);
+      ready=true;
       schedule();
-    });
+    }
+    const fallback=setTimeout(start,1800);
+    if(typeof firebaseAuthSettled!=='undefined')firebaseAuthSettled.then(start,start);
   }
   function init() {
-    if (!byId('couponIssueForm') || !byId('couponRedeemForm')) return;
     welcomeOffer();
+    if (!byId('couponIssueForm') || !byId('couponRedeemForm')) return;
     const clearIntent=()=>sessionStorage.removeItem('taekilso_profile_login_next');
     for(const btn of document.querySelectorAll('[data-profile-login]'))btn.addEventListener('click',()=>{
       sessionStorage.setItem('taekilso_profile_login_next',btn.dataset.profileLogin);
