@@ -84,7 +84,9 @@
 .salon-reader-slot:empty,.salon [hidden]{display:none!important}
 body:not(.admin-exclusive-mode) .topbar .nav-right:has(.salon-reader-slot){display:flex;align-items:center;gap:0}
 .topbar .nav-right:has(.salon-reader-slot) .site-menu-trigger{width:44px;padding:7px}
+html[data-initial-directory] .topbar .nav,
 body:has(#view-home.visible) .topbar .nav{min-height:62px;height:auto;padding-block:0}
+html[data-initial-directory] .topbar .brand,
 body:has(#view-home.visible) .topbar .brand{font-size:24px}
 .salon-open{overflow:hidden!important;overscroll-behavior:none}
 .salon-open body{overscroll-behavior:none}
@@ -257,6 +259,17 @@ body:not(.admin-exclusive-mode) dialog.salon{
 }
 
 /* Home: soft paper labels over full-bleed artwork; no extra frames around the shelves. */
+/* The directory is painted before the router, menu and calendar finish starting. */
+html[data-initial-directory] body:not(.site-menu-ready) .nav-right > :is(#authNavBtn,#navLinks){display:none}
+html[data-initial-directory] body:not(.site-menu-ready) .nav-right::after{
+  content:"";width:20px;height:1.5px;margin-inline:12px;background:#e6dfd2;
+  box-shadow:0 -7px #e6dfd2,0 7px #e6dfd2
+}
+html[data-initial-directory] .salon-home .cover-position[hidden]{display:flex;visibility:hidden}
+html[data-initial-directory] .daily-opening + .free-readings::before{content:"";display:block;height:89px}
+html[data-initial-directory] .salon-home .daily-opening > img{visibility:hidden}
+html[data-initial-directory] .salon-home .daily-opening .daily-tip{min-height:3.1em}
+html[data-initial-directory] body > .topbar,
 html[data-home-layout=directory] body:has(#view-home.visible):not(.consultation-open,.admin-exclusive-mode) > .topbar{
   padding-block:0;border:0;border-bottom:1px solid #ecd8ba1c;background:#1c1a1c
 }

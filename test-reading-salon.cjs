@@ -88,6 +88,16 @@ test('almanac uses civil dates across year, leap day and non-leap February',()=>
   assert.deepEqual(weekKeys('2027-02-29'),[]);
   assert.deepEqual(weekKeys('no date'),[]);
 });
+test('the initial HTML uses the final home layout before account scripts run',()=>{
+  const html=require('./render-home.cjs')();
+  const head=html.slice(0,html.indexOf('</head>'));
+  for(const file of ['site-menu.css','reading-salon.css']){
+    assert.ok(head.includes(file+'?v='));
+    assert.equal(html.split(file+'?v=').length,2);
+  }
+  assert.match(html,/<div class="home-directory salon-home" id="homeDirectory">/);
+  assert.ok(html.indexOf('id="homeDirectory"')<html.indexOf('src="account-session-core.js'));
+});
 test('the home uses the shared reader column and cover dots on every screen',()=>{
   const script=fs.readFileSync('reading-salon.js','utf8');
   const styles=fs.readFileSync('reading-salon.css','utf8');

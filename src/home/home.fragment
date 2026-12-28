@@ -1,5 +1,5 @@
 <section id="view-home" class="view">
-  <div class="home-directory" id="homeDirectory">
+  <div class="home-directory salon-home" id="homeDirectory">
     <section class="directory-hero" data-home-opening aria-label="추천 리포트">
       <div class="cover-shelf" id="directoryCoverShelf">
         <article class="cover-volume is-front" data-cover-topic="신년운세">

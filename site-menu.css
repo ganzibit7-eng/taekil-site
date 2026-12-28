@@ -1,10 +1,12 @@
 /* A single quiet entry point, with the original account actions inside. */
 .site-menu-ready #navLinks,#bottomTabbar{display:none!important}
 @media screen {
+  html[data-initial-directory] body,
   body.site-menu-ready.has-service-tabs:not(.consultation-open,.admin-exclusive-mode) {
     --tabs-height: calc(61px + env(safe-area-inset-bottom,0px));
     padding-bottom: var(--tabs-height) !important;
   }
+  html[data-initial-directory] body #bottomTabbar,
   body.has-service-tabs:not(.consultation-open,.admin-exclusive-mode) #bottomTabbar {
     display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr));
     position:fixed; inset:auto 0 0; margin-inline:auto; width:min(100%,480px);
@@ -19,6 +21,7 @@
     font:500 12px/1.35 var(--sans);
   }
   #bottomTabbar .bt-item svg {width:21px;height:21px;stroke-linecap:round;stroke-linejoin:round}
+  html[data-initial-directory] #bottomTabbar [data-tab="home"],
   #bottomTabbar .bt-item[aria-current] {color:#f1d297;font-weight:700}
   #bottomTabbar .bt-item:focus-visible {outline:2px solid #e5c491;outline-offset:-3px}
   #bottomTabbar[data-scrolling]:not(:has(:focus-visible)) {transform:translateY(105%);pointer-events:none}
