@@ -509,6 +509,7 @@
     const opening=comparison.event==='개업';
     const card = node('section','','date-report-offer');
     if(opening)card.classList.add('opening-report-offer');
+    card.append(window.TaekilPaidPageSample.turn(opening?'opening':moving?'moving':'date',''));
     card.append(node('span','후보일 '+comparison.days.length+'개','payment-eyebrow'),
       node('h3',moving?'담원의 이사 날짜 비교':opening?'기윤의 개업 준비 리포트':adminPreview?'정밀 택일 · 관리자용':'정밀 택일 1건권 · 5,900원'),
       node('p',moving?'선택한 후보의 일진과 오행 관계, 가점의 이유를 한 표에 담아요. 짐차와 승강기 시간을 맞추는 통화 예시, 준비 일정과 가족에게 공유할 요약까지 담았어요.':

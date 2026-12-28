@@ -170,3 +170,11 @@ footer:before,footer:after{display:inline-block;content:'';width:2em;height:1px;
 @media print{#book .ask-eunwol{display:none}#book .ask-eunwol+footer{margin-top:auto}}
 
 #preview .leaf + .preview-followup{margin-top:clamp(10px,2.5vw,16px)}
+
+/* The preview flows onto the same page as the offer in the parent. */
+#preview:not([hidden]) {background:#f3eee1}
+#preview .leaf.preview-leaf {margin:0;padding:32px 7% 0;border:0;min-height:0;background:none;box-shadow:none}
+#preview .preview-leaf::before,#preview .preview-leaf footer {display:none}
+#preview .preview-leaf .reader-art {border-radius:0;mask-image:linear-gradient(transparent,#000 24%,#000 74%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 74%,transparent)}
+#preview .preview-next {padding:0 7% 12px;margin:0;border:none}
+#preview .preview-next:before {content:"";display:block;aspect-ratio:2;margin:10px -8.13% 12px;background:url(eunwol-epilogue.webp) center 65% /cover no-repeat;mask-image:linear-gradient(transparent,#000 30%,#000 65%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 65%,transparent)}

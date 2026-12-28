@@ -1986,5 +1986,16 @@ function calculateTodayFortune(){
       </div>`;
     })()}
     <p style="color:var(--muted-2);font-size:10.5px;line-height:1.7;margin:12px 2px 0">※ 자동 계산된 참고용 운세입니다. 의료·법률·재정 등 전문적인 판단을 대신하지 않습니다.</p>`;
+  if(window.TaekilAnnualReader?.fromDaily){
+    const next=document.createElement('button');
+    next.type='button';
+    next.className='annual-daily-link';
+    next.textContent='연우의 2027년 한 달 무료 풀이 보기';
+    next.addEventListener('click',()=>{
+      closeFortuneModal();
+      window.TaekilAnnualReader.fromDaily({y,m,d,calType,isLeap});
+    });
+    document.querySelector('#fortuneResult .fortune-result').after(next);
+  }
   try { trackAiFunnel('today_fortune_result_view', { score, todayOh, userOh }); } catch(e) {}
 }

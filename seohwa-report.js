@@ -718,7 +718,7 @@
     const length=el('p',null,'report-offer-length');
     length.append(el('strong','A4 기준 약 '+(reading.id==='dogyeom'?35:30)+'쪽'),
       ' · 표지와 목차 포함, 개인 풀이에 따라 달라요.');
-    gate.append(el('h3','전체 리포트로 이어 읽기'),length,benefits);
+    gate.append(window.TaekilPaidPageSample.turn(reading.topic,''),el('h3','전체 리포트로 이어 읽기'),length,benefits);
     if(!adminPreview)gate.append(paymentNote);
     const methods=el('section',null,'sr-access-methods');
     methods.tabIndex=-1;

@@ -478,6 +478,44 @@
     article.append(element('p','paid-edition-end',sample.end),scene(type),lockedSpread(type,sample.event || '결혼식'));
     return article;
   }
+  // A pause between the public scene and the reader's question. This carries
+  // no chart data and never reveals any of the locked report.
+  const scenes={
+    love:['serial-two-teacups','차가 식기 전에, 무슨 말부터 꺼낼까요?'],
+    wealth:['serial-pottery-shelves','잔을 다 팔고 나면, 얼마가 손에 남을까요?'],
+    reunion:['serial-photo-lilacs','그날 찍은 사진을 다시 꺼내 봤어요.'],
+    career:['serial-mujin-2','면담이 끝나기 전, 한 가지만 더 물어볼까요?'],
+    relationship:['serial-riverside-umbrellas','나란히 놓인 두 우산, 서로 달랐던 기다림.'],
+    moving:['serial-move-2','첫날 아침, 어느 창부터 열어 볼까요?'],
+    opening:['serial-salt-rolls','이제 문을 열 시간이에요.'],
+    date:['moonlit-almanac','달력에 동그라미를 두 개 남겼어요.'],
+    newyear:['annual-autumn-mountain-print','']
+  };
+  const finalArt={love:'reading-seohwa-plate',wealth:'reading-dogyeom-plate',career:'reading-mujin-plate',reunion:'reading-ijun-plate',moving:'moving-date-courtyard',opening:'giyun-opening-threshold'};
+  function turn(topic,caption){
+    const [asset,line]=scenes[topic];
+    const cut=element('figure','reading-turn');
+    cut.dataset.turn=topic;
+    const image=element('img');
+    image.loading='lazy';image.decoding='async';image.alt='';
+    image.src='/assets/'+(caption===''&&finalArt[topic]||asset)+'.webp';
+    image.addEventListener('error',()=>cut.remove(),{once:true});
+    cut.append(image);
+    if(caption??line)cut.append(element('figcaption','',caption??line));
+    return cut;
+  }
+  function connectScenes(){
+    for(const topic of ['love','wealth','reunion','career']){
+      const first=document.querySelector('#view-topic-'+topic+' .consultation-report-outline .story-first-reading');
+      if(first)first.before(turn(topic));
+    }
+    document.querySelector('.moving-edition-note')?.prepend(turn('moving'));
+    document.querySelector('.opening-edition-preview')?.prepend(turn('opening'));
+    document.getElementById('relationshipReview')?.prepend(turn('relationship'));
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',connectScenes,{once:true});
+  else connectScenes();
+  page.turn=turn;
   window.TaekilPaidPageSample = page;
   page.scene=scene;
   page.advisorPanel=advisorPanel;

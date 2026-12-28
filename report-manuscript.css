@@ -3057,3 +3057,122 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   #view-newyear .annual-trial-case .trial-season-route[hidden] {display:block!important}
   #view-newyear .trial-season-route {break-inside:avoid;margin-bottom:1em}
 }
+
+/* 2027 annual edition */
+#view-newyear .annual-story-thread {margin:1.35rem 0 1.1rem;break-inside:avoid}
+#view-newyear .annual-story-thread figcaption {margin-bottom:10px;color:#745134;font:600 .83rem/1.6 var(--sans)}
+#view-newyear .annual-story-thread > div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center}
+#view-newyear .annual-story-thread img {display:block;width:100%;aspect-ratio:1.14;object-fit:cover;border-radius:3px}
+#view-newyear .annual-story-thread b {position:relative;display:block;padding:16px 0 1px;color:#5b3740;font:650 1.1rem/1.5 var(--serif)}
+#view-newyear .annual-story-thread b::before,#view-newyear .annual-story-thread b::after {content:"";position:absolute;top:9px;left:-2px;right:-2px;height:1px;background:#bea281}
+#view-newyear .annual-story-thread b::after {top:6px;left:calc(50% - 3px);width:7px;height:7px;border-radius:50%;background:#89592f;box-shadow:0 0 0 3px #fbf2df}
+#view-newyear .annual-story-thread span {display:block;color:#4d4035;font:500 clamp(12px,3.45vw,15px)/1.55 var(--sans);word-break:keep-all}
+#view-newyear .annual-thread {position:relative;padding-block:8px 18px;margin-bottom:22px;border-bottom:1px solid #cab79f;text-align:left;word-break:keep-all;color:#37282b}
+#view-newyear .annual-thread small {display:block;color:#815432;font:600 .84rem/1.55 var(--sans)}
+#view-newyear .annual-thread h3 {margin:10px 0 20px;font:600 clamp(22px,5.7vw,29px)/1.47 var(--serif);letter-spacing:-.04em;text-wrap:balance;color:#37282b}
+#view-newyear .thread-months {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 4px;padding:10px 0;border-block:1px solid #d8c8b2}
+#view-newyear .thread-months button.btn {margin:0;min-width:0;width:100%;min-height:44px;padding:0;border:1px solid transparent;border-radius:50px;box-shadow:none;background:none;color:#544035;font:600 .93rem/1.3 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+#view-newyear .thread-months button.btn:disabled {background:#49343f;color:#fff7e1;opacity:1;-webkit-text-fill-color:currentColor}
+#view-newyear .thread-months button.btn[aria-pressed=true] {border-color:#946139;background:#f2dfbf;color:#4b3022}
+#view-newyear .thread-months button.btn:focus-visible {outline:2px solid #6c4533;outline-offset:1px}
+#view-newyear .annual-thread .thread-key {margin-top:15px;color:#63434c;font-size:.86rem}
+#view-newyear .annual-thread p.thread-note {margin:5px 0 0;color:#514238;font:400 1rem/1.65 var(--sans)}
+#view-newyear #annual-purchase-choices {word-break:keep-all;overflow-wrap:anywhere}
+#view-newyear #annual-purchase-choices .purchase-folios {margin:12px 0 16px;padding:12px 0 16px;border-block:1px solid #76573040}
+#view-newyear #annual-purchase-choices .purchase-folios ul {margin-bottom:0}
+#view-newyear #annual-purchase-choices .annual-choice-price {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin:0 0 10px}
+#view-newyear #annual-purchase-choices .annual-choice-price strong {font-size:1.31rem;letter-spacing:-.025em;color:#412732}
+#view-newyear #annual-purchase-choices .annual-choice-price span {color:#655142;font-size:.84rem}
+#view-newyear #annual-purchase-choices .newyear-purchase-action {min-height:51px;border-radius:7px;color:#fff8ea;background:#483340;letter-spacing:-.01em;font:650 1rem/1.4 var(--sans)}
+#view-newyear #annual-purchase-choices .annual-keepsake {margin:8px 0 0;text-align:center;color:#644f40;font:500 .87rem/1.6 var(--sans)}
+#view-newyear #annual-purchase-choices .annual-keepsake + .annual-keepsake {margin-top:2px}
+#view-newyear #annual-purchase-choices .annual-inside {margin:22px 0 0;padding:0;border:0;border-block:1px solid #76573040;border-radius:0;background:none;color:#583e34}
+#view-newyear #annual-purchase-choices .annual-inside summary {padding:15px 0;cursor:pointer;font:600 1rem/1.6 var(--sans)}
+#view-newyear #annual-purchase-choices .annual-inside .annual-offer-contents {margin:0}
+#view-newyear #annual-purchase-choices .annual-inside .annual-purchase-excerpt {margin:10px 0 20px}
+#view-newyear #annual-purchase-choices report-reviews[data-ready] {display:block;margin-top:24px}
+#homeDirectory .annual-home-bookmark:not([hidden]) {margin:10px 6% 0;border-block:1px solid #dac2a744}
+#homeDirectory .annual-home-bookmark button,#fortuneModal .annual-daily-link,#view-newyear .annual-companion button.btn {position:relative;display:grid;gap:5px;margin:0;width:100%;height:auto;text-align:left;justify-content:start;padding:16px 23px 16px 0;border:0;border-radius:0;color:#fff2d5;background:transparent;box-shadow:none;font:600 1rem/1.55 var(--sans);word-break:keep-all;cursor:pointer;white-space:normal}
+#homeDirectory .annual-home-bookmark button:after,#fortuneModal .annual-daily-link:after,#view-newyear .annual-companion button:after {content:'›';position:absolute;right:3px;top:50%;transform:translateY(-50%);font:400 24px/1 var(--sans)}
+#homeDirectory .annual-home-bookmark small {font:500 .86rem/1.55 var(--sans);color:#dfc39c}
+#fortuneModal .annual-daily-link {margin:14px auto;background:#f8ead2;color:#482f39;border-radius:8px;padding:14px 30px 14px 15px;font-size:.95rem}
+#fortuneModal .annual-daily-link:after {right:14px}
+#view-newyear .annual-companion {background:#f7efdf;color:#423236;padding:25px 7%;text-align:left}
+#view-newyear .annual-companion strong {display:block;margin-bottom:12px;font:600 1.3rem/1.55 var(--serif);color:#423236}
+#view-newyear .annual-companion button.btn {color:#48333c;border-top:1px solid #d5c6ad}
+#view-newyear .annual-companion small {font:500 .87rem/1.5 var(--sans);color:#754726}
+#view-newyear:has(.annual-companion) .annual-related-reports {display:none}
+
+/* From the final scene to the book. Let the artwork dissolve into the
+   current paper instead of framing a second card inside the story. */
+body .reading-turn[data-turn] {position:relative;display:block;isolation:isolate;box-sizing:border-box;margin:16px 0 20px;padding:0;border:0;background:none;box-shadow:none;text-align:center}
+body .reading-turn[data-turn] > img {display:block;width:100%;height:auto;max-width:none;aspect-ratio:2.05;object-fit:cover;object-position:center;border:0;border-radius:0;margin:0;padding:0;mask-image:linear-gradient(transparent,#000 24%,#000 70%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 70%,transparent)}
+body .reading-turn[data-turn] figcaption {position:relative;margin:0 auto;padding:0 4% 20px;background:none;max-width:23em;text-align:center;font:500 clamp(17px,4.7vw,22px)/1.7 "Maru Buri",var(--serif);word-break:keep-all;text-wrap:balance;letter-spacing:-.035em;color:inherit}
+body .consultation-report-outline .reading-turn {color:var(--story-tone);margin:0 -20px 16px}
+body .consultation-report-outline .reading-turn figcaption {padding-top:10px;max-width:19em}
+body .report-story-landing .consultation-story-body .consultation-story-example {border:0;padding-bottom:8px}
+body .report-story-landing .consultation-story-example figure {border:0;border-radius:0;background:none;padding:4px 0}
+body .report-story-landing .consultation-report-comparison {background:none;--story-rule:#efd9c530;padding-inline:0;color:#eee0d2}
+body .report-story-landing .consultation-report-comparison :is(h2,h3,p) {color:#f8eddf}
+body .report-story-landing .consultation-report-comparison :is(.consultation-story-label,.consultation-report-identity) {color:var(--story-tone)}
+body .consultation-report-outline:has(.reading-turn) {border-top:0;padding-top:0}
+body .consultation-report-outline .reading-turn img {aspect-ratio:1.75}
+body .consultation-report-outline .story-first-reading {border:0;padding-bottom:0}
+body .consultation-report-outline > .story-reading-meta {border-top:1px solid var(--story-rule);padding-top:20px}
+#view-newyear.is-trial .newyear-content:has(.annual-trial-reading) {--trial-stock:#f6eddf;background:var(--trial-stock);display:block}
+#view-newyear.is-trial .newyear-content :is(.annual-trial-reading,.annual-trial-offer) {background:transparent;margin:0;border:0;box-shadow:none;padding-inline:var(--folio-gutter,clamp(18px,5vw,36px))}
+#view-newyear.is-trial .newyear-content .annual-trial-reading {padding-bottom:0}
+#view-newyear.is-trial .annual-trial-offer {padding-top:0}
+#view-newyear .annual-thread .reading-turn {margin:12px calc(-1 * var(--folio-gutter,clamp(18px,5vw,36px))) 16px}
+#view-newyear .annual-thread .reading-turn img {aspect-ratio:2;mask-image:linear-gradient(transparent,#000 32%,#000 60%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 60%,transparent)}
+#view-newyear .annual-thread {margin:0;padding:0 0 8px;border:0}
+#view-newyear .annual-thread h3 {font-family:"Maru Buri",var(--serif);margin:7px 0 12px}
+#view-newyear .annual-thread .thread-months {margin-top:14px;border-bottom:0;padding-bottom:3px}
+#view-newyear .annual-thread .thread-key {margin:4px 0 0;line-height:1.6;font-size:14px;font-weight:500;color:#6a5041}
+#view-newyear.is-trial .annual-trial-offer #annual-purchase-choices {margin:8px 0 0;background:none;border:0;padding:12px 0 18px;box-shadow:none}
+#view-newyear .annual-trial-offer #annual-purchase-title::before {content:"";display:block;width:56px;height:1px;margin:0 auto 28px;background:#a78456}
+#view-newyear #annual-purchase-choices .annual-purchase-intro {max-width:none;text-wrap:pretty;line-height:1.75;font-size:1rem}
+#view-newyear #annual-purchase-choices .annual-review-rail:not(:has([data-ready])) {display:none}
+#view-newyear #annual-purchase-choices .annual-review-rail {padding:0;margin-top:16px;border-bottom:0}
+#view-newyear #annual-purchase-choices .annual-review-rail report-reviews[data-ready] {padding:0;margin:24px 0 0;background:none;color:#39262d}
+#view-newyear .annual-trial-intro {margin-top:24px}
+#view-newyear .annual-companion > small {display:block;min-height:1px}
+#view-newyear.is-trial .newyear-account:has(.annual-trial-offer) {background:#f6eddf}
+#seohwaReportBody .sr-wealth-preview .sr-pages > .sr-gate {--end-pad:clamp(24px,6vw,44px);background:#262321;border:0;box-shadow:none;padding:0 var(--end-pad) 30px}
+#seohwaReportBody .sr-gate figure.reading-turn {margin:0 calc(-1 * var(--end-pad)) 8px;background:linear-gradient(var(--folio-paper,#faf5eb),#262321 90%)}
+#seohwaReportBody .sr-wealth-preview .sr-gate .reading-turn img {aspect-ratio:2;mask-image:linear-gradient(transparent,#000 22%,#000 65%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 65%,transparent)}
+body .paid-page-sample .paid-page-mask .paid-mask-scene {border-radius:0;min-height:146px;mask-image:linear-gradient(transparent,#000 26%,#000 66%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 26%,#000 66%,transparent)}
+body .paid-page-mask[data-mask] .paid-mask-heading .paid-mask-question {font-family:"Maru Buri",var(--serif);text-wrap:balance;line-height:1.55}
+body .paid-page-mask[data-mask] .paid-mask-value {display:none}
+body .paid-page-mask[data-mask] .paid-mask-rows li {padding-block:15px}
+#view-opening .opening-edition-preview {background:#f4efe5;border-top:0;padding-top:0;padding-bottom:24px}
+#view-opening .opening-edition-preview .reading-turn {margin:0 calc(-1 * clamp(23px,6.5vw,50px)) 0;color:#54402c}
+#view-opening .opening-next {padding-top:10px;background:#f4efe5;color:#332921}
+#view-opening .opening-next :is(h2,p,strong) {color:#342a20}
+#view-opening .opening-next > h2 {text-wrap:balance}
+body:has(:is(#view-opening,#view-moving,#view-relationship-report).visible) #tmTop {display:none}
+#view-opening .opening-next .opening-secondary {color:#564734;border-color:#96896f;background:none}
+#view-moving .moving-edition-note {margin-top:10px;border:0;padding-top:0}
+#view-moving .moving-edition-note .reading-turn {margin:0 0 8px;color:#603f2b}
+#view-tool .date-report-offer:has(.reading-turn) {border-top:0;padding-top:0}
+#relationshipReview .reading-turn {color:#efc6bb}
+#view-relationship-report .relationship-content > .paid-page-sample {
+  margin:0 -20px;padding:0 20px;border:0;border-radius:0;box-shadow:none;
+  background:linear-gradient(transparent,#faf1eb 140px,#faf1eb calc(100% - 140px),transparent);
+}
+#view-relationship-report .relationship-content > .paid-page-sample::before,
+#view-relationship-report .relationship-content > .paid-page-sample::after {
+  content:"";display:block;margin:0 -20px;height:clamp(165px,48vw,255px);
+  background:url(/assets/serial-riverside-umbrellas.webp) center 61%/cover;
+  mask-image:linear-gradient(transparent,#000 22%,#000 65%,transparent);
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 65%,transparent)
+}
+#view-relationship-report .relationship-content > .paid-page-sample::after {background-image:url(/assets/serial-couple-2.webp)}
+#view-relationship-report .paid-page-sample > .paid-page-caption {margin-top:12px}
+#view-relationship-report .paid-page-sample > .paid-page-mask {margin-bottom:0}
+#view-tool .paid-page-sample[data-sample=date] {border:0;border-radius:0;background:#f7efdf}
+#view-newyear .annual-thread .thread-months button.btn {min-width:0}
+@media(max-width:335px){
+  #view-newyear .thread-months {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media print {body .reading-turn,.annual-companion {display:none}}

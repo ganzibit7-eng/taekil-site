@@ -605,14 +605,29 @@
     if(tocItems.length>1)sections.unshift(exampleToc(tocItems));
     if(!report.seasons?.length)sections.push(window.TaekilPaidPageSample('newyear'));
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
-    access.append(make('p','작가에게는 3월의 첫 손님과 11월의 책방이 하나의 이야기로 이어졌어요. 내 열두 달을 나란히 놓으면, 어떤 제안에 바로 답하고 어떤 약속은 조금 미뤄 둘지 살펴볼 수 있어요.'));
-    const purchaseLink=make('button','내 열두 달 전체 풀이 · 9,900원','annual-personal-entry annual-personal-entry-bottom');
-    purchaseLink.dataset.previewPrice='9900';
-    purchaseLink.dataset.couponLabel='열두 달 풀이 · 쿠폰가 {price}';
-    window.TaekilReportCoupons?.previewPrice(purchaseLink,9900,purchaseLink.dataset.couponLabel);
+    access.append(make('p','윤슬은 봄에 그림 값을 정하고, 겨울을 앞두고는 자기 시간의 값을 정했어요. 내게도 선택의 기준이 달라지는 달이 있을까요?'));
+    const purchaseLink=make('button','','annual-personal-entry annual-personal-entry-bottom');
+    bindTrialLabel(purchaseLink);
     purchaseLink.type='button';
-    purchaseLink.addEventListener('click',()=>window.TaekilAnnualReader.openPurchaseEntry());
-    if(report.seasons?.length)access.append(window.TaekilPaidPageSample.lockedSpread('newyear'));
+    purchaseLink.addEventListener('click',startPersonalFlow);
+    if(story){
+      const ribbon=make('figure',null,'annual-story-thread');
+      ribbon.append(make('figcaption','윤슬의 세 달  ·  가상 인물 예시'));
+      const strip=make('div');
+      const scenes={3:'내 그림 값',7:'하고 싶은 일',11:'지킬 약속'};
+      for(const m of months){
+        const beat=endings[m.month];
+        if(!beat)continue;
+        const cell=make('div');
+        const art=make('img');
+        art.src='/assets/story-'+beat.art+'.webp';
+        art.alt=beat.alt;art.loading='lazy';art.decoding='async';
+        cell.append(art,make('b',m.month+'월'),make('span',scenes[m.month]));
+        strip.append(cell);
+      }
+      ribbon.append(strip);
+      access.append(ribbon,make('p','내 리포트에서는 열두 달 중 두 달을 고르면, 같은 고민에도 어떤 행동을 먼저 할지 나란히 읽을 수 있어요.'));
+    }
     access.classList.add('annual-access-sheet');
     const actions=make('div',null,'annual-reading-actions');
     actions.append(purchaseLink);
