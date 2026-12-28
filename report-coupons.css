@@ -3,20 +3,58 @@
   --coupon-line: #625952;
   --coupon-muted: #c6bdb5;
 }
-#view-profile #profileCoupons {
-  display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.25fr);
-  align-items: center; column-gap: clamp(18px,4vw,46px); row-gap: 8px;
-  margin: 0; padding: clamp(18px,3vw,26px);
-  border: 0; border-radius: 6px;
-  background: #30292b;
+#view-profile .pf-shell .pf-panels { grid-template-columns:minmax(0,1fr); }
+#view-profile .pf-shell { --profile-gap:14px; max-width:520px; padding-top:22px; }
+#view-profile.pf-signed-in .pf-heading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+#view-profile .pf-shell .pf-panel {
+  background:#252225; border:1px solid #443e40; border-radius:16px;
+  padding:clamp(17px,4vw,24px); text-align:left;
 }
-#profileCoupons > h2 { grid-column: 1; align-self: end; margin: 0; color: #f9e6c9; }
-#profileCoupons > p:not(.coupon-message) { grid-column: 1; margin: 0; align-self: start; line-height: 1.6; word-break: keep-all; }
-#profileCoupons .coupon-form { grid-column: 2; grid-row: 1 / 3; margin: 0; }
-#profileCoupons :is(.coupon-message,#couponWallet) { grid-column: 1 / -1; }
+#view-profile .pf-shell .pf-card {background:none;border:0;gap:16px;padding:4px 4px 8px;align-items:center;}
+#view-profile .pf-card::after {display:none}
+#view-profile .pf-card .pf-badge-row {margin-top:7px}
+#view-profile .pf-card .pf-name {font-size:23px}
+#view-profile .pf-shell :is(.pf-panels .pf-panel,.pf-support,.pf-settings) {border:0;padding:0 4px;background:none;border-radius:0}
+#view-profile .pf-shell :is(.pf-panels,.pf-support) {margin-top:8px}
+#view-profile .pf-shell :is(.pf-panels,.pf-support) h2 {font:600 15px/1.7 var(--sans);color:#dfc599;margin-bottom:9px}
+#view-profile .pf-shell .pf-settings {margin:0;border-top:1px solid #453e40}
+#view-profile .pf-shell .pf-settings+.pf-settings {margin-top:-14px}
+#view-profile .pf-shell details.pf-settings>summary {font:500 15px/1.55 var(--sans);padding:15px 0;color:#e7ded6;cursor:pointer}
+#view-profile .pf-settings[open] {padding-bottom:16px}
+#view-profile .pf-settings p {word-break:keep-all;line-height:1.65}
+#view-profile .pf-shell .pf-panel h2 { color:#f6eadb; font-size:21px; letter-spacing:-.03em; margin:0 0 8px; }
+#view-profile #profileCoupons {
+  margin:0; background:linear-gradient(138deg,#332a2c 0%,#272326 70%);
+  border-color:#5c4d45; word-break:keep-all; overflow-wrap:anywhere;
+}
+#view-profile #profileCouponHeading { display:flex; gap:10px; align-items:center; }
+#profileCouponHeading::before {
+  content:""; flex:none; width:25px; height:21px; background:center/contain no-repeat
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='22' viewBox='0 0 26 22' fill='none' stroke='%23e2bf89' stroke-width='1.45' stroke-linejoin='round'%3E%3Cpath d='M3 3h20q1 0 1 1v4a3 3 0 0 0 0 6v4q0 1-1 1H3q-1 0-1-1v-4a3 3 0 0 0 0-6V4q0-1 1-1Z'/%3E%3Cpath d='M16 3v16' stroke-dasharray='3 2'/%3E%3C/svg%3E");
+}
+#profileCoupons .wallet-guide { margin:10px 0 -10px; }
+#profileCoupons .wallet-guide p {margin:0 0 12px;font:400 14px/1.7 var(--sans);color:#d7ccc6;}
+#profileCoupons #walletPast:empty {display:none;}
+#view-profile :is(.wallet-queue,.wallet-guide,.pf-settings)>summary {
+  display:flex; align-items:center; min-height:44px; gap:9px; cursor:pointer; list-style:none; color:#d9c9bb; font:500 14px/1.55 var(--sans);
+}
+#view-profile :is(.wallet-queue,.wallet-guide,.pf-settings)>summary::-webkit-details-marker {display:none;}
+#view-profile :is(.wallet-queue,.wallet-guide,.pf-settings)>summary::after{
+  content:"";height:6px;width:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)
+}
+#view-profile .pf-settings>summary::after {margin:0 4px 0 auto}
+#view-profile :is(.wallet-queue,.wallet-guide,.pf-settings)[open]>summary::after{transform:rotate(225deg)}
+#profileCoupons .coupon-form { margin:16px 0 0; }
+#profileCoupons .wallet-label { position:absolute; width:1px;height:1px;clip-path:inset(50%);overflow:hidden; }
 #profileCoupons #couponWallet:empty { display: none; }
-#profileCoupons .coupon-controls { align-items: stretch; }
-#profileCoupons input { flex: 1 1 10rem; width: 100%; }
+#profileCoupons .coupon-controls { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch; margin:0; }
+#profileCoupons #couponNumber { width:100%; min-height:48px; background:#1d1a1d;border-color:#605456; border-radius:10px; font-size:16px; }
+#profileCoupons .coupon-controls .btn { margin:0;padding:0 20px;font-size:15px;border-radius:10px; }
+@media(max-width:350px){
+  #profileCoupons .coupon-controls .btn {padding-inline:13px;}
+  #profileCoupons #couponNumber {padding-inline:10px;}
+  #profileCoupons #couponNumber::placeholder {font-size:14px;}
+}
 #profileCoupons .btn-primary, #couponIssued .btn-primary {
   background: #e5c9a5; color: #2c2124; border: 1px solid #e5c9a5; font-weight: 650;
 }
@@ -29,10 +67,6 @@
   box-sizing: border-box; display: block; width: 100%; margin: .5rem 0 0; padding: 12px;
   border: 1px solid var(--coupon-line); border-radius: 6px; color: #f2ebe4;
   background: #241f22; font: 400 16px/1.65 var(--sans); resize: vertical;
-}
-@media (max-width: 740px) {
-  #view-profile #profileCoupons { display: block; }
-  #profileCoupons .coupon-form { margin-top: 14px; }
 }
 .coupon-panel h3 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
 .coupon-panel :is(label,small) { display: block; }
@@ -146,13 +180,30 @@ details.report-coupon-use > summary {
 .admin-benefit-dialog :is(.admin-perm-actions .btn,.coupon-action) {width:100%;min-height:46px;justify-content:center;border:0;border-radius:7px;background:#e6cda8;color:#30241c;font-weight:700}
 .admin-benefit-dialog button:disabled {opacity:.55}
 #couponWallet .report-next-benefit {
-  border-block:1px solid #b59a7047; padding:18px 0; margin:12px 0; color:#f6ebdb;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;
+  padding:14px 0; margin:0; border-bottom:1px solid #574a44; color:#f6ebdb;
   word-break:keep-all;overflow-wrap:anywhere;text-align:left
 }
-#couponWallet .report-next-benefit small {display:block;color:#dfbd86;font:500 14px/1.6 var(--sans)}
-#couponWallet .report-next-benefit strong {display:block;margin:6px auto;font:600 20px/1.5 var(--serif);color:inherit}
-#couponWallet .report-next-benefit p {margin:6px 0;color:inherit;font:400 15px/1.65 var(--sans)}
+#couponWallet .report-next-benefit em {grid-column:2;grid-row:1/3;align-self:center;font:500 14px/1.5 var(--sans);color:#edcd99}
+#couponWallet .report-next-benefit strong {font:600 16px/1.55 var(--sans);color:inherit}
+#couponWallet .report-next-benefit :is(p,button){grid-column:1/-1}
+#couponWallet .report-next-benefit:last-child {border:0;padding-bottom:0}
 #couponWallet .report-next-benefit button[hidden] {display:none!important}
+#couponWallet .wallet-choices {display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;grid-column:1/-1;}
+#couponWallet .wallet-choices button {margin:0;min-height:44px;}
+#couponWallet .wallet-choices button:last-child {color:#d7cbc5;text-decoration:none;}
+#couponWallet .wallet-queue {border-bottom:1px solid #574a44;}
+#couponWallet .wallet-passes {border-bottom:0;}
+#couponWallet .wallet-passes[open] {padding-bottom:10px;}
+#couponWallet .wallet-passes>summary {color:#f5d6a5;}
+#couponWallet .coupon-row>div {word-break:keep-all; overflow-wrap:anywhere;}
+#couponWallet :is(p,small) {color:#d7cbc5; font:400 14px/1.65 var(--sans);margin:0;}
+#couponWallet .wallet-queue p {margin-bottom:10px}
+#couponWallet .coupon-row { gap:8px; flex-wrap:nowrap; padding:14px 0; border-color:#4d4241; }
+#couponWallet .coupon-row:last-child {border-bottom:none;padding-bottom:0;}
+#couponWallet .coupon-row>div {flex:1 1 auto;}
+#couponWallet .coupon-row strong {color:#fff5e6;font:600 16px/1.55 var(--sans);}
+#couponWallet .coupon-row a {white-space:nowrap;flex:none; text-decoration:none; font-size:14px; background:#423637; color:#f6d9ae; border-radius:9px; padding-inline:12px;}
 dialog.next-report-dialog {
   width:min(calc(100% - 36px),380px);margin:auto;box-sizing:border-box;
   padding:30px 20px 12px;color:#362427;background:#fbf3e5;border:0;

@@ -23,7 +23,7 @@
   const savedButton=document.getElementById('eunwolLoadLibrary');
   const product='taekilso_eunwol_report';
   const name='은월의 귀인운 리포트';
-  const price=5900;
+  const price=6900;
   const route='eunwol';
   const pendingKey='taekilso_pending_eunwol_report';
   const endpoint='https://taekilso-api-jhqz3vlila-du.a.run.app/api/eunwol-report';
@@ -249,6 +249,12 @@
     const version=++revision;
     const status=gate.querySelector('[role=status]');
     const actions=gate.querySelector('.eunwol-actions');
+    const guide=gate.querySelector('.ew-next-reading');
+    if(guide)guide.textContent=[
+      '일을 소개받았다면 누구에게 어떤 부탁부터 할까요? 내 사주에 맞는 첫마디와 제안을 받아들이기 전에 살필 조건을 열두 달에 걸쳐 읽어요.',
+      '좋은 소개라도 비용을 나누는 순간에는 기준이 필요해요. 내게 맞는 도움의 형태와 돈 이야기를 꺼낼 말, 선을 그어야 할 때를 짚어요.',
+      '친구의 부탁을 어디까지 들어줘야 할까요? 내 사주에서 반복되는 습관과 거절한 뒤에도 편안하게 이어갈 관계를 살펴요.'
+    ][input.topic]||'내 사주에 맞는 도움의 형태와 먼저 안부를 건넬 달을 짚어요.';
     const folios=gate.querySelector('.ew-folios');
     if(!folios.children.length&&window.TaekilPurchaseFolios){
       const gallery=window.TaekilPurchaseFolios(route);
@@ -263,7 +269,7 @@
     const token=accountStore.snapshot();
     if(!token.owner){
       status.textContent='로그인 후에도 입력한 정보가 그대로 이어져요.';
-      actions.append(button('로그인 후 5,900원 결제하기',()=>login(false),true),
+      actions.append(button('로그인 후 6,900원 결제하기',()=>login(false),true),
         button('로그인 후 쿠폰 사용',()=>login(true)));
       return;
     }
@@ -437,7 +443,7 @@
       startIntake();
       return;
     }
-    if(!frame.getAttribute('src'))frame.src='/eunwol/?v=7';
+    if(!frame.getAttribute('src'))frame.src='/eunwol/?v=8';
     setReaderViewport();
     if(selected&&!gate.hidden)offer(selected);
     returnFromCheckout();

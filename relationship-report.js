@@ -2,7 +2,7 @@
   'use strict';
   const field = id => document.getElementById(id);
   const endpoint = 'https://taekilso-api-jhqz3vlila-du.a.run.app/api/relationship-report';
-  const price = 4900;
+  const price = 7900;
   const checkout = window.TaekilCheckout;
   const client = window.TaekilAccountReport;
   const decision = window.TaekilReportDecision;

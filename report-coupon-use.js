@@ -82,6 +82,12 @@
         const result = await window.TaekilReportCoupons.redeem(code, owner);
         if (!current()) return;
         input.value = '';
+        if(result.pass.product==='taekilso_report_discount_1000'){
+          message.textContent=result.pass.state==='used'?'결제에 이미 사용한 할인쿠폰이에요.':
+            result.alreadyRedeemed?'이미 등록한 할인쿠폰이에요. 프로필에서 확인해 주세요.':'1,000원 할인쿠폰을 등록했어요. 새로 결제할 때 최종 금액을 확인해 주세요.';
+          if(panel.open)window.TaekilNextAction?.(message,panel);
+          return;
+        }
         if (result.pass.product !== product) {
           if(panel.open)window.TaekilNextAction?.(message, panel);
           message.textContent = (window.TaekilReportCoupons.productName(result.pass.product)||'다른 리포트')+' 쿠폰이에요. 내 프로필에서 해당 리포트를 확인해 주세요.';

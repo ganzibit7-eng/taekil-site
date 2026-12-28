@@ -149,7 +149,7 @@
       payload={id:current.id,createdAt:Date.now(),owner:uid(),profile:current.profile,question:'',preset:'newyear',stage:'cancelled',destination:'newyear'};persist();
       closeSajuInsight();window.openNewyearConsultation();
     });
-    year.append(el('h4','다가오는 한 해를 준비하고 싶다면'),el('p','2027 신년운세는 기본 성향 요약과 별도로, 계산된 세운과 절기별 월운을 함께 살펴봅니다. 한 달 예시를 먼저 읽고, 원하면 6,900원에 열두 달 전체를 열 수 있어요.'),yearLink);box.append(year);
+    year.append(el('h4','다가오는 한 해를 준비하고 싶다면'),el('p','2027 신년운세는 기본 성향 요약과 별도로, 계산된 세운과 절기별 월운을 함께 살펴봅니다. 한 달 예시를 먼저 읽고, 원하면 9,900원에 열두 달 전체를 열 수 있어요.'),yearLink);box.append(year);
     const reports=el('a','연애·재물·재회·직업 리포트 둘러보기 →');
     reports.href='/#home';
     reports.addEventListener('click',e=>{

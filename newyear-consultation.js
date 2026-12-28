@@ -13,7 +13,7 @@
   let active=false,timer=0,version=0,pendingChat=false,pendingQuestion='',profiles=[],progressClock=0,progressStarted=0,progressView=null,completionTimer=0,draft=null,draftOwner=null,paymentPolls=0;
   let loadingVersion=null,generatingVersion=null;
   let lastStatusAt=0,shownReportKey=null;
-  const price=6900, productName='2027 신년운세 리포트', pendingKey='taekilso_newyear_report_pending_v1';
+  const price=9900, productName='2027 신년운세 리포트', pendingKey='taekilso_newyear_report_pending_v1';
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
   const button=(text,action,primary=false)=>{const b=el('button',text,'btn'+(primary?' btn-primary':''));b.type='button';b.addEventListener('click',action);return b;};
   const loggedIn=()=>!!((typeof getKakaoUser==='function'&&getKakaoUser())||(typeof firebaseAuthUser!=='undefined'&&firebaseAuthUser&&!firebaseAuthUser.isAnonymous));
@@ -823,7 +823,7 @@
             return false;
           }
           notice.textContent='결제창을 준비하고 있어요.';
-          order=await client.withDiscount(price,benefit=>request('prepare-purchase',null,{checkout:true,hostedCheckout:true,...benefit}),current);
+          order=await client.withDiscount(price,benefit=>request('prepare-purchase',null,{checkout:true,expectedPrice:price,hostedCheckout:true,...benefit}),current);
           if(!order){if(current())notice.textContent='할인 쿠폰은 사용하지 않았어요.';return false;}
           if(!current())return false;
         }
@@ -956,6 +956,7 @@
     if(view.classList.contains('annual-personal-checkout'))appendConfirmedBirth(choices);
     const benefits=el('ul',null,'annual-offer-contents');
     for(const [label,description] of [
+      ['일·돈·관계에서 꺼낼 말','내 사주에서 눈여겨볼 달을 따라, 새 역할을 맡거나 약속을 정할 때 어떻게 말하면 좋을지 읽어요.'],
       ['궁금한 두 달을 나란히',example?.comparison||'이직을 3월에 준비할지, 7월에 시작할지 고민된다면 두 달을 골라 보세요. 각 달에 먼저 해볼 일과 살펴볼 조건을 비교할 수 있어요.'],
       ['나에게 쓰는 엽서','열두 달 중 마음에 남은 달을 고르면 그달의 그림과 실천 문장이 펼쳐져요. 내 말로 다듬어 이 기기에 메모로 간직해 보세요.']
     ]){
@@ -2004,7 +2005,7 @@
         const methods=el('section',null,'annual-pending-methods');
         appendConfirmedBirth(methods);
         methods.append(el('p','결제창을 닫으셨다면 결제하거나 리포트 쿠폰을 사용할 수 있어요. 승인 알림을 받으셨다면 결제 상태를 확인해 주세요.','newyear-muted'),
-          purchaseButton('6,900원 결제하기',true),annualCoupon(),button('결제 상태 다시 확인',()=>load(true)));
+          purchaseButton('9,900원 결제하기',true),annualCoupon(),button('결제 상태 다시 확인',()=>load(true)));
         content.replaceChildren(methods);
       }
       if(paymentPolls++<12)timer=setTimeout(()=>load(true),5000);

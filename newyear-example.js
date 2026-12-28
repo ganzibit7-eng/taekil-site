@@ -206,7 +206,7 @@
   // month links still land on the detailed readings, including for deep links.
   const monthReturns=new WeakMap();
   // The visitor can try both replies. Only this fictional story changes.
-  function addSpringReply(story,letterLine,invitationTitle){
+  function addSpringReply(story,letterLine,invitationTitle,marginNote){
     // A fictional dialogue choice is meaningful even if the reader resumes at the winter scene.
     const replyKey='taekilso_postcard_2027_reply';
     let savedReply;
@@ -256,6 +256,7 @@
           if(narration)narration.textContent=choice[season];
         }
         letterLine.textContent=choice.echo;
+        marginNote.textContent=choice.id==='letter'?'한 장은 팔지 말 것.':'포장 한 시간도 값에 넣기.';
         invitationTitle.textContent=choice.question;
       }
       button.addEventListener('click',()=>{
@@ -605,7 +606,7 @@
     if(!report.seasons?.length)sections.push(window.TaekilPaidPageSample('newyear'));
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
     access.append(make('p','작가에게는 3월의 첫 손님과 11월의 책방이 하나의 이야기로 이어졌어요. 내 열두 달을 나란히 놓으면, 어떤 제안에 바로 답하고 어떤 약속은 조금 미뤄 둘지 살펴볼 수 있어요.'));
-    const purchaseLink=make('button','내 열두 달 전체 풀이 · 6,900원','annual-personal-entry annual-personal-entry-bottom');
+    const purchaseLink=make('button','내 열두 달 전체 풀이 · 9,900원','annual-personal-entry annual-personal-entry-bottom');
     purchaseLink.type='button';
     purchaseLink.addEventListener('click',()=>window.TaekilAnnualReader.openPurchaseEntry());
     if(report.seasons?.length)access.append(window.TaekilPaidPageSample.lockedSpread('newyear'));
@@ -625,13 +626,16 @@
         tryMonth,make('small','로그인 후 계정당 한 번 무료로 작성해요.'));
       const ending=make('section',null,'postcard-winter');
       const finalTitle=make('h4','가격표 뒷면에 적은 말');
+      const tag=make('figure',null,'winter-tag');
+      const marginNote=make('strong','토요일 오전은 비워 두기.');
+      tag.append(make('span','토요일 장터'),make('span','책방에 보낼 열 장'),make('span','그리고 나를 위한 한 장'),marginNote);
       finalTitle.id='postcard-winter';finalTitle.tabIndex=-1;
       ending.append(make('span','마지막 장면 · 겨울 아침','story-season'),finalTitle,
         make('p','친구에게서 또 문자가 왔다.','winter-voice'),
         make('blockquote','“이번 토요일에도 같이 나갈래?”'),
         exampleFilm('dawn'),
         make('p','수첩을 펼치자 봄에 쓰던 가격표가 툭 떨어졌다. 두 장 값도 정하지 못해 연필만 굴리던 날의 것이었다.'),
-        make('p','뒷면에 이번 주에 그릴 수 있는 엽서 수와 포장할 시간을 적었다. 토요일 아침 한 칸은 비워 두었다.'),
+        make('p','종이를 뒤집었다. 이번엔 친구에게 묻지 않고 썼다.'),tag,
         make('blockquote','“응. 열 장 가져갈게. 오전엔 그림을 그리고 싶어. 점심에 만나자.”','winter-answer'),
         make('p','여름에 칠한 기와지붕에 흰 물감을 얹었다. 이번엔 엽서를 뒤집지 않았다. 처마 밑에 작게 두 글자를 썼다.'));
       const proof=make('figure',null,'winter-proof');
@@ -654,7 +658,7 @@
       stamp.loading='lazy';stamp.decoding='async';stamp.alt='';
       stamp.addEventListener('error',()=>stamp.remove(),{once:true});
       const letterLine=make('p','이제는 산을 그려 보이지 않아도 돼. 네 이름을 대고 그림을 찾는 손님이 있대.');
-      addSpringReply(story,letterLine,invitationTitle);
+      addSpringReply(story,letterLine,invitationTitle,marginNote);
       letter.append(stamp,make('strong','삼월의 나에게'),
         make('p','네가 오늘 따로 싸 준 산 그림, 작은 책방 계산대에 잘 있어.'),
         letterLine,

@@ -41,6 +41,15 @@
 .paid-brief.paid-brief details {margin:16px 0 0;border:0;border-top:1px solid #c8b698;padding:0;background:none}
 .paid-brief.paid-brief summary {padding:13px 0;display:list-item;cursor:pointer}
 .paid-brief.paid-brief details aside {margin:0 0 12px}
+.paid-brief.paid-brief .brief-practice summary {
+  font-family:var(--font-serif,"MaruBuri",serif);
+  font-size:17px;
+  color:#573519;
+  padding:15px 0;
+}
+.paid-brief.paid-brief .brief-practice dd {line-height:1.85;text-wrap:pretty}
+.paid-brief.paid-brief .brief-practice dt {color:#72411d}
+.paid-brief.paid-brief .brief-practice+details {margin-top:0}
 @media print {
   .paid-brief.paid-brief {background:white;break-inside:auto}
   .paid-brief.paid-brief details::details-content {content-visibility:visible}

@@ -694,6 +694,12 @@
       ijun:['연락과 기다림의 시기','먼저 말을 걸 때와 기다릴 때를 비교하고, 다시 만났을 때 되풀이하기 쉬운 대화를 짚어요.'],
       mujin:['남을 때와 옮길 때','지금 자리에서 살릴 강점과 이직을 검토할 달을 함께 보고, 새 역할에서 확인할 조건을 짚어요.']
     };
+    const followUp={
+      seohwa:'“서운하다고 말하면 다툴까 봐 망설여져요. 어떻게 꺼낼까요?”',
+      dogyeom:'“일이 늘어도 남는 돈이 적어요. 어떤 조건부터 바꿀까요?”',
+      ijun:'“그리움 때문에 같은 문제를 넘기고 있진 않을까요?”',
+      mujin:'“역할은 커지는데 결정권은 그대로예요. 무엇을 먼저 물어볼까요?”'
+    }[reading.id];
     const overview={
       mujin:'올해의 직업운 총평부터 향후 10년의 직업운',
       dogyeom:'올해 총평부터 앞으로 10년의 재물 흐름',
@@ -702,8 +708,8 @@
     }[reading.id];
     for(const [title,description] of [
       recommended?[route.chapter+'장 · '+recommended,route.benefit]:topicBenefit[reading.id],
-      ['개인 풀이 총 6장',overview?'첫 장에 이어 '+overview+'까지 다섯 장을 더 읽어요.':'무료 첫 장과 함께 사주표 읽기 안내 2장까지 내 기록에서 다시 읽을 수 있어요.'],
-      [withName(reading)+' 채팅 상담 3회','리포트 열람 기간 동안 마음에 남은 대목을 이어서 물어볼 수 있어요.']
+      ['개인 풀이 총 6장',overview?overview+'까지 읽고, 고른 고민에 맞춰 다음에 해 볼 말과 판단 기준을 확인해요.':'무료 첫 장과 함께 사주표 읽기 안내 2장까지 내 기록에서 다시 읽을 수 있어요.'],
+      [withName(reading)+' 채팅 상담 3회','질문 예시 · '+followUp]
     ]){
       const benefit=el('li');
       benefit.append(el('strong',title),el('span',description));

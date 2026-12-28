@@ -65,7 +65,7 @@
 
   // A quote never creates an order. Recheck the amount and owner before reserving it.
   async function withDiscount(price,send,current) {
-    const result=await send({nextReport:true,allowHeldPrice:true});
+    const result=await send({nextReport:true,allowHeldPrice:true,canReplaceUnpaid:true});
     const held=result.state==='discount-held';
     if(!held&&result.state!=='next-discount')return result;
     if(!current())return null;
@@ -75,6 +75,10 @@
     dialog.className='next-report-dialog';
     dialog.setAttribute('aria-label','리포트 할인 확인');
     dialog.innerHTML='<p>첫 구매 감사 쿠폰</p><h3 tabindex="-1" autofocus>1,000원 할인 적용</h3><div></div><small>계정당 한 번, 결제가 완료되면 사용돼요.</small><button type="button"></button><button type="button">나중에 결제하기</button>';
+    if(result.discountPassId||held){
+      dialog.querySelector('p').textContent=held?'리포트 할인쿠폰':'등록한 할인쿠폰';
+      dialog.querySelector('small').textContent='결제가 완료되면 한 장이 사용돼요.';
+    }
     if(held){
       dialog.querySelector('h3').textContent='1,000원 할인 적용 대기 중';
       dialog.querySelector('div').textContent='이번 결제 금액 '+money(price);
@@ -82,6 +86,11 @@
     }else dialog.querySelector('div').textContent=money(price)+' → '+money(result.price);
     const [yes,no]=dialog.querySelectorAll('button');
     yes.textContent=(held?'정가 ':'')+money(result.price)+' 결제창으로';
+    if(result.replaceUnpaidId){
+      dialog.querySelector('small').textContent='기존 미결제 요청을 취소하고 할인을 적용해요. 이미 결제하거나 입금하셨다면 진행하지 마세요.';
+      yes.textContent='요청 취소 후 '+money(result.price)+' 결제창으로';
+      no.textContent='기존 요청 유지';
+    }
     document.body.append(dialog);
     const leave=()=>dialog.close();
     let ok;
@@ -99,7 +108,8 @@
     if(!ok||!current())return null;
     const order=await send(held
       ? {nextReport:true,allowHeldPrice:true,heldOrderId:result.heldOrderId,confirmedPrice:price}
-      : {nextReport:true,discountConfirmed:1000});
+      : {nextReport:true,discountConfirmed:1000,...(result.discountPassId&&{discountPassId:result.discountPassId}),
+         ...(result.replaceUnpaidId&&{canReplaceUnpaid:true,replaceUnpaidId:result.replaceUnpaidId})});
     if(['checkout','resume'].includes(order.state)&&(held?((order.price??price)!==price||order.discount):(order.price!==price-1000||order.discount!==1000))){
       throw Error('결제 금액이 바뀌었어요. 다시 확인해 주세요.');
     }

@@ -8,13 +8,13 @@
   const annual = {
     id:'year', route:'newyear-example', title:'2027 신년운세', guide:'연우', image:'assets/yeonwoo-moonlight.jpg',
     question:'올해 언제 힘을 싣고, 언제 쉬어 갈까요?', terms:'새해 신년 연간 월별 일 년 운세 한해 열두달 총운',
-    preview:'가상 인물의 세 달과 내 사주 한 달', full:'일·돈·관계·생활, 열두 달과 향후 10년의 흐름', price:6900,
+    preview:'가상 인물의 세 달과 내 사주 한 달', full:'일·돈·관계·생활, 열두 달과 향후 10년의 흐름', price:9900,
     best:'한 해 전체의 흐름을 먼저 보고 싶을 때', note:'내 한 달 풀이는 로그인 후 계정당 한 번 무료예요.'
   };
   const benefactor = {
     id:'eunwol', route:'eunwol', title:'귀인운', guide:'은월', image:'eunwol/eunwol-reading.webp',
     question:'도움이 되는 사람을 어떻게 알아볼까요?', terms:'귀인 사람 인간관계 조언 도움 인맥 협업 소개 동료',
-    preview:'내 사주로 읽는 첫 장', full:'내게 필요한 도움의 모습과 관계에서 지켜야 할 선', price:5900,
+    preview:'내 사주로 읽는 첫 장', full:'내게 필요한 도움의 모습과 관계에서 지켜야 할 선', price:6900,
     best:'누구에게 어떤 부탁을 건넬지 고민할 때', note:'은월과의 채팅은 일반 상담 횟수나 질문권을 사용해요.'
   };
   const topics = [
@@ -28,12 +28,12 @@
       '이별 재회 연락 옛연인 다시 전남친 전여친 헤어진 연애','연락을 고민하는 시기와 다시 관계를 이어갈 조건','헤어진 뒤 연락을 할지, 더 거리를 둘지 고민할 때']
   ].map(([id,title,guide,image,question,terms,full,best]) => ({
     id, route:'topic-'+id, title, guide, image, question, terms, full, best,
-    price:5900, preview:'내 사주로 읽는 첫 장', note:'전체 6장에 '+guide+' 후속 채팅 3회가 포함돼요.'
+    price:id==='wealth'?9900:8900, preview:'내 사주로 읽는 첫 장', note:'전체 6장에 '+guide+' 후속 채팅 3회가 포함돼요.'
   }));
   const pair = {
     id:'pair',route:'relationship-report',title:'두 사람 궁합',guide:'두 사람 관계 리포트',image:'assets/relationship-report-couple.webp',
     question:'두 사람이 자꾸 어긋나는 순간은 언제일까요?',terms:'관계 연애 결혼 부부 친구 커플 애인 대화 상대 연인 궁합',
-    preview:'두 사람의 일주 비교',full:'서로 잘 맞는 점과 대화 예시, 4주 실천 방법',price:4900,
+    preview:'두 사람의 일주 비교',full:'서로 잘 맞는 점과 대화 예시, 4주 실천 방법',price:7900,
     best:'두 사람의 생년월일을 알고, 서로의 차이가 궁금할 때'
   };
   const dates = [
@@ -44,7 +44,7 @@
     ['dates','tool','정밀 택일','후보일 비교','assets/sodam-date-comparison.jpg','같은 주말인데 점수가 왜 다를까요?',
       '결혼 결혼식 웨딩 예식 계약 문서 택일 개업 이사 손없는날','후보 2~5개의 근거와 차이, 대체 후보 비교','결혼·이사·개업·계약 후보를 나란히 놓고 싶을 때']
   ].map(([id,route,title,guide,image,question,terms,full,best]) => ({
-    id,route,title,guide,image,question,terms:terms+' 날짜 날 택일',full,best,price:3900,preview:'두 날짜 기본 비교'
+    id,route,title,guide,image,question,terms:terms+' 날짜 날 택일',full,best,price:5900,preview:'두 날짜 기본 비교'
   }));
   const reports = [annual,benefactor,...topics,pair,...dates].map(x=>({...x,kind:'report'}));
   const folios={year:'newyear',eunwol:'eunwol',love:'seohwa',wealth:'dogyeom',career:'mujin',

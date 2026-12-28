@@ -36,6 +36,7 @@ body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden])
 #eunwolGate h3{font-size:17px;margin:24px 0 4px;color:inherit}
 #eunwolGate .purchase-folios{margin-top:16px;padding-top:12px}
 #eunwolGate .ew-outline,#eunwolGate .ew-terms,#eunwolGate .ew-price{font-size:14px;margin:0;color:#41544b}
+#eunwolGate .ew-next-reading{font-size:16px;line-height:1.8;letter-spacing:-.015em;margin:12px 0;color:#213f35;word-break:keep-all;overflow-wrap:anywhere}
 #eunwolGate .ew-terms{padding-top:14px;margin-top:16px;border-top:1px solid #b5ab9266}
 #eunwolGate .ew-price strong{color:#183a34;margin-right:.3em;font-size:18px}
 #eunwolGate .eunwol-actions{margin-top:14px;gap:5px}

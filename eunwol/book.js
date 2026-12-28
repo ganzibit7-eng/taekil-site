@@ -68,6 +68,10 @@ function show(id,mode=id){
 $('back').onclick=()=>{if(book.hidden){show('story');moveTo($('start'))}else show('story')};
 document.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{
  document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+ const echo=$('letterEcho');
+ if(echo)echo.textContent=btn.dataset.pick==='0'
+   ?'처음엔 배를 잡아 준 분께 인사를 드리려 했어요. 그런데 편지를 다 쓰고 보니, 받는 이의 이름 옆에 작은 학 한 마리를 그리고 있었어요.'
+   :'청록 실을 두 번 감고 끝을 짧게 잘랐어요. 그날 밤 내 손을 멈추게 했던 매듭 그대로요. 그 옆에 금실 한 가닥을 묶었어요.';
  $('answer').textContent=btn.dataset.pick==='0'?'“떠나지 마세요!” 뱃사공을 붙잡고 나니 한 가지가 마음에 걸렸어요. 상단은 왜 삯을 안 적었을까요?':'당신도 그 매듭이 눈에 밟혔군요. 청록 실을 두 번 감고 끝을 짧게 자른 매듭. 어디서 본 걸까요?';
 });
 const p=s=>'<p>'+s+'</p>',quote=s=>'<blockquote>“'+s+'”</blockquote>',art=s=>'<div class="art '+s+'"></div>';

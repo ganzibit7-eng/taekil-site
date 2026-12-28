@@ -2208,6 +2208,29 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   border:0;border-radius:0;border-bottom:1px solid #544b4b;padding:14px 2px;background:none;
 }
 .report-story-landing .reading-serial + .consultation-story-entry .consultation-story-choice:has(input:checked) {color:var(--story-tone)}
+/* The small drawing sits in the gutter between a close-up and a new scene. */
+.reading-serial .serial-scene .story-imprint {
+  display:grid;justify-items:center;margin:44px auto 0;padding:0 15px;text-align:center;
+  color:var(--story-tone,#efc99a);background:radial-gradient(ellipse closest-side at 50% 35%,#fff1d20a,transparent);
+}
+.reading-serial .story-imprint svg {
+  display:block;width:min(68%,234px);height:auto;fill:none;stroke:currentColor;stroke-width:1.25;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.94;
+}
+.reading-serial .story-imprint figcaption {
+  margin-top:15px;color:#f8eede;font:500 clamp(16px,4.1vw,18px)/1.85 var(--book-face);
+  word-break:keep-all;text-wrap:balance;overflow-wrap:anywhere;letter-spacing:-.016em;
+}
+.reading-serial .story-imprint figcaption span {display:block}
+.reading-serial .story-imprint figcaption span+span {color:var(--story-tone,#efc99a);margin-top:3px}
+@keyframes story-ink {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:no-preference) {
+  .reading-serial .story-imprint[data-story-reveal="shown"] path {
+    stroke-dasharray:1;animation:story-ink .85s cubic-bezier(.38,.2,.15,1) backwards;
+  }
+  .reading-serial .story-imprint path:nth-child(2) {animation-delay:.13s}
+  .reading-serial .story-imprint path:nth-child(3) {animation-delay:.28s}
+}
 :is(#seohwaReportBody,.report-story-landing,.report-comic) .reading-serial .serial-scene {
   margin:0;padding:0 0 28px;border:0;background:none;
 }
@@ -2520,6 +2543,21 @@ body:has(#view-newyear.visible.annual-intake) #bottomTabbar {display:none}
   font:400 17px/1.88 var(--sans);color:#292f31;text-wrap:pretty;
 }
 #view-newyear .postcard-winter p.winter-voice {font-size:15px;text-align:center;color:#40595c}
+#view-newyear .postcard-winter .winter-tag {
+  position:relative;box-sizing:border-box;width:min(76%,285px);margin:36px auto 40px;
+  padding:19px 16px 20px 38px;transform:rotate(-2.4deg);border-radius:2px;
+  background:radial-gradient(circle at 16px 50%, #cdd0c5 3px, #ac956d 3.4px, #f2e4cc 4.6px, transparent 5px),
+    linear-gradient(110deg,#eadbbe,#fff8e7 42%,#f3e8cd);
+  color:#493826;text-align:left;font:500 16px/1.8 "Annual Maru Buri",var(--serif);
+  box-shadow:0 2px 2px #57472b2b,0 10px 16px #54412418;
+}
+#view-newyear .winter-tag::before {
+  content:"";position:absolute;left:-28px;top:calc(50% - 6px);width:44px;height:10px;
+  transform:rotate(-8deg);border:1.5px solid #926943;border-radius:100%;
+}
+#view-newyear .winter-tag span {display:block;text-wrap:balance}
+#view-newyear .winter-tag span:first-child {font:600 13px/1.6 var(--sans);color:#76543c;letter-spacing:.12em;margin-bottom:7px}
+#view-newyear .winter-tag strong {display:block;margin-top:9px;padding-top:7px;border-top:1px solid #97705260;color:#85372a;word-break:keep-all;}
 #view-newyear .postcard-winter blockquote {
   position:relative;z-index:1;width:fit-content;max-width:82%;text-align:left;
   margin:0 auto 0 7%;border:none;background:#fffdf8;color:#372821;

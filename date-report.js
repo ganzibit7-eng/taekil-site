@@ -510,10 +510,10 @@
     const card = node('section','','date-report-offer');
     if(opening)card.classList.add('opening-report-offer');
     card.append(node('span','후보일 '+comparison.days.length+'개','payment-eyebrow'),
-      node('h3',moving?'담원의 이사 날짜 비교':opening?'기윤의 개업 준비 리포트':adminPreview?'정밀 택일 · 관리자용':'정밀 택일 1건권 · 3,900원'),
-      node('p',moving?'선택한 후보의 일진과 오행 관계, 가점의 이유를 한 표에 담아요. 날짜별 준비 일정과 가족에게 공유할 한 장 요약도 볼 수 있어요.':
-        opening?'선택한 후보일 모두의 사주 근거와 순위를 읽고, 계약·가오픈·정식 개업을 배치해 준비 간격을 살펴봐요.':
-        '무료 비교에서는 첫 두 날짜의 점수를 봤어요. 정밀 리포트에서는 선택한 '+comparison.event+' 후보 '+comparison.days.length+'개의 순위와 날짜별 이유를 '+(comparison.partner?'두 사람':'본인')+'의 사주에 비춰 읽을 수 있어요.'),
+      node('h3',moving?'담원의 이사 날짜 비교':opening?'기윤의 개업 준비 리포트':adminPreview?'정밀 택일 · 관리자용':'정밀 택일 1건권 · 5,900원'),
+      node('p',moving?'선택한 후보의 일진과 오행 관계, 가점의 이유를 한 표에 담아요. 짐차와 승강기 시간을 맞추는 통화 예시, 준비 일정과 가족에게 공유할 요약까지 담았어요.':
+        opening?'선택한 후보일 모두의 사주 근거와 순위를 읽고, 계약부터 가오픈까지의 간격과 첫 주문을 받기 전 확인할 질문을 짚어요.':
+        '무료 비교에서는 첫 두 날짜의 점수를 봤어요. 정밀 리포트에서는 선택한 '+comparison.event+' 후보 '+comparison.days.length+'개의 순위와 날짜별 이유를 '+(comparison.partner?'두 사람':'본인')+'의 사주에 비춰 읽고, 날짜를 확정하기 전에 물어볼 말도 챙겨 가세요.'),
       node('p',adminPreview?'결제 없이 정밀 비교를 열 수 있어요.':client.retentionNotice,'report-expiry-note'));
     const length=node('p','','report-offer-length');
     const standardPages=opening?9:moving?7:6;
@@ -537,8 +537,8 @@
         return false;
       }
       const prepare=benefit=>request(passId?{operation:'coupon-open',passId,comparison,switchToPass:true}:asAdmin?{operation:'admin-open',comparison}:
-        {operation:'prepare',comparison,checkout:purchase,allowResume:true,...benefit},token);
-      const data=purchase&&!asAdmin&&!passId?await client.withDiscount(3900,prepare,()=>accountStore.current(token)&&card.isConnected&&card.closest('#view-tool.visible')):await prepare({});
+        {operation:'prepare',comparison,checkout:purchase,expectedPrice:5900,allowResume:true,...benefit},token);
+      const data=purchase&&!asAdmin&&!passId?await client.withDiscount(5900,prepare,()=>accountStore.current(token)&&card.isConnected&&card.closest('#view-tool.visible')):await prepare({});
       if(!data){status.textContent='할인 쿠폰은 사용하지 않았어요.';return false;}
       if (!accountStore.current(token) || !card.isConnected || !card.closest('#view-tool.visible')) return false;
       if (data.state === 'ready') {
@@ -566,9 +566,9 @@
         return false;
       }
       if(data.state==='resume') {
-        return client.showResume(status,data,pendingKey,purchase ? 3900 : undefined,'date');
+        return client.showResume(status,data,pendingKey,purchase ? 5900 : undefined,'date');
       }
-      const opened=client.pay(data,{price:3900,name:'정밀 택일 1건권',pendingKey,
+      const opened=client.pay(data,{price:5900,name:'정밀 택일 1건권',pendingKey,
         metricTopic:'date',returnFlag:'dateReport',memo:'선택한 후보일 2~5개 정밀 비교 리포트 1건'});
       if (!opened) status.textContent='결제 정보를 확인하지 못했어요. 다시 시도해 주세요.';
       return opened;
@@ -581,7 +581,7 @@
       catch(error) { status.textContent = error.message; }
       finally { included.disabled = false; }
     });
-    const buy = action(opening?(accountStore.owner()?'':'로그인 후 ')+'3,900원 결제하기':'3,900원 · 정밀 비교 구매',async () => {
+    const buy = action(opening?(accountStore.owner()?'':'로그인 후 ')+'5,900원 결제하기':'5,900원 · 정밀 비교 구매',async () => {
       window.TaekilCampaign?.activity('buy_date');
       if (!accountStore.owner()) { client.openOfferLogin('tool',comparison); return; }
       try {
@@ -601,7 +601,7 @@
       const gate=node('section','','sr-gate opening-report-gate');
       gate.append(node('h3','전체 리포트로 이어 읽기'));
       const price=node('p','','sr-payment-note report-offer-price');
-      price.append(node('strong','3,900원'),node('span',client.retentionNotice+' · 자동 갱신 없음'));
+      price.append(node('strong','5,900원'),node('span',client.retentionNotice+' · 자동 갱신 없음'));
       if(!adminPreview){price.dataset.checkoutAction='';gate.append(price);}
       methods.append(node('h4',adminPreview?'관리자 열람':'결제 또는 쿠폰 사용'));
       gate.append(methods);
@@ -629,7 +629,7 @@
     card.append(example,back);
     if(opening){
       const quick=node('div','','opening-quick opening-offer-quick');
-      quick.append(action(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 3,900원 또는 쿠폰',()=>window.TaekilOpeningReport.jump(methods.querySelector('h4')),'sr-primary'));
+      quick.append(action(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 5,900원 또는 쿠폰',()=>window.TaekilOpeningReport.jump(methods.querySelector('h4')),'sr-primary'));
       card.append(quick);
       window.TaekilOpeningReport.trackDock(quick,adminPreview?included:methods);
     }

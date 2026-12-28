@@ -241,3 +241,33 @@ test('a held discount needs explicit list price confirmation, never a silent pri
  assert.equal(accepted.requests[1].confirmedPrice,6900);
  await assert.rejects(quote(true,7900),/결제 금액/);
 });
+test('replacement of a pending order requires confirmation of the voucher and final price',async()=>{
+ const yes={},no={},fields={},dialog={
+   setAttribute(){},querySelectorAll:()=>[yes,no],querySelector:s=>fields[s]??={},
+   close(value){this.returnValue=value;this.onclose();},remove(){},showModal(){(this.confirm?yes:no).onclick();}
+ };
+ const context=vm.createContext({window:{addEventListener(){},removeEventListener(){}},
+   document:{body:{append(){}},createElement:()=>dialog}});
+ vm.runInContext(fs.readFileSync('account-report-client.js','utf8'),context);
+ const prepare=async(confirm,price)=>{
+   dialog.confirm=confirm;
+   const sent=[];
+   const result=await context.window.TaekilAccountReport.withDiscount(9900,async payload=>{
+     sent.push(payload);
+     if(sent.length===1)return {state:'next-discount',amount:1000,price:8900,discountPassId:'voucher',replaceUnpaidId:'unpaid'};
+     return {state:'checkout',price,discount:1000};
+   },()=>true);
+   return {result,sent};
+ };
+ const denied=await prepare(false);
+ assert.equal(denied.result,null);
+ assert.equal(denied.sent.length,1);
+ assert.match(fields.small.textContent,/미결제 요청을 취소/);
+ assert.match(yes.textContent,/8,900원/);
+ const {sent}=await prepare(true,8900);
+ assert.equal(sent[1].discountPassId,'voucher');
+ assert.equal(sent[1].replaceUnpaidId,'unpaid');
+ assert.equal(sent[1].discountConfirmed,1000);
+ assert.ok(sent.every(s=>s.canReplaceUnpaid));
+ await assert.rejects(prepare(true,9900),/결제 금액/);
+});

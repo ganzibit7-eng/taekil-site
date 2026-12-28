@@ -18,6 +18,15 @@ test('saved editions without a brief render as before and the new section uses t
  assert.equal(block.children[2].tag,'details');
  assert.equal(block.children[2].children[0].textContent,'2026년 돌아보기');
 });
+test('practice examples are optional and render only as text alongside history',()=>{
+ const row={label:'제안',text:'<b>예시</b>'};
+ const block=draw()(element('article'),{rows:[row],practice:{title:'한마디',rows:[row]},history:[{label:'2025년',text:'기록'}]},'요약');
+ const practice=block.children[2];
+ assert.equal(practice.tag,'details');
+ assert.equal(practice.children[0].textContent,'한마디');
+ assert.equal(practice.children[1].children[0].children[1].textContent,row.text);
+ assert.equal(block.children[3].children[0].textContent,'2025년 돌아보기');
+});
 test('the published template loads the paid brief before each reader',()=>{
  const html=fs.readFileSync('src/home/page.template','utf8');
  const start=html.indexOf('src="paid-brief.js?');

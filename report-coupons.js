@@ -1,6 +1,8 @@
 (() => {
   'use strict';
+  const discountProduct='taekilso_report_discount_1000';
   const products = {
+    [discountProduct]:['리포트 1,000원 할인', '#plans', 'plans'],
     taekilso_seohwa_story_report: ['서화의 연애·관계 리포트', '/consultation/love/', 'topic-love'],
     taekilso_dogyeom_story_report: ['도겸의 재물운 리포트', '/consultation/wealth/', 'topic-wealth'],
     taekilso_ijun_story_report: ['이준의 재회운 리포트', '/consultation/reunion/', 'topic-reunion'],
@@ -36,13 +38,19 @@
   }
   function giftText(coupon, number) {
     const {product,expiresAtMs} = coupon;
+    if(product===discountProduct)return [
+      '[택일소 리포트 1,000원 할인쿠폰]', '쿠폰 번호: '+number, '등록 기한: '+deadline(expiresAtMs),
+      'https://taekilso.com/#profile','로그인 후 쿠폰함에 이 메시지를 붙여넣으세요.',
+      '등록일부터 1년 동안 새 유료 리포트 주문에 한 번 쓸 수 있어요. 결제마다 한 장씩 자동 적용돼요.',
+      '이용권이나 다른 할인과 중복되지 않아요. 이미 열린 결제창에는 적용되지 않아요.'
+    ].join('\n');
     return [
       '[택일소 리포트 선물권]', products[product][0]+' 1편', giftDetails[product], '',
       '쿠폰 번호: '+number, '등록 기한: '+deadline(expiresAtMs),
       '이용 기간: 쿠폰을 등록한 날부터 1년', '',
       '선물 등록하기', 'https://taekilso.com/#profile',
-      '받으실 계정으로 로그인한 뒤, 내 프로필의 ‘리포트 쿠폰 등록’에 이 메시지를 그대로 붙여넣으세요.', '',
-      '등록 후 이용 방법', '‘사용 가능한 리포트’에서 ‘리포트 시작’을 눌러 주세요.',
+      '받으실 계정으로 로그인한 뒤, 프로필의 ‘쿠폰함’에 이 메시지를 그대로 붙여넣으세요.', '',
+      '등록 후 이용 방법', '해당 이용권 옆의 ‘리포트 시작’을 눌러 주세요.',
       useGuide(product), '', '쿠폰 한 장은 먼저 등록한 계정에서 한 번 사용할 수 있어요.'
     ].join('\n');
   }
@@ -128,7 +136,7 @@
     return pass.state === 'available' && pass.expiresAtMs > Date.now() && Object.hasOwn(products, pass.product);
   }
   async function available(product, token = store.snapshot()) {
-    if (!Object.hasOwn(products, product) || !token.owner) return null;
+    if (product===discountProduct || !Object.hasOwn(products, product) || !token.owner) return null;
     const passes = await wallet(token);
     if (!store.current(token)) throw new Error(signInMessage);
     return passes.filter(pass => pass.product === product && isAvailable(pass)).sort((a,b) => a.expiresAtMs - b.expiresAtMs)[0] || null;
@@ -146,8 +154,8 @@
   function mountMemberGrant(panel, recipientUid, recipientLabel) {
     const token = store.snapshot();
     const select = node('select');
-    select.setAttribute('aria-label','지급할 리포트');
-    select.add(new Option('리포트를 선택하세요',''));
+    select.setAttribute('aria-label','지급할 이용권 또는 할인쿠폰');
+    select.add(new Option('쿠폰을 선택하세요',''));
     for (const [key,[name]] of Object.entries(products)) select.add(new Option(name,key));
     const result = node('p');
     result.setAttribute('role','status');
@@ -217,15 +225,19 @@
     return link;
   }
   function appendDiscount(target,offer,token,current) {
-    if(!offer||offer.state==='none')return;
+    byId('walletPast').textContent=offer?.state==='used'||offer?.automatic==='used'?'첫 구매 감사 쿠폰은 이미 사용했어요.':'';
+    if(!offer||offer.state==='none'||offer.state==='used')return;
     if(!['available','reserved','used'].includes(offer.state)){
       target.append(node('p','할인 쿠폰 내역을 확인하지 못했어요.'),action('다시 확인',()=>showWallet(token)));
       return;
     }
+    const code=!!offer.discountPassId;
     const row=node('section','','report-next-benefit');
     const reserved=offer.state==='reserved';
-    const label=reserved?'적용 중':offer.state==='used'?'사용 완료':'사용 가능';
-    row.append(node('small','첫 구매 감사 쿠폰 · '+label),node('strong','다음 리포트 1,000원 할인'));
+    const label=reserved?'적용 중':'자동 적용';
+    row.append(node('strong','리포트 1,000원 할인'),node('em',label));
+    const active=offer.codes?.find(c=>c.couponId===offer.discountPassId);
+    row.append(node('small',active?day.format(active.expiresAtMs)+'까지':code?'등록 할인쿠폰':'첫 구매 감사 쿠폰'));
     if(reserved){
       const item=products[offer.product]?.[0]||'리포트';
       const info=node('p',item+' 결제에 적용 중이에요.');
@@ -253,12 +265,20 @@
         });
         const back=action('돌아가기',()=>{undo.textContent='미결제 요청 취소';back.hidden=true;info.textContent=item+' 결제에 적용 중이에요.';});
         back.hidden=true;
-        row.append(undo,back);
+        const controls=node('div','','wallet-choices');
+        controls.append(undo,back);
+        row.append(controls);
       }else row.append(node('p','기존 결제가 취소되면 할인이 다시 열려요. 리포트 무료 이용권은 지금도 해당 리포트에서 사용할 수 있어요.'));
-    }else if(offer.state==='available'){
-      row.append(node('p','다음 유료 리포트 결제 시 한 번 자동 적용돼요. 무료 이용권과 중복 사용되지 않아요.'));
     }
     target.append(row);
+    const rest=offer.codes?.filter(item=>item!==active)||[];
+    if(rest.length||code&&offer.automatic==='available'){
+      const list=node('details','','wallet-queue');
+      list.append(node('summary','다음 할인쿠폰 '+(rest.length+Number(code&&offer.automatic==='available'))+'장'));
+      for(const item of rest)list.append(node('p','1,000원 할인 · '+day.format(item.expiresAtMs)+'까지'));
+      if(code&&offer.automatic==='available')list.append(node('p','첫 구매 감사 쿠폰 · 1,000원 할인'));
+      target.append(list);
+    }
   }
   async function showWallet(token, redeemed = null) {
     const target = byId('couponWallet');
@@ -273,17 +293,22 @@
       if (redeemed && !passes.some(p=>p.couponId===redeemed.couponId)) {
         window.TaekilNextAction?.(byId('couponRedeemStatus'));
       }
-      if (!passes.length) return;
-      target.append(node('h3','사용 가능한 리포트'));
-      for (const pass of passes) {
+      if (!passes.length)return;
+      // Keep the nearest expiry and a newly registered pass in sight.
+      const added = passes.findIndex(p=>p.couponId===redeemed?.couponId);
+      if (added>1) passes.splice(1,0,passes.splice(added,1)[0]);
+      const more = node('details','','wallet-queue wallet-passes');
+      if (passes.length>2) more.append(node('summary','이용권 '+(passes.length-2)+'장 더 보기'));
+      for (const [index,pass] of passes.entries()) {
         const row = node('div', '', 'coupon-row');
         const item = node('div');
-        item.append(node('strong', products[pass.product][0]), node('small', day.format(pass.expiresAtMs) + '까지 이용 가능'));
+        item.append(node('strong', products[pass.product][0].replace(/ 리포트$/,'')+' 이용권'), node('small', day.format(pass.expiresAtMs) + '까지'));
         const start = linkToReport(pass.product);
         row.append(item, start);
-        target.append(row);
+        (index<2 ? target : more).append(row);
         if (redeemed && pass.couponId === redeemed.couponId) window.TaekilNextAction?.(start,row);
       }
+      if (passes.length>2) target.append(more);
     } catch (error) {
       if (current()) target.replaceChildren(node('p','등록된 쿠폰을 불러오지 못했어요.'), action('다시 확인', () => showWallet(token)));
     }
@@ -305,10 +330,13 @@
       const {pass, alreadyRedeemed} = await redeem(byId('couponNumber').value, token);
       if (!store.current(token)) return;
       byId('couponNumber').value = '';
-      if (pass.state === 'used') {
+      if(pass.product===discountProduct){
+        status.textContent=pass.state==='used'?'결제에 이미 사용한 할인쿠폰이에요.':
+          alreadyRedeemed?'이미 등록한 할인쿠폰이에요.':'1,000원 할인쿠폰을 등록했어요.';
+      } else if (pass.state === 'used') {
         status.replaceChildren(document.createTextNode('이미 리포트에 사용한 쿠폰이에요. '), action('내 리포트 보기', openReportHistory));
       } else {
-        status.textContent = products[pass.product][0] + (alreadyRedeemed ? ' 쿠폰이 이 계정에 이미 등록돼 있어요.' : ' 쿠폰을 등록했어요.') + ' 아래에서 리포트를 시작해 주세요. '+useGuide(pass.product);
+        status.textContent = alreadyRedeemed?'이미 등록한 이용권이에요.':'등록했어요. 아래에서 리포트를 시작하세요.';
       }
       if(pass.state==='used')window.TaekilNextAction?.(status.querySelector('button'),status);
       await showWallet(token,pass.state==='available'?pass:null);
@@ -407,7 +435,7 @@
       if (!adminCurrent(token)) return;
       const number = normalize(code).match(/.{4}/g).join('-');
       byId('couponIssuedNumber').value = number;
-      byId('couponGiftTitle').textContent = products[coupon.product][0]+' 선물권';
+      byId('couponGiftTitle').textContent = products[coupon.product][0]+(coupon.product===discountProduct?'쿠폰':' 선물권');
       byId('couponGiftDeadline').textContent = '등록 기한 · '+deadline(coupon.expiresAtMs);
       byId('couponGiftText').value = giftText(coupon,number);
       byId('couponIssued').dataset.id = coupon.couponId;
@@ -452,6 +480,8 @@
       uncertainCouponId = null;
       byId('couponNumber').value = '';
       byId('couponWallet').replaceChildren();
+      byId('walletPast').textContent='';
+      for(const item of document.querySelectorAll('#view-profile details[open]'))item.open=false;
       message('couponRedeemStatus','');
       setBusy(byId('couponRedeemForm'),false);
       setBusy(byId('couponIssueForm'),false);
@@ -497,6 +527,7 @@
     overlay.addEventListener('click',e=>{if(e.target===overlay)clearIntent();});
     document.addEventListener('keydown',e=>{if(e.key==='Escape' && overlay.style.display==='flex')clearIntent();},true);
     window.addEventListener('hashchange',()=>{if(!byId('view-profile').classList.contains('visible'))clearIntent();});
+    byId('couponProduct').add(new Option('쿠폰을 선택하세요',''));
     for (const [code,[label]] of Object.entries(products)) byId('couponProduct').add(new Option(label,code));
     byId('couponRedeemForm').addEventListener('submit',submitRedeem);
     byId('couponIssueForm').addEventListener('submit',issue);

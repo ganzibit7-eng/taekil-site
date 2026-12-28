@@ -24,7 +24,7 @@ test('reading directory: all destinations and artwork exist, IDs are unique',()=
   assert.equal(new Set(Object.values(chatQuestions)).size,chatIds.length);
 });
 test('comparison distinguishes purchase terms and free services',()=>{
-  const prices={year:6900,eunwol:5900,love:5900,wealth:5900,career:5900,reunion:5900,pair:4900,dates:3900,opening:3900,move:3900};
+  const prices={year:9900,eunwol:6900,love:8900,wealth:9900,career:8900,reunion:8900,pair:7900,dates:5900,opening:5900,move:5900};
   assert.deepEqual(Object.fromEntries(reports.map(x=>[x.id,x.price])),prices);
   for(const book of reports){
     assert.ok(book.best&&book.full&&book.preview);

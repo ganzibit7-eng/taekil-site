@@ -25,6 +25,13 @@
     section.append(el('h3',title));
     addRows(section,brief.rows);
     if(brief.note)section.append(el('aside',brief.note));
+    if(brief.practice?.title&&brief.practice.rows?.length){
+      const practice=el('details');
+      practice.className='brief-practice';
+      practice.append(el('summary',brief.practice.title));
+      addRows(practice,brief.practice.rows);
+      section.append(practice);
+    }
     if(brief.history?.length){
       const detail=el('details');
       const years=brief.history;

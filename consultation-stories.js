@@ -818,6 +818,62 @@
     bakery: ['serial-salt-rolls.webp','식힘망에 놓인 갓 구운 소금빵과 포장 봉투']
   };
 
+  // A silent close-up before the third scene. The lines are fiction, never
+  // evidence for the reading or values passed to a report request.
+  const imprints = {
+    love: ['컵 받침에 물자국이 두 개 겹쳤다.', '문이 열릴 때마다 잔을 조금씩 옮겼다.', [
+      'M35 47Q44 54 72 53T108 47M43 25Q42 46 61 49H78Q94 44 93 25Q67 18 43 25Q65 32 93 25M93 28C112 21 107 40 89 39',
+      'M120 50Q126 56 153 56T184 51M128 29Q127 48 144 51H159Q176 46 174 29Q152 22 128 29Q150 36 174 29M128 32C109 25 114 44 132 43',
+      'M42 57C63 66 94 61 94 57M49 60C40 67 86 69 94 61M67 16C77 10 59 10 70 2'
+    ]],
+    wealth: ['여섯 이름 옆에 그려 둔 작은 동그라미.', '수강생들이 골라 둔 유약 색이었다.', [
+      'M76 14L86 13Q91 20 86 29C69 44 74 59 92 61H109C127 57 125 40 110 30Q104 24 109 13L118 14M85 13Q99 10 109 13M76 45Q94 52 120 46M85 59Q98 63 114 58',
+      'M36 36Q37 53 49 56H62Q72 52 73 36Q54 32 36 36Q55 42 73 36M136 36q-1 17 13 20H162Q173 51 174 36Q155 32 136 36Q155 42 174 36',
+      'M29 63Q88 66 183 62M98 33Q102 37 98 42Q94 37 98 33M140 22l4-5 4 5-4 5Z'
+    ]],
+    reunion: ['마지막 사진을 찍은 날짜는 넉 달 전.', '헤어지기 한참 전부터 카메라는 쉬고 있었다.', [
+      'M63 20H83L90 11H115L123 20H144Q149 20 149 25V54Q149 59 143 59H63Q57 59 57 54V25Q57 20 63 20ZM67 19V14H78V19M57 30H83M123 30H149M57 50H83M123 50H149',
+      'M122 39A19 19 0 1 1 84 39A19 19 0 1 1 122 39M117 39A14 14 0 1 0 89 39A14 14 0 1 0 117 39M95 38Q96 32 103 31M133 25h8',
+      'M150 33C176 23 177 55 151 50M36 60C43 52 31 47 42 38M42 38Q40 50 36 53M28 47Q36 50 36 55Q29 55 28 47M42 33q-10-1-4-6q2-9 6 0q6-4 6 2q0 5-8 4'
+    ]],
+    career: ['통화 시간은 고작 4초.', '그 사이 첫 주문 옆에 같은 이름이 또 떴다.', [
+      'M81 11A27 27 0 1 0 81 65A27 27 0 1 0 81 11M81 15v4M58 38h4M81 57v4M101 38h4M81 38l-17 5.5M81 38l2 14',
+      'M114 25l46-5 4 31-49 5M121 32l16-2M122 37l30-3M123 42l12-1',
+      'M111 60l40-4M137 51L177 8l3 3-38 43-10 5Z'
+    ]],
+    couple: ['서점은 찻집에서 걸어서 세 걸음.', '유리문 너머로 불이 하나씩 꺼지고 있었어요.', [
+      'M36 31Q62-8 95 31Q79 24 75 32Q63 24 55 32Q43 25 36 31ZM65 10V7M65 13V54C65 67 80 66 80 54',
+      'M98 36Q130-5 165 36Q148 27 143 36Q128 28 120 36Q111 29 98 36ZM132 15V10M132 17V56C132 68 118 67 118 55',
+      'M67 13Q76 19 75 31M130 16Q119 22 120 34M37 54l-5 5M49 41l-4 6M156 49l-5 6M104 9l-4 6M87 51l-3 4M170 19l-4 6'
+    ]],
+    move: ['화분을 들고 보니 바닥에 동그란 자국이 남았어요.', '삼 년 동안 아침마다 해가 머물던 자리였죠.', [
+      'M47 24h45l-1 7H48ZM51 32l6 30h27l5-30M70 23Q72 6 56 7Q57 17 69 16M70 20Q71 6 87 4Q86 15 70 20M60 47h1',
+      'M113 49a13 13 0 1 0 0-.1ZM120 48a4 4 0 1 0 0-.1ZM135 40L164 11l6 6-6 6-4-4-6 6 4 4-6 6-4-4-11 11',
+      'M28 64Q56 66 99 63M103 64Q119 65 143 63M117 43Q87 34 96 54Q101 64 115 56'
+    ]],
+    bakery: ['띵.', '문 위의 종인지 오븐 소리인지도 몰랐어요.', [
+      'M44 38Q53 33 53 25C53 5 79 5 79 25Q80 34 87 38Z M62 39q4 11 9 0M63 11q3-10 6 0M43 16l-6-3M87 16l7-4',
+      'M110 33Q117 26 123 31Q135 17 144 31C154 26 173 51 162 56Q156 59 151 51Q145 53 141 49Q132 55 127 50Q119 54 116 51Q101 64 101 52Q100 42 110 33ZM123 31Q117 40 127 50M144 31Q150 39 141 49M111 33Q110 44 116 51M154 34Q157 44 151 51',
+      'M86 62Q134 66 181 61M130 18q6-3 1-8M141 16q7-4 2-12M118 22q6-4 0-8'
+    ]]
+  };
+  function imprint(key){
+    const [line,after,strokes]=imprints[key];
+    const frame=make('figure','','story-imprint');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 208 72');
+    svg.setAttribute('aria-hidden','true');
+    for(const d of strokes){
+      const path=document.createElementNS(svg.namespaceURI,'path');
+      path.setAttribute('d',d);
+      path.setAttribute('pathLength','1');
+      svg.append(path);
+    }
+    const caption=make('figcaption');
+    caption.append(make('span',line),make('span',after));
+    frame.append(svg,caption);
+    return frame;
+  }
   function makeSerial(key, personal = false, service = null) {
     const serial = service || serials[key];
     const {feature,tone} = service || stories[key];
@@ -871,6 +927,7 @@
         inset.append(strip,make('figcaption',detail.pause));
         scene.append(inset);
       }
+      if(i===1&&!personal&&imprints[key])scene.append(imprint(key));
       if(i===1&&personal&&key==='career')scene.append(make('p',storyDetails[key].pause,'serial-note serial-pause'));
       if(i===3&&key==='wealth'){
         const vase=make('img');
@@ -1390,7 +1447,7 @@
     const readingText = body.querySelectorAll(
       ':is(.consultation-story-scene,.consultation-story-chapter,.consultation-story-example) > :is(h2,p,blockquote,.consultation-story-aside), .consultation-story-example > figure, [data-story-still], .reading-serial :is(.serial-note,.serial-line,.serial-art,.serial-inset,.serial-turn)'
     );
-    for (const element of readingText) {
+    for (const element of [...readingText,...body.querySelectorAll('.story-imprint')]) {
       element.dataset.storyReveal = 'waiting';
       readingObserver.observe(element);
     }
