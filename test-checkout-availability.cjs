@@ -271,3 +271,30 @@ test('replacement of a pending order requires confirmation of the voucher and fi
  assert.ok(sent.every(s=>s.canReplaceUnpaid));
  await assert.rejects(prepare(true,9900),/결제 금액/);
 });
+test('welcome coupon requires a matching discounted quote before PayApp and preserves 1000 won offers',async()=>{
+ const yes={},no={},fields={},dialog={
+   setAttribute(){},querySelectorAll:()=>[yes,no],querySelector:s=>fields[s]??={},
+   close(value){this.returnValue=value;this.onclose();},remove(){},showModal(){yes.onclick();}
+ };
+ let charged;
+ const PayApp={setParam(p){charged=p.price},setTarget(){},payrequest(){}};
+ const context=vm.createContext({window:{addEventListener(){},removeEventListener(){},PayApp,TaekilCheckout:{requireOpen:()=>true}},PayApp,
+   document:{body:{append(){}},createElement:()=>dialog},accountStore:{setItem(){}},
+   PAYAPP_USERID:'test',PAYAPP_FEEDBACK_URL:'test',location:{origin:'https://example.invalid'}});
+ vm.runInContext(fs.readFileSync('account-report-client.js','utf8'),context);
+ const client=context.window.TaekilAccountReport;
+ const confirm=(price,amount,final)=>client.withDiscount(price,async p=>{
+   if(!p.discountConfirmed)return {state:'next-discount',amount,price:price-amount};
+   assert.equal(p.discountConfirmed,amount);
+   return {state:'checkout',price:final,discount:amount,name:'test'};
+ },()=>true);
+ for(const price of [5900,6900,7900,8900,9900]){
+   const order=await confirm(price,2000,price-2000);
+   assert.equal(fields.p.textContent,'첫 가입 쿠폰');
+   assert.equal(yes.textContent,(price-2000).toLocaleString('ko-KR')+'원 결제창으로');
+   assert.ok(client.pay(order,{price,name:'test'}));
+   assert.equal(charged,String(price-2000));
+ }
+ await assert.rejects(confirm(9900,3000,6900),/할인 금액/);
+ await assert.rejects(confirm(9900,2000,8900),/결제 금액/);
+});

@@ -235,9 +235,10 @@
     const row=node('section','','report-next-benefit');
     const reserved=offer.state==='reserved';
     const label=reserved?'적용 중':'자동 적용';
-    row.append(node('strong','리포트 1,000원 할인'),node('em',label));
+    const welcome=offer.amount===2000;
+    row.append(node('strong',welcome?'리포트 2,000원 할인':'리포트 1,000원 할인'),node('em',label));
     const active=offer.codes?.find(c=>c.couponId===offer.discountPassId);
-    row.append(node('small',active?day.format(active.expiresAtMs)+'까지':code?'등록 할인쿠폰':'첫 구매 감사 쿠폰'));
+    row.append(node('small',welcome?'첫 가입 쿠폰':active?day.format(active.expiresAtMs)+'까지':code?'등록 할인쿠폰':'첫 구매 감사 쿠폰'));
     if(reserved){
       const item=products[offer.product]?.[0]||'리포트';
       const info=node('p',item+' 결제에 적용 중이에요.');
@@ -272,11 +273,13 @@
     }
     target.append(row);
     const rest=offer.codes?.filter(item=>item!==active)||[];
-    if(rest.length||code&&offer.automatic==='available'){
+    const thanks=(code||welcome)&&offer.automatic==='available';
+    const queued=rest.length+Number(thanks);
+    if(queued){
       const list=node('details','','wallet-queue');
-      list.append(node('summary','다음 할인쿠폰 '+(rest.length+Number(code&&offer.automatic==='available'))+'장'));
+      list.append(node('summary','다음 할인쿠폰 '+queued+'장'));
       for(const item of rest)list.append(node('p','1,000원 할인 · '+day.format(item.expiresAtMs)+'까지'));
-      if(code&&offer.automatic==='available')list.append(node('p','첫 구매 감사 쿠폰 · 1,000원 할인'));
+      if(thanks)list.append(node('p','첫 구매 감사 쿠폰 · 1,000원 할인'));
       target.append(list);
     }
   }
@@ -515,8 +518,56 @@
       showAdminList(token);
     } else adminOpen = admin;
   }
+  function welcomeOffer() {
+    const banner=byId('welcomeOffer'), home=byId('view-home');
+    if(!banner||!home)return;
+    const key='taekilso_signup_coupon_day';
+    const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+    let closed=false, timer;
+    const eligible=()=>{
+      if(closed||store.owner()||firebaseAuthUser&&!firebaseAuthUser.isAnonymous)return false;
+      if(document.hidden||!home.classList.contains('visible')||scrollY>innerHeight*.55)return false;
+      if(document.documentElement.classList.contains('site-menu-open')||document.querySelector('dialog[open]'))return false;
+      if(document.querySelector('#authOverlay')?.getClientRects().length)return false;
+      try{if(localStorage.getItem(key)===today()||sessionStorage.getItem(key)===today())return false;}catch{}
+      return true;
+    };
+    const hide=()=>{
+      closed=true;
+      clearTimeout(timer);
+      banner.hidden=true;
+    };
+    const schedule=()=>{
+      clearTimeout(timer);
+      if(!eligible()){banner.hidden=true;return;}
+      if(banner.hidden)timer=setTimeout(()=>{if(eligible())banner.hidden=false;},1100);
+    };
+    function dismiss(day){
+      hide();
+      try{(day?localStorage:sessionStorage).setItem(key,today());}catch{}
+    }
+    banner.querySelector('.welcome-close').onclick=()=>dismiss(false);
+    banner.querySelector('.welcome-today').onclick=()=>dismiss(true);
+    banner.querySelector('.welcome-join').onclick=()=>{
+      if(!eligible()){hide();return;}
+      dismiss(false);
+      openAuthModal();
+    };
+    document.addEventListener('keydown',e=>{if(!banner.hidden&&e.key==='Escape')dismiss(false);});
+    window.addEventListener('scroll',()=>{if(!banner.hidden&&scrollY>innerHeight*.55)hide();},{passive:true});
+    firebaseAuthSettled.then(()=>{
+      const observer=new MutationObserver(schedule);
+      observer.observe(home,{attributes:true,attributeFilter:['class']});
+      observer.observe(byId('authOverlay'),{attributes:true,attributeFilter:['style']});
+      observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+      for(const event of ['taekilso:authChanged','pageshow','storage'])window.addEventListener(event,schedule);
+      document.addEventListener('visibilitychange',schedule);
+      schedule();
+    });
+  }
   function init() {
     if (!byId('couponIssueForm') || !byId('couponRedeemForm')) return;
+    welcomeOffer();
     const clearIntent=()=>sessionStorage.removeItem('taekilso_profile_login_next');
     for(const btn of document.querySelectorAll('[data-profile-login]'))btn.addEventListener('click',()=>{
       sessionStorage.setItem('taekilso_profile_login_next',btn.dataset.profileLogin);
@@ -543,6 +594,10 @@
     const observer = new MutationObserver(syncViews);
     for (const id of ['view-profile','view-admin','adminFoldCoupons']) observer.observe(byId(id),{attributes:true,attributeFilter:['class']});
     window.addEventListener('taekilso:authChanged',syncViews);
+    window.addEventListener('taekilso:signupCreated',()=>{
+      invalidate();
+      if(profileOpen&&store.owner())showWallet(store.snapshot());
+    });
     const refreshOnReturn=()=>{
       invalidate();
       if(profileOpen && store.owner())showWallet(store.snapshot());
