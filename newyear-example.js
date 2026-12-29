@@ -21,33 +21,41 @@
     if(event&&(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
     event?.preventDefault();
     if(trialEntry?.hidden&&window.TaekilAnnualReader?.openPurchaseEntry)window.TaekilAnnualReader.openPurchaseEntry();
+    else if(window.TaekilAnnualReader?.startQuickTrial)window.TaekilAnnualReader.startQuickTrial();
     else if(window.TaekilAnnualReader?.startPersonalTrial)window.TaekilAnnualReader.startPersonalTrial();
     else if(trialEntry)trialEntry.click();
     else goTo('newyear');
   }
   function bindTrialLabel(control,fallback){
+    const guidance=fallback?make('span','로그인 후 계정당 한 번 무료예요.','annual-trial-terms'):null;
+    if(guidance)control.after(guidance);
     const syncLabel=()=>{
       if(!trialEntry)return;
       if(fallback){
         control.hidden=false;
         control.textContent=trialEntry.hidden?fallback:trialEntry.textContent;
+        guidance.hidden=trialEntry.hidden||!control.textContent.includes('무료');
+        if(!guidance.hidden&&trialEntry.dataset.guest==='true'&&window.TaekilAnnualReader?.startQuickTrial){
+          control.textContent='내 생일로 먼저 보기';
+          guidance.textContent='짧은 풀이는 바로 · 로그인 후 한 달 무료';
+        }else if(!guidance.hidden)guidance.textContent='계정당 한 번 무료예요.';
       }else{
         control.hidden=trialEntry.hidden;
         control.textContent=trialEntry.textContent;
       }
     };
     syncLabel();
-    if(trialEntry)new MutationObserver(syncLabel).observe(trialEntry,{childList:true,attributes:true,attributeFilter:['hidden']});
+    if(trialEntry)new MutationObserver(syncLabel).observe(trialEntry,{childList:true,attributes:true,attributeFilter:['hidden','data-guest']});
   }
   const links=make('div',null,'annual-public-links');
   const personal=make('a','내 사주 한 달 무료 풀이','annual-personal-entry');
-  personal.href='/consultation/newyear/';
+  personal.href='/#newyear-trial';
   personal.addEventListener('click',startPersonalFlow);
-  bindTrialLabel(personal,'내 열두 달 풀이와 가격 보기');
   const owned=make('button','구매한 리포트 보기');
   owned.type='button';
   owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
   links.append(personal,owned);
+  bindTrialLabel(personal,'내 열두 달 풀이와 가격 보기');
   header.append(make('p','“이 그림 그린 분을 찾습니다.” 봄에 팔린 엽서 한 장이 여름에 쪽지로 돌아왔어요.','annual-offer-intro'),links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');

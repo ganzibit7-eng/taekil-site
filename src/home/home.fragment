@@ -128,7 +128,7 @@
     <section class="directory-section directory-report-mode" aria-labelledby="directoryTopicsTitle">
       <div class="directory-mode-heading">
         <h2 id="directoryTopicsTitle" tabindex="-1">사주 리포트</h2>
-        <p class="directory-report-note">먼저 읽어보고, 궁금한 주제를 한 권으로 만나세요.</p>
+        <p class="directory-report-note">카드에 표시된 금액은 전체 리포트 가격이에요.</p>
       </div>
       <div class="directory-characters" role="group" aria-label="사주 리포트 목록">
         <a class="directory-character" href="#eunwol">

@@ -244,6 +244,15 @@
     else openAuthModal(coupon?'redeem':'payment','귀인운');
   }
 
+  function helperNext(topic,helper){
+    const cue=[
+      '새 일의 소개를 부탁하기 전에, 내가 원하는 역할을 한 문장으로 어떻게 전할까요? 본편에서 안부를 건넬 시기와 그때 꺼낼 말을 살펴보세요.',
+      '비용이 생기는 부탁이라면 얼마까지 내가 맡겠다고 말할까요? 본편에서 돈 이야기를 꺼낼 말과 책임을 나누는 기준을 짚어 보세요.',
+      '친구의 부탁을 거절하고도 편하게 안부를 묻고 싶다면 어떤 말을 남길까요? 본편에서 내게 맞는 표현과 다시 안부를 건넬 시기를 살펴보세요.'
+    ][topic];
+    return (helper?'첫 장의 단서는 ‘'+helper+'’입니다. ':'')+(cue||'도움을 청할 때 내게 맞는 첫마디를 찾아보세요.');
+  }
+
   function offer(input,{openCoupon=false,jump=false}={}) {
     if(view.dataset.reader!=='preview')return;
     selected=input;
@@ -251,15 +260,13 @@
     const status=gate.querySelector('[role=status]');
     const actions=gate.querySelector('.eunwol-actions');
     const guide=gate.querySelector('.ew-next-reading');
-    if(guide)guide.textContent=[
-      '일을 소개받았다면 누구에게 어떤 부탁부터 할까요? 내 사주에 맞는 첫마디와 제안을 받아들이기 전에 살필 조건을 열두 달에 걸쳐 읽어요.',
-      '좋은 소개라도 비용을 나누는 순간에는 기준이 필요해요. 내게 맞는 도움의 형태와 돈 이야기를 꺼낼 말, 선을 그어야 할 때를 짚어요.',
-      '친구의 부탁을 어디까지 들어줘야 할까요? 내 사주에서 반복되는 습관과 거절한 뒤에도 편안하게 이어갈 관계를 살펴요.'
-    ][input.topic]||'내 사주에 맞는 도움의 형태와 먼저 안부를 건넬 달을 짚어요.';
+    if(guide){
+      const helper=frame.contentDocument?.querySelector('#preview:not([hidden]) .preview-leaf h2')?.textContent;
+      guide.textContent=helperNext(input.topic,helper);
+    }
     const folios=gate.querySelector('.ew-folios');
     if(!folios.children.length&&window.TaekilPurchaseFolios){
       const gallery=window.TaekilPurchaseFolios(route);
-      gallery.querySelector('report-reviews')?.remove();
       folios.append(gallery);
     }
     gate.hidden=false;
@@ -280,7 +287,7 @@
         await checkout.run(async()=>{
           if(!await checkout.loadSdk()||!current(token,version)||gate.hidden)return false;
           const data=await client.withDiscount(price,benefit=>send({operation:'prepare',comparison:input,checkout:true,
-            allowResume:true,expectedPrice:price,...benefit},token),()=>current(token,version)&&!gate.hidden);
+            allowResume:true,expectedPrice:price,...benefit},token),()=>current(token,version)&&!gate.hidden,'은월의 귀인운');
           if(!data||!current(token,version)||gate.hidden)return false;
           switch(data.state){
             case 'ready':
@@ -445,7 +452,7 @@
       startIntake();
       return;
     }
-    if(!frame.getAttribute('src'))frame.src='/eunwol/?v=8';
+    if(!frame.getAttribute('src'))frame.src='/eunwol/?v=9';
     setReaderViewport();
     if(selected&&!gate.hidden)offer(selected);
     returnFromCheckout();

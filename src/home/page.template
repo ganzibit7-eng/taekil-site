@@ -131,7 +131,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
     <div class="auth-brand"><svg class="taekilso-symbol" data-brand-symbol viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false"><image href="/assets/brand-emblem-transparent.png?v=20261111-1" width="40" height="40"/></svg><span>택일소</span></div>
     <h2 class="modal-title" id="authTitle">간편 로그인</h2>
     <p class="auth-entry-copy">첫 가입 시 리포트 2,000원 할인쿠폰을 드려요. 동일 계정이나 인증 이메일 기준 1회예요.<br>일반 상담은 첫 질문 3개가 무료예요. 구매한 리포트는 같은 계정에서 다시 읽을 수 있어요.</p>
-    <label class="signup-age-row"><input type="checkbox" id="authAgeConfirmed"><span>만 14세 이상입니다.</span></label>
+    <label class="signup-age-row"><input type="checkbox" id="authAgeConfirmed" aria-describedby="authAgeHint"><span>만 14세 이상입니다.<small id="authAgeHint">체크하면 로그인 방법을 선택할 수 있어요.</small></span></label>
     <div id="authSetupNotice" class="setup-notice" style="display:none;">
       로그인 연결을 준비하지 못했어요. 잠시 후 새로고침해 주세요. 계속되면 고객센터로 문의해 주세요.
     </div>
@@ -354,12 +354,12 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="yeonwoo-video.css?v=cover-play-2"><script src="yeonwoo-video.js?v=cover-play-4"></script><script src="premium-motion.js" defer></script>
 <script src="/eunwol/reading.js?v=2"></script>
 <script src="consultation-draft-core.js?v=eunwol-shared-entry"></script>
-<script src="consultation-stage.js?v=reader-flow-3"></script>
+<script src="consultation-stage.js?v=scope-1"></script>
 <script src="consultation-history-filters.js?v=20261120-history-filters"></script>
 <link rel="stylesheet" href="consultation-experience.css?v=library-note-1">
 <script src="consultation-experience-core.js?v=20261117-saved-evidence"></script>
-<link rel="stylesheet" href="report-review.css?v=reader-flow-3">
-<script src="report-review.js?v=reader-flow-3"></script>
+<link rel="stylesheet" href="report-review.css?v=review-retry-1">
+<script src="report-review.js?v=scope-1"></script>
 <script src="consultation-experience.js?v=my-letter-1"></script>
 
 <script src="navigation-stability.js?v=next-action-1"></script>
@@ -367,14 +367,14 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="paid-brief.css?v=edition-price-1">
 <script src="paid-brief.js?v=edition-price-1"></script>
 <script src="report-pillar-guide.js?v=scene-practice-1"></script>
-<link rel="stylesheet" href="newyear-consultation.css?v=reader-flow-3">
+<link rel="stylesheet" href="newyear-consultation.css?v=scope-1">
 <link rel="stylesheet" href="report-pages-preview.css?v=ink-episode-1">
 <script src="report-pages-preview.js?v=annual-edition-1"></script><script src="report-write-estimate.js?v=eunwol-time"></script>
 <script src="report-art.js?v=winter-proof-1"></script>
-<script src="report-purchase-folios.js?v=review-book-1"></script>
+<script src="report-purchase-folios.js?v=scope-1"></script>
 <script src="annual-reading-layout.js?v=annual-clock-1"></script>
 <template id="annualPublicExample"><!-- annual-public-example --></template>
-<script src="newyear-consultation.js?v=reader-flow-3"></script><script src="newyear-example.js?v=annual-edition-1"></script>
+<script src="newyear-consultation.js?v=scope-1"></script><script src="newyear-example.js?v=scope-1"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
 <script src="free-report-handoff.js?v=edition-price-1"></script>
@@ -387,33 +387,33 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="site-menu.js?v=next-action-1"></script>
 <link rel="stylesheet" href="interaction-refinement.css?v=home-chat-button-1">
 <script src="account-session.js?v=annual-edition-1"></script>
-<link rel="stylesheet" href="report-coupons.css?v=home-popup-1">
+<link rel="stylesheet" href="report-coupons.css?v=scope-1">
 <script src="report-coupons.js?v=home-popup-1"></script>
 <script src="report-coupon-use.js?v=wallet-edition-1"></script>
 <script src="campaign-attribution-core.js?v=20261119-campaign-visits"></script><script src="campaign-attribution.js?v=annual-edition-1"></script>
 <script src="preview-funnel.js?v=20261119-daily"></script>
 <link rel="stylesheet" href="date-comparison.css?v=reader-flow-3">
-<script src="account-report-client.js?v=reader-flow-3"></script>
+<script src="account-report-client.js?v=scope-1"></script>
 <link rel="stylesheet" href="eunwol-access.css?v=reader-flow-3">
-<script src="eunwol-access.js?v=reader-flow-3"></script>
+<script src="eunwol-access.js?v=scope-1"></script>
 <script src="report-decision-core.js?v=reading-decisions-2"></script>
 <link rel="stylesheet" href="opening-report.css?v=reader-flow-3">
 <script src="opening-report.js?v=reader-flow-3"></script>
-<script src="date-report.js?v=annual-edition-1"></script>
+<script src="date-report.js?v=scope-1"></script>
 <script src="date-comparison.js?v=reader-flow-3"></script>
 <link rel="stylesheet" href="date-entry.css?v=surfaces-1120">
 <script src="date-entry.js?v=salon-quick-1"></script>
 <link rel="stylesheet" href="relationship-report.css?v=reader-flow-3">
-<script src="relationship-report.js?v=reader-flow-3"></script>
+<script src="relationship-report.js?v=scope-1"></script>
 <link rel="stylesheet" href="seohwa-report.css?v=reader-flow-3">
 <script src="topic-monthly-reading.js?v=4"></script>
 <script src="relationship-report-periods.js?v=reading-dec07"></script>
 <script src="topic-report-content.js?v=reading-decisions-2"></script>
 <script src="topic-report-choices.js?v=1"></script>
-<script src="seohwa-report.js?v=reader-flow-3"></script>
-<link rel="stylesheet" href="report-manuscript.css?v=annual-edition-1">
+<script src="seohwa-report.js?v=scope-1"></script>
+<link rel="stylesheet" href="report-manuscript.css?v=scope-1">
 <script src="/reading-salon-core.js?v=edition-price-1"></script>
 <script src="/reading-compass.js?v=1"></script>
-<script src="/reading-salon.js?v=reader-flow-3"></script>
+<script src="/reading-salon.js?v=scope-1"></script>
 </body>
 </html>

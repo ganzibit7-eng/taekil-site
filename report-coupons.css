@@ -284,3 +284,44 @@ dialog.next-report-dialog small {margin:6px auto 20px}
 dialog.next-report-dialog button {display:block;width:100%;margin:0;min-height:48px;font:600 16px/1.5 var(--sans);border:none;background:#4c3033;border-radius:5px;color:#fff8f0}
 dialog.next-report-dialog button+button {color:#543633;background:transparent;font-size:15px}
 dialog.next-report-dialog h3:focus {outline:none}
+
+dialog.next-report-dialog{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;padding-inline:clamp(16px,5.5vw,26px)}
+.next-report-dialog .order-breakdown dl{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px 12px;
+  margin:18px 0 12px;padding-top:15px;border-top:1px solid #c8b69f;
+  font:500 15px/1.5 var(--sans);color:#503b35;text-align:left
+}
+.next-report-dialog .order-breakdown :is(dt,dd){margin:0;overflow-wrap:anywhere}
+.next-report-dialog .order-breakdown dd{text-align:right;font-variant-numeric:tabular-nums}
+.next-report-dialog .order-breakdown :is(.order-saving,.order-discount){color:#8c3c29}
+.next-report-dialog .order-breakdown :is(dt:last-of-type,.order-total){
+  font-size:17px;font-weight:680;color:#301d22;padding-top:14px;margin-top:6px;
+  border-top:1px solid #cfbeab
+}
+.next-report-dialog .order-breakdown dt:last-of-type{margin-right:-12px}
+dialog.next-report-dialog small{font-size:14px;line-height:1.65;text-wrap:pretty}
+dialog.next-report-dialog button:first-of-type{min-height:52px}
+
+#authOverlay .signup-age-row:not([hidden]){align-items:flex-start;padding-block:9px;margin-bottom:12px}
+#authOverlay .signup-age-row #authAgeConfirmed{margin-top:2px;width:20px;height:20px}
+#authOverlay #authAgeHint{display:block;margin-top:3px;font:450 13px/1.5 var(--sans);color:#e2c998;word-break:keep-all}
+#authOverlay #authAgeConfirmed:checked+span #authAgeHint{visibility:hidden}
+#authOverlay [data-provider]:disabled{opacity:.72}
+#authOverlay .modal-box{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+#consultationBirthHint.entry-field-hint{font-size:13px;color:#ebdfd4}
+#consultationBirthHint.entry-field-hint span{color:#ffe3b9;font-weight:550}
+#homeDirectory .report-return-reminder{
+  display:flex;align-items:center;gap:8px;border-bottom:1px solid #e9c79840;
+  padding:6px 0;color:#fbf2e7;word-break:keep-all;
+}
+#homeDirectory .report-return-reminder button{
+  appearance:none;border:0;background:none;color:inherit;font:500 14px/1.5 var(--sans);
+  text-align:left;cursor:pointer;min-height:44px;padding:8px 0;
+}
+#homeDirectory .report-return-reminder button:first-child{flex:1;min-width:0}
+#homeDirectory .report-return-reminder button:last-child{width:44px;flex:none;text-align:center;font-size:22px}
+#homeDirectory .report-return-reminder span{display:block;color:#d9c9bd;font-size:13px}
+#homeDirectory .report-return-reminder strong{color:#f3d5a1;font-size:16px;font-weight:600}
+#homeDirectory .report-return-reminder button:focus-visible{outline:2px solid #f3d5a1;outline-offset:-2px}
+html.consultation-open #homeDirectory .report-return-reminder{display:none}
+@media print{#homeDirectory .report-return-reminder{display:none}}

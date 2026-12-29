@@ -19,6 +19,7 @@ for(const [width,height] of [[360,800],[390,844]]) test('annual dock follows the
   const refresh=vm.runInNewContext('('+update+')',ctx);
   refresh();assert.equal(dock.hidden,false,'only the heading and images are visible');
   top=height-40;refresh();assert.equal(dock.hidden,false,'action is cut off');
+  top=height-76;refresh();assert.equal(dock.hidden,true,'short screen must not cover a fully visible button');
   top=height-150;refresh();assert.equal(dock.hidden,true,'action is reachable');
   top=10;refresh();assert.equal(dock.hidden,false,'action has passed behind header');
   top=height-150;refresh();assert.equal(dock.hidden,true,'reader scrolls back');

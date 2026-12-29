@@ -559,7 +559,7 @@
       if(!previewRoutes[data.reading.id]?.[data.choice])next.append(el('dt','전체 리포트에서 이어 읽기'),el('dd',question));
       section.append(next);
     }
-    return {section,month:pick.month,link:previewJump(el('a',pick.month+'월 · '+pick.label+' 살펴보기'),title,section)};
+    return {section,month:pick.month,label:pick.label,link:previewJump(el('a',pick.month+'월 · '+pick.label+' 살펴보기'),title,section)};
   }
   function previewEdition(host,opening,data,coverNav){
     const edition=window.TaekilAdvisorTeaserEdition?.build(data.reading.topic,{...data.context,choice:data.choice});
@@ -608,6 +608,21 @@
       if(heading)heading.prepend(personal.month+'월 풀이 · ');
     }
     host.hidden=!host.childElementCount;
+    return personal;
+  }
+
+  // Connect the selected concern to the same month that was actually printed.
+  // These questions are reading prompts, never predictions about a second month.
+  function nextChapterCue(id,choice,pick){
+    if(!Number.isInteger(pick?.month)||pick.month<1||pick.month>12||!pick.label)return '';
+    const cues={
+      seohwa:['답장 속도 말고도 어떤 행동에서 마음이 놓이는지 살펴보세요.','먼저 다가가고 싶을 때, 상대의 속도까지 살피려면 어떤 신호를 봐야 할까요?','서운함이 쌓이기 전에 말할 때와 한 번 더 듣는 편이 나을 때를 비교해 보세요.'],
+      dogyeom:['수입을 더 늘리고 싶다면, 다음 제안을 받을 때 어떤 강점을 내세울지 살펴보세요.','받을 돈과 먼저 나갈 비용을 월별로 비교해 보세요. 어느 쪽이 먼저 움직일까요?','함께 내는 돈이라면 어디까지가 내 몫일까요? 비용을 다시 확인할 시기를 짚어 보세요.'],
+      mujin:['집중이 잘됐던 날을 떠올리며 내 강점을 살려 준 업무 환경을 찾아보세요.','이직 제안이 온다면, 업무 범위와 결정권 중 어떤 조건부터 물어볼까요?','성과를 보여 줄 때와 실력을 더 쌓을 때를 달마다 비교해 보세요.'],
+      ijun:['다시 대화를 바란다면, 내 마음이 급할 때 한발 물러설 기준부터 확인해 보세요.','지난 인연에서 놓기 어려운 것과 앞으로 꼭 지키고 싶은 관계의 조건을 나눠 보세요.']
+    }[id];
+    const cue=cues?.[choice];
+    return cue?pick.month+'월에 짚은 ‘'+pick.label+'’에서 이어가요. '+cue:'';
   }
 
   // Read the first chapter's existing evidence. Never infer a missing pillar or concern.
@@ -826,7 +841,9 @@
       // Preserve its position only while the reader is still looking at it.
       const before=methods.getBoundingClientRect();
       const anchored=before.bottom>0&&before.top<dialog.clientHeight;
-      previewEdition(edition,opening,data,coverNav);
+      const personal=previewEdition(edition,opening,data,coverNav);
+      const cue=recommended&&nextChapterCue(reading.id,choice,personal);
+      if(cue)benefits.querySelector('li:first-child span').textContent=cue;
       if(anchored)dialog.scrollTop+=methods.getBoundingClientRect().top-before.top;
     }).catch(()=>{edition.hidden=true;});
     if(typeof IntersectionObserver==='function'){
@@ -971,7 +988,7 @@
           return false;
         }
         if(!current())return false;
-        const order=await client.withDiscount(reading.PRICE,benefit=>request(reading,{operation:'prepare',comparison:{profile:data.profile,choice:data.choice},checkout:true,allowResume:true,expectedPrice:reading.PRICE,...benefit},owner),current);
+        const order=await client.withDiscount(reading.PRICE,benefit=>request(reading,{operation:'prepare',comparison:{profile:data.profile,choice:data.choice},checkout:true,allowResume:true,expectedPrice:reading.PRICE,...benefit},owner),current,reading.title);
         if(!order){if(current())setStatus(status,'할인 쿠폰은 사용하지 않았어요.');return false;}
         if(!current())return false;
         if(order.id && ['paid','generating','ready'].includes(order.state)){await renderPurchased(order,data.host,owner,false,reading);return false;}

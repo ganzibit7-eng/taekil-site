@@ -221,3 +221,59 @@ body #homeDirectory report-reviews[data-pending]::before{
 }
 body #homeDirectory report-reviews[data-ready] h3{line-height:30px}
 body #homeDirectory report-reviews[data-ready] .review-entry{min-height:153px}
+
+/* A failed request must leave a distinct, tappable recovery control. */
+body report-reviews[data-ready]>small[role="status"]:not(:empty){
+  display:block;margin:12px 0 0;font:400 14px/1.55 var(--sans);color:inherit
+}
+body report-reviews[data-ready]>small[role="status"]+button:not([hidden]){
+  display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 5px 0 0;
+  font:600 14px/1.5 var(--sans);text-underline-offset:4px
+}
+/* Keep the review on the reader's current paper, separate from the sample text. */
+@media screen {
+  body .purchase-folios report-reviews:is([data-pending],[data-ready]){
+    position:relative;display:block;box-sizing:border-box;height:auto;
+    margin:16px 0 0;padding:0;color:inherit;background:none;text-align:start;
+    max-width:100%;min-width:0;
+  }
+  body .purchase-folios report-reviews[data-pending]>small{
+    display:block;font:400 14px/1.6 var(--sans);padding:8px 0;color:inherit;
+  }
+  body .purchase-folios report-reviews[data-ready] h3{
+    margin:0 84px 4px 0;font:600 18px/1.55 var(--serif);letter-spacing:-.03em;
+    color:inherit;text-align:start;overflow-wrap:anywhere;
+  }
+  body .purchase-folios report-reviews[data-ready]>.review-slides>article.review-entry{
+    margin:0;border:0;padding:7px 0 8px;background:none;color:inherit;
+  }
+  body .purchase-folios report-reviews[data-ready] .review-entry>header{
+    gap:2px 8px;margin-bottom:5px;
+  }
+  body .purchase-folios report-reviews[data-ready] .review-entry>header strong,
+  body .purchase-folios report-reviews[data-ready] .review-entry>header small{
+    display:inline;font:500 13px/1.6 var(--sans);color:inherit;
+  }
+  body .purchase-folios report-reviews[data-ready] .review-entry>header small{margin:0 0 0 8px}
+  body .purchase-folios report-reviews[data-ready] .review-entry>header span{
+    font:400 15px/1.55 var(--sans);color:inherit;letter-spacing:1px;
+  }
+  body .purchase-folios report-reviews[data-ready] .review-entry>p{
+    font:400 16px/1.7 var(--sans);margin:0;color:inherit;text-align:start;
+  }
+  body .purchase-folios report-reviews[data-ready]>details{
+    margin:0;padding:0;border:0;position:static;color:inherit;background:none;
+  }
+  body .purchase-folios report-reviews[data-ready]>details>summary{
+    position:absolute;top:-8px;right:0;display:flex;align-items:center;
+    min-height:44px;box-sizing:border-box;padding:0;font:500 14px/1.5 var(--sans);
+    background:none;border:0;color:inherit;gap:5px;
+  }
+  body .purchase-folios report-reviews[data-ready]>details>summary::-webkit-details-marker{display:none}
+  body .purchase-folios report-reviews[data-ready]>details>summary::after{content:'＋'}
+  body .purchase-folios report-reviews[data-ready]>details[open]>summary::after{content:'−'}
+  body .purchase-folios report-reviews[data-ready]>details>p{
+    font:400 14px/1.7 var(--sans);margin:8px 0 0;color:inherit;word-break:keep-all;
+  }
+  body .purchase-folios report-reviews:not([data-ready],[data-pending]){display:none}
+}

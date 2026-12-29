@@ -33,6 +33,119 @@
     return note;
   }
 
+  // A trip to PayApp is not proof of purchase. Keep only a short-lived shortcut
+  // in this tab. The existing library always checks access on the server.
+  const destinations=new Map([
+    ['taekilso_newyear_report_pending_v1',['신년운세','[data-year-account-entry]']],
+    ['seohwa-pending-report-v1',['연애운','#loadSeohwaReports']],
+    ['featured-pending-report-v1-dogyeom',['재물운','#loadSeohwaReports']],
+    ['featured-pending-report-v1-ijun',['재회운','#loadSeohwaReports']],
+    ['featured-pending-report-v1-mujin',['직업·이직운','#loadSeohwaReports']],
+    ['taekilso_pending_eunwol_report',['귀인운','#eunwolLoadLibrary']],
+    ['taekilso_pending_relationship_report',['두 사람 궁합','#relationshipLoadLibrary']],
+    ['taekilso_pending_date_report',['정밀 택일','#dateReportLoadLibrary']]
+  ]);
+  const reminderLifetime=30*60*1000;
+  let reminderNode,reminderTimer,previousScope;
+  function reminderScope(){
+    return window.accountStore?.owner()?accountStore.key('taekilso_checkout_return_v1'):null;
+  }
+  function rememberCheckout(key){
+    if(!destinations.has(key))return;
+    try{
+      const scope=reminderScope();
+      if(!scope)return;
+      sessionStorage.setItem(scope,JSON.stringify({key,until:Date.now()+reminderLifetime}));
+      refreshReminder();
+    }catch{} // Storage can be unavailable in a private browser.
+  }
+  function recentCheckout(){
+    const scope=reminderScope();
+    if(!scope)return;
+    try{
+      const item=JSON.parse(sessionStorage.getItem(scope)||'null');
+      if(!item)return;
+      const left=item.until-Date.now();
+      if(destinations.has(item.key)&&Number.isSafeInteger(item.until)&&left>0&&left<=reminderLifetime&&accountStore.getItem(item.key))return item;
+      sessionStorage.removeItem(scope);
+    }catch{}
+  }
+  function clearCheckoutReminder(key){
+    if(recentCheckout()?.key!==key)return;
+    try{sessionStorage.removeItem(reminderScope());}catch{}
+    removeReminder();
+  }
+  function removeReminder(){
+    clearTimeout(reminderTimer);
+    reminderNode?.remove();
+    reminderNode=null;
+  }
+  function refreshReminder(){
+    removeReminder();
+    const scope=reminderScope();
+    if(previousScope&&previousScope!==scope){
+      try{sessionStorage.removeItem(previousScope);}catch{}
+    }
+    previousScope=scope;
+    if(!scope||document.hidden)return;
+    const item=recentCheckout();
+    if(!item)return;
+    reminderTimer=setTimeout(refreshReminder,item.until-Date.now()+1);
+    const home=document.getElementById('homeDirectory');
+    if(!home||!document.getElementById('view-home')?.classList.contains('visible'))return;
+    const token=accountStore.snapshot();
+    const [title,selector]=destinations.get(item.key);
+    const row=document.createElement('aside');
+    row.className='report-return-reminder';
+    const check=document.createElement('button'),close=document.createElement('button');
+    check.type=close.type='button';
+    const caption=document.createElement('span'),label=document.createElement('strong');
+    caption.textContent='최근 결제창을 연 리포트';
+    label.textContent=title+' 구매 내역 확인 ›';
+    check.append(caption,label);
+    close.textContent='×';
+    close.setAttribute('aria-label','결제 안내 닫기');
+    const current=()=>row===reminderNode&&accountStore.current(token)&&recentCheckout()?.until===item.until;
+    close.onclick=()=>{if(current())clearCheckoutReminder(item.key);else refreshReminder();};
+    check.onclick=()=>{
+      if(!current())return refreshReminder();
+      openReportHistory();
+      const load=document.querySelector('#historyReportsPanel '+selector);
+      if(!load||!accountStore.current(token))return;
+      load.focus({preventScroll:true});
+      if(!load.disabled)load.click();
+      // Use the annual reader's existing account-only layout so a lazily
+      // rendered public sample cannot move the status thousands of pixels.
+      if(load.hasAttribute?.('data-year-account-entry')){
+        document.getElementById('view-newyear')?.classList.add('annual-personal-checkout');
+      }
+      // Let the router reset the outgoing view first. Annual opens a separate
+      // account page, while the other checks stay inside the history panel.
+      window.requestAnimationFrame?.(()=>{
+        if(!accountStore.current(token))return;
+        if(load.closest('#view-history.visible #historyReportsPanel.active')){
+          load.scrollIntoView({block:'center',behavior:'instant'});
+        }else if(load.hasAttribute('data-year-account-entry')){
+          const annual=document.querySelector('#view-newyear.visible .newyear-account');
+          if(annual&&!annual.querySelector('.annual-report-cover'))annual.scrollIntoView({block:'start',behavior:'instant'});
+        }
+      });
+    };
+    row.append(check,close);
+    reminderNode=row;
+    home.prepend(row);
+  }
+  if(window.accountStore&&typeof document.getElementById==='function'){
+    const home=document.getElementById('view-home');
+    if(home){
+      new MutationObserver(refreshReminder).observe(home,{attributes:true,attributeFilter:['class']});
+      for(const name of ['pageshow','taekilso:authChanged'])window.addEventListener(name,refreshReminder);
+      window.addEventListener('pagehide',removeReminder);
+      document.addEventListener('visibilitychange',refreshReminder);
+      refreshReminder();
+    }
+  }
+
   async function request(endpoint, payload, token, timeout = 15000) {
     const headers = await getAiRequestHeaders();
     if (!accountStore.current(token) || !headers.Authorization) {
@@ -44,6 +157,10 @@
     });
     const data = await res.json();
     if (!res.ok) throw Object.assign(new Error(data.message || '리포트를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'),{code:data.error});
+    if(data?.id&&accountStore.current(token)&&['ready','paid','generating','owned','cancelled','expired','refunded','partially_refunded','superseded'].includes(data.state)){
+      const item=recentCheckout();
+      if(item&&accountStore.getItem(item.key)===data.id)clearCheckoutReminder(item.key);
+    }
     return data;
   }
 
@@ -65,18 +182,28 @@
   }
 
   // A quote never creates an order. Recheck the amount and owner before reserving it.
-  async function withDiscount(price,send,current) {
+  async function withDiscount(price,send,current,product='리포트') {
     const result=await send({nextReport:true,allowHeldPrice:true,canReplaceUnpaid:true});
     const held=result.state==='discount-held';
     if(!held&&result.state!=='next-discount')return result;
     if(!current())return null;
     const amount=held?(result.amount??1000):result.amount;
-    if(![1000,2000].includes(amount)||result.price<=0||(held?(!result.heldOrderId||result.price!==price):result.price!==price-amount))throw Error('할인 금액을 확인하지 못했어요.');
+    if(!Number.isSafeInteger(price)||!Number.isSafeInteger(result.price)||![1000,2000].includes(amount)||result.price<=0||(held?(!result.heldOrderId||result.price!==price):result.price!==price-amount))throw Error('할인 금액을 확인하지 못했어요.');
     const money=n=>n.toLocaleString('ko-KR')+'원';
     const dialog=document.createElement('dialog');
     dialog.className='next-report-dialog';
     dialog.setAttribute('aria-label','리포트 할인 확인');
-    dialog.innerHTML='<p>첫 구매 감사 쿠폰</p><h3 tabindex="-1" autofocus>1,000원 할인 적용</h3><div></div><small>계정당 한 번, 결제가 완료되면 사용돼요.</small><button type="button"></button><button type="button">나중에 결제하기</button>';
+    dialog.innerHTML='<p>첫 구매 감사 쿠폰</p><h3 tabindex="-1" autofocus>1,000원 할인 적용</h3>'+
+      '<div class="order-breakdown"><dl><dt class="order-book"></dt><dd class="order-list"></dd>'+
+      '<dt class="order-discount"></dt><dd class="order-saving"></dd>'+
+      '<dt>최종 결제 금액</dt><dd class="order-total"></dd></dl></div>'+
+      '<small>계정당 한 번, 결제가 완료되면 사용돼요.</small>'+
+      '<button type="button"></button><button type="button">나중에 결제하기</button>';
+    dialog.querySelector('.order-book').textContent=product;
+    dialog.querySelector('.order-list').textContent=money(price);
+    dialog.querySelector('.order-discount').textContent=held?'이번 주문 할인 미적용':'쿠폰 할인';
+    dialog.querySelector('.order-saving').textContent=held?'0원':'−'+money(amount);
+    dialog.querySelector('.order-total').textContent=money(result.price);
     if(amount===2000){
       dialog.querySelector('p').textContent='첫 가입 쿠폰';
       dialog.querySelector('h3').textContent='2,000원 할인 적용';
@@ -86,9 +213,8 @@
     }
     if(held){
       dialog.querySelector('h3').textContent=money(amount)+' 할인 적용 대기 중';
-      dialog.querySelector('div').textContent='이번 결제 금액 '+money(price);
       dialog.querySelector('small').textContent='할인 쿠폰은 다른 주문에 적용 중이에요. 기존 요청이 취소된 뒤 할인을 쓰시거나, 지금 정가로 결제할 수 있어요.';
-    }else dialog.querySelector('div').textContent=money(price)+' → '+money(result.price);
+    }
     const [yes,no]=dialog.querySelectorAll('button');
     yes.textContent=(held?'정가 ':'')+money(result.price)+' 결제창으로';
     if(result.replaceUnpaidId){
@@ -136,6 +262,7 @@
     window.PayApp.setTarget('_self');
     try {
       window.PayApp.payrequest();
+      rememberCheckout(pendingKey);
     } catch (error) {
       if(metricTopic)window.TaekilCampaign?.activity('openError_'+metricTopic);
       throw error;
@@ -157,6 +284,7 @@
       status.textContent='';
       try{
         window.location.assign(url.href);
+        rememberCheckout(pendingKey);
       }catch(error){
         if(metricTopic)window.TaekilCampaign?.activity('openError_'+metricTopic);
         throw error;
@@ -173,6 +301,7 @@
     link.addEventListener('click',event=>{
       if(!accountStore.current(owner) || !checkout.requireOpen()){event.preventDefault();return;}
       accountStore.setItem(pendingKey,data.id);
+      rememberCheckout(pendingKey);
       if(metricTopic)window.TaekilCampaign?.activity('checkout_'+metricTopic);
     });
     const note=purchasePrice ? '앞서 신청한 주문의 금액이 달라요. 금액을 확인해 주세요. ' : '';
@@ -191,5 +320,5 @@
     report.scrollIntoView({block:'start',behavior:'instant'});
   }
 
-  window.TaekilAccountReport = {request,withDiscount,revealReportStart,openOfferLogin,resumeCoupon,pay,showResume,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
+  window.TaekilAccountReport = {request,withDiscount,revealReportStart,openOfferLogin,resumeCoupon,pay,showResume,clearCheckoutReminder,pendingMessage,retentionNotice,expiryMessage,expiryNote,libraryExpiry,adminLabel,canPreviewAsAdmin};
 })();

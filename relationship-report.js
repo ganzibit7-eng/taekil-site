@@ -453,6 +453,15 @@
   guestCoupon.addEventListener('click',()=>{
     if(comparison&&!accountStore.owner())client.openOfferLogin('relationship-report',comparison,true);
   });
+  function relationshipNext(a,b){
+    let next;
+    if(a===b)next='서로 같은 뜻으로 들었다고 생각한 약속이 어긋났다면, 어디서부터 다시 맞출까요?';
+    else if(GENERATES[a]===b)next='내가 먼저 제안한 일이 늘 내 몫으로 남는다면, 상대에게 어떻게 나눠 달라고 말할까요?';
+    else if(GENERATES[b]===a)next='상대가 먼저 챙겨 준 약속이라면, 이번에는 내가 어떤 일을 맡겠다고 말할까요?';
+    else next='한 사람은 오늘 정하고 싶고 한 사람은 더 생각하고 싶다면, 다음 대화는 어떻게 약속할까요?';
+    return next+' 두 사람의 일주를 바탕으로 먼저 꺼낼 말과 4주 동안 함께 연습할 방법을 읽어요.';
+  }
+
   function freeReading(first,second) {
     const section=el('section','','relationship-free-reading');
     const a=ohaengOf(first), b=ohaengOf(second);
@@ -486,6 +495,8 @@
     else pillars.after(consult);
     review.querySelector('.relationship-free-reading')?.remove();
     pillars.after(freeReading(first,second));
+    const continuation=paymentCopy.querySelector('p:first-child');
+    if(continuation)continuation.textContent=relationshipNext(ohaengOf(first),ohaengOf(second));
     const adminPreview=client.canPreviewAsAdmin();
     paymentCopy.hidden=adminPreview;
     purchaseFolios.hidden=adminPreview;
@@ -561,7 +572,7 @@
         }
         if (!accountStore.current(token) || comparison !== selected || !view.classList.contains('visible')) return false;
         const data=await client.withDiscount(price,benefit=>client.request(endpoint,{operation:'prepare',comparison:selected,checkout:true,allowResume:true,expectedPrice:price,...benefit},token),
-          ()=>accountStore.current(token)&&comparison===selected&&view.classList.contains('visible'));
+          ()=>accountStore.current(token)&&comparison===selected&&view.classList.contains('visible'),'두 사람 궁합');
         if(!data){purchaseStatus.textContent='할인 쿠폰은 사용하지 않았어요.';return false;}
         if (!accountStore.current(token) || comparison !== selected || !view.classList.contains('visible')) return false;
         if (data.state==='ready') {

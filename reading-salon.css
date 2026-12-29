@@ -290,8 +290,8 @@ html[data-home-layout=directory] body:has(#view-home.visible):not(.consultation-
 }
 .salon-home .cover-volume > a::after{background:linear-gradient(180deg,transparent 24%,#110b1308 37%,#160e199e 65%,#120e17f5)}
 #homeDirectory.salon-home .cover-caption{text-align:left;padding:94px 19px 24px}
-#homeDirectory.salon-home .cover-caption > span{display:flex;align-items:center;gap:9px;font:600 13px/1.4 var(--sans);color:#f3d5a1}
-#homeDirectory.salon-home .cover-caption > span::before{content:"";width:18px;height:1px;background:currentColor}
+#homeDirectory.salon-home .cover-caption > span:not(.shelf-scope){display:flex;align-items:center;gap:9px;font:600 13px/1.4 var(--sans);color:#f3d5a1}
+#homeDirectory.salon-home .cover-caption > span:not(.shelf-scope)::before{content:"";width:18px;height:1px;background:currentColor}
 #homeDirectory.salon-home .cover-caption :is(h1,h2){
   color:#fff6e8;margin:8px 0;font:600 clamp(29px,8.9vw,44px)/1.24 var(--serif);
   text-shadow:0 1px 10px #180c17aa;letter-spacing:-.055em
@@ -416,4 +416,37 @@ html[data-home-layout=directory]:has(#view-home.visible .salon-home) #tmTop{disp
   .salon .salon-primary,.salon-home .daily-opening button,.salon .salon-pin,.salon-menu-action{transition:background-color .16s,color .16s,transform .16s}
   .salon .salon-primary:active,.salon-home .daily-opening button:active,.salon-menu-action:active{transform:scale(.985)}
   .salon .salon-pin:active{transform:scale(.92)}
+}
+
+/* Keep the free scope and regular price on a single baseline under the illustration. */
+#homeDirectory.salon-home .shelf-scope{
+  order:2;display:flex;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;
+  gap:0 .5em;max-width:100%;margin-top:7px;font:500 13px/1.55 var(--sans);
+  letter-spacing:-.015em;font-variant-numeric:tabular-nums;color:#fff5e6
+}
+#homeDirectory.salon-home .shelf-scope b{color:#ffdfaa;font-weight:600}
+#homeDirectory.salon-home .shelf-scope span{color:inherit;font:inherit}
+#homeDirectory.salon-home .shelf-scope span::before{content:'·';margin-right:.5em;color:#dfc5a6}
+#homeDirectory.salon-home :is(.directory-feature-copy,.directory-character-copy) .shelf-scope{
+  justify-content:flex-start;font-size:13px;margin-top:1px;letter-spacing:-.02em
+}
+#homeDirectory.salon-home .cover-caption:has(.shelf-scope){
+  padding-bottom:19px;background:linear-gradient(transparent,#1b12192e 24%,#140e15cf 73%,#140e15ed)
+}
+.view .story-scope{
+  display:block;margin-top:10px;max-width:100%;color:#ebd8bd;
+  font:500 13px/1.55 var(--sans);letter-spacing:-.012em;word-break:keep-all;text-wrap:balance
+}
+.view .serial-hero .story-scope{color:#e2cfc9}
+#view-tool .story-scope{color:#ffe2af}
+#view-newyear.annual-public-preview .annual-public-links .annual-trial-terms:not([hidden]){
+  display:block;flex-basis:100%;order:3;text-align:center;color:#705344;font:500 13px/1.5 var(--sans);
+  margin-top:2px;letter-spacing:-.02em
+}
+
+#homeDirectory.salon-home .directory-character-copy .shelf-scope,
+#homeDirectory.salon-home .directory-feature-copy .shelf-scope{letter-spacing:-.035em;gap:0 .3em}
+#homeDirectory.salon-home .shelf-scope span{white-space:nowrap}
+@media(max-width:374px){
+  #homeDirectory.salon-home .directory-character-copy .shelf-scope span::before{margin-right:.25em}
 }

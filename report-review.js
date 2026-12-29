@@ -180,8 +180,8 @@
   function dated(timestamp,publicView){
     return timestamp?.toDate?.().toLocaleDateString('ko-KR',{year:'numeric',month:'long',...(!publicView&&{day:'numeric'}),timeZone:'Asia/Seoul'})||'';
   }
-  function entry(data,date,publicView=false){
-    const piece=node(publicView?'a':'article');
+  function entry(data,date,publicView=false,link=false){
+    const piece=node(link?'a':'article');
     piece.className='review-entry';
     const top=node('header');
     const score=node('span','★ '+data.rating+' / 5');
@@ -383,8 +383,8 @@
       if(!event.isPrimary||event.button!==0)return;
       holding=true;moved=false;clearTimeout(playing);
       drag={x:event.clientX,y:event.clientY,left:list.scrollLeft,mouse:event.pointerType==='mouse'};
-      // Capture on the link itself so a mouse click still reaches the card.
-      if(drag.mouse)event.target.closest('a')?.setPointerCapture(event.pointerId);
+      // Article slides on a product are read in place. Only home slides link out.
+      if(drag.mouse)event.target.closest('.review-entry')?.setPointerCapture(event.pointerId);
     },options);
     list.addEventListener('pointermove',event=>{
       if(!drag||!event.isPrimary)return;
@@ -450,7 +450,7 @@
     return {measure};
   }
   function slide(data,date,home){
-    const row=entry(data,date,true);
+    const row=entry(data,date,true,home);
     if(home){
       row.querySelector('header strong').textContent=topics[data.topic];
       const thumb=node('img');
@@ -461,6 +461,15 @@
     }
     const score=row.querySelector('header span');
     score.textContent='★'.repeat(data.rating)+'☆'.repeat(5-data.rating);
+    if(!home){
+      const name=/^[가-힣a-zA-Z]••$/.test(data.alias)?data.alias+' 님':'익명';
+      const byline=row.querySelector('header strong');
+      byline.textContent=name;
+      const stamp=row.querySelector('small');
+      stamp.textContent=dated(date,true);
+      byline.append(stamp);
+      return row;
+    }
     row.href='/#'+previewRoutes[data.topic];
     row.draggable=false;
     row.setAttribute('aria-label',topics[data.topic]+' 리포트 미리보기 · '+data.rating+'점 · '+data.text);
@@ -513,33 +522,57 @@
     connectedCallback(){
       this.start=()=>{
         const version=this.version=(this.version||0)+1;
+        clearTimeout(this.loadingTimer);
         this.cleanup?.();this.replaceChildren();
         this.removeAttribute('data-ready');
+        this.removeAttribute('data-unavailable');
         const home=this.dataset.topic==='all';
-        this.toggleAttribute('data-pending',home);
         this.observer?.disconnect();
+        if(!home&&!Object.hasOwn(topics,this.dataset.topic))return;
+        this.setAttribute('data-pending','');
+        // The annual wrapper has no layout until its child signals pending.
+        // A short placeholder also keeps the purchase action within reach.
+        if(!home){
+          const pending=node('small','이 리포트의 후기를 불러오고 있어요.');
+          pending.setAttribute('role','status');
+          this.append(pending);
+        }
         let attempts=0;
         const load=()=>{
           if(version!==this.version||!this.isConnected)return;
-          if(typeof db!=='undefined'&&db)return this.read(version);
+          if(typeof db!=='undefined'&&db){
+            if(!home)this.loadingTimer=setTimeout(()=>this.unavailable(version),8000);
+            return this.read(version);
+          }
           if(++attempts<10)setTimeout(load,500);
-          else this.removeAttribute('data-pending');
+          else this.unavailable(version);
         };
         if(!('IntersectionObserver' in window))return load();
         this.observer=new IntersectionObserver(entries=>{
           if(!entries.some(e=>e.isIntersecting))return;
           this.observer.disconnect();
           load();
-        },{rootMargin:home?'1050px 0px':'140px 0px'});
+        },{rootMargin:home?'1050px 0px':'520px 0px'});
         this.observer.observe(this);
       };
       changed.addEventListener('refresh',this.start);
       this.start();
     }
     disconnectedCallback(){
+      clearTimeout(this.loadingTimer);
       this.version++;this.cleanup?.();
       this.observer?.disconnect();
       changed.removeEventListener('refresh',this.start);
+    }
+    unavailable(version){
+      if(version!==this.version||!this.isConnected)return;
+      this.version++;
+      this.removeAttribute('data-pending');
+      this.setAttribute('data-unavailable','');
+      this.setAttribute('data-ready','');
+      const status=node('small','후기를 불러오지 못했어요.');
+      status.setAttribute('role','status');
+      this.replaceChildren(status,action('후기 다시 불러오기',this.start));
     }
     async read(version){
       const topic=this.dataset.topic;
@@ -579,7 +612,12 @@
               try{
                 const read=await db.collection('reviewCopies').doc(doc.id).get({source:'server'});
                 const value=read.data();
-                if(value&&Object.hasOwn(previewRoutes,value.topic)&&(topic==='all'||value.topic===topic))return {id:doc.id,row:slide(value,doc.data().at,topic==='all')};
+                // Only public copies revalidated by the server. Do not fill a
+                // quiet product with another product's reviews or cached text.
+                if(value&&Object.hasOwn(previewRoutes,value.topic)&&(topic==='all'||value.topic===topic)
+                  &&Number.isInteger(value.rating)&&value.rating>=1&&value.rating<=5
+                  &&typeof value.text==='string'&&value.text.trim()&&!value.benefit)
+                  return {id:doc.id,row:slide(value,doc.data().at,topic==='all')};
               }catch(error){if(error.code!=='permission-denied')throw error;}
             }));
             if(!valid())return;
@@ -598,16 +636,17 @@
           retry.hidden=false;
         }finally{loading=false;}
         if(!valid())return;
+        clearTimeout(wrapper.loadingTimer);
+        if(failed&&!list.childElementCount)return wrapper.unavailable(version);
         wrapper.removeAttribute('data-pending');
-        wrapper.toggleAttribute('data-unavailable',failed&&!list.childElementCount);
-        if(!list.childElementCount&&!failed){
+        if(!list.childElementCount){
           wrapper.removeAttribute('data-ready');
           wrapper.replaceChildren();
           return;
         }
         if(!wrapper.hasAttribute('data-ready')){
           wrapper.setAttribute('data-ready','');
-          wrapper.append(node('h3',topic==='all'?'리포트를 읽고 나서':'이 리포트를 읽은 분들'),list,note,status,retry);
+          wrapper.replaceChildren(node('h3',homeQueue?'리포트를 읽고 나서':topics[topic]+' 후기'),list,note,status,retry);
         }
         if(list.childElementCount){
           rail??=readingRail(wrapper,list,fetchMore);

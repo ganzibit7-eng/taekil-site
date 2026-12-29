@@ -3132,9 +3132,9 @@ body .consultation-report-outline > .story-reading-meta {border-top:1px solid va
 #view-newyear.is-trial .annual-trial-offer #annual-purchase-choices {margin:8px 0 0;background:none;border:0;padding:12px 0 18px;box-shadow:none}
 #view-newyear .annual-trial-offer #annual-purchase-title::before {content:"";display:block;width:56px;height:1px;margin:0 auto 28px;background:#a78456}
 #view-newyear #annual-purchase-choices .annual-purchase-intro {max-width:none;text-wrap:pretty;line-height:1.75;font-size:1rem}
-#view-newyear #annual-purchase-choices .annual-review-rail:not(:has([data-ready])) {display:none}
+#view-newyear #annual-purchase-choices .annual-review-rail:not(:has([data-ready],[data-pending])) {display:none}
 #view-newyear #annual-purchase-choices .annual-review-rail {padding:0;margin-top:16px;border-bottom:0}
-#view-newyear #annual-purchase-choices .annual-review-rail report-reviews[data-ready] {padding:0;margin:24px 0 0;background:none;color:#39262d}
+#view-newyear #annual-purchase-choices .annual-review-rail report-reviews[data-ready] {padding:0;margin:0;background:none;color:#39262d}
 #view-newyear .annual-trial-intro {margin-top:24px}
 #view-newyear .annual-companion > small {display:block;min-height:1px}
 #view-newyear.is-trial .newyear-account:has(.annual-trial-offer) {background:#f6eddf}
@@ -3176,3 +3176,40 @@ body:has(:is(#view-opening,#view-moving,#view-relationship-report).visible) #tmT
   #view-newyear .thread-months {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media print {body .reading-turn,.annual-companion {display:none}}
+
+/* Let a reader sample the writing without enlarging the folio thumbnails. */
+.purchase-folios blockquote.folio-passage,
+#view-newyear #annual-purchase-choices .folio-passage{
+  display:block;text-align:left;margin:16px 0 0;padding:0 0 0 14px;
+  border:0;border-left:2px solid #bc9461;background:none;color:inherit;
+  font:500 16px/1.75 var(--serif);word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.015em
+}
+.purchase-folios .folio-passage::before,.purchase-folios .folio-passage::after{content:none}
+.purchase-folios .folio-help,#view-newyear #annual-purchase-choices .folio-help{
+  text-align:left;font:450 14px/1.65 var(--sans);color:inherit;background:none;
+  padding:0;border:0;border-top:1px solid #b595724f;margin:16px 0 0;overflow-wrap:anywhere
+}
+:is(.purchase-folios,#annual-purchase-choices) .folio-help summary{
+  cursor:pointer;min-height:46px;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;font:600 15px/1.45 var(--sans);color:inherit
+}
+.folio-help summary::-webkit-details-marker{display:none}
+.folio-help summary::after{content:'+';font:400 21px/1 var(--sans)}
+.folio-help[open] summary::after{content:'−'}
+:is(.purchase-folios,#annual-purchase-choices) details.folio-help p{
+  margin:5px 0 14px;font:400 15px/1.65 var(--sans);color:inherit;text-align:left;word-break:keep-all
+}
+:is(.purchase-folios,#annual-purchase-choices) details.folio-help strong{display:block;color:inherit;font-weight:650}
+:is(.purchase-folios,#annual-purchase-choices) .folio-help a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:4px}
+@media print{.folio-help{display:none}}
+
+/* Keep the primary action within reach on compact phones. */
+@media (max-height:720px) and (max-width:600px){
+  #view-newyear #annual-purchase-choices .purchase-folios:not(.annual-review-rail){margin:8px 0;padding:8px 0}
+  #view-newyear #annual-purchase-choices .annual-purchase-intro{line-height:1.55}
+  #view-newyear #annual-purchase-choices .folio-passage{font-size:15px;line-height:1.6;margin-top:10px}
+  #view-newyear #annual-purchase-choices .purchase-folios-note{margin-bottom:8px}
+}
+#view-newyear .annual-choice-price{scroll-margin-block-start:12px}
+body .checkout-connection button{margin-inline-start:8px;min-height:44px;white-space:nowrap;text-underline-offset:4px}
+body .checkout-connection span{word-break:keep-all;overflow-wrap:anywhere}

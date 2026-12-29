@@ -857,6 +857,37 @@
     link.setAttribute('aria-label',h.textContent.trim()+' '+link.textContent);link.append(icon('more'));
     const line=el('div','salon-heading-row');h.before(line);line.append(h,link);
   }
+  // The same catalogue drives the comparison screen, home and report introductions.
+  function showReadingScope(){
+    const byRoute=new Map(core.reports.map(book=>[book.route,book]));
+    const freeLabel=book=>book.id==='year'?'세 달 예시':book.id==='pair'?'기본 궁합':
+      ['dates','move','opening'].includes(book.id)?'두 날짜 비교':'첫 장';
+    for(const link of directory.querySelectorAll('.cover-volume a,.directory-character,.directory-paid-tool')){
+      const book=byRoute.get(link.hash.slice(1));
+      const caption=link.querySelector('.cover-caption,.directory-character-copy,.directory-feature-copy');
+      if(!book||!caption||caption.querySelector('.shelf-scope'))continue;
+      const label=freeLabel(book)+' 무료';
+      const tag=el('span','shelf-scope');
+      const compact=link.classList.contains('directory-paid-tool');
+      tag.append(el('b','',compact?'기본 무료':label),el('span','','전체 '+prices(book)));
+      caption.append(tag);
+      if(link.hasAttribute('aria-label'))link.setAttribute('aria-label',link.getAttribute('aria-label')+', '+label+', 전체 '+prices(book));
+    }
+    const placements={
+      pair:'.relationship-hero-actions',move:'.moving-date-intro .hero-actions',
+      opening:'.opening-cover .opening-actions',dates:'.tool-date-hero .hero-copy'
+    };
+    for(const book of core.reports){
+      if(['eunwol','year'].includes(book.id))continue;
+      const view=document.getElementById('view-'+book.route);
+      const target=view?.querySelector(placements[book.id]||'.serial-hero .consultation-story-actions');
+      if(!target)continue;
+      const paid=placements[book.id]?(book.id==='pair'?'관계 리포트':'정밀 비교'):'본편·상담 3회';
+      const free=placements[book.id]?freeLabel(book)+' 무료':'로그인 없이 첫 장 무료';
+      target.after(el('span','story-scope',free+' · '+paid+' '+prices(book)));
+    }
+  }
+  showReadingScope();
   directory.classList.add('salon-home');
   if(window.TaekilReadingCompass){
     compass=window.TaekilReadingCompass({

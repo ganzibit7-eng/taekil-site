@@ -311,7 +311,11 @@
   birthInput.autocomplete = 'bday'; birthInput.placeholder = 'YYYY.MM.DD'; birthInput.maxLength = 10;
   birthInput.setAttribute('aria-label','생년월일 8자리'); birthInput.setAttribute('aria-describedby','consultationBirthHint');
   const birthHint = document.createElement('p'); birthHint.id = 'consultationBirthHint'; birthHint.className = 'entry-field-hint';
-  birthHint.textContent = '예: 19900101 · 만 14세 미만 아동 정보는 입력하지 마세요.';
+  birthInput.enterKeyHint='next';
+  const hintText='숫자 8자리로 입력하세요. 예) 19900101';
+  const hintLine=document.createElement('span');
+  hintLine.textContent=hintText;
+  birthHint.append(hintLine,document.createElement('br'),'만 14세 미만 아동 정보는 입력하지 마세요.');
   const birthLine = document.createElement('div'); birthLine.className = 'entry-birth-line';
   const calendar = document.createElement('div'); calendar.className = 'entry-calendar-choices';
   calendar.setAttribute('role','group'); calendar.setAttribute('aria-label','달력 종류');
@@ -330,16 +334,28 @@
     birthInput.value = field('Year').value && field('Month').value && field('Day').value
       ? `${field('Year').value}.${field('Month').value.padStart(2,'0')}.${field('Day').value.padStart(2,'0')}` : '';
   }
+  // Accept a complete Korean or ISO date without silently changing the calendar.
+  birthInput.addEventListener('paste',event=>{
+    const text=event.clipboardData?.getData('text')?.trim();
+    const parts=text?.match(/^(\d{4})\s*[년.\/-]\s*(\d{1,2})\s*[월.\/-]\s*(\d{1,2})\s*[일.]?$/);
+    if(!parts)return;
+    event.preventDefault();
+    birthInput.value=parts[1]+parts[2].padStart(2,'0')+parts[3].padStart(2,'0');
+    birthInput.dispatchEvent(new Event('input',{bubbles:true}));
+  });
   birthInput.addEventListener('input', () => {
     const parsed = core.birth(birthInput.value);
-    const caret = birthInput.selectionStart;
-    const atEnd = caret === birthInput.value.length;
+    const digitsBefore=birthInput.value.slice(0,birthInput.selectionStart).replace(/\D/g,'').length;
+    const caret=digitsBefore+(digitsBefore>4?1:0)+(digitsBefore>6?1:0);
     birthInput.value = parsed.text;
-    if (!atEnd) birthInput.setSelectionRange(caret,caret);
+    birthInput.setSelectionRange(caret,caret);
     allowEunwolYear(parsed.y);
     field('Year').value = parsed.y; field('Month').value = parsed.m; field('Day').value = parsed.d;
     error.textContent = ''; birthInput.removeAttribute('aria-invalid');
     next.disabled = !parsed.complete;
+    const count=parsed.text.replace(/\D/g,'').length;
+    hintLine.textContent=!count?hintText:parsed.complete?'생일과 양력·음력 선택을 확인하세요.':
+      count<4?'태어난 해를 네 자리로 입력하세요.':count<6?'월을 두 자리로 입력하세요. 예) 2월은 02':'일을 두 자리로 입력하세요. 예) 3일은 03';
   });
   birthInput.addEventListener('keydown', event => {
     if (event.key === 'Enter') { event.preventDefault(); if (validateDate()) render(2,true); }
@@ -489,7 +505,7 @@
   }
   let selectedTopic = '', reportChoice = 0, reportMode=false;
   const reportCatalog=window.TaekilFeaturedReports;
-  const annualReport={title:'연우의 2027 신년운세',stories:[]};
+  const annualReport={title:'2027 신년운세',stories:[]};
   const eunwolReport={title:'은월의 귀인운',stories:eunwolConcerns.map(label=>({label}))};
   const entryReport=topic=>topic==='newyear'?annualReport:topic==='eunwol'?eunwolReport:reportCatalog.forTopic(topic);
   const currentReport=()=>reportMode?entryReport(selectedTopic):null;
@@ -533,7 +549,10 @@
     const y = +field('Year').value, m = +field('Month').value, d = +field('Day').value;
     if (!y || !m || !d) {
       const years = [...field('Year').options].map(option => Number(option.value)).filter(Boolean);
-      error.textContent = `생년월일 8자리를 확인해 주세요. ${Math.min(...years)}~${Math.max(...years)}년을 입력할 수 있어요.`;
+      const parsed=core.birth(birthInput.value);
+      error.textContent=!parsed.complete?'생년월일을 숫자 8자리로 입력해 주세요.':
+        !y?`출생 연도는 ${Math.min(...years)}~${Math.max(...years)}년 사이로 입력해 주세요.`:
+        !m?'태어난 월은 01부터 12까지 입력해 주세요.':'해당 월에 있는 날짜인지 확인해 주세요.';
       birthInput.setAttribute('aria-invalid','true');
       birthInput.focus({preventScroll:true});
       return false;
@@ -587,7 +606,7 @@
       submit.textContent=paid?'입력한 정보로 작성 준비':'내 한 달 풀이로 이어가기';
       if(step===5)heading.querySelector('p:not(.consultation-entry-progress)').textContent=paid
         ? '입력한 사주를 확인하면 전체 신년운세 작성으로 이어져요.'
-        : '입력한 사주로 눈여겨볼 한 달을 살펴봐요.';
+        : signedIn?'입력한 사주로 눈여겨볼 한 달을 살펴봐요.':'로그인 후 계정당 한 번, 한 달 풀이가 무료예요.';
       return;
     }
     if (step === 5) {
@@ -608,7 +627,7 @@
     syncCalendar();
     entryCount.textContent = `${position} / ${total}`;
     setup.dataset.entryStep = String(step);
-    heading.querySelector('h2').textContent = isEunwolEntry()&&step===0?'어떤 인연이 궁금하세요?':report&&step===5?'리포트에 사용할 정보를 확인해요':step === 4 && selectedTopic
+    heading.querySelector('h2').textContent = isEunwolEntry()&&step===0?'어떤 인연이 궁금하세요?':report&&step===5?'입력한 정보가 맞나요?':step === 4 && selectedTopic
       ? '이 질문으로 시작할까요?' : steps[step][0];
     heading.querySelector('p:not(.consultation-entry-progress)').textContent = step === 0 && selectedTopic
       ? consultant + (report?' 리포트에 사용할 사주 정보를 알려주세요.':' 상담에 사용할 사주 정보를 알려주세요.') : steps[step][1];
@@ -618,6 +637,7 @@
     back.hidden = step === 0;
     next.hidden = step === 5;
     next.disabled = step === 1 && !core.birth(birthInput.value).complete;
+    if(step===1)hintLine.textContent=next.disabled?hintText:'생일과 양력·음력 선택을 확인하세요.';
     submit.hidden = step !== 5;
     updateHandoff();
     error.textContent = '';
@@ -714,9 +734,10 @@
     suggestedConcerns.add(topic.question);
     for (const [, text] of personas.forTopic(key).questions || []) suggestedConcerns.add(text);
   }
+  let annualInterest='';
   function applyRequestedEntry() {
     if (!requestedEntry) return;
-    const { topic, storyQuestion, report, resetStep, fromResult, eunwolProfile, eunwolChoice, eunwolClock } = requestedEntry;
+    const { topic, storyQuestion, report, resetStep, fromResult, eunwolProfile, eunwolChoice, eunwolClock, birthday } = requestedEntry;
     requestedEntry = null;
     if(topic==='eunwol'&&report){
       reportMode=true;
@@ -744,6 +765,20 @@
       previousQuestion='';question.value='';awaitingAuth=false;
     }else if(resetStep){
       step=0;
+    }
+    annualInterest=topic==='newyear'?birthday?.topic||'':'';
+    if(topic==='newyear'&&birthday?.y){
+      saved.value='';loadAiSavedProfile('');
+      allowEunwolYear(birthday.y);
+      field('Year').value=String(Number(birthday.y));
+      field('Month').value=String(Number(birthday.m));
+      field('Day').value=String(Number(birthday.d));
+      field('CalType').value=birthday.calType;
+      field('Leap').checked=birthday.isLeap;
+      if(birthday.hourValue)field('Hour').value=birthday.hourValue;
+      if(birthday.gender)field('Gender').value=birthday.gender;
+      if(birthday.name)field('ProfileName').value=birthday.name;
+      birthFromFields();
     }
     reportMode=Boolean(report);
     if(reportMode)reportChoice=Math.max(0,[...document.querySelectorAll('input[name="story-choice-'+topic+'"]')].findIndex(option=>option.dataset.storyQuestion===storyQuestion));
@@ -836,7 +871,7 @@
   }
   window.TaekilGuidedAnnual={
     start(options={}){
-      requestedEntry={topic:'newyear',report:true,resetStep:Boolean(options?.resetStep)};
+      requestedEntry={topic:'newyear',report:true,resetStep:Boolean(options?.resetStep),birthday:options?.birthday};
       if(document.getElementById('aiChatPanel').style.display==='flex')document.getElementById('consultationExit').click();
       goTo('home',undefined,{skipHistory:true});
       showAiChatSetupStep({deferAgeConfirmation:true});
@@ -990,7 +1025,8 @@
           window.TaekilAnnualReader.checkBirth(profile);
           try{sessionStorage.removeItem(key);}catch{}
           leaveReportStage();
-          window.TaekilAnnualReader.open(profile);
+          window.TaekilAnnualReader.open(profile,annualInterest);
+          annualInterest='';
         }catch(e){error.textContent=e.message||'신년운세를 열지 못했어요.';}
         return;
       }

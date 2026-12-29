@@ -503,6 +503,23 @@
     return host;
   }
 
+  function comparisonNext(comparison){
+    const {days,event,partner}=comparison;
+    const date=days[0].slice(0,4)===days[1].slice(0,4)?shortDay:dayLabel;
+    const pair=date(days[0])+' · '+date(days[1]);
+    const scope=days.length===2
+      ? pair+' 두 날의 점수를 봤어요.'
+      : pair+' 두 날을 먼저 봤어요. 남은 '+(days.length-2)+'개 후보까지 한 표에서 비교해요.';
+    const cue={
+      '이사':'첫 후보에 승강기 예약이 어렵다면 어느 날로 옮길까요? 날짜별 가점의 이유와 대안, 이사업체에 확인할 말까지 짚어요.',
+      '개업':'가오픈 일정을 먼저 잡아도 될까요? 후보별 순위와 근거를 읽고, 계약부터 첫 주문까지 준비할 시간을 가늠해 보세요.',
+      '결혼식':'원하는 예식장에 한 날짜만 남았다면 무엇을 확인할까요?',
+      '계약체결':'서명할 날을 정하기 전에 어떤 조건부터 확인할까요?'
+    }[event];
+    if(event==='이사'||event==='개업')return scope+' '+cue;
+    return scope+' '+(cue||'날짜를 확정하기 전에 무엇부터 확인할까요?')+' '+(partner?'두 사람':'본인')+'의 사주에 비춰 '+event+' 후보별 순위와 이유를 읽고, 미리 물어볼 말도 챙겨 가세요.';
+  }
+
   function offer(comparison,recordPreview=true) {
     const adminPreview=client.canPreviewAsAdmin();
     const moving=comparison.event==='이사';
@@ -512,9 +529,7 @@
     card.append(window.TaekilPaidPageSample.turn(opening?'opening':moving?'moving':'date',''));
     card.append(node('span','후보일 '+comparison.days.length+'개','payment-eyebrow'),
       node('h3',moving?'담원의 이사 날짜 비교':opening?'기윤의 개업 준비 리포트':adminPreview?'정밀 택일 · 관리자용':'정밀 택일 1건권 · 5,900원'),
-      node('p',moving?'선택한 후보의 일진과 오행 관계, 가점의 이유를 한 표에 담아요. 짐차와 승강기 시간을 맞추는 통화 예시, 준비 일정과 가족에게 공유할 요약까지 담았어요.':
-        opening?'선택한 후보일 모두의 사주 근거와 순위를 읽고, 계약부터 가오픈까지의 간격과 첫 주문을 받기 전 확인할 질문을 짚어요.':
-        '무료 비교에서는 첫 두 날짜의 점수를 봤어요. 정밀 리포트에서는 선택한 '+comparison.event+' 후보 '+comparison.days.length+'개의 순위와 날짜별 이유를 '+(comparison.partner?'두 사람':'본인')+'의 사주에 비춰 읽고, 날짜를 확정하기 전에 물어볼 말도 챙겨 가세요.'),
+      node('p',comparisonNext(comparison)),
       node('p',adminPreview?'결제 없이 정밀 비교를 열 수 있어요.':client.retentionNotice,'report-expiry-note'));
     const length=node('p','','report-offer-length');
     const standardPages=opening?9:moving?7:6;
@@ -539,7 +554,7 @@
       }
       const prepare=benefit=>request(passId?{operation:'coupon-open',passId,comparison,switchToPass:true}:asAdmin?{operation:'admin-open',comparison}:
         {operation:'prepare',comparison,checkout:purchase,expectedPrice:5900,allowResume:true,...benefit},token);
-      const data=purchase&&!asAdmin&&!passId?await client.withDiscount(5900,prepare,()=>accountStore.current(token)&&card.isConnected&&card.closest('#view-tool.visible')):await prepare({});
+      const data=purchase&&!asAdmin&&!passId?await client.withDiscount(5900,prepare,()=>accountStore.current(token)&&card.isConnected&&card.closest('#view-tool.visible'),opening?'개업 준비':moving?'이사 날짜 비교':'정밀 택일'):await prepare({});
       if(!data){status.textContent='할인 쿠폰은 사용하지 않았어요.';return false;}
       if (!accountStore.current(token) || !card.isConnected || !card.closest('#view-tool.visible')) return false;
       if (data.state === 'ready') {
