@@ -724,7 +724,7 @@
   const serviceStories = {
     couple: {
       view:'relationship-report', anchor:'.relationship-story', start:'[data-relationship-hero-actions] .btn-primary',
-      title:'답장이 늦었던 저녁', tone:'#ffc4cd', action:'두 사람 일주 무료로 보기',
+      title:'답장이 늦었던 저녁', tone:'#ffc4cd', action:'기본 궁합 무료 보기',
       scenes:[
         ['저녁 일곱 시 · 창가 자리','식어 버린 커피가 두 잔. 늦게 도착한 그는 미안하다는 말부터 꺼냈어요. 그런데 맞은편에서 돌아온 말은 조금 달랐죠.','“내가 기다린 건 미안하다는 말이 아니었어.”','비 내리는 강변 카페에서 마주 앉은 두 사람'],
         ['비가 그치는 동안','두 사람은 잠시 강 쪽을 바라봤어요. 그가 한참 만에 휴대폰을 내밀었어요. 쓰다 만 긴 답장이 남아 있었죠.','“제대로 설명하고 싶었어. 다 쓰면 너무 늦을 줄도 모르고.”','벤치에 나란히 둔 두 우산 너머로 일렁이는 강물'],
@@ -1652,7 +1652,14 @@
         entry.dataset.serial=key;
         episode.after(entry);
         if(freeHint){
-          const free=make('button','첫 장 무료로 읽기','report-story-read');
+          const questionForReader={
+            love:'나는 서운할 때 어떤 말을 미룰까요?',
+            wealth:'주문이 늘면 내 몫도 커질까요?',
+            career:'새 자리에서 내 강점은 어떻게 보일까요?',
+            reunion:'다시 안부를 물어도 괜찮을까요?'
+          }[key];
+          if(questionForReader)actions.before(make('p',questionForReader,'story-reader-question'));
+          const free=make('button','내 첫 장 무료로 보기','report-story-read');
           free.type='button';
           free.addEventListener('click',()=>start.click());
           actions.append(free);

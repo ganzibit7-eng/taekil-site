@@ -241,7 +241,7 @@
     reopenOffer=!!selected;
     if(panel.open)panel.close();
     if(selected)client.openOfferLogin(route,selected,coupon);
-    else openAuthModal();
+    else openAuthModal(coupon?'redeem':'payment','귀인운');
   }
 
   function offer(input,{openCoupon=false,jump=false}={}) {

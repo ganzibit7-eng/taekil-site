@@ -1600,3 +1600,6 @@ footer{padding-bottom:90px}
 #startupRecovery button, #startupRecovery a { display:inline-block; padding:12px 18px; border-radius:8px; font:inherit; }
 #startupRecovery button { border:0; background:#c6aa76; color:#1c1a1c; cursor:pointer; }
 #startupRecovery a { color:inherit; }
+
+#fortuneDateError:empty{display:none}
+#fortuneModal #fortuneDateError{color:#ffccb3;font:500 14px/1.55 var(--sans);margin:8px 0 0}

@@ -222,6 +222,17 @@
     });
     field('compareExactDates').click();
   });
+  document.querySelectorAll('[data-range-event]').forEach(link=>{
+    link.addEventListener('click',()=>{
+      goTo('tool',link.dataset.rangeEvent);
+      setMode('range');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(!view.classList.contains('visible')||view.dataset.comparisonMode!=='range')return;
+        form.scrollIntoView({block:'start',behavior:'instant'});
+        modeGroup.querySelector('[data-date-mode="range"]')?.focus({preventScroll:true});
+      }));
+    });
+  });
   function openExactComparison(link) {
     setMode('exact');
     if (link.hasAttribute('data-direct-date-comparison')) {

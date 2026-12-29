@@ -334,7 +334,7 @@
     });
     return jump;
   }
-  const freeLabel='두 사람 일주 무료 보기';
+  const freeLabel='기본 궁합 무료 보기';
   const formJump=readingStart(freeLabel);
   const dock=view.querySelector('[data-relationship-dock]');
   const dockJump=readingStart(freeLabel);

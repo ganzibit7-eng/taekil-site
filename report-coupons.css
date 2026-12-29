@@ -44,54 +44,27 @@ body strong[data-coupon-note] > del.preview-list-price {
   margin:0; background:linear-gradient(138deg,#332a2c 0%,#272326 70%);
   border-color:#5c4d45; word-break:keep-all; overflow-wrap:anywhere;
 }
-#welcomeOffer[hidden],html.site-menu-open #welcomeOffer{display:none!important}
-body:has(dialog[open]) #welcomeOffer{display:none!important}
-#authOverlay .auth-entry-copy{word-break:keep-all;text-wrap:pretty;}
-#welcomeOffer {
-  --offer-inset:clamp(20px,6.2vw,30px);
-  --offer-type:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
-  box-sizing:border-box;position:fixed;inset:auto 0 calc(var(--tabs-height,61px) + 10px);margin-inline:auto;
-  z-index:67;width:min(456px,calc(100vw - 20px));overflow:auto;
-  max-height:calc(100vh - var(--tabs-height,61px) - 24px);
-  max-height:calc(100dvh - var(--tabs-height,61px) - 24px);
-  background:#fff7eb;color:#2d221c;border:0;border-radius:20px;
-  box-shadow:0 9px 24px #120c18a6;text-align:left;word-break:keep-all;
-  font-family:var(--offer-type);letter-spacing:-.02em;
+#authOverlay .auth-entry-copy{word-break:keep-all;text-wrap:pretty}
+#authOverlay #authTitle{font-size:clamp(20px,5.6vw,25px);line-height:1.4;word-break:keep-all;text-wrap:balance}
+#welcomeOffer[hidden], html.consultation-open #welcomeOffer{display:none!important}
+#homeDirectory #welcomeOffer{
+  margin:10px 0 18px; border-radius:11px; background:#fbebd5; overflow:hidden;
+  color:#412a22; text-align:left; word-break:keep-all;
 }
-#welcomeOffer .welcome-copy{
-  padding:38px var(--offer-inset) 36px;
-  background:linear-gradient(90deg,#fff6e8 27%,#fff6e8ef 53%,#fff6e8b8 68%,#fff6e800 93%),
-    linear-gradient(0deg,#fff6e8 0%,#fff6e8a6 29%,transparent 56%),
-    url('/assets/annual-overview-dawn-2027.webp') right center / auto 100% no-repeat;
+#welcomeOffer details{border:0;padding:0;margin:0;background:none}
+#welcomeOffer summary{
+  list-style:none;cursor:pointer;padding:13px 38px 13px 17px;position:relative;color:inherit;
+  font:550 15px/1.5 var(--sans);letter-spacing:-.02em;
+  background:linear-gradient(90deg,#fff0da 26%,#fff0daf2 50%,#fff0da80),url('/assets/annual-overview-dawn-2027.webp') right 66% / cover;
 }
-#welcomeOffer p,#welcomeOffer h2{padding:0;margin:0;border:0;color:inherit;}
-#welcomeOffer .welcome-eyebrow{font:600 15px/1.45 var(--offer-type);color:#85512c;letter-spacing:-.018em;}
-#welcomeOffer h2{margin:8px 0 10px;font:600 clamp(26px,7.8vw,34px)/1.24 var(--offer-type);letter-spacing:-.045em;}
-#welcomeOffer h2 strong{font:inherit;font-weight:730;letter-spacing:-.04em;color:inherit;}
-#welcomeOffer .welcome-note{font:450 clamp(14px,4vw,16px)/1.55 var(--offer-type);color:#51413a;letter-spacing:-.022em;}
-#welcomeOffer .welcome-actions{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #52341b21;background:#fffbf5;}
-#welcomeOffer button{
-  cursor:pointer;border:0;margin:0;min-height:54px;padding:0 var(--offer-inset);
-  background:transparent;color:#60554d;font:500 15px/1.45 var(--offer-type);letter-spacing:-.02em;
-}
-#welcomeOffer .welcome-close{font-weight:650;color:#30251f;}
-#welcomeOffer button:focus-visible{outline:2px solid #653922;outline-offset:-4px;}
-#welcomeOffer button:active{background:#402c1810;}
-@media(max-width:350px),(max-height:670px){
-  #welcomeOffer{--offer-inset:18px;}
-  #welcomeOffer .welcome-copy{padding-block:22px;}
-  #welcomeOffer button{min-height:48px;font-size:14px;}
-}
-@media(max-height:480px){
-  #welcomeOffer{border-radius:14px;bottom:calc(var(--tabs-height,61px) + 5px);}
-  #welcomeOffer .welcome-copy{padding-block:10px;}
-  #welcomeOffer h2{margin:2px 0;font-size:23px;}
-  #welcomeOffer button{min-height:44px;}
-}
-@media(prefers-reduced-motion:no-preference){
-  #welcomeOffer{animation:welcome-rise .38s cubic-bezier(.22,.65,.3,1) both;}
-  @keyframes welcome-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-}
+#welcomeOffer summary::-webkit-details-marker{display:none}
+#welcomeOffer summary::after{content:'';position:absolute;right:19px;top:39%;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#welcomeOffer details[open] summary::after{transform:rotate(225deg);top:45%}
+#welcomeOffer strong{color:#7b391a;font-weight:750}
+#welcomeOffer p{font:400 14px/1.65 var(--sans);margin:0;padding:12px 17px;color:inherit}
+#welcomeOffer .welcome-actions{display:flex;justify-content:space-between;border-top:1px solid #51321929}
+#welcomeOffer button{min-height:46px;color:inherit;padding:0 17px;border:0;background:none;font:500 14px var(--sans);cursor:pointer}
+#welcomeOffer :focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 @media print{#welcomeOffer{display:none!important}}
 #view-profile #profileCouponHeading { display:flex; gap:10px; align-items:center; }
 #profileCouponHeading::before {

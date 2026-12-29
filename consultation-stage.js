@@ -940,11 +940,11 @@
     persist();
   });
   setup.addEventListener('change', () => persist());
-  function authForHandoff() {
+  function authForHandoff(purpose='chat',product='') {
       awaitingAuth = true;
       if (!persist()) { error.textContent = '입력을 보관하지 못했어요. 브라우저의 저장 공간 설정을 확인해 주세요.'; return false; }
       try { localStorage.setItem('taekilso_pending_chat_start', '1'); } catch {}
-      openAuthModal();
+      openAuthModal(purpose,product);
       return true;
   }
   async function startConversation() {

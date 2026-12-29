@@ -1857,12 +1857,23 @@ function fillFortuneDateSelects(){
   const y=document.getElementById('fortuneYear'),m=document.getElementById('fortuneMonth'),d=document.getElementById('fortuneDay');
   if(!y||!m||!d||y.options.length) return;
   fillYmdSelects(y.id, m.id, d.id, {isLunarFn: () => getCalType('fortuneCalType') === 'lunar'});
-  y.value=1990;m.value=1;
-  m.dispatchEvent(new Event('change'));
-  d.value=1;
+  // No sample date in a personal reading. Only restore an explicitly saved date.
+  y.options[0].textContent='연도';
+  for(const field of [y,m,d])field.addEventListener('change',()=>{
+    field.removeAttribute('aria-invalid');
+    document.getElementById('fortuneDateError').textContent='';
+  });
 }
 function openFortuneModal(){
   fillFortuneDateSelects();
+  document.getElementById('fortuneDateError').textContent='';
+  for(const id of ['fortuneYear','fortuneMonth','fortuneDay']){
+    const field=document.getElementById(id);
+    field.removeAttribute('aria-invalid');
+    field.value='';
+  }
+  document.getElementById('fortuneMonth').dispatchEvent(new Event('change'));
+  document.getElementById('fortuneLeap').checked=false;
   document.getElementById('fortuneResult').innerHTML='';
   document.getElementById('fortuneModal').classList.add('show');
   applyLockedBirthTo('fortune');
@@ -1954,7 +1965,13 @@ function calculateTodayFortune(){
   const y=+document.getElementById('fortuneYear').value;
   const m=+document.getElementById('fortuneMonth').value;
   const d=+document.getElementById('fortuneDay').value;
-  if (!y || !m || !d) { showToast('생년월일을 모두 선택해주세요.'); return; }
+  if (!y || !m || !d) {
+    const missing=document.getElementById(!y?'fortuneYear':!m?'fortuneMonth':'fortuneDay');
+    document.getElementById('fortuneDateError').textContent='생년월일을 모두 선택해 주세요.';
+    missing.setAttribute('aria-invalid','true');
+    missing.focus();
+    return;
+  }
   const calType = getCalType('fortuneCalType');
   const isLeap = document.getElementById('fortuneLeap') ? document.getElementById('fortuneLeap').checked : false;
   const birth = resolveBirthDate(`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, calType, isLeap);

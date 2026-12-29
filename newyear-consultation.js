@@ -148,6 +148,38 @@
     const hour=window.TaekilBirthTime?.label?window.TaekilBirthTime.label(profile.hourValue):(profile.hourValue&&profile.hourValue!=='unknown'?profile.hourValue:'출생시간 미상');
     return `${cal} ${profile.y}년 ${profile.m}월 ${profile.d}일 · ${hour}`;
   }
+  function followUp(topic,star){
+    // Use the same annual stem as the short reading. Never infer a trial month.
+    const focus={
+      // Topic-specific prompts stay within the selected chapter.
+      '수입·자산':{
+        상관:'한 달을 골라, 성과를 보여주고 보상을 제안할 때 무엇을 먼저 챙길지 짚어봐요.',
+        식신:'다시 들어온 부탁이라면, 시간과 비용 중 어디서 내 몫을 지킬지 살펴봐요.',
+        비견:'혼자 정할 비용과 함께 나눌 비용을 한 달의 흐름에 맞춰 살펴봐요.',
+        겁재:'일을 함께 맡기 전에 내 몫을 어떻게 정할지 한 달의 흐름에서 짚어봐요.',
+        편인:'처음부터 큰돈을 쓰기 전, 무엇부터 작게 시험할지 한 달의 흐름으로 살펴봐요.',
+        정재:'정해진 수입 안에서 고정비와 새 지출 중 무엇부터 살필지 짚어봐요.',
+        편재:'새 일을 맡을 때 들어올 돈과 먼저 나갈 비용을 나란히 짚어봐요.'
+      },
+      '직업·사업':{
+        상관:'새 제안을 꺼내기 전, 내 방식의 장점을 어떻게 보여줄지 짚어봐요.',
+        식신:'익숙해진 일을 더 키울지, 지금 맡은 일부터 마무리할지 살펴봐요.',
+        정관:'역할이 커질 때 먼저 확인해야 할 책임과 조건을 짚어봐요.',
+        편관:'일이 몰릴 때 직접 맡을 일과 미룰 일을 나눠봐요.'
+      },
+      '연애·결혼':{
+        상관:'서운함을 먼저 말할지, 상대에게 바라는 한 가지를 부탁할지 살펴봐요.',
+        식신:'가벼운 안부와 구체적인 약속 중 어떤 말이 더 자연스러울지 짚어봐요.',
+        비견:'내 속도를 지키면서 상대에게 어디까지 맞춰줄지 살펴봐요.'
+      },
+      '가족·건강관리':{
+        식신:'일정이 바빠져도 지켜야 할 생활 습관을 한 달의 흐름에서 짚어봐요.',
+        상관:'가족에게 어떤 일을 맡겨야 내 시간이 생길지 살펴봐요.',
+        편인:'잠들기 전까지 마음에 걸리는 일 중 무엇부터 덜어낼지 짚어봐요.'
+      }
+    };
+    return focus[topic]?.[star]||'열두 달 중 한 달을 골라 '+trialFocus[topic]+' 짚어드려요.';
+  }
   function syncEntryGuide(){
     let birthEl=entryReading.querySelector('.annual-entry-profile');
     let guideEl=entryReading.querySelector('.annual-entry-next-note');
@@ -165,8 +197,8 @@
     }
     if(instagramTopic){
       guideEl.replaceChildren(
-        el('span','열두 달 중 한 달을 골라 '+trialFocus[instagramTopic]+' 짚어드려요.'),
-        el('small',loggedIn()?'한 달 풀이는 계정당 1회 무료예요.':'처음 로그인하면 가입돼요. 계정당 1회 무료예요.')
+        el('span',followUp(instagramTopic,entryReading.dataset.annualStar)),
+        el('small',loggedIn()?'한 달 풀이는 계정당 1회 무료예요.':'첫 로그인 시 가입 · 계정당 1회 무료 · 결제 없음')
       );
       entryNext.textContent=loggedIn()?'내 한 달 무료 풀이 이어 읽기':'로그인하고 내 한 달 무료로 보기';
     }else if(loggedIn()){
@@ -408,6 +440,7 @@
     const heading=entryReading.querySelector('h2'),copy=entryReading.querySelector('p[data-entry-reading-copy]');
     entryReading.classList.toggle('annual-instagram-result',!!instagramTopic);
     entryReading.querySelector('[data-entry-edit]').textContent=instagramTopic?'생년월일·주제 수정':'출생 정보 수정';
+    entryReading.dataset.annualStar=star;
     if(instagramTopic){
       const relation=previewNatalRelation(birth,ganjiHanja(day)[0]);
       const preview=previewByTopic(instagramTopic,relation,star,ganjiHanja(day));
@@ -500,7 +533,7 @@
     const submit=el('button','내 풀이 먼저 보기','btn btn-primary');submit.type='submit';
     submit.append(icon('arrow'));
     form.append(dateHeader,birthRow,topics,error,submit,
-      el('p','짧은 풀이는 로그인 없이 바로 볼 수 있어요.','annual-instagram-hint'));
+      el('p','지금은 짧게, 로그인하면 한 달을 무료로 읽어요.','annual-instagram-hint'));
     const example=el('a','신년운세 예시 둘러보기','annual-instagram-example');
     example.href='/#newyear-example';
     page.append(heading,form,example);reader.prepend(page);
@@ -692,7 +725,7 @@
       sessionStorage.setItem(key,String(Date.now()));
     }catch{}
     const instagramTrial=key===trialLoginKey&&!!instagramTopic;
-    openAuthModal();
+    openAuthModal(key===trialLoginKey?'trial':key===libraryLoginKey?'reports':key===loginReturnKey?'redeem':'payment','신년운세');
     if(instagramTrial){
       trialAuthNote.textContent='선택하신 ‘'+instagramTopic+'’ 주제와 생년월일로 이어갈게요. 처음 로그인하면 가입돼요. 이미 무료 풀이를 받으셨다면 저장된 풀이가 열려요.';
       authOverlay.classList.add('annual-instagram-auth');

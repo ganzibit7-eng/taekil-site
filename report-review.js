@@ -515,19 +515,22 @@
         const version=this.version=(this.version||0)+1;
         this.cleanup?.();this.replaceChildren();
         this.removeAttribute('data-ready');
+        const home=this.dataset.topic==='all';
+        this.toggleAttribute('data-pending',home);
         this.observer?.disconnect();
         let attempts=0;
         const load=()=>{
           if(version!==this.version||!this.isConnected)return;
           if(typeof db!=='undefined'&&db)return this.read(version);
           if(++attempts<10)setTimeout(load,500);
+          else this.removeAttribute('data-pending');
         };
         if(!('IntersectionObserver' in window))return load();
         this.observer=new IntersectionObserver(entries=>{
           if(!entries.some(e=>e.isIntersecting))return;
           this.observer.disconnect();
           load();
-        },{rootMargin:'140px 0px'});
+        },{rootMargin:home?'1050px 0px':'140px 0px'});
         this.observer.observe(this);
       };
       changed.addEventListener('refresh',this.start);
@@ -595,6 +598,8 @@
           retry.hidden=false;
         }finally{loading=false;}
         if(!valid())return;
+        wrapper.removeAttribute('data-pending');
+        wrapper.toggleAttribute('data-unavailable',failed&&!list.childElementCount);
         if(!list.childElementCount&&!failed){
           wrapper.removeAttribute('data-ready');
           wrapper.replaceChildren();

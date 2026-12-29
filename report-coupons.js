@@ -415,7 +415,7 @@
     const token = store.snapshot();
     if (!token.owner) {
       message('couponRedeemStatus','로그인 후 이 계정에 쿠폰을 등록할 수 있어요.');
-      if (typeof openAuthModal === 'function') openAuthModal();
+      if (typeof openAuthModal === 'function') openAuthModal('coupon');
       return;
     }
     setBusy(form,true);
@@ -615,52 +615,41 @@
     if(!banner||!home)return;
     const key='taekilso_signup_coupon_day';
     const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
-    let closed=false, ready=false, timer=0;
+    let closed=false;
     const eligible=()=>{
-      if(!ready||closed||document.hidden||!home.classList.contains('visible'))return false;
+      if(closed||!home.classList.contains('visible'))return false;
       if(typeof firebaseAuthUser!=='undefined'&&firebaseAuthUser&&!firebaseAuthUser.isAnonymous)return false;
       if(store?.owner?.())return false;
-      if(document.documentElement.classList.contains('site-menu-open')||document.querySelector('dialog[open]'))return false;
-      if(document.querySelector('#authOverlay')?.getClientRects().length)return false;
+      if(document.documentElement.classList.contains('consultation-open'))return false;
       try{if(localStorage.getItem(key)===today())return false;}catch{}
       return true;
     };
-    const hide=()=>{
-      clearTimeout(timer);
-      timer=0;
-      banner.hidden=true;
-    };
+    // In the home layout, never in a floating layer above an intake or dialog.
     const schedule=()=>{
-      if(!eligible()){hide();return;}
-      if(banner.hidden&&!timer)timer=setTimeout(()=>{
-        timer=0;
-        if(eligible())banner.hidden=false;
-      },800);
+      banner.hidden=!eligible();
+      if(banner.hidden)banner.querySelector('details').open=false;
     };
     function dismiss(day){
       closed=true;
-      hide();
+      schedule();
       if(day)try{localStorage.setItem(key,today());}catch{}
     }
+    const details=banner.querySelector('details');
+    details.addEventListener('toggle',()=>{
+      if(!details.open||banner.hidden)return;
+      const bottom=document.getElementById('bottomProfileTab')?.getBoundingClientRect().top||innerHeight;
+      if(banner.getBoundingClientRect().bottom>Math.min(bottom,innerHeight)-14)
+        banner.scrollIntoView({block:'center',behavior:'instant'});
+    });
     banner.querySelector('.welcome-close').onclick=()=>dismiss(false);
     banner.querySelector('.welcome-today').onclick=()=>dismiss(true);
-    document.addEventListener('keydown',e=>{if(!banner.hidden&&e.key==='Escape')dismiss(false);});
+    document.addEventListener('keydown',e=>{if(banner.contains(e.target)&&e.key==='Escape')banner.querySelector('details').open=false;});
     const observer=new MutationObserver(schedule);
     observer.observe(home,{attributes:true,attributeFilter:['class']});
-    const overlay=byId('authOverlay');
-    if(overlay)observer.observe(overlay,{attributes:true,attributeFilter:['style','class','hidden']});
     observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     for(const event of ['taekilso:authChanged','pageshow','focus','storage'])window.addEventListener(event,schedule);
-    document.addEventListener('visibilitychange',schedule);
-    document.addEventListener('close',schedule,true);
-    // A slow auth restore must not block a public notice. Recheck on late sign-in.
-    function start(){
-      clearTimeout(fallback);
-      ready=true;
-      schedule();
-    }
-    const fallback=setTimeout(start,1800);
-    if(typeof firebaseAuthSettled!=='undefined')firebaseAuthSettled.then(start,start);
+    schedule();
+    if(typeof firebaseAuthSettled!=='undefined')firebaseAuthSettled.then(schedule,schedule);
   }
   function init() {
     welcomeOffer();
@@ -669,7 +658,7 @@
     const clearIntent=()=>sessionStorage.removeItem('taekilso_profile_login_next');
     for(const btn of document.querySelectorAll('[data-profile-login]'))btn.addEventListener('click',()=>{
       sessionStorage.setItem('taekilso_profile_login_next',btn.dataset.profileLogin);
-      openAuthModal();
+      openAuthModal(btn.dataset.profileLogin);
     });
     const overlay=byId('authOverlay');
     overlay.querySelector('.auth-close')?.addEventListener('click',clearIntent);

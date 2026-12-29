@@ -36,7 +36,8 @@
       <div class="tool-shell">
         <h2 id="toolFormTitle">생년월일과 날짜 입력</h2>
         <p class="lead" id="toolSelectedLabel">생년월일과 가능한 기간만 알려주세요. 좋은 후보부터 비교해서 보여드릴게요.</p>
-        <div class="tool-date-mode" role="group" aria-label="택일 방식">
+        <p class="mode-guide" id="dateModeGuide">아직 날짜를 못 정했다면 기간으로, 후보가 있다면 두 날짜를 비교하세요.</p>
+        <div class="tool-date-mode" aria-describedby="dateModeGuide" role="group" aria-label="택일 방식">
           <button type="button" aria-pressed="true" data-date-mode="range">기간으로 찾기</button>
           <button type="button" aria-pressed="false" data-date-mode="exact">두 날짜 비교</button>
         </div>

@@ -925,7 +925,8 @@
   function signInForReport(data,method='1'){
     try {sessionStorage.setItem(restoreKey,method);} catch {}
     waitingLogin=method;dialog.close();
-    if(!data.auth()){
+    const label=({seohwa:'연애운',dogyeom:'재물운',mujin:'직업·이직운',ijun:'재회운'})[data.reading.id];
+    if(!data.auth(method==='coupon'?'redeem':'payment',label)){
       waitingLogin=false;
       try{sessionStorage.removeItem(restoreKey);}catch{}
       restoreGuestCheckout();showToast('출생 정보 임시 저장을 확인해 주세요.');
@@ -2311,7 +2312,7 @@
     returnRetry.textContent='결제 상태 다시 확인';
     void checkCheckoutReturn();
   });
-  returnAuth.addEventListener('click',()=>openAuthModal());
+  returnAuth.addEventListener('click',()=>openAuthModal('reports'));
   returnLink.addEventListener('click',event=>{
     event.preventDefault();
     goTo(returnLink.hash.slice(1));

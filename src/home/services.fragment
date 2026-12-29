@@ -431,7 +431,7 @@
         <p class="hero-copy">두 날짜를 나란히 놓고 내 사주에 맞는 오행과 손없는 날을 함께 살펴보세요.</p>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" data-open-date-comparison data-direct-date-comparison onclick="goTo('tool','이사')">두 날짜 무료 비교</button>
-          <button type="button" class="btn moving-range-action" onclick="goTo('tool','이사');document.querySelector('[data-date-mode=range]').click()">기간으로 찾기</button>
+          <button type="button" class="btn moving-range-action" data-range-event="이사">기간으로 찾기</button>
         </div>
       </div>
       <figure class="moving-date-scene yeonwoo-video-frame">
@@ -477,6 +477,7 @@
       <p>내 사주로 개업일을 비교하고 계약과 가오픈 사이에 며칠을 남길지 정해 보세요.</p>
       <div class="opening-actions">
         <button type="button" class="btn btn-primary" data-opening-compare data-open-date-comparison data-direct-date-comparison>개업일 무료 비교</button>
+        <button type="button" class="btn opening-secondary" data-range-event="개업">기간으로 찾기</button>
         <button type="button" class="btn opening-secondary" data-opening-example-jump>무료 예시 읽기</button>
       </div>
     </div>

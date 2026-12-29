@@ -382,7 +382,23 @@ function buildPremiumProgramPanel() {
   panel.innerHTML = `<div class="pp-head"><div><div class="pp-kicker">✦ PREMIUM DEEP REPORT</div><div class="pp-title">${eventType} 정밀 택일 리포트</div></div><div class="pp-score">${to100(best.score)}<small style="font-size:11px;color:var(--muted)"> / BEST</small></div></div><div class="pp-grid"><div class="pp-stat"><small>최우선 추천일</small><b>${best.date.getFullYear()}.${String(best.date.getMonth()+1).padStart(2,'0')}.${String(best.date.getDate()).padStart(2,'0')}</b></div><div class="pp-stat"><small>강한 추천 후보</small><b>${high}일</b></div><div class="pp-stat"><small>손없는 날</small><b>${son}일</b></div><div class="pp-stat"><small>후보 평균 기운</small><b>${avg}</b></div><div class="pp-stat"><small>최고 일진</small><b>${best.ganji}(${best.ganjiHanja})</b></div><div class="pp-stat"><small>핵심 오행</small><b>${best.ohaeng}</b></div></div><p class="pp-text"><b>최우선 추천일 ${best.date.getMonth()+1}월 ${best.date.getDate()}일</b>은 ${best.ohaeng} 기운과 현재 행사 조건을 종합했을 때 가장 높은 점수를 받은 날짜입니다. ${best.reasons.length ? '주요 근거는 '+best.reasons.slice(0,3).join(', ')+'입니다.' : '특별한 감점 요인이 적은 편입니다.'} ${couple}</p><div class="pp-list"><div><strong>좋은 점</strong><br>${best.reasons.length ? best.reasons.join(' · ') : '전체 기준에서 무난한 흐름'}</div><div><strong>체크할 점</strong><br>${cautionTextFor(eventType)}</div></div><div style="margin-top:18px"><div class="pp-kicker">MONTHLY BEST</div><div class="pp-list">${monthRows || '<div>월별 후보가 없습니다.</div>'}</div></div><button class="btn btn-primary no-print" style="width:100%; margin-top:20px;" onclick="window.print()">📄 이 리포트 PDF로 저장</button>`;
 }
 
-function openAuthModal() {
+function openAuthModal(purpose='',product='') {
+  const overlay=document.getElementById('authOverlay');
+  const copy=overlay.querySelector('.auth-entry-copy');
+  const title=document.getElementById('authTitle');
+  if(!copy.dataset.defaultCopy)copy.dataset.defaultCopy=copy.innerHTML;
+  const contexts={
+    trial:['내 한 달 무료 풀이','처음 로그인하면 가입돼요. 한 계정에서 한 번 무료로 읽고, 이미 받은 풀이는 다시 볼 수 있어요.'],
+    payment:[(product||'리포트')+' 결제 전 로그인','로그인만으로 결제되지 않아요. 적용 가능한 할인과 최종 금액을 확인한 뒤 결제하세요.'],
+    coupon:['쿠폰을 등록할 계정으로 로그인','리포트를 읽을 계정으로 로그인해 주세요. 받은 이용권이나 할인쿠폰을 등록할 수 있어요.'],
+    redeem:['리포트 쿠폰 사용','이용권을 등록했거나 새로 등록할 계정으로 로그인해 주세요.'],
+    reports:['내 리포트 다시 읽기','구매하거나 이용권을 사용한 계정과 같은 방법으로 로그인해 주세요.'],
+    chat:['상담 이어가기','입력하신 내용으로 상담을 이어갈 계정에 로그인해 주세요.']
+  };
+  const context=Object.hasOwn(contexts,purpose)&&contexts[purpose];
+  title.textContent=context?context[0]:'간편 로그인';
+  if(context)copy.textContent=context[1];
+  else copy.innerHTML=copy.dataset.defaultCopy;
   window.TaekilAccountAge.open();
   document.getElementById('authOverlay').style.display = 'flex';
   document.getElementById('authSetupNotice').style.display = firebaseReady ? 'none' : 'block';

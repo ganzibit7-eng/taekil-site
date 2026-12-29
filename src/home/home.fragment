@@ -98,6 +98,16 @@
           <button type="button" onclick="openFortuneModal()">내 사주로 오늘 운세 보기</button>
         </div>
       </article>
+      <aside id="welcomeOffer" aria-label="신규 회원 가입 혜택" hidden>
+        <details>
+          <summary>첫 가입 시 <strong>2,000원</strong> 할인쿠폰</summary>
+          <p>유료 리포트 한 권에 한 번 쓸 수 있어요. 동일 계정이나 인증 이메일 기준으로 한 번만 지급돼요.</p>
+          <div class="welcome-actions">
+            <button type="button" class="welcome-today">오늘은 그만 보기</button>
+            <button type="button" class="welcome-close">닫기</button>
+          </div>
+        </details>
+      </aside>
       <div class="free-readings">
         <h2 id="directoryFeaturedTitle" tabindex="-1">무료로 볼 수 있는 풀이</h2>
         <div class="free-shelf" role="group" aria-labelledby="directoryFeaturedTitle">

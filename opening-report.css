@@ -114,3 +114,10 @@ body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden])
 @media print { .opening-quick { display:none!important; } }
 
 .opening-phase-label select { appearance:none;color-scheme:light;padding-inline-end:30px;background-image:linear-gradient(45deg,transparent 50%,#695663 50%),linear-gradient(135deg,#695663 50%,transparent 50%);background-repeat:no-repeat;background-size:5px 5px;background-position:calc(100% - 16px) 53%,calc(100% - 11px) 53%; }
+
+#view-opening .opening-actions{column-gap:12px;row-gap:3px}
+#view-opening .opening-actions .btn.opening-secondary{font-size:14px;padding-inline:0;white-space:nowrap}
+@media(max-width:390px){
+  #view-opening .opening-actions .btn{font-size:13px}
+  #view-opening .opening-actions .btn.btn-primary{padding-inline:10px}
+}

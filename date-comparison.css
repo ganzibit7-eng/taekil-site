@@ -474,3 +474,8 @@
     scroll-margin-bottom: var(--tabs-height);
   }
 }
+
+#view-tool .mode-guide{font:400 14px/1.6 var(--sans);margin:0 0 12px;color:#e4d1b8;word-break:keep-all;text-wrap:pretty}
+#view-tool[data-comparison-mode="exact"] .mode-guide{display:none}
+
+#view-tool #toolFormAnchor{scroll-margin-top:84px}

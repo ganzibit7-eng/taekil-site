@@ -48,7 +48,8 @@
   }
 
   function openOfferLogin(route, comparison, coupon = false) {
-    openAuthModal();
+    const label=({'relationship-report':'두 사람 궁합',eunwol:'귀인운',tool:'택일'})[route];
+    openAuthModal(coupon?'redeem':'payment',label);
     window.TaekilAccountAge.setLoginOffer({route,comparison,coupon});
   }
 

@@ -474,3 +474,7 @@ body:has(.view.report-story-landing.visible .story-return) #tmTop {display:none}
   }
   .report-story-landing .consultation-story-dock .btn {padding-inline:8px}
 }
+
+body .serial-hero .story-reader-question{
+  margin:14px 0 0;padding:0;font:600 16px/1.6 var(--sans);color:var(--story-tone,#ffddbb);word-break:keep-all;text-wrap:pretty
+}

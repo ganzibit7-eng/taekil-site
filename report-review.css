@@ -211,3 +211,13 @@ body #homeDirectory report-reviews[data-ready]>details summary {
 body #homeDirectory report-reviews>details summary::-webkit-details-marker {display:none}
 body #homeDirectory report-reviews>details summary::after {content:"ⓘ";font-size:15px}
 body #homeDirectory report-reviews[data-ready]>details p {margin:12px 0 0;word-break:keep-all}
+
+/* Reserve the title and one three-line review while the home carousel loads. */
+body #homeDirectory report-reviews:is([data-pending],[data-ready]:not([data-unavailable])){
+  box-sizing:border-box;margin:32px auto 26px;height:auto;min-height:195px;
+}
+body #homeDirectory report-reviews[data-pending]::before{
+  content:"후기를 불러오고 있어요";display:block;padding:20px 0;color:#cebdab;font:400 14px/1.6 var(--sans)
+}
+body #homeDirectory report-reviews[data-ready] h3{line-height:30px}
+body #homeDirectory report-reviews[data-ready] .review-entry{min-height:153px}

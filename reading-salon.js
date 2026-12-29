@@ -500,8 +500,8 @@
   }
 
   const pairs=[
-    ['연애와 관계','내 연애 성향이 궁금해요','love','상대와의 차이가 궁금해요','pair'],
-    ['연락과 인연','헤어진 뒤 연락을 고민해요','reunion','도움을 청할 사람이 궁금해요','eunwol'],
+    ['내 연애 성향과 두 사람의 관계','내 연애 성향이 궁금해요','love','상대와의 차이가 궁금해요','pair'],
+    ['다시 연락할 사람과 도움을 청할 사람','헤어진 뒤 연락을 고민해요','reunion','도움을 청할 사람이 궁금해요','eunwol'],
     ['일과 돈','일터를 옮길지 고민이에요','career','벌어도 돈이 남지 않아요','wealth'],
     ['날짜와 준비','이사할 날을 정하고 싶어요','move','개업 일정을 짜고 있어요','opening'],
     ['한 해와 중요한 날','한 해를 넓게 보고 싶어요','year','후보 날짜를 비교하고 싶어요','dates']
@@ -731,7 +731,7 @@
     links.setAttribute('aria-label','풀이 바로가기');
     links.append(button('salon-quick','일진 달력',()=>open('week'),'calendar'),
       button('salon-quick','고민별 추천',()=>open('guide'),'compass'),
-      button('salon-quick','두 권 비교',()=>open('compare'),'compare'),
+      button('salon-quick','리포트 비교',()=>open('compare'),'compare'),
       button('salon-quick','내 리포트',()=>{closeMenu();openReportHistory();},'book'));
     return links;
   }
