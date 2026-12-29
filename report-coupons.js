@@ -615,41 +615,58 @@
     if(!banner||!home)return;
     const key='taekilso_signup_coupon_day';
     const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
-    let closed=false;
+    let closed=false, ready=false, timer=0;
     const eligible=()=>{
-      if(closed||!home.classList.contains('visible'))return false;
+      if(!ready||closed||document.hidden||!home.classList.contains('visible'))return false;
       if(typeof firebaseAuthUser!=='undefined'&&firebaseAuthUser&&!firebaseAuthUser.isAnonymous)return false;
       if(store?.owner?.())return false;
-      if(document.documentElement.classList.contains('consultation-open'))return false;
+      // A guided intake can leave the home view mounted and visible.
+      if(document.documentElement.matches('.site-menu-open,.consultation-open,.salon-open'))return false;
+      if(document.querySelector('dialog[open],#fortuneModal.show'))return false;
+      if(document.querySelector('#authOverlay')?.getClientRects().length)return false;
       try{if(localStorage.getItem(key)===today())return false;}catch{}
       return true;
     };
-    // In the home layout, never in a floating layer above an intake or dialog.
+    const hide=()=>{
+      clearTimeout(timer);
+      timer=0;
+      banner.hidden=true;
+    };
     const schedule=()=>{
-      banner.hidden=!eligible();
-      if(banner.hidden)banner.querySelector('details').open=false;
+      if(!eligible()){hide();return;}
+      if(banner.hidden&&!timer)timer=setTimeout(()=>{
+        timer=0;
+        if(eligible())banner.hidden=false;
+      },800);
     };
     function dismiss(day){
       closed=true;
-      schedule();
+      hide();
       if(day)try{localStorage.setItem(key,today());}catch{}
     }
-    const details=banner.querySelector('details');
-    details.addEventListener('toggle',()=>{
-      if(!details.open||banner.hidden)return;
-      const bottom=document.getElementById('bottomProfileTab')?.getBoundingClientRect().top||innerHeight;
-      if(banner.getBoundingClientRect().bottom>Math.min(bottom,innerHeight)-14)
-        banner.scrollIntoView({block:'center',behavior:'instant'});
-    });
     banner.querySelector('.welcome-close').onclick=()=>dismiss(false);
     banner.querySelector('.welcome-today').onclick=()=>dismiss(true);
-    document.addEventListener('keydown',e=>{if(banner.contains(e.target)&&e.key==='Escape')banner.querySelector('details').open=false;});
+    document.addEventListener('keydown',e=>{if(!banner.hidden&&e.key==='Escape')dismiss(false);});
     const observer=new MutationObserver(schedule);
     observer.observe(home,{attributes:true,attributeFilter:['class']});
+    for(const id of ['authOverlay','fortuneModal']){
+      const overlay=byId(id);
+      if(overlay)observer.observe(overlay,{attributes:true,attributeFilter:['style','class','hidden']});
+    }
+    observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
     observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     for(const event of ['taekilso:authChanged','pageshow','focus','storage'])window.addEventListener(event,schedule);
-    schedule();
-    if(typeof firebaseAuthSettled!=='undefined')firebaseAuthSettled.then(schedule,schedule);
+    document.addEventListener('visibilitychange',schedule);
+    window.addEventListener('pagehide',hide);
+    document.addEventListener('close',schedule,true);
+    // A slow auth restore must not block a public notice. Recheck on late sign-in.
+    function start(){
+      clearTimeout(fallback);
+      ready=true;
+      schedule();
+    }
+    const fallback=setTimeout(start,1800);
+    if(typeof firebaseAuthSettled!=='undefined')firebaseAuthSettled.then(start,start);
   }
   function init() {
     welcomeOffer();

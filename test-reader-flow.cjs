@@ -11,12 +11,34 @@ function extract(text,name){
   const indent=text.slice(text.lastIndexOf('\n',start)+1,start);
   return text.slice(start,text.indexOf('\n'+indent+'}',start)+indent.length+2);
 }
-test('the signup offer stays inside the directory, away from guided input',()=>{
-  const home=html.indexOf('id="homeDirectory"');
-  const offer=html.indexOf('id="welcomeOffer"');
-  assert.ok(home>0&&offer>home&&offer<html.indexOf('id="directoryFeaturedTitle"'));
+test('the signup popup is only shown on the guest home, never during intake',()=>{
   assert.equal(html.match(/id="welcomeOffer"/g).length,1);
-  assert.doesNotMatch(read('report-coupons.css'),/#welcomeOffer\s*\{[^}]*position:\s*fixed/);
+  assert.match(read('report-coupons.css'),/#welcomeOffer\s*\{[^}]*position:\s*fixed/);
+  let home=true,overlay='',dialog=false,member=false,auth=false,update,delayed,day;
+  const actions={}, banner={hidden:true,querySelector:s=>actions[s]??={}};
+  const elements={welcomeOffer:banner,'view-home':{classList:{contains:()=>home}},
+    authOverlay:{getClientRects:()=>auth?[1]:[]}};
+  const context={byId:id=>elements[id],store:{owner:()=>member},window:{addEventListener(){}},
+    localStorage:{getItem:()=>day,setItem:(_,value)=>day=value},
+    document:{documentElement:{matches:s=>!!overlay&&s.includes(overlay)},addEventListener(){},
+      querySelector:s=>s==='#authOverlay'?elements.authOverlay:dialog&&s.includes(dialog)},
+    MutationObserver:class{constructor(fn){update=fn}observe(){}},
+    setTimeout:fn=>{delayed=fn;return 1},clearTimeout:()=>{delayed=null}};
+  vm.runInNewContext(extract(read('report-coupons.js'),'welcomeOffer')+';welcomeOffer()',context);
+  delayed();home=false;update();assert.equal(banner.hidden,true);
+  home=true;update();overlay='.consultation-open';delayed();assert.equal(banner.hidden,true);
+  const show=()=>{update();delayed();assert.equal(banner.hidden,false)};
+  const hide=()=>{update();assert.equal(banner.hidden,true)};
+  overlay='';show();
+  for(const name of ['.consultation-open','.site-menu-open','.salon-open']){
+    overlay=name;hide();overlay='';show();
+  }
+  for(const name of ['dialog[open]','#fortuneModal.show']){
+    dialog=name;hide();dialog=false;show();
+  }
+  auth=true;hide();auth=false;show();
+  member=true;hide();member=false;show();
+  actions['.welcome-today'].onclick();hide();assert.match(day,/^\d{4}-\d{2}-\d{2}$/);
 });
 test('empty daily input does not enter the calendar, including after reopening',()=>{
   const ids={},context={document:{getElementById:id=>ids[id]},Event:class{},applyLockedBirthTo(){},fillYmdSelects(){},getCalType:()=>'solar'};
