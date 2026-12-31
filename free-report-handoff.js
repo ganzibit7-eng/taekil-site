@@ -161,7 +161,8 @@
     });
     year.append(reports);
     result.append(box);
-    const reportHead=result.querySelector('.sir-head');
+    const firstReading=window.TaekilFirstReading?.mount(profile,window.__freeReportSnapshot);
+    const reportHead=!firstReading&&result.querySelector('.sir-head');
     if(reportHead&&window.TaekilReportGuide){
       const first=result.querySelector('.sir-title'),scene=result.querySelector('.sir-daily-reading h3');
       const descriptions={[title.textContent]:'마음에 남은 대목을 골라 연우에게 이어서 물어볼 수 있어요.'};
@@ -207,9 +208,11 @@
     resuming=true;
     openSajuInsight('profile');
     const set=(id,value)=>{const n=document.getElementById(id);if(n)n.value=String(value);};
-    set('insightYear',p.profile.y);set('insightMonth',p.profile.m);set('insightDay',p.profile.d);
+    set('insightYear',p.profile.y);set('insightMonth',p.profile.m);
     const toggle=document.querySelector(`#insightCalType [data-type="${p.profile.calType}"]`);if(toggle)toggle.click();
     document.getElementById('insightLeap').checked=p.profile.isLeap;
+    document.getElementById('insightMonth').dispatchEvent(new Event('change'));
+    set('insightDay',p.profile.d);
     restoringFlowId=p.id;calculateSajuInsight({restore:true});restoringFlowId=null;
     // Keep the original flow identity after recomputing a local, free result.
     if(current)current.id=p.id;

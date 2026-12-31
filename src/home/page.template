@@ -377,7 +377,9 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <script src="newyear-consultation.js?v=moon-report-1"></script><script src="newyear-example.js?v=scope-1"></script>
 <link rel="stylesheet" href="free-report-handoff.css?v=free-progress-1">
 <script src="free-report-handoff-core.js?v=20261111-operations"></script>
-<script src="free-report-handoff.js?v=edition-price-1"></script>
+<link rel="stylesheet" href="first-reading.css?v=pine-1">
+<script src="first-reading.js?v=pine-1"></script>
+<script src="free-report-handoff.js?v=pine-1"></script>
 <link rel="stylesheet" href="navigation-refinement.css?v=footer-flow-2">
 <script src="navigation-refinement.js?v=20261110-1"></script>
 <script src="profile-picker-controls.js?v=20261118-confirmed-delete"></script>
