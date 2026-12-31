@@ -1,4 +1,59 @@
 /* Daily readings use only calendar values calculated on the visitor's device. */
+// Public prompts follow the same ten day stems as the weekly almanac.
+// Each entry is a two-line heading and one practical suggestion.
+const DAILY_HOME_NOTES = {
+  갑: {
+    work: ['작게 시작한 일이','길을 여는 날이에요','미룬 일에 딱 10분만 써보세요.'],
+    people: ['먼저 건넨 안부가','대화를 열어줘요','오래 못 본 사람에게 소식을 물어보세요.'],
+    money: ['첫 결제는 작게','시작해 보세요','처음 쓰는 서비스는 한 달만 써보세요.']
+  },
+  을: {
+    work: ['혼자 막힌 일에','도움을 구할 때예요','먼저 해본 사람에게 첫 단계를 물어보세요.'],
+    people: ['작은 공통점이','말문을 열어줘요','함께 좋아한 노래 한 곡을 건네보세요.'],
+    money: ['함께 쓰는 돈은','미리 나눠두세요','모임 전에 한 사람당 예산을 정해보세요.']
+  },
+  병: {
+    work: ['공들인 결과를','보여줄 때예요','달라진 점 하나를 전후로 비교해 보세요.'],
+    people: ['칭찬은 자세할수록','오래 남아요','상대가 애쓴 장면을 콕 짚어 말해보세요.'],
+    money: ['눈에 띄는 할인에','마음이 급해져요','행사 전에도 사고 싶었는지 떠올려 보세요.']
+  },
+  정: {
+    work: ['짧은 한 줄이','일을 매끄럽게 해요','일을 넘길 때 다음 순서까지 적어주세요.'],
+    people: ['고마웠던 순간을','말로 전해 보세요','어떤 도움이 힘이 됐는지 들려주세요.'],
+    money: ['마음을 전할 때도','예산은 먼저예요','선물에 짧은 손편지를 곁들여 보세요.']
+  },
+  무: {
+    work: ['오늘 끝낼 일부터','자리를 내주세요','가장 중요한 일에 한 시간을 비워두세요.'],
+    people: ['지킬 수 있는 약속이','믿음을 만들어요','확실히 되는 시간 하나를 먼저 건네세요.'],
+    money: ['이번 달 고정비를','먼저 챙겨두세요','다음 입금 전까지 나갈 돈을 적어보세요.']
+  },
+  기: {
+    work: ['손이 자주 가는 곳을','정돈할 날이에요','매일 찾는 자료를 한곳에 모아보세요.'],
+    people: ['기억해 둔 한마디가','마음을 움직여요','지난번에 들은 고민이 어땠는지 물어보세요.'],
+    money: ['이미 가진 것에서','여유가 생겨요','장을 보기 전에 냉장고부터 열어보세요.']
+  },
+  경: {
+    work: ['분명한 기준 하나가','선택을 도와줘요','두 안 중 꼭 지킬 조건부터 골라보세요.'],
+    people: ['어려운 부탁에는','선을 그어도 좋아요','도울 수 있는 범위까지만 약속하세요.'],
+    money: ['살까 말까 할 땐','쓸 날을 떠올려요','언제 쓸지 안 떠오르면 하루 미뤄보세요.']
+  },
+  신: {
+    work: ['작은 차이를','잘 짚어내는 날이에요','보내기 전 날짜와 수량을 다시 맞춰보세요.'],
+    people: ['뜻이 엇갈리기 전에','한 번 더 물어봐요','내가 이해한 내용을 짧게 되짚어 주세요.'],
+    money: ['가격표 아래까지','읽어볼 날이에요','배송비까지 더한 금액으로 비교해 보세요.']
+  },
+  임: {
+    work: ['늘 막히던 곳에서','순서를 바꿔보세요','다른 사람은 어디부터 시작하는지 물어보세요.'],
+    people: ['답을 잠시 미루면','속마음이 들려요','조언 전에 상대의 말을 끝까지 들어보세요.'],
+    money: ['큰 지출 앞에서는','한숨 돌려도 좋아요','빌려서 먼저 써볼 방법을 찾아보세요.']
+  },
+  계: {
+    work: ['스쳐 가는 생각을','붙잡을 날이에요','잊기 전에 다음에 해볼 일을 적어두세요.'],
+    people: ['말이 얽힐 때는','글로 정리해 봐요','보내기 전에 가장 전하고 싶은 말만 남겨요.'],
+    money: ['작은 지출이 모인 곳을','살펴볼 날이에요','한 달간 쓰지 않은 구독을 찾아보세요.']
+  }
+};
+
 function dailyFortuneReading(birthIndex, dayIndex) {
   const element = ohaengOf(birthIndex);
   const today = ohaengOf(dayIndex);
@@ -13,7 +68,7 @@ function dailyFortuneReading(birthIndex, dayIndex) {
   const [color, object] = DAILY_ELEMENT_DETAILS[today];
   return `<h3 class="daily-headline">${headline}</h3>
     <p>내 일주는 ${ganjiFull(birthIndex)}, 오늘의 일진은 ${ganjiFull(dayIndex)}예요. 두 날의 첫 글자인 ${CHEONGAN[birthIndex % 10]}(${element})와 ${CHEONGAN[dayIndex % 10]}(${today})의 관계를 명리에서는 ‘${relation}’이라고 해요. ${meaning}</p>
-    <dl class="daily-areas"><dt>일과 공부</dt><dd>${work}</dd><dt>사람과 대화</dt><dd>${people}</dd><dt>돈과 소비</dt><dd>${money}</dd></dl>
+    <dl class="daily-areas"><dt data-area="work">일과 공부</dt><dd>${work}</dd><dt data-area="people">사람과 대화</dt><dd>${people}</dd><dt data-area="money">돈과 소비</dt><dd>${money}</dd></dl>
     <section class="daily-picks"><h4>오늘 해볼 일</h4><p>${action}</p><h4>조심할 점</h4><p>${caution}</p></section>
     <p class="daily-color"><b>오늘의 색 · ${color}</b><br>오늘 일간의 ${today} 기운에서 고른 색이에요. ${object}</p>`;
 }

@@ -703,8 +703,6 @@
     bottom.append(button('salon-primary','내 사주로 오늘 운세 보기',()=>activate('today')));
   }
   document.addEventListener('taekilso:almanacChanged',()=>{
-    const {element}=window.TaekilAlmanacDay(getKstDateKey());
-    directory.querySelector('.daily-opening > img').src=seasons[element][1];
     if(root.open&&mode==='week'){weekIndex=0;draw('week');}
   });
   const syncSaved=()=>{

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
-<script src="/home-layout.js?v=salon-seven-1"></script>
+<script src="/home-layout.js?v=daily-lake-1"></script>
 <link rel="stylesheet" href="/home-layout.css?v=eunwol-6">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
@@ -313,7 +313,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 
 <!-- include motion.fragment -->
 
-<script src="/daily-reading.js?v=1"></script>
+<script src="/daily-reading.js?v=daily-lake-1"></script>
 <script id="taekilso-v3-upgrade-js">
 <!-- include consultation.js -->
 </script>
@@ -414,6 +414,6 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 <link rel="stylesheet" href="report-manuscript.css?v=scope-1">
 <script src="/reading-salon-core.js?v=edition-price-1"></script>
 <script src="/reading-compass.js?v=1"></script>
-<script src="/reading-salon.js?v=scope-1"></script>
+<script src="/reading-salon.js?v=daily-lake-1"></script>
 </body>
 </html>
