@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
-<script src="/home-layout.js?v=daily-lake-1"></script>
-<link rel="stylesheet" href="/home-layout.css?v=eunwol-6">
+<script src="/home-layout.js?v=moon-reader-1"></script>
+<link rel="stylesheet" href="/home-layout.css?v=moon-reader-1">
 <link rel="preload" as="style" href="/reader-layout.css?v=2">
 <title>택일소 | 무료 사주 · 주제별 리포트 · AI 상담과 택일</title>
 <meta name="description" content="로그인 없이 내 오행과 기본 성향을 확인하세요. 연애·재물·재회·직업 리포트의 첫 장, 2027 신년운세와 고민별 상담사를 만나보세요.">
@@ -205,24 +205,23 @@ const ADMIN_EMAIL = "green092432@gmail.com";
     <button type="button" class="fortune-close" onclick="closeFortuneModal()" aria-label="닫기">×</button>
     <div class="daily-scroll">
       <header class="daily-reading-header">
-        <p data-daily-cover-date></p>
+        <div class="daily-signature">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" aria-hidden="true"><circle cx="14" cy="11" r="8.2"/><path d="M2 18h24M6 21h16M11 24h6M1 15l7-5 6 5 5-3 8 4"/></svg>
+          택일소
+        </div>
         <h2 id="dailyFortuneTitle" tabindex="-1">오늘의 운세</h2>
-        <p>로그인 없이 무료로, 오늘의 흐름과<br>나에게 맞는 하루 제안을 읽어보세요.</p>
+        <p>태어난 날과 오늘의 기운을<br>나란히 살펴볼게요.</p>
       </header>
-      <details class="daily-birth" open>
-        <summary><b data-daily-birth-label>출생 정보</b><span>수정</span></summary>
-        <div class="daily-fields">
-    <div class="field full" style="margin-bottom:8px;">
-      <label>달력 기준</label>
-      <div class="cal-type-toggle" id="fortuneCalType">
+      <div class="daily-birth">
+    <div class="daily-calendar">
+      <h3>생년월일</h3>
+      <div class="cal-type-toggle" id="fortuneCalType" role="group" aria-label="달력 기준">
         <button type="button" class="ct-btn active" data-type="solar" aria-pressed="true">양력</button>
         <button type="button" class="ct-btn" data-type="lunar" aria-pressed="false">음력</button>
       </div>
     </div>
 
     <div class="field">
-      <label>생년월일</label>
-      <p class="privacy-input-note">만 14세 미만 아동 정보는 입력하지 마세요.</p>
       <div class="ymd-row">
         <select id="fortuneYear" class="ymd-select" aria-label="출생 연도"></select>
         <select id="fortuneMonth" class="ymd-select" aria-label="출생 월"></select>
@@ -239,9 +238,10 @@ const ADMIN_EMAIL = "green092432@gmail.com";
       <span class="switch"><input type="checkbox" id="fortuneLock" onchange="onBirthLockToggle('fortune')"></span>
       다른 풀이에도 이 생년월일 사용
     </label>
-    <button class="btn btn-primary form-submit" onclick="calculateTodayFortune()">내 운세 펼치기</button>
-        </div>
-      </details>
+    <p class="privacy-input-note">만 14세 이상 본인의 생년월일을 선택해 주세요.</p>
+    <button class="btn btn-primary form-submit" onclick="calculateTodayFortune()">내 운세 무료로 펼치기</button>
+    <p class="privacy-input-note daily-free">로그인 없이 바로 읽을 수 있어요.</p>
+      </div>
       <div id="fortuneResult" tabindex="-1" aria-label="오늘의 개인 운세 결과"></div>
     </div>
   </div>
@@ -313,7 +313,7 @@ const ADMIN_EMAIL = "green092432@gmail.com";
 
 <!-- include motion.fragment -->
 
-<script src="/daily-reading.js?v=daily-lake-1"></script>
+<script src="/daily-reading.js?v=moon-reader-1"></script>
 <script id="taekilso-v3-upgrade-js">
 <!-- include consultation.js -->
 </script>

@@ -66,11 +66,26 @@ function dailyFortuneReading(birthIndex, dayIndex) {
   else relation = samePolarity ? '편인' : '정인';
   const [headline, meaning, work, people, money, action, caution] = DAILY_STEM_READINGS[relation];
   const [color, object] = DAILY_ELEMENT_DETAILS[today];
-  return `<h3 class="daily-headline">${headline}</h3>
-    <p>내 일주는 ${ganjiFull(birthIndex)}, 오늘의 일진은 ${ganjiFull(dayIndex)}예요. 두 날의 첫 글자인 ${CHEONGAN[birthIndex % 10]}(${element})와 ${CHEONGAN[dayIndex % 10]}(${today})의 관계를 명리에서는 ‘${relation}’이라고 해요. ${meaning}</p>
-    <dl class="daily-areas"><dt data-area="work">일과 공부</dt><dd>${work}</dd><dt data-area="people">사람과 대화</dt><dd>${people}</dd><dt data-area="money">돈과 소비</dt><dd>${money}</dd></dl>
-    <section class="daily-picks"><h4>오늘 해볼 일</h4><p>${action}</p><h4>조심할 점</h4><p>${caution}</p></section>
-    <p class="daily-color"><b>오늘의 색 · ${color}</b><br>오늘 일간의 ${today} 기운에서 고른 색이에요. ${object}</p>`;
+  const area = (key, name, text) => `<dt data-area="${key}"><button type="button" aria-controls="daily-${key}">${name}</button></dt><dd id="daily-${key}">${text}</dd>`;
+  return `<header class="daily-landscape">
+      <time data-reading-date></time>
+      <h3 class="daily-headline" id="dailyReadingTitle" tabindex="-1">${headline}</h3>
+      <div class="daily-profile"><span data-daily-birth-label></span><button type="button" data-daily-edit aria-label="생년월일 수정">수정</button></div>
+    </header>
+    <h4 class="daily-basis">오늘의 흐름 · ${relation}</h4>
+    <p>${meaning}</p>
+    <details class="daily-reason"><summary>사주로 보는 이유</summary>
+      <p>내 일주는 ${ganjiFull(birthIndex)}, 오늘의 일진은 ${ganjiFull(dayIndex)}예요. 두 날의 첫 글자인 ${CHEONGAN[birthIndex % 10]}(${element})와 ${CHEONGAN[dayIndex % 10]}(${today})의 관계를 명리에서는 ‘${relation}’이라고 해요.</p>
+    </details>
+    <dl class="daily-areas" aria-label="관심사별 풀이" aria-live="polite">
+      ${area('work','일',work)}${area('people','관계',people)}${area('money','금전',money)}
+    </dl>
+    <div class="daily-divider" aria-hidden="true"><svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0"/></svg></div>
+    <section class="daily-picks">
+      <h4><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>오늘 해볼 일</h4><p>${action}</p>
+      <h4><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.8 15.3A9.5 9.5 0 0 1 9 3.2a9.5 9.5 0 1 0 11.8 12.1Z"/><path d="M16 3v6m-3-3h6"/></svg>조심할 점</h4><p>${caution}</p>
+      <h4><span class="daily-color" data-element="${today}" aria-hidden="true"></span>오늘의 색 · ${color}</h4><p>오늘 일간의 ${today} 기운에서 고른 색이에요. ${object}</p>
+    </section>`;
 }
 
 const DAILY_ELEMENT_DETAILS = {
