@@ -3,7 +3,7 @@
     <div class="hero-inner">
       <div class="eyebrow">택일</div>
       <h1>중요한 날,<br>내게 맞는 날짜</h1>
-      <p class="hero-copy">가능한 기간에서 좋은 날을 찾거나, 정해둔 두 날짜를 무료로 비교해 보세요.</p>
+      <p class="hero-copy">좋은 날을 찾고, 두 날짜를 비교해 보세요. 이미 정한 날은 준비할 일부터 짚어 드려요.</p>
     </div>
   </header>
 
@@ -34,19 +34,28 @@
   <section class="block" style="display:none;" id="toolFormAnchor" aria-labelledby="toolFormTitle">
     <div class="container">
       <div class="tool-shell">
-        <h2 id="toolFormTitle">생년월일과 날짜 입력</h2>
-        <p class="lead" id="toolSelectedLabel">생년월일과 가능한 기간만 알려주세요. 좋은 후보부터 비교해서 보여드릴게요.</p>
-        <p class="mode-guide" id="dateModeGuide">아직 날짜를 못 정했다면 기간으로, 후보가 있다면 두 날짜를 비교하세요.</p>
+        <h2 id="toolFormTitle">어디까지 정하셨나요?</h2>
+        <p class="mode-guide" id="dateModeGuide">아직 미정이라면 기간으로 찾고, 두 날 중 고민이라면 나란히 비교해 보세요.</p>
         <div class="tool-date-mode" aria-describedby="dateModeGuide" role="group" aria-label="택일 방식">
-          <button type="button" aria-pressed="true" data-date-mode="range">기간으로 찾기</button>
+          <button type="button" aria-pressed="true" data-date-mode="range">기간 찾기</button>
           <button type="button" aria-pressed="false" data-date-mode="exact">두 날짜 비교</button>
+          <button type="button" aria-pressed="false" data-date-mode="fixed">날짜 확정</button>
         </div>
+        <p class="lead" id="toolSelectedLabel">생년월일과 가능한 기간만 알려주세요. 좋은 후보부터 비교해서 보여드릴게요.</p>
         <div class="event-opts" id="eventPicker" role="group" aria-label="비교할 일정 종류">
           <button type="button" class="event-opt active" data-val="결혼식" aria-pressed="true">결혼식</button>
           <button type="button" class="event-opt" data-val="이사" aria-pressed="false">이사</button>
           <button type="button" class="event-opt" data-val="개업" aria-pressed="false">개업</button>
           <button type="button" class="event-opt" data-val="계약체결" aria-pressed="false">계약체결</button>
         </div>
+        <section class="tool-fixed-date" hidden>
+          <h3>정해진 날의 준비 목록</h3>
+          <p>생년월일 없이 일정만 넣어 주세요. 예약 전에 확인할 일을 정리해 드려요.</p>
+          <div class="field"><label for="fixedEventDate">확정한 날짜 · 양력</label><input type="date" id="fixedEventDate" min="1900-01-01" max="9999-12-31"></div>
+          <p class="tool-exact-error" role="alert"></p>
+          <button type="button" class="btn btn-primary form-submit" id="checkEventPlan">준비 목록 보기</button>
+          <div id="fixedEventPlan" hidden></div>
+        </section>
         <div class="tool-exact-dates" hidden>
           <h2 tabindex="-1" id="toolExactTitle">후보 날짜 비교</h2>
           <p>후보일 두 개는 양력 날짜로 고르고, 아래에 생년월일을 입력해 주세요.</p>

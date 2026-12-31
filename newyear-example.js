@@ -15,12 +15,13 @@
   const title=make('h2','같은 제안도, 어느 달에 받느냐에 따라 달라질까요?');
   title.id='annual-example-title';
   title.tabIndex=-1;
-  header.append(make('p','2027 신년운세 · 무료 예시','annual-rubric'),title,
-    make('p','가상 인물 · 양력 1990년 1월 1일생 · 출생시간 미상','annual-example-profile'));
+  header.append(make('p','2027 신년운세 · 연우의 무료 예시','annual-rubric'),title,
+    make('p','가상 인물 윤슬 · 양력 1990. 1. 1. · 생시 미상','annual-example-profile'));
   function startPersonalFlow(event){
     if(event&&(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
     event?.preventDefault();
-    if(trialEntry?.hidden&&window.TaekilAnnualReader?.openPurchaseEntry)window.TaekilAnnualReader.openPurchaseEntry();
+    if(trialEntry?.dataset.owned==='true')view.querySelector('[data-year-account-jump]').click();
+    else if(trialEntry?.hidden&&window.TaekilAnnualReader?.openPurchaseEntry)window.TaekilAnnualReader.openPurchaseEntry();
     else if(window.TaekilAnnualReader?.startQuickTrial)window.TaekilAnnualReader.startQuickTrial();
     else if(window.TaekilAnnualReader?.startPersonalTrial)window.TaekilAnnualReader.startPersonalTrial();
     else if(trialEntry)trialEntry.click();
@@ -37,26 +38,25 @@
         guidance.hidden=trialEntry.hidden||!control.textContent.includes('무료');
         if(!guidance.hidden&&trialEntry.dataset.guest==='true'&&window.TaekilAnnualReader?.startQuickTrial){
           control.textContent='내 생일로 먼저 보기';
-          guidance.textContent='짧은 풀이는 바로 · 로그인 후 한 달 무료';
-        }else if(!guidance.hidden)guidance.textContent='계정당 한 번 무료예요.';
+          guidance.textContent='짧은 풀이 먼저 · 로그인 후 한 달 무료 1회';
+        }else if(!guidance.hidden)guidance.textContent='계정당 1회 · 이미 받았다면 저장된 풀이가 열려요.';
       }else{
         control.hidden=trialEntry.hidden;
         control.textContent=trialEntry.textContent;
       }
     };
     syncLabel();
-    if(trialEntry)new MutationObserver(syncLabel).observe(trialEntry,{childList:true,attributes:true,attributeFilter:['hidden','data-guest']});
+    if(trialEntry)new MutationObserver(syncLabel).observe(trialEntry,{childList:true,attributes:true,attributeFilter:['hidden','data-guest','data-owned']});
   }
   const links=make('div',null,'annual-public-links');
   const personal=make('a','내 사주 한 달 무료 풀이','annual-personal-entry');
   personal.href='/#newyear-trial';
   personal.addEventListener('click',startPersonalFlow);
-  const owned=make('button','구매한 리포트 보기');
-  owned.type='button';
-  owned.addEventListener('click',()=>view.querySelector('[data-year-account-jump]').click());
-  links.append(personal,owned);
+  links.append(personal);
   bindTrialLabel(personal,'내 열두 달 풀이와 가격 보기');
-  header.append(make('p','“이 그림 그린 분을 찾습니다.” 봄에 팔린 엽서 한 장이 여름에 쪽지로 돌아왔어요.','annual-offer-intro'),links);
+  const opening=make('p',null,'annual-offer-intro');
+  opening.append(make('strong','연우'),document.createTextNode('장터에 나가 보세요. 다만 그림 값은 누가 정할지, 친구와 먼저 얘기해 두세요.'));
+  header.append(opening,links);
   section.setAttribute('aria-labelledby',title.id);
   const body=make('div',null,'newyear-example-body');
   const invitationCut=make('figure',null,'annual-first-cut');
@@ -71,7 +71,9 @@
     invitationCut.classList.add('without-poster');
     artist.remove();
   },{once:true});
-  invitationCut.append(artist,make('figcaption','“이번 토요일, 네 그림도 장터에 놓아 볼래?”'));
+  const illustration=make('label');
+  illustration.append(artist);
+  invitationCut.append(illustration,make('figcaption','“이번 토요일, 네 그림도 장터에 놓아 볼래?”'));
   header.querySelector('.annual-example-profile').after(invitationCut);
   section.append(header,body);
   view.querySelector('.newyear-account').before(section);
@@ -364,8 +366,8 @@
     const title=make('h3','엽서 한 장의 계절');
     title.id='annual-postcard-story';title.tabIndex=-1;
     const byline=make('div',null,'story-byline');
-    byline.append(make('span','웹툰 세 편 모두 무료'));
-    start.append(byline,title,make('p','토요일 아침, 친구의 가판대 한쪽에 내 엽서 열 장을 펼쳤다.'));
+    byline.append(make('span','윤슬의 3월 · 7월 · 11월 무료 예시'));
+    start.append(byline,title,make('p','토요일 아침, 친구의 가판대 한쪽에 내 엽서 열 장을 펼쳤다. 친구는 내가 그린 산 그림을 가리켰다. “이건 얼마에 팔 거야, 윤슬아?”'));
     story.append(start);
     for(const point of comparison.rows){
       const m=point.month;
@@ -438,8 +440,8 @@
     if(!chapters[0])return;
     const key='taekilso_postcard_2027_scene';
     const jump=make('button',null,'annual-comic-start');
-    jump.type='button';
-    const labels=['웹툰 1화 보기','2화 이어보기','3화 이어보기','겨울 편지 읽기'];
+    jump.type='button';jump.id='annual-open-episode';
+    const labels=['연우의 3월 예시 읽기','7월 이야기 이어 읽기','11월 이야기 이어 읽기','겨울 편지 이어 읽기'];
     let position=0;
     try{
       const id=sessionStorage.getItem(key);
@@ -453,8 +455,13 @@
     }
     update();
     jump.addEventListener('click',()=>focusSection(chapters[position]));
-    invitationCut.querySelector('.annual-comic-start')?.remove();
-    invitationCut.insertBefore(jump,invitationCut.querySelector('figcaption'));
+    links.querySelector('.annual-comic-start')?.remove();
+    links.append(jump);
+    illustration.htmlFor=jump.id;
+    window.addEventListener('taekilso:authChanged',()=>{
+      position=0;update();
+      try{sessionStorage.removeItem(key);}catch{}
+    });
     if(!window.IntersectionObserver)return;
     // An episode heading must pass through the reading area. A scroll to checkout is not a read.
     let timer;
@@ -583,8 +590,6 @@
       headings.set(month.month,block.querySelector('h4'));
       details.append(block);
     }
-    header.querySelector('.annual-opening-months')?.remove();
-    links.before(exampleMonths(months,headings));
     for(const month of months){
       const heading=headings.get(month.month);
       const summary=heading.parentElement.querySelector('.annual-month-lead');
@@ -610,7 +615,11 @@
     year.append(monthIndex(report.months,headings));
     markSpread(details,'annual-example-spread-months','월별 상세 풀이');
     sections.push(year,details);
-    if(tocItems.length>1)sections.unshift(exampleToc(tocItems));
+    if(tocItems.length>1){
+      const index=exampleToc(tocItems);
+      index.append(exampleMonths(months,headings));
+      sections.unshift(index);
+    }
     if(!report.seasons?.length)sections.push(window.TaekilPaidPageSample('newyear'));
     const access=spread('전체 리포트','내 사주로 이어서 읽기');
     access.append(make('p','윤슬은 봄에 그림 값을 정하고, 겨울을 앞두고는 자기 시간의 값을 정했어요. 내게도 선택의 기준이 달라지는 달이 있을까요?'));
@@ -841,8 +850,8 @@
     document.scrollingElement.scrollTop=0;
   };
   // WebKit restores nested scrolling areas after a history traversal has rendered.
-  window.addEventListener('popstate',()=>{
-    if(location.hash!=='#newyear-example')return;
+  window.addEventListener('popstate',event=>{
+    if(location.hash!=='#newyear-example'||event.state?.annualPlace)return;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(location.hash==='#newyear-example'&&document.activeElement===title)window.TaekilFocusAnnualExample();
     }));

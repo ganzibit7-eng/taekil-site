@@ -11,7 +11,7 @@ for (const file of ['paid-brief.js','report-coupons.js','report-coupon-use.js','
 // Verify the approved membership module, then compare the rest of the page to the existing contract.
 const historyNoteHook = '  window.TaekilExperience?.attachHistoryNotes?.(host,list);\n';
 assert(current.includes(historyNoteHook));
-const firstReading='<script src="first-reading.js?v=pine-1"></script>';
+const firstReading='<script src="first-reading.js?v=pine-2"></script>';
 assert.equal(current.split(firstReading).length,2);
 new Function(fs.readFileSync('first-reading.js','utf8'));
 const comparable = require('./admin-membership-ui-contract.cjs')(current.replace(historyNoteHook,'').replace(firstReading,''));
@@ -91,7 +91,7 @@ assert(!scripts(current).some(([attrs]) => /html2canvas|jspdf/i.test(attrs)));
 const eunwolScript=' src="eunwol-access.js?v=scope-1"';
 assert.equal(normalizedScripts.filter(([attrs])=>attrs===eunwolScript).length,1);
 new Function(fs.readFileSync('eunwol-access.js','utf8'));
-const salonScripts=[' src="/reading-salon-core.js?v=edition-price-1"',' src="/reading-compass.js?v=1"',' src="/reading-salon.js?v=daily-lake-1"'];
+const salonScripts=[' src="/reading-salon-core.js?v=edition-price-1"',' src="/reading-compass.js?v=1"',' src="/reading-salon.js?v=reader-18a"'];
 assert.deepEqual(normalizedScripts.slice(-salonScripts.length),salonScripts.map(attrs=>[attrs,'']));
 for(const file of ['reading-salon-core.js','reading-compass.js','reading-salon.js'])new Function(fs.readFileSync(file,'utf8'));
 const beforeObserverChange = normalizedScripts.slice(0,-salonScripts.length).filter(([attrs])=>attrs!==eunwolScript).map(([attrs, body]) => [attrs,

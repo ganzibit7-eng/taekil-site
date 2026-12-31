@@ -39,7 +39,8 @@
     </label>
     <div class="first-clock" hidden>
       <label for="insightHour">태어난 시간 <small>선택</small></label>
-      <select id="insightHour"></select>
+      <select id="insightHour" aria-describedby="firstHourHint"></select>
+      <span id="firstHourHint" class="first-hour-hint">시간은 시주와 오행 분포에 반영해요. 첫 풀이는 태어난 날의 윗글자와 오행을 중심으로 읽어요.</span>
     </div>
     <p class="first-help" hidden>시간을 모르면 확인된 기둥만 풀이해요.<br>만 14세 이상 본인의 정보만 입력해 주세요.</p>
     <p class="first-error" role="alert"></p>

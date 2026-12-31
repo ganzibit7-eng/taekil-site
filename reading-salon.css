@@ -462,3 +462,27 @@ html[data-home-layout=directory]:has(#view-home.visible .salon-home) #tmTop{disp
 @media(max-width:374px){
   #homeDirectory.salon-home .directory-character-copy .shelf-scope span::before{margin-right:.25em}
 }
+
+#homeDirectory .shelf-advice{margin:1px 0 8px;font:450 14px/1.65 var(--sans);color:#ddd1c3;text-align:left;word-break:keep-all}
+#homeDirectory .shelf-advice summary{display:flex;align-items:center;gap:8px;min-height:44px;color:#e9cb9e;cursor:pointer;list-style:none}
+.shelf-advice summary::-webkit-details-marker{display:none}
+.shelf-advice summary::after{content:"+";font:400 19px/1 var(--sans)}
+.shelf-advice[open] summary::after{content:"−"}
+#homeDirectory .shelf-paths{border-block:1px solid #efcf9b38;padding-block:4px}
+#homeDirectory .shelf-more{
+  display:flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;
+  font:500 14px/1.5 var(--sans);padding:0;color:#eac99c;cursor:pointer
+}
+#homeDirectory .shelf-more svg{width:18px;height:18px}
+#homeDirectory .shelf-paths a{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-block:6px;gap:16px;color:#e1d7cb;text-decoration:none}
+#homeDirectory .shelf-paths strong{font:600 14px/1.6 var(--sans);flex-shrink:0;color:#ffe0b2;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#bba27e88}
+#homeDirectory .shelf-range{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:16px 0 24px;font:450 13.5px/1.65 var(--sans)}
+#homeDirectory .shelf-range dt{font-weight:600;color:#ffead0}
+#homeDirectory .shelf-range dd{margin:0;color:#dfd6ce}
+#homeDirectory .shelf-advice :focus-visible{outline:2px solid #e6c898;outline-offset:2px}
+/* Leave the free action above the fixed navigation on compact portrait screens. */
+@media (max-width:520px) and (max-height:915px) and (orientation:portrait){
+  #homeDirectory.salon-home .cover-volume > a{width:100%;max-height:max(270px,calc(100svh - 510px))}
+  #homeDirectory.salon-home .cover-caption:has(.shelf-scope){padding:58px 16px 16px}
+  #homeDirectory.salon-home .daily-tip{min-height:0}
+}

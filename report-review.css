@@ -277,3 +277,9 @@ body report-reviews[data-ready]>small[role="status"]+button:not([hidden]){
   }
   body .purchase-folios report-reviews:not([data-ready],[data-pending]){display:none}
 }
+.purchase-folios report-reviews .review-passage-link{
+  display:block;border:0;background:transparent;min-height:44px;padding:6px 0;
+  color:inherit;font:550 14px/1.55 var(--sans);text-decoration:underline;
+  text-decoration-thickness:1px;text-underline-offset:5px;cursor:pointer
+}
+.purchase-folios .folio-passage:focus-visible{outline:1px solid currentColor;outline-offset:5px}

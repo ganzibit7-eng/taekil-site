@@ -5,18 +5,14 @@
 (() => {
   const meanSeconds = {dogyeom:50.7,seohwa:35,ijun:31,mujin:34,newyear:72,newyearTrial:9.4,eunwol:70.7};
   function estimate(type, elapsedMs) {
-    const mean = meanSeconds[type];
+    const mean = meanSeconds[type] || 60;
     const seconds = Math.max(0, elapsedMs / 1000);
     const ratio = seconds / mean;
     const percent = Math.min(99, Math.floor(ratio <= 1 ? ratio * 90 : 90 + 10 * (1 - Math.exp(1 - ratio))));
-    const rounded = Math.round(mean / 5) * 5;
-    const text = ratio > 1.3 ? '평소보다 시간이 더 걸리고 있어요. 완성되면 바로 열려요.' : '예상 소요 시간 약 ' + rounded + '초';
-    if((type==='newyear'||type==='newyearTrial'||type==='eunwol') && ratio<=1){
-      const duration=n=>n<60?n+'초':Math.floor(n/60)+'분'+(n%60?' '+n%60+'초':'');
-      const remaining=Math.max(5,Math.ceil((mean-seconds)/5)*5);
-      if(type==='eunwol'&&seconds>=5)return {percent,text:'약 '+duration(remaining)+' 남음'};
-      return {percent,text:'예상 소요 시간 약 '+duration(rounded)+(seconds>=5?' · 약 '+duration(remaining)+' 남음':'')};
-    }
+    // Small historical samples are useful only for animating the meter, not as a deadline.
+    const text = ratio>1.3
+      ? '예상보다 길어지고 있어요. 완성되면 이 화면에서 열려요.'
+      : '예상 진행률이에요. 작성이 끝나면 자동으로 열려요.';
     return {percent,text};
   }
   window.TaekilWriteEstimate = estimate;

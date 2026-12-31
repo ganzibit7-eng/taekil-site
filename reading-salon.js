@@ -67,6 +67,11 @@
   const entry=id=>items.find(item=>item.id===id);
   const names={all:'전체',free:'무료',report:'리포트',chat:'채팅 상담'};
   const prices=item=>item.price.toLocaleString('ko-KR')+'원';
+  function priced(node,book,prefix=''){
+    // Same read-only wallet as the purchase screen. Don't request or reserve an order.
+    window.TaekilReportCoupons?.previewPrice(node,book.price,prefix+'쿠폰가 {price}');
+    return node;
+  }
   const store=window.accountStore;
   const saveKey='taekilso_reading_pins_v1';
   let saved=[],marks={};
@@ -271,7 +276,9 @@
     link.replaceChildren(art(item));
     const copy=el('span','salon-result-copy');
     const meta=item.kind==='report'?item.guide+' · '+prices(item):item.kind==='chat'?item.guide+' · 채팅 상담':'무료 풀이';
-    copy.append(el('small','',meta),el('strong','',item.title),el('span','',item.question));
+    const detail=el('small','',meta);
+    if(item.kind==='report')priced(detail,item,item.guide+' · ');
+    copy.append(detail,el('strong','',item.title),el('span','',item.question));
     link.append(copy);
     line.append(link,pin(item));
     if(mode==='saved'&&Number.isInteger(marks[item.id])&&compass){
@@ -467,7 +474,7 @@
         });
         const pic=el('div','salon-plate');
         const caption=el('span','',item.guide);
-        caption.append(el('strong','',prices(item)));
+        caption.append(priced(el('strong','',prices(item)),item));
         pic.append(art(item),caption,pin(item));illustrations.append(pic);
         const cta=button('salon-primary',item.title.replace('2027 ','')+' 보기',()=>activate(item.id));
         cta.setAttribute('aria-label',item.title+' 살펴보기');actions.append(cta);
@@ -857,6 +864,8 @@
   }
   // The same catalogue drives the comparison screen, home and report introductions.
   function showReadingScope(){
+    const paths=directory.querySelector('.shelf-paths');
+    if(paths)paths.append(button('shelf-more','다른 고민으로 찾기',()=>open('guide'),'compass'));
     const byRoute=new Map(core.reports.map(book=>[book.route,book]));
     const freeLabel=book=>book.id==='year'?'세 달 예시':book.id==='pair'?'기본 궁합':
       ['dates','move','opening'].includes(book.id)?'두 날짜 비교':'첫 장';
@@ -867,9 +876,14 @@
       const label=freeLabel(book)+' 무료';
       const tag=el('span','shelf-scope');
       const compact=link.classList.contains('directory-paid-tool');
-      tag.append(el('b','',compact?'기본 무료':label),el('span','','전체 '+prices(book)));
+      const amount=el('span','','전체 '+prices(book));
+      tag.append(el('b','',compact?'기본 무료':label),amount);
       caption.append(tag);
-      if(link.hasAttribute('aria-label'))link.setAttribute('aria-label',link.getAttribute('aria-label')+', '+label+', 전체 '+prices(book));
+      if(link.hasAttribute('aria-label')){
+        amount.dataset.shelfTitle=link.getAttribute('aria-label')+' · '+label;
+        link.setAttribute('aria-label',amount.dataset.shelfTitle+' · '+amount.textContent);
+      }
+      priced(amount,book);
     }
     const placements={
       pair:'.relationship-hero-actions',move:'.moving-date-intro .hero-actions',
@@ -882,7 +896,8 @@
       if(!target)continue;
       const paid=placements[book.id]?(book.id==='pair'?'관계 리포트':'정밀 비교'):'본편·상담 3회';
       const free=placements[book.id]?freeLabel(book)+' 무료':'로그인 없이 첫 장 무료';
-      target.after(el('span','story-scope',free+' · '+paid+' '+prices(book)));
+      const prefix=free+' · '+paid+' ';
+      target.after(priced(el('span','story-scope',prefix+prices(book)),book,prefix));
     }
   }
   showReadingScope();

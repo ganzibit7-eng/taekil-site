@@ -100,7 +100,7 @@
     const check=document.createElement('button'),close=document.createElement('button');
     check.type=close.type='button';
     const caption=document.createElement('span'),label=document.createElement('strong');
-    caption.textContent='최근 결제창을 연 리포트';
+    caption.textContent='승인 알림을 받았다면 다시 결제하지 마세요.';
     label.textContent=title+' 구매 내역 확인 ›';
     check.append(caption,label);
     close.textContent='×';
@@ -183,10 +183,19 @@
 
   // A quote never creates an order. Recheck the amount and owner before reserving it.
   async function withDiscount(price,send,current,product='리포트') {
+    const coupons=window.TaekilReportCoupons;
+    const saving=coupons?.visibleSaving?.(price)||0;
     const result=await send({nextReport:true,allowHeldPrice:true,canReplaceUnpaid:true});
-    const held=result.state==='discount-held';
-    if(!held&&result.state!=='next-discount')return result;
     if(!current())return null;
+    const held=result.state==='discount-held';
+    if(!held&&result.state!=='next-discount'){
+      // Another tab may have spent the advertised benefit during this request.
+      if(['resume','checkout'].includes(result.state)&&saving&&result.price!==price-saving){
+        coupons?.invalidate();
+        throw Error('쿠폰 사용 상태가 바뀌었어요. 결제창을 열기 전에 현재 금액을 다시 확인해 주세요.');
+      }
+      return result;
+    }
     const amount=held?(result.amount??1000):result.amount;
     if(!Number.isSafeInteger(price)||!Number.isSafeInteger(result.price)||![1000,2000].includes(amount)||result.price<=0||(held?(!result.heldOrderId||result.price!==price):result.price!==price-amount))throw Error('할인 금액을 확인하지 못했어요.');
     const money=n=>n.toLocaleString('ko-KR')+'원';
@@ -241,10 +250,12 @@
       ? {nextReport:true,allowHeldPrice:true,heldOrderId:result.heldOrderId,confirmedPrice:price}
       : {nextReport:true,discountConfirmed:amount,...(result.discountPassId&&{discountPassId:result.discountPassId}),
          ...(result.replaceUnpaidId&&{canReplaceUnpaid:true,replaceUnpaidId:result.replaceUnpaidId})});
+    if(!current())return null;
     if(['checkout','resume'].includes(order.state)&&(held?((order.price??price)!==price||order.discount):(order.price!==price-amount||order.discount!==amount))){
       throw Error('결제 금액이 바뀌었어요. 다시 확인해 주세요.');
     }
-    window.TaekilReportCoupons?.invalidate();
+    coupons?.invalidate();
+    window.dispatchEvent?.(new Event('taekilso:walletChanged'));
     return order;
   }
 
@@ -311,7 +322,7 @@
   function pendingMessage(data){
     if(data.waiting==='deposit') return '가상계좌 입금을 기다리고 있어요. 입금 후 내 기록을 다시 확인해 주세요.';
     if(data.waiting==='declined') return '페이앱에서 결제 요청을 접수하지 못했어요. 30초 뒤 다시 눌러 주세요.';
-    return '아직 페이앱에서 결제창 주소를 확인하지 못했어요. 잠시 후 결제 상태를 다시 확인해 주세요. 이미 승인 알림을 받으셨다면 다시 결제하지 마세요.';
+    return '결제 상태를 확인하고 있어요. 승인 알림을 받았다면 다시 결제하지 마세요. 내 리포트에서 구매 내역을 다시 확인해 주세요.';
   }
   function revealReportStart(report){
     const heading=report.querySelector('h3');

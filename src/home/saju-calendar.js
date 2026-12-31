@@ -105,38 +105,13 @@ function generateNarrative(t, eventType, coupleMode, coupleRelation) {
 
 /* ---------- SHARE & CALENDAR HELPERS ---------- */
 function buildIcs(t, eventType) {
-  const d = t.date;
-  const pad = n => String(n).padStart(2, '0');
-  const dateStr = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
-  const nextDay = new Date(d); nextDay.setDate(nextDay.getDate() + 1);
-  const nextStr = `${nextDay.getFullYear()}${pad(nextDay.getMonth()+1)}${pad(nextDay.getDate())}`;
-  const ics = [
-    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Taekilso//Candidate Date//KO','BEGIN:VEVENT',
-    `UID:${Date.now()}@taekilso`,
-    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')}`,
-    `DTSTART;VALUE=DATE:${dateStr}`,
-    `DTEND;VALUE=DATE:${nextStr}`,
-    `SUMMARY:${eventType} 예정일 (택일소 추천)`,
-    'END:VEVENT','END:VCALENDAR',''
-  ].join('\r\n');
-  const blob = new Blob([ics], { type: 'text/calendar' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${eventType}_${dateStr}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  const plan = window.TaekilDatePlan;
+  if (plan && t) plan.preview('calendar', eventType, [plan.dayKey(t.date)]);
 }
 
 function shareResult(t, eventType) {
-  const text = `${eventType} 추천일: ${t.date.getFullYear()}년 ${t.date.getMonth()+1}월 ${t.date.getDate()}일 (일진 ${t.ganji}(${t.ganjiHanja})) — 택일소에서 확인해보세요.`;
-  if (navigator.share) {
-    navigator.share({ title: '택일소', text }).catch(() => {});
-  } else {
-    navigator.clipboard.writeText(text).then(() => showToast('결과를 복사했어요')).catch(() => showToast('복사에 실패했어요'));
-  }
+  const plan = window.TaekilDatePlan;
+  if (plan && t) plan.preview('share', eventType, [plan.dayKey(t.date)]);
 }
 
 document.getElementById('eventPicker').addEventListener('click', (e) => {
@@ -837,6 +812,7 @@ function renderResultCards(top, eventType, coupleMode, coupleRelation) {
     if (countEl) countEl.textContent = '';
     return;
   }
+  window.TaekilDatePlan?.mountRange(container, top, eventType);
   const toolbar = document.createElement('div');
   toolbar.className = 'date-compare-toolbar';
   toolbar.innerHTML = `
@@ -872,7 +848,7 @@ function renderResultCards(top, eventType, coupleMode, coupleRelation) {
       <div class="best-reasons">${(best.reasons.length ? best.reasons.slice(0,3) : ['평이한 기운']).map(r=>`<span>${r}</span>`).join('')}</div>
       <p><b style="color:var(--gold-hi)">추천 이유</b> · ${generateNarrative(best, eventType, coupleMode, coupleRelation)}</p>
       <div class="best-caution"><b>⚠ 주의할 점</b> · ${cautionTextFor(eventType)}</div>
-      <button class="btn best-ask-ai-btn" onclick="askAiAboutResult('${eventType}', '${best.date.getFullYear()}년 ${best.date.getMonth()+1}월 ${best.date.getDate()}일')">💬 이 결과, 연우에게 더 물어보기</button>
+      <button class="btn best-ask-ai-btn" onclick="askAiAboutResult('${eventType}', '${best.date.getFullYear()}년 ${best.date.getMonth()+1}월 ${best.date.getDate()}일')">이 날짜로 AI 상담하기</button>
     `;
   }
   top.forEach((t, i) => {
@@ -894,8 +870,8 @@ function renderResultCards(top, eventType, coupleMode, coupleRelation) {
       <div class="result-narrative">${generateNarrative(t, eventType, coupleMode, coupleRelation)}</div>
       <div class="result-actions">
         <label class="mini-action date-compare-check"><input type="checkbox" data-date-compare-index="${i}" onchange="toggleDateCompare(${i}, this.checked)"> 비교 담기</label>
-        <span class="mini-action" onclick="buildIcs(window.__result_${i}, '${eventType}')">📅 캘린더 추가</span>
-        <span class="mini-action" onclick="shareResult(window.__result_${i}, '${eventType}')">공유하기</span>
+        <button type="button" class="mini-action" onclick="buildIcs(window.__result_${i}, '${eventType}')">캘린더 추가</button>
+        <button type="button" class="mini-action" onclick="shareResult(window.__result_${i}, '${eventType}')">공유하기</button>
         <span class="mini-action" onclick="window.print()">PDF 저장</span>
       </div>
     `;
@@ -989,8 +965,8 @@ function showDayDetail(t) {
     <div class="badges">${badgeList}</div>
     <div class="result-narrative">${generateNarrative(t, ctx.eventType, ctx.coupleMode, ctx.coupleRelation)}</div>
     <div class="result-actions">
-      <span class="mini-action" onclick="buildIcs(window.__dayDetailResult, '${ctx.eventType}')">📅 캘린더 추가</span>
-      <span class="mini-action" onclick="shareResult(window.__dayDetailResult, '${ctx.eventType}')">공유하기</span>
+      <button type="button" class="mini-action" onclick="buildIcs(window.__dayDetailResult, '${ctx.eventType}')">캘린더 추가</button>
+      <button type="button" class="mini-action" onclick="shareResult(window.__dayDetailResult, '${ctx.eventType}')">공유하기</button>
     </div>
   `;
   panel.style.display = 'block';
