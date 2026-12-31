@@ -303,7 +303,8 @@ html[data-home-layout=directory] body:has(#view-home.visible):not(.consultation-
 #homeDirectory.salon-home .directory-almanac{margin:0}
 #homeDirectory.salon-home .daily-opening{
   display:block;position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;
-  background:#102136;border:0;border-radius:17px;padding:clamp(16px,4.7vw,24px);
+  background:#102136;border:0;border-radius:17px;
+  padding:clamp(12px,3.2vw,17px) clamp(16px,4.7vw,24px);
 }
 #homeDirectory.salon-home .daily-opening > img{
   position:absolute;inset:0;width:100%;height:100%;border-radius:0;
@@ -315,7 +316,7 @@ html[data-home-layout=directory] body:has(#view-home.visible):not(.consultation-
 }
 #homeDirectory.salon-home .daily-date{display:flex;flex-wrap:wrap;align-items:center;gap:4px 11px;color:#f5d49e;margin:0;font-size:14px}
 #homeDirectory.salon-home .daily-date time{color:#eee6dc;margin:0;padding-left:11px;border-left:1px solid #f5d49e6e;font:450 13px/1 var(--sans)}
-#homeDirectory.salon-home .daily-topics:not([hidden]){display:inline-flex;gap:7px;margin:4px 0 11px;border-bottom:1px solid #faf1df30}
+#homeDirectory.salon-home .daily-topics:not([hidden]){display:inline-flex;gap:7px;margin:1px 0 8px;border-bottom:1px solid #faf1df30}
 #homeDirectory.salon-home .daily-topics button{
   min-width:44px;min-height:44px;border-radius:0;padding:0 5px;color:#e1e3e8;
   font:500 14px/1.5 var(--sans);background:none;cursor:pointer
@@ -327,7 +328,7 @@ html[data-home-layout=directory] body:has(#view-home.visible):not(.consultation-
   color:#fff9e9;text-shadow:0 1px 5px #08112255
 }
 #homeDirectory.salon-home .daily-tip{
-  margin:7px 0 14px;max-width:74%;min-height:3.1em;font:450 14px/1.55 var(--sans);
+  margin:4px 0 10px;max-width:74%;min-height:3.1em;font:450 14px/1.55 var(--sans);
   font-size:clamp(13px,4.2cqi,16px);color:#fff6ea;text-wrap:balance;text-shadow:0 1px 4px #081122
 }
 #homeDirectory.salon-home .daily-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
@@ -480,9 +481,13 @@ html[data-home-layout=directory]:has(#view-home.visible .salon-home) #tmTop{disp
 #homeDirectory .shelf-range dt{font-weight:600;color:#ffead0}
 #homeDirectory .shelf-range dd{margin:0;color:#dfd6ce}
 #homeDirectory .shelf-advice :focus-visible{outline:2px solid #e6c898;outline-offset:2px}
-/* Leave the free action above the fixed navigation on compact portrait screens. */
 @media (max-width:520px) and (max-height:915px) and (orientation:portrait){
-  #homeDirectory.salon-home .cover-volume > a{width:100%;max-height:max(270px,calc(100svh - 510px))}
-  #homeDirectory.salon-home .cover-caption:has(.shelf-scope){padding:58px 16px 16px}
   #homeDirectory.salon-home .daily-tip{min-height:0}
+}
+/* Compact spacing on short screens without cropping covers or shrinking tap targets. */
+@media (max-width:520px) and (max-height:760px) and (orientation:portrait){
+  .salon-home .cover-shelf{padding-top:9px}
+  #homeDirectory.salon-home .daily-opening{padding-block:11px}
+  #homeDirectory.salon-home .daily-topics:not([hidden]){margin:0 0 4px}
+  #homeDirectory.salon-home .daily-tip{margin:2px 0 7px}
 }
