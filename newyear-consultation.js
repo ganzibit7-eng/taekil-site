@@ -2396,6 +2396,7 @@
       const orderId=new URL(location.href).searchParams.get('annualOrder');
       let data=orderId?await request('checkout-status',null,{orderId}):await request('status');
       if(token!==version||!active)return;
+      if(orderId)window.TaekilCampaign?.annualReturn?.(data.paymentState);
       if(orderId&&data.paymentState!=='pending'){
         clearOrderReturn();
         if(data.paymentState==='missing')data=await request('status');

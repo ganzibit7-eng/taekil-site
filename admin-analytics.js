@@ -191,6 +191,17 @@
       ['buy_newyear','결제 버튼 선택'],['checkout_newyear','결제창 이동'],['annualCompanion','본편에서 다른 리포트로 이동']
     ].map(([field,label])=>[label,fmt(data.funnel.filter(day=>day.date>=start&&day.date<=end)
       .reduce((total,day)=>total+A.number(day[field]),0))]);
+    const moonDays=data.funnel.filter(day=>day.date>=start&&day.date<=end);
+    const moonSteps=[
+      ['moonLanding','광고 도착'],['moonStart','입력 시작'],['moonPreview','짧은 풀이 확인'],
+      ['moonLogin','로그인 시도'],['moonSignup','신규 가입 완료'],['moonTrial','한 달 풀이 완료'],
+      ['moonBuy','구매 버튼 선택'],['moonCheckout','결제창 연결'],['moonPaidView','결제 승인 후 복귀']
+    ].map(([field,label])=>[label,moonDays.reduce((sum,day)=>sum+A.number(day[field]),0)]);
+    const moonPanel=!funnelOK?'<p>통계를 불러오지 못했습니다.</p>':
+      !moonSteps.some(([,n])=>n)?'<p>이 기간에 기록된 황금빛 달 광고 활동이 없습니다. 집계 적용 전 실적은 포함되지 않습니다.</p>':
+      table(['단계','건수'],moonSteps.map(([label,n])=>[label,fmt(n)]),'기록 없음')+
+      '<p>도착 대비 신규 가입 '+ratio(moonSteps[4][1],moonSteps[0][1])+
+      ' · 결제창 연결 대비 승인 후 복귀 '+ratio(moonSteps[8][1],moonSteps[7][1])+'</p>';
     const instagramSteps=[
       ['igAnnualLanding','광고 랜딩 도착'],['igAnnualStart','정보 입력 시작'],['igAnnualPreview','짧은 풀이 확인'],
       ['igAnnualLogin','소셜 로그인 시도'],['igAnnualSignup','신규 가입 완료'],['igAnnualTrial','한 달 풀이 완료']
@@ -203,6 +214,11 @@
       <p>전체 유입의 행동 건수로, 재방문과 반복 선택도 포함합니다. 지면과 가격은 각각 절반 이상 보일 때 집계하며 예시에서 바로 결제한 경우도 포함합니다. 실제 승인 건수는 위 상품별 통계에서 확인하세요.</p>
       ${funnelOK?table(['행동','건수'],annualSteps,'기록이 없습니다.'):'행동 집계를 불러오지 못했어요.'}
     </details></section>
+    <section class="aa-panel"><h3>황금빛 달 · 인스타그램 신년운세</h3>
+      <p>moon_a · 선택 기간 · 한국시간 기준</p>${moonPanel}
+      <p>광고 유입 후 같은 탭에서 2시간 안에 발생한 단계별 건수입니다. 기존 회원도 결제할 수 있어요. 각 단계의 비율은 건수 비교이며 같은 회원을 추적하지 않습니다.</p>
+      <p>승인 후 복귀는 결제창에 연결된 뒤 사이트로 돌아와 승인 상태가 확인된 화면 기록입니다. 미복귀·통계 거부 시 누락되며 이후 환불은 반영되지 않습니다. 실제 매출은 주문 내역에서 확인하세요.</p>
+    </section>
     <section class="aa-panel"><h3>인스타그램 신년운세 광고</h3><p>새 광고 화면에서 집계한 단계별 건수입니다. 로그인 시도와 한 달 풀이에는 기존 회원도 포함됩니다.</p>${funnelOK
       ?table(['단계','건수'],instagramSteps.map(([label,count])=>[label,fmt(count)]),'선택한 기간에 기록이 없습니다.')
         +`<p>신규 가입 ÷ 광고 랜딩 도착 · ${instagramSteps[0][1]?ratio(instagramSteps[4][1],instagramSteps[0][1]):'—'}</p>`
