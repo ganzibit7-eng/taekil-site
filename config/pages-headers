@@ -1,0 +1,11 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:hash.:project.pages.dev/*
+  X-Robots-Tag: noindex
