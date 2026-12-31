@@ -117,10 +117,10 @@ test('pack and annual report share one lock through handoff, restoring on failur
   vm.runInContext(client, context);
   vm.runInContext(app.match(/async function purchaseQuestionPack\([^]*?\n}/)[0], context);
   vm.runInContext(annual,context);
-  let calls = 0, annualCalls=0, finish;
+  let calls = 0, annualCalls=0, reminders=0, finish;
   Object.assign(context,{
     loggedIn:()=>true,active:true,accountStore:{snapshot:()=>({}),current:()=>true},
-    version:0,purchaseVersion:null,trialOpen:false,timer:0,clearTimeout(){},jumpToAccount(){},
+    version:0,purchaseVersion:null,trialOpen:false,timer:0,clearTimeout(){},jumpToAccount(){},rememberOffer(){reminders++;},
     el:()=>({setAttribute(){}}),content:{querySelector:s=>s==='.newyear-purchase-action'?{after(){}}:null},load:async()=>{},message:()=>{},
     request:async()=>{annualCalls++;return {state:'owned'};}
   });
@@ -135,6 +135,7 @@ test('pack and annual report share one lock through handoff, restoring on failur
   await first;
   await context.purchase();
   assert.equal(annualCalls,0);
+  assert.equal(reminders,0);
   events.pageshow({persisted: true});
   assert.equal(button.disabled, false);
   context.request=async()=>{throw new Error('test payment unavailable');};
@@ -155,6 +156,7 @@ test('pack and annual report share one lock through handoff, restoring on failur
   context.loggedIn=()=>true;
   await context.purchase(true);
   assert.equal(annualCalls,2);
+  assert.equal(reminders,3); // failed preparation, fresh attempt, returned sign-in
   assert.deepEqual(metrics,['buy_newyear']);
 });
 

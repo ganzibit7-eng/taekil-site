@@ -18,14 +18,23 @@ test('browser telemetry cannot write confirmed payment or first-answer events an
 test('report visits count each entry and browser restoration, skip order returns and respect opt-out',async()=>{
  const vm=require('node:vm'),{webcrypto}=require('node:crypto');
  const events=[],clicks=new Map(),windowEvents=new Map();
- let visible='view-newyear',enabled=true,change;
+ let visible='view-newyear',enabled=true,allowed=true,change,currentUser=null;
  const location=new URL('https://taekilso.com/?utm_campaign=newyear#newyear');
  const context={location,URL,crypto:webcrypto,localStorage:{removeItem(){}},sessionStorage:new Map(),
    window:{TaekilCampaignCore:C,TaekilMetricsPreference:{enabled:()=>enabled},addEventListener:(type,cb)=>windowEvents.set(type,cb)},
-   canRecordVisitorAnalytics:()=>true,firebaseAuthSettled:Promise.resolve(),firebase:{auth:()=>({currentUser:null})},
+   canRecordVisitorAnalytics:()=>allowed,firebaseAuthSettled:Promise.resolve(),firebase:{auth:()=>({currentUser})},
    getSeoAttribution:()=>null,detectTrafficSource:()=>({channel:'direct'}),getKstDateKey:()=>'2026-12-04',
    recordVisit:null,recordTrafficSource:null,bumpStat:null,bumpDailyFunnel:null,bumpDailySeoLanding:null,AI_CHAT_URL:'https://fixture.invalid/api/ai-chat',
-   fetch:async(_,options)=>{events.push(JSON.parse(options.body));return {ok:true,status:200};},
+   fetch:async(_,options)=>{
+     const event=JSON.parse(options.body);
+     if(event.kind==='activity'){
+       assert.equal(options.headers.Authorization,undefined);
+       assert.equal(options.credentials,'omit');
+       assert.equal(options.referrerPolicy,'no-referrer');
+       assert.deepEqual(Object.keys(event).sort(),['eventId','field','kind']);
+     }
+     events.push(event);return {ok:true,status:200};
+   },
    document:{getElementById:id=>({id}),querySelector:()=>visible?{id:visible}:null,addEventListener:(type,cb)=>clicks.set(type,cb)},
    MutationObserver:class{constructor(cb){change=cb;}observe(){}}
  };
@@ -42,5 +51,18 @@ test('report visits count each entry and browser restoration, skip order returns
  windowEvents.get('pageshow')({persisted:true});await flush();assert.equal(entries(),3);
  assert.equal(new Set(events.filter(e=>e.field==='visitReport_newyear').map(e=>e.eventId)).size,3);
  visible='view-home';change();location.search='?annualOrder=test';visible='view-newyear';change();await flush();assert.equal(entries(),3);
+ visible='view-home';change();location.search='?eunwolReport=1';visible='view-eunwol';change();await flush();assert.equal(entries('eunwol'),0);
+ location.search='';change();await flush();assert.equal(entries('eunwol'),0);
+ visible='view-home';change();visible='view-eunwol';change();change();await flush();assert.equal(entries('eunwol'),1);
+ currentUser={uid:'member',isAnonymous:false,getIdToken:async()=>'test-token'};
+ const {activity}=context.window.TaekilCampaign;
+ const fields=['annualTrialEnd','annualPayReturn','annualOrderError','annualConsentExit','annualOfferResume','annualExcerpt',
+   'preview_eunwol','buy_eunwol','checkout_eunwol','openError_eunwol','read_eunwol'];
+ const start=events.length;
+ for(const field of [...fields,'moonExcerpt','annualPaid','purchases','paid_eunwol','unexpected'])await activity(field);
+ assert.deepEqual(events.slice(start).map(e=>e.field),fields);
+ allowed=false;await activity('annualTrialEnd');await activity('read_eunwol');allowed=true;
  visible='view-home';change();enabled=false;location.search='';visible='view-newyear';change();await flush();assert.equal(entries(),3);
+ for(const field of fields)await activity(field);
+ assert.deepEqual(events.slice(start).map(e=>e.field),fields);
 });
