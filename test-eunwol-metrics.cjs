@@ -6,12 +6,12 @@ const vm=require('node:vm');
 
 // Exercise the real offer and checkout code with no network, SDK or production host.
 function fixture({state='checkout',owner='test',failure,adminPreview=false,price=6900}={}){
-  const events=[],handoffs=[],storage=new Map();
+  const events=[],handoffs=[],storage=new Map(),journey=[];
   const node=()=>{
     const selectors=new Map(),listeners=new Map(),attrs=new Set();
     return {
       dataset:{},children:[],classList:{contains:()=>false},
-      append(...items){this.children.push(...items);},
+      append(...items){this.children.push(...items);},after(){},remove(){},showModal(){this.open=true;},close(){this.open=false;},
       replaceChildren(...items){this.children=items;},
       getBoundingClientRect:()=>({top:0,bottom:1000,height:0}),
       getAttribute:()=>null,hasAttribute:key=>attrs.has(key),
@@ -42,6 +42,12 @@ function fixture({state='checkout',owner='test',failure,adminPreview=false,price
     location,innerHeight:700,TaekilCampaign:{activity:field=>events.push(field)},
     TaekilReportCoupons:{previewPrice(){}},TaekilReportCouponUse:{control:node},
     TaekilAccountAge:{takeReturnedOffer:()=>null,takeCouponIntent:()=>false},
+    TaekilPrivacy:{confirmAI:async()=>false},
+    TaekilReportJourney:{
+      watch:(id,key)=>journey.push([id,key]),event:(id,key)=>journey.push([id,key]),
+      paid:id=>journey.push([id,'paid']),remember:id=>journey.push([id,'remember']),
+      returned:()=>false,benefit:()=>null
+    },
     PayApp:{setParam(){},setTarget(){},payrequest:()=>handoff('checkout')}
   });
   const context=vm.createContext({
@@ -56,6 +62,7 @@ function fixture({state='checkout',owner='test',failure,adminPreview=false,price
   window.TaekilAccountReport.request=async()=>({
     id:'a'.repeat(64),state,adminPreview,name:'은월의 귀인운 리포트',price,resumeUrl:'https://payapp.kr/example'
   });
+  if(failure==='prepare')window.TaekilAccountReport.request=async()=>{throw Error('Order offline');};
   run('eunwol-access.js');
   const access=window.TaekilEunwolAccess;
   const reader={
@@ -64,15 +71,15 @@ function fixture({state='checkout',owner='test',failure,adminPreview=false,price
       access.setMode('preview');
       access.offer(value);
     },
-    open(){access.setMode('book');}
+    open(){access.setMode('book');},clear(){access.setMode('story');}
   };
   frame.contentWindow={TaekilEunwolReader:reader};
   return {
-    events,handoffs,access,frame,actions,
+    events,handoffs,access,frame,actions,journey,
     preview:()=>access.openPreview({input},{name:'test'}),
     buy:()=>actions.children[0].onclick(),
     restore(){window.TaekilAccountAge.takeReturnedOffer=()=>input;frame.dispatch('load');},
-    login(){owner='test';window.dispatch('taekilso:authChanged');},
+    login(name='test'){owner=name;window.dispatch('taekilso:authChanged');},
     load(){frame.contentWindow={TaekilEunwolReader:reader};frame.dispatch('load');},
     resumeLink:()=>gate.querySelector('[role=status]').children.at(-1)
   };
@@ -144,6 +151,28 @@ test('an earlier order at a different price only counts on confirmed link select
   assert.deepEqual(f.events,['preview_eunwol','buy_eunwol','checkout_eunwol']);
 });
 
+test('Eunwol return opens the same offer without paying or leaking another account’s preview',async()=>{
+  const f=fixture({failure:'prepare'});
+  f.preview();
+  assert.equal(f.access.resumeOffer(),false);
+  await f.buy();
+  assert.deepEqual(f.journey,[['eunwol','end'],['eunwol','price'],['eunwol','remember'],['eunwol','error']]);
+  assert.equal(f.access.resumeOffer(),true);
+  assert.equal(f.events.filter(field=>field==='buy_eunwol').length,1);
+  assert.deepEqual(f.handoffs,[]);
+  f.login('second');
+  assert.equal(f.access.resumeOffer(),false);
+});
+
+test('Eunwol consent decline is separate from payment errors and a completed reading',async()=>{
+  const f=fixture({state:'paid'});
+  f.preview();
+  await f.buy();
+  assert.deepEqual(f.journey.at(-1),['eunwol','consent']);
+  assert.deepEqual(f.handoffs,[]);
+  assert.ok(!f.events.includes('read_eunwol'));
+});
+
 test('already owned reports count only after the book renders, excluding administrator previews',async()=>{
   for(const state of ['pending','paused','ready']){
     const f=fixture({state});
@@ -154,10 +183,12 @@ test('already owned reports count only after the book renders, excluding adminis
     f.load();
     f.load();
     assert.deepEqual(f.events.slice(2),state==='ready'?['read_eunwol']:[]);
+    assert.equal(f.journey.filter(([,step])=>step==='paid').length,state==='ready'?1:0);
     assert.deepEqual(f.handoffs,[]);
   }
   const admin=fixture({state:'ready',adminPreview:true});
   admin.preview();
   await admin.buy();
   assert(!admin.events.includes('read_eunwol'));
+  assert.ok(!admin.journey.some(([,step])=>step==='paid'));
 });

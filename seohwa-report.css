@@ -799,6 +799,22 @@ body:has(.seohwa-report-dialog[open]) {overflow:hidden}
 .sr-pages > .sr-paper + .sr-toc {border-top:1px solid var(--wealth-rule)}
 .sr-gate .sr-access-methods {border-top:1px solid #66554c;margin-top:18px}
 .sr-gate .sr-access-methods > button {width:100%}
+#seohwaReportBody .sr-gate .sr-offer-interest {
+  margin:12px 0 6px;color:var(--sr-gold);font:500 14px/1.6 var(--sans);
+}
+#seohwaReportBody .sr-gate .sr-offer-echo{
+  color:var(--sr-cream);background:none;border:0;padding:0;margin:0 0 20px;
+  font:500 clamp(17px,4.35vw,20px)/1.72 var(--serif);letter-spacing:-.025em;
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;
+}
+#seohwaReportBody .sr-gate .sr-account-hint {margin:0 0 12px;font:400 14px/1.65 var(--sans);color:#ead7c4;word-break:keep-all}
+#seohwaReportBody .sr-gate .sr-payment-note.report-offer-price {margin:12px 0;color:#efdbc4;word-break:keep-all}
+#seohwaReportBody .sr-gate .sr-payment-note.report-offer-price strong{color:#ffe2bc;font-size:1.12rem}
+#seohwaReportBody :is(.sr-access-methods,.sr-wealth-quick) > .sr-primary{
+  font-size:clamp(14px,4vw,16px);line-height:1.45;letter-spacing:-.03em;min-height:50px;
+  padding-inline:6px;word-break:keep-all;overflow-wrap:anywhere
+}
+#seohwaReportBody .sr-gate :focus-visible {outline:2px solid #e9c68f;outline-offset:3px}
 :is(#view-topic-love,#view-topic-wealth,#view-topic-reunion,#view-topic-career) .serial-pause {white-space:pre-line}
 :is(#view-topic-love,#view-topic-wealth,#view-topic-reunion,#view-topic-career) .serial-hero .consultation-story-actions .report-story-read {
   color:#231d24;background:var(--story-tone);font-weight:700;padding-inline:clamp(9px,3.5vw,16px);

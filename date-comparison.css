@@ -541,3 +541,31 @@ dialog.date-export-preview p { font:400 14px/1.65 var(--sans); color:#d7cabc; ma
 .date-export-actions .btn { padding:10px; min-height:48px; margin:0; color:#31241a; background:#e6c799; }
 .date-report-result .date-plan-calendar { margin:18px auto 6px; }
 .date-report-result .date-plan-consult { display:block; margin:0 auto; color:#65472d; }
+
+#view-tool .date-report-offer > .date-offer-heading {
+  color:#f9edda; text-wrap:balance; margin:.5rem 0 .8rem; font-size:clamp(22px,5vw,27px);
+}
+#view-tool .date-report-offer > .date-offer-next {margin:0 0 12px;line-height:1.8;color:#e4d7ca}
+#view-tool .date-report-offer > .date-report-selection{
+  display:flex;flex-wrap:wrap;column-gap:16px;row-gap:3px;
+  padding:11px 0;margin:12px 0;list-style:none;color:#ead0a7;
+  border-top:1px solid #c4a67c50;font:500 .91rem/1.62 var(--sans)
+}
+#view-tool .date-journey-price{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;
+  padding-top:15px;margin:16px 0 6px;border-top:1px solid #c4a67c55;
+  color:#d9cbbd;font:400 .84rem/1.6 var(--sans);scroll-margin-top:92px
+}
+#view-tool .opening-report-gate .date-journey-price {margin-top:0;border-top:0;padding-top:0}
+#view-tool .date-journey-price strong {font-size:1.29rem;color:#f5ddba;letter-spacing:-.025em}
+#view-tool .date-report-offer button[data-checkout-action],
+#view-tool .date-journey-dock .sr-primary{
+  width:100%;margin:0;min-height:49px;color:#302419;background:#e8cba3;
+  border:0;border-radius:7px;padding-inline:7px;font:650 clamp(14px,4vw,16px)/1.55 var(--sans);letter-spacing:-.025em;
+  word-break:keep-all
+}
+#view-tool .date-report-offer .report-expiry-note{font:400 .85rem/1.55 var(--sans);margin:9px 0;color:#d4c3b6}
+#view-tool .date-report-offer:has(.date-journey-dock:not([hidden])){padding-bottom:80px}
+#view-tool .date-journey-dock[hidden]{display:none!important}
+#view-tool .date-report-offer > .report-guest-coupon {width:100%}
+#view-tool .date-report-offer > .purchase-folios:not([hidden]) {margin-top:6px}

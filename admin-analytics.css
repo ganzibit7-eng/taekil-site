@@ -229,46 +229,69 @@ body.admin-exclusive-mode #adminShortcutList button {min-height:52px;padding:10p
   #view-admin :is(input:not([type=checkbox],[type=radio],[type=button],[type=submit]),textarea,select) {font-size:max(16px,1em)}
 }
 #aaStagesTitle{scroll-margin-top:100px}
-.aa-annual {word-break:keep-all;overflow-wrap:anywhere}
-.aa-annual h4 {margin:22px 0 8px;font:600 16px/1.5 var(--sans);color:var(--desk-accent)}
-.aa-annual p,.aa-annual>p {margin:8px 0;color:var(--desk-muted);line-height:1.65}
-.aa-annual summary {
+:is(.aa-annual,.aa-journey) {word-break:keep-all;overflow-wrap:anywhere}
+.aa-annual h4,.aa-journey-groups h5 {margin:22px 0 8px;font:600 16px/1.5 var(--sans);color:var(--desk-accent)}
+:is(.aa-annual,.aa-journey) p {margin:8px 0;color:var(--desk-muted);line-height:1.65}
+:is(.aa-annual,.aa-journey) summary {
   min-height:44px;align-content:center;cursor:pointer;padding:8px 0;
   font:600 16px/1.5 var(--sans);color:var(--desk-accent)
 }
-.aa-annual dl,.aa-annual dd {margin:0}
-.aa-annual dd {color:var(--desk-ink);font-variant-numeric:tabular-nums}
-.aa-annual .aa-annual-summary {
+:is(.aa-annual,.aa-journey) :is(dl,dd) {margin:0}
+:is(.aa-annual,.aa-journey) dd {color:var(--desk-ink);font-variant-numeric:tabular-nums}
+.aa-annual .aa-annual-summary,.aa-journey .aa-journey-summary {
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
   margin:16px 0;background:var(--desk-rule);border:1px solid var(--desk-rule);border-radius:6px;overflow:hidden
 }
-.aa-annual-summary>div {padding:clamp(12px,2vw,20px);background:var(--desk-paper)}
-.aa-annual-summary dt {font:400 14px/1.5 var(--sans);color:var(--desk-muted)}
-.aa-annual-summary dd {margin-top:6px;font:600 clamp(21px,2.5vw,27px)/1.3 var(--sans)}
-.aa-annual-summary>div:last-child {background:#322b27}
-.aa-annual-summary>div:last-child dd,.aa-annual-groups sup,.aa-annual p b {color:var(--desk-accent)}
-.aa-annual-groups {
+:is(.aa-annual-summary,.aa-journey-summary)>div {padding:clamp(12px,2vw,20px);background:var(--desk-paper)}
+:is(.aa-annual-summary,.aa-journey-summary) dt {font:400 14px/1.5 var(--sans);color:var(--desk-muted)}
+:is(.aa-annual-summary,.aa-journey-summary) dd {margin-top:6px;font:600 clamp(21px,2.5vw,27px)/1.3 var(--sans)}
+:is(.aa-annual-summary,.aa-journey-summary)>div:last-child {background:#322b27}
+:is(.aa-annual-summary,.aa-journey-summary)>div:last-child dd,:is(.aa-annual-groups,.aa-journey-groups) sup,:is(.aa-annual,.aa-journey) p b {color:var(--desk-accent)}
+:is(.aa-annual-groups,.aa-journey-groups) {
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
   gap:0 clamp(18px,3vw,36px);margin-bottom:16px
 }
-.aa-annual-groups dl>div {
+:is(.aa-annual-groups,.aa-journey-groups) dl>div {
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;
   font-size:15px;padding:10px 0;border-top:1px solid var(--desk-rule)
 }
-.aa-annual-groups dt {color:var(--desk-muted)}
-.aa-annual-groups dd {font-weight:600;text-align:right}
-.aa-annual-groups sup {line-height:0;margin-left:3px}
+:is(.aa-annual-groups,.aa-journey-groups) dt {color:var(--desk-muted)}
+:is(.aa-annual-groups,.aa-journey-groups) dd {font-weight:600;text-align:right}
+:is(.aa-annual-groups,.aa-journey-groups) sup {line-height:0;margin-left:3px}
 .aa-annual .aa-table-wrap :is(th,td) {padding-block:9px;font-size:15px}
 .aa-annual .aa-table-wrap thead th {font-size:14px;color:var(--desk-muted)}
 .aa-annual [data-moon-days] tbody th {white-space:nowrap}
 @media(max-width:680px){
-  .aa-annual .aa-annual-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .aa-annual-summary>div {display:flex;flex-direction:column;justify-content:space-between}
+  .aa-annual .aa-annual-summary,.aa-journey .aa-journey-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(.aa-annual-summary,.aa-journey-summary)>div {display:flex;flex-direction:column;justify-content:space-between}
   .aa-annual .aa-table-wrap :is(th,td) {padding-inline:4px}
 }
 @media(max-width:380px){
-  .aa-annual-summary dt {font-size:13px}
+  :is(.aa-annual-summary,.aa-journey-summary) dt {font-size:13px}
   .aa-annual .aa-table-wrap :is(th,td) {font-size:14px}
+}
+.aa-journey>header {
+  display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap
+}
+.aa-journey h4,.aa-product-heading {
+  margin:0;color:var(--desk-ink);font:600 18px/1.5 var(--sans)
+}
+.aa-product-heading {margin:24px 0 12px}
+.aa-journey label {
+  display:flex;align-items:center;gap:10px;max-width:100%;
+  color:var(--desk-muted);font:500 14px/1.5 var(--sans)
+}
+.aa-journey select {
+  min-height:44px;min-width:0;padding:6px 10px;border:1px solid #685c58;border-radius:6px;
+  background:#242022;color:var(--desk-ink);color-scheme:dark;font:500 16px/1.5 var(--sans)
+}
+.aa-journey select:focus-visible {outline:2px solid var(--desk-accent);outline-offset:2px}
+@media(max-width:640px){
+  .aa-journey label {width:100%}
+  .aa-journey select {flex:1}
+}
+@media(max-width:360px){
+  .aa-journey label {display:grid;gap:5px}
 }
 .aa-stage-list article{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);align-items:center;padding:14px 0;border-top:1px solid var(--desk-rule)}
 .aa-stage-list h4{margin:0;font:600 16px/1.5 var(--sans);color:var(--desk-ink)}

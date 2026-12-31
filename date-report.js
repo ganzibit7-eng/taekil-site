@@ -15,6 +15,27 @@
   let requestId = 0;
   let libraryOwner = accountStore.owner();
   let displayedOffer=null;
+  let returnPoint=null;
+  const journeyId=event=>event==='이사'?'moving':event==='개업'?'opening':'date';
+  // Keep the existing comparison in this document only. Never store birthdays, dates or scores.
+  function rememberComparison(comparison,token){
+    returnPoint={comparison,token,at:Date.now()};
+  }
+  function resume(id){
+    if(!returnPoint||journeyId(returnPoint.comparison.event)!==id||
+      !accountStore.current(returnPoint.token)||Date.now()-returnPoint.at>=86400000)return false;
+    const {comparison}=returnPoint;
+    goTo('tool',comparison.event);
+    return window.TaekilDateReport.restore?.(comparison)===true;
+  }
+  function dateRead(result,record) {
+    if(record.adminPreview)return;
+    const id=journeyId(record.report.event);
+    if(returnPoint?.comparison.event===record.report.event)returnPoint=null;
+    window.TaekilCampaign?.activity('read_date');
+    window.TaekilReportJourney?.event(id,'read');
+    window.TaekilReportJourney?.paid(id,result);
+  }
 
   function node(tag,text,className) {
     const element = document.createElement(tag);
@@ -469,15 +490,21 @@
     return host;
   }
 
-  function comparisonNext(comparison){
+  function comparisonNext(comparison,points){
     const {days,event,partner}=comparison;
     const date=days[0].slice(0,4)===days[1].slice(0,4)?shortDay:dayLabel;
     const pair=date(days[0])+' · '+date(days[1]);
-    const scope=days.length===2
-      ? pair+' 두 날의 점수를 봤어요.'
-      : pair+' 두 날을 먼저 봤어요. 남은 '+(days.length-2)+'개 후보까지 한 표에서 비교해요.';
+    const scored=points?.length===2&&points.every(Number.isFinite);
+    let scope=pair+' 두 날을 먼저 비교했어요.';
+    if(scored){
+      const lead=points[0]>points[1]?0:1;
+      const gap=Math.abs(points[0]-points[1]);
+      scope=gap?date(days[lead])+'의 점수가 '+date(days[1-lead])+'보다 '+gap+'점 높아요.'
+        :pair+' 두 날 모두 '+points[0]+'점으로 같아요.';
+    }
+    if(days.length>2)scope+=' 남은 '+(days.length-2)+'개 후보도 본편에서 함께 비교해요.';
     const cue={
-      '이사':'첫 후보에 승강기 예약이 어렵다면 어느 날로 옮길까요? 날짜별 가점의 이유와 대안, 이사업체에 확인할 말까지 짚어요.',
+      '이사':'승강기 예약이 어렵다면 어느 날로 옮길까요? 날짜별 가점의 이유와 대안, 이사업체에 확인할 말까지 짚어요.',
       '개업':'가오픈 일정을 먼저 잡아도 될까요? 후보별 순위와 근거를 읽고, 계약부터 첫 주문까지 준비할 시간을 가늠해 보세요.',
       '결혼식':'원하는 예식장에 한 날짜만 남았다면 무엇을 확인할까요?',
       '계약체결':'서명할 날을 정하기 전에 어떤 조건부터 확인할까요?'
@@ -486,17 +513,27 @@
     return scope+' '+(cue||'날짜를 확정하기 전에 무엇부터 확인할까요?')+' '+(partner?'두 사람':'본인')+'의 사주에 비춰 '+event+' 후보별 순위와 이유를 읽고, 미리 물어볼 말도 챙겨 가세요.';
   }
 
-  function offer(comparison,recordPreview=true) {
+  function offer(comparison,recordPreview=true,points) {
+    const id=journeyId(comparison.event);
+    const journey=window.TaekilReportJourney;
+    const theme=({
+      '결혼식':['예식일','예식 날짜 비교','예식장과 하객 일정을 함께 맞추려면'],
+      '계약체결':['계약일','계약 날짜 비교','서명과 지급 일정을 맞추려면'],
+      '이사':['이삿날','이사 날짜 비교','이삿날에 잔금과 열쇠 인도가 겹친다면'],
+      '개업':['개업일','개업 준비','첫 영업 전에 시험할 시간이 있으려면']
+    })[comparison.event]||['후보일','정밀 택일','두 날짜에서 정할 일'];
+    const [dayName,subject,prompt]=theme;
     const adminPreview=client.canPreviewAsAdmin();
     const moving=comparison.event==='이사';
     const opening=comparison.event==='개업';
     const card = node('section','','date-report-offer');
     if(opening)card.classList.add('opening-report-offer');
     card.append(window.TaekilPaidPageSample.turn(opening?'opening':moving?'moving':'date',''));
-    card.append(node('span','후보일 '+comparison.days.length+'개','payment-eyebrow'),
-      node('h3',moving?'담원의 이사 날짜 비교':opening?'기윤의 개업 준비 리포트':adminPreview?'정밀 택일 · 관리자용':'정밀 택일 1건권 · 5,900원'),
-      node('p',comparisonNext(comparison)),
-      node('p',adminPreview?'결제 없이 정밀 비교를 열 수 있어요.':client.retentionNotice,'report-expiry-note'));
+    const heading=node('h3',prompt,'date-offer-heading');
+    const next=node('p',comparisonNext(comparison,points),'date-offer-next');
+    const byline=(moving?'담원의 ':opening?'기윤의 ':'정밀 택일 · ')+subject;
+    card.append(node('span',byline+(adminPreview?' · 관리자용':''),'payment-eyebrow'),heading,next);
+    if(adminPreview)card.append(node('p','결제 없이 정밀 비교를 열 수 있어요.','report-expiry-note'));
     const length=node('p','','report-offer-length');
     const standardPages=opening?9:moving?7:6;
     length.append(node('strong','A4 기준 약 '+(standardPages+comparison.days.length)+'쪽'),
@@ -505,6 +542,10 @@
     const confirmation = node('ul','','date-report-selection');
     for (const day of comparison.days) confirmation.append(node('li',dayLabel(day)));
     card.append(confirmation);
+    if(!adminPreview){
+      card.append(window.TaekilPurchaseFolios(id));
+      journey?.watch(id,'end',next);
+    }
     const status = node('p');
     status.setAttribute('role','status');
     const paused = node('p','신규 결제를 잠시 중단했어요. 정밀 택일이 포함된 기존 이용권 보유자는 아래에서 정밀 비교를 열 수 있어요.');
@@ -514,7 +555,7 @@
       if (!card.isConnected || !card.closest('#view-tool.visible')) return false;
       const token = accountStore.snapshot();
       if (!token.owner) {
-        client.openOfferLogin('tool',comparison);
+        client.openOfferLogin('tool',comparison,false,false);
         status.textContent = '로그인한 뒤 아래 버튼을 다시 눌러 주세요.';
         return false;
       }
@@ -525,10 +566,10 @@
       if (!accountStore.current(token) || !card.isConnected || !card.closest('#view-tool.visible')) return false;
       if (data.state === 'ready') {
         if(data.id&&accountStore.getItem(pendingKey)===data.id)accountStore.removeItem(pendingKey);
-        if(!data.adminPreview)window.TaekilCampaign?.activity('read_date');
         const result=reportCard(data);
         window.TaekilReportReview?.mount(result,'date',data);
         card.replaceChildren(result,node('p','내 기록에 저장했어요.'));
+        dateRead(result,data);
         client.revealReportStart(result);
         return false;
       }
@@ -548,10 +589,15 @@
         return false;
       }
       if(data.state==='resume') {
-        return client.showResume(status,data,pendingKey,purchase ? 5900 : undefined,'date');
+        return client.showResume(status,data,pendingKey,purchase ? 5900 : undefined,'date',id);
+      }
+      if(data.state!=='checkout'){
+        if(purchase)journey?.event(id,'error');
+        status.textContent='주문 상태를 확인하지 못했어요. 내 기록에서 구매 내역을 확인해 주세요.';
+        return false;
       }
       const opened=client.pay(data,{price:5900,name:'정밀 택일 1건권',pendingKey,
-        metricTopic:'date',returnFlag:'dateReport',memo:'선택한 후보일 2~5개 정밀 비교 리포트 1건'});
+        metricTopic:'date',journeyId:id,returnFlag:'dateReport',memo:'선택한 후보일 2~5개 정밀 비교 리포트 1건'});
       if (!opened) status.textContent='결제 정보를 확인하지 못했어요. 다시 시도해 주세요.';
       return opened;
     }
@@ -563,35 +609,60 @@
       catch(error) { status.textContent = error.message; }
       finally { included.disabled = false; }
     });
-    const buy = action(opening?(accountStore.owner()?'':'로그인 후 ')+'5,900원 결제하기':'5,900원 · 정밀 비교 구매',async () => {
-      window.TaekilCampaign?.activity('buy_date');
-      if (!accountStore.owner()) { client.openOfferLogin('tool',comparison); return; }
+    const buy = action((accountStore.owner()?'':'로그인 후 ')+subject+' 결제하기',async () => {
+      if(!card.closest('#view-tool.visible')||!checkout.requireOpen())return;
+      const token=accountStore.snapshot();
+      if(!token.owner){
+        window.TaekilCampaign?.activity('buy_date');
+        journey?.event(id,'buy');
+        client.openOfferLogin('tool',comparison);
+        return;
+      }
       try {
         await checkout.run(async () => {
-          if (!await checkout.loadSdk()) {
+          window.TaekilCampaign?.activity('buy_date');
+          journey?.event(id,'buy');
+          rememberComparison(comparison,token);
+          journey?.remember(id);
+          const loaded=await checkout.loadSdk();
+          if(!accountStore.current(token)||!card.closest('#view-tool.visible'))return false;
+          if (!loaded) {
+            window.TaekilCampaign?.activity('openError_date');
+            journey?.event(id,'openError');
             status.textContent='결제창에 연결하지 못했어요. 이 버튼을 눌러 다시 시도해 주세요.';
             return false;
           }
           return submit(true);
         });
-      } catch(error) { status.textContent = error.message; }
+      } catch(error) {
+        if(accountStore.current(token)&&card.closest('#view-tool.visible')){
+          journey?.event(id,'error');
+          status.textContent=error.message;
+        }
+      }
     },opening?'sr-primary':'btn btn-primary');
     buy.setAttribute('data-checkout-action','');
-    if(!adminPreview)window.TaekilReportCoupons.previewPrice(buy,5900,opening?'{price} 결제하기':'정밀 비교 · {off} 할인 → {price}');
-    if(recordPreview)window.TaekilCampaign?.activity('preview_date');
+    if(recordPreview&&!adminPreview){
+      window.TaekilCampaign?.activity('preview_date');
+      journey?.event(id,'preview');
+    }
     const methods=opening?node('section','','sr-access-methods'):card;
     if(opening){
       const gate=node('section','','sr-gate opening-report-gate');
       gate.append(node('h3','전체 리포트로 이어 읽기'));
-      const price=node('p','','sr-payment-note report-offer-price');
-      price.append(node('strong','5,900원'),node('span',client.retentionNotice+' · 자동 갱신 없음'));
-      if(!adminPreview)window.TaekilReportCoupons.previewPrice(price.firstElementChild,5900);
-      if(!adminPreview){price.dataset.checkoutAction='';gate.append(price);}
-      methods.append(node('h4',adminPreview?'관리자 열람':'결제 또는 쿠폰 사용'));
+      if(adminPreview)methods.append(node('h4','관리자 열람'));
       gate.append(methods);
       card.append(gate);
     }
-    if(!adminPreview)methods.append(paused,checkout.statusNote(),buy);
+    const price=node('p','','date-journey-price');
+    if(!adminPreview){
+      const benefit=!accountStore.owner()&&journey?.benefit(id);
+      if(benefit)methods.append(benefit);
+      price.append(node('strong','5,900원'),node('span','1회 결제 · 자동 갱신 없음'));
+      window.TaekilReportCoupons.previewPrice(price.firstElementChild,5900);
+      methods.append(price,paused,checkout.statusNote(),buy,node('p',client.retentionNotice,'report-expiry-note'));
+      journey?.watch(id,'price',price);
+    }
     if(!opening) methods.append(included);
     if(!adminPreview && accountStore.owner()){
       const coupon=window.TaekilReportCouponUse.control('taekilso_date_report',passId=>submit(false,false,passId));
@@ -602,7 +673,12 @@
     }
     if(opening) methods.append(included);
     methods.append(status);
-    if(!adminPreview)methods.append(window.TaekilPurchaseFolios(opening?'opening':moving?'moving':'date'));
+    if(!recordPreview&&!adminPreview&&accountStore.owner()&&journey?.returned(id)){
+      rememberComparison(comparison,accountStore.snapshot());
+      requestAnimationFrame(()=>{
+        if(card.closest('#view-tool.visible'))price.scrollIntoView({block:'center',behavior:'instant'});
+      });
+    }
     const example=offerExample(comparison.event);
     const back=action('내 후보일의 정밀 비교로 돌아가기',()=>{
       const heading=card.querySelector('h3');
@@ -611,14 +687,25 @@
       heading.scrollIntoView({block:'start',behavior:'instant'});
     },'date-report-text-button');
     card.append(example,back);
-    if(opening){
-      const quick=node('div','','opening-quick opening-offer-quick');
-      quick.append(action(adminPreview?'관리자 열람으로 이동':'전체 리포트 열기 · 5,900원 또는 쿠폰',()=>window.TaekilOpeningReport.jump(methods.querySelector('h4')),'sr-primary'));
-      if(!adminPreview)window.TaekilReportCoupons.previewPrice(quick.firstElementChild,5900,'전체 열기 · {off} 할인 → {price}');
+    if(!adminPreview&&window.IntersectionObserver){
+      const quick=node('div','','opening-quick opening-offer-quick date-journey-dock');
+      quick.hidden=true;
+      const label=dayName+' 본편 보기';
+      quick.append(action(label+' · 5,900원',()=>window.TaekilOpeningReport.jump(price,'center'),'sr-primary'));
+      window.TaekilReportCoupons.previewPrice(quick.firstElementChild,5900,label+' · 쿠폰가 {price}');
       card.append(quick);
-      window.TaekilOpeningReport.trackDock(quick,adminPreview?included:methods);
+      const seen=new Set();
+      const observer=new IntersectionObserver(entries=>{
+        if(!quick.isConnected){observer.disconnect();return;}
+        for(const entry of entries)entry.isIntersecting?seen.add(entry.target):seen.delete(entry.target);
+        quick.hidden=!seen.has(card.closest('.tool-exact-results'))||seen.has(price)||seen.has(buy)||seen.has(included)||seen.has(status);
+      },{rootMargin:'-74px 0px -84px'});
+      requestAnimationFrame(()=>{
+        const results=card.closest('.tool-exact-results');
+        if(quick.isConnected&&results)for(const element of [results,price,buy,included,status])observer.observe(element);
+      });
     }
-    displayedOffer={card,comparison};
+    displayedOffer={card,comparison,points};
     return card;
   }
 
@@ -640,9 +727,13 @@
         const result=reportCard(record);
         window.TaekilReportReview?.mount(result,'date',record);
         detail.append(result);
+        dateRead(result,record);
         if(open&&detail.closest('#view-history.visible'))client.revealReportStart(result);
       }
-      if(!record.adminPreview)window.TaekilCampaign?.activity('read_date');
+      else if(!record.adminPreview){
+        window.TaekilCampaign?.activity('read_date');
+        window.TaekilReportJourney?.event(journeyId(record.report.event),'read');
+      }
     });
     detail.open = open;
     return detail;
@@ -702,9 +793,10 @@
         comparison.hidden = true;
       }
       displayedOffer=null;
+      returnPoint=null;
     }else if(owner && displayedOffer?.card.isConnected){
       const previous=displayedOffer;
-      previous.card.replaceWith(offer(previous.comparison,false));
+      previous.card.replaceWith(offer(previous.comparison,false,previous.points));
     }
     libraryOwner = owner;
     requestId++;
@@ -733,5 +825,5 @@
   if (movingExample) movingExample.append(exampleDisclosure(null,'이사'));
   const openingExample=document.querySelector('[data-opening-report-example]');
   if(openingExample)openingExample.append(exampleDisclosure(null,'개업'));
-  window.TaekilDateReport = {offer,movingPreview};
+  window.TaekilDateReport = {offer,movingPreview,resume};
 })();

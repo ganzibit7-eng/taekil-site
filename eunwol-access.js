@@ -33,6 +33,18 @@
   let latestEntry=null;
   let pendingPreview=null;
   let reopenOffer=false;
+  let latestOffer=null,companion=null;
+  const topics=['일을 잇는 인연','돈과 인연','가까운 인연'];
+  function resumeOffer(){
+    if(!latestOffer||!accountStore.current(latestOffer.token)||!selected||
+      selected!==latestOffer.input||gate.hidden||view.dataset.reader!=='preview')return false;
+    const age=Date.now()-latestOffer.at;
+    if(age<0||age>=86400000){latestOffer=null;return false;}
+    goTo(route);
+    mount();
+    requestAnimationFrame(toGate);
+    return true;
+  }
   let owner=accountStore.owner();
   let revision=0;
   let readyReport=null;
@@ -69,7 +81,9 @@
   }
   function setMode(mode){
     view.dataset.reader=mode;
+    if(mode!=='book'&&companion){companion.remove();companion=null;}
     if(mode!=='preview'){
+      latestOffer=null;
       gate.hidden=true;
       gate.querySelector('.eunwol-actions').replaceChildren();
       gate.querySelector('[role=status]').replaceChildren();
@@ -162,7 +176,16 @@
     const target=reader();
     if(target){
       target.open(data.report,data.expiresAtMs);
-      if(!data.adminPreview)window.TaekilCampaign?.activity('read_eunwol');
+      if(!data.adminPreview){
+        window.TaekilCampaign?.activity('read_eunwol');
+        if(window.TaekilReportJourney){
+          companion?.remove();
+          companion=document.createElement('div');
+          companion.className='ew-companion';
+          frame.after(companion);
+          window.TaekilReportJourney.paid(route,companion);
+        }
+      }
     }else readyReport=data;
     if(accountStore.getItem(pendingKey)===data.id)accountStore.removeItem(pendingKey);
     if(panel.open)panel.close();
@@ -206,7 +229,10 @@
         status.textContent='본편 작성에 필요한 AI 동의를 확인하고 있어요.';
         const agreed=await window.TaekilPrivacy?.confirmAI(generationBody);
         if(!active())return;
-        if(!agreed){retry('본편을 만들려면 AI 풀이 안내를 확인해 주세요. 리포트 이용 내역은 내 기록에 남아 있어요.');return;}
+        if(!agreed){
+          if(!data.adminPreview)window.TaekilReportJourney?.event(route,'consent');
+          retry('본편을 만들려면 AI 풀이 안내를 확인해 주세요. 리포트 이용 내역은 내 기록에 남아 있어요.');return;
+        }
         showProgress();
         result=await send({operation:'generate',id:data.id},token);
       }
@@ -268,6 +294,10 @@
     const version=++revision;
     const status=gate.querySelector('[role=status]');
     const actions=gate.querySelector('.eunwol-actions');
+    const subject=topics[input.topic]||'귀인운';
+    gate.querySelector('h2').textContent=subject+', 누구에게 먼저 손을 내밀까요?';
+    dockButton.textContent=subject+' 보기 · '+price.toLocaleString('ko-KR')+'원';
+    window.TaekilReportCoupons.previewPrice(dockButton,price,subject+' 보기 · 쿠폰가 {price}');
     const guide=gate.querySelector('.ew-next-reading');
     if(guide){
       const helper=frame.contentDocument?.querySelector('#preview:not([hidden]) .preview-leaf h2')?.textContent;
@@ -284,25 +314,43 @@
     requestAnimationFrame(updateDock);
     if(jump)requestAnimationFrame(toGate);
     const token=accountStore.snapshot();
+    window.TaekilReportJourney?.watch(route,'end',guide);
+    window.TaekilReportJourney?.watch(route,'price',gate.querySelector('.ew-price strong'));
     if(!token.owner){
       status.textContent='로그인 후에도 입력한 정보가 그대로 이어져요.';
-      actions.append(button('로그인 후 6,900원 결제하기',()=>login(false),true),
+      const benefit=window.TaekilReportJourney?.benefit(route);
+      if(benefit)actions.append(benefit);
+      actions.append(button('로그인 후 6,900원 결제하기',()=>{
+        if(!current(token,version)||gate.hidden)return;
+        window.TaekilCampaign?.activity('buy_eunwol');
+        login(false);
+      },true),
         button('로그인 후 쿠폰 사용',()=>login(true)));
       return;
     }
-    const buy=button(price.toLocaleString('ko-KR')+'원 결제하기',async()=>{
+    const buy=button(subject+' · '+price.toLocaleString('ko-KR')+'원 결제하기',async()=>{
       if(!current(token,version)||gate.hidden||!checkout.requireOpen())return;
       try{
         await checkout.run(async()=>{
           window.TaekilCampaign?.activity('buy_eunwol');
+          latestOffer={token,input,at:Date.now()};
+          window.TaekilReportJourney?.remember(route);
           const loaded=await checkout.loadSdk();
           if(!current(token,version)||gate.hidden)return false;
           if(!loaded){
             window.TaekilCampaign?.activity('openError_eunwol');
+            status.textContent='결제창에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.';
             return false;
           }
-          const data=await client.withDiscount(price,benefit=>send({operation:'prepare',comparison:input,checkout:true,
-            allowResume:true,expectedPrice:price,...benefit},token),()=>current(token,version)&&!gate.hidden,'은월의 귀인운');
+          const prepare=async benefit=>{
+            try{return await send({operation:'prepare',comparison:input,checkout:true,
+              allowResume:true,expectedPrice:price,...benefit},token);}
+            catch(error){
+              if(current(token,version)&&!gate.hidden)window.TaekilReportJourney?.event(route,'error');
+              throw error;
+            }
+          };
+          const data=await client.withDiscount(price,prepare,()=>current(token,version)&&!gate.hidden,'은월의 귀인운');
           if(!data||!current(token,version)||gate.hidden)return false;
           switch(data.state){
             case 'ready':
@@ -332,13 +380,14 @@
     const paused=document.createElement('p');
     paused.dataset.checkoutPaused='';
     paused.textContent='현재 신규 결제를 잠시 중단했어요.';
-    window.TaekilReportCoupons.previewPrice(buy,price,'{price} 결제하기');
+    window.TaekilReportCoupons.previewPrice(buy,price,subject+' · {price} 결제하기');
     actions.append(buy,paused,checkout.statusNote(),useCoupon);
     useCoupon.addEventListener('toggle',()=>{
       if(useCoupon.open&&visible()&&!gate.hidden)useCoupon.scrollIntoView({block:'nearest',behavior:'instant'});
     });
     if(openCoupon)useCoupon.open=true;
     client.resumeCoupon(route,input,useCoupon);
+    if(window.TaekilReportJourney?.returned(route))latestOffer={token,input,at:Date.now()};
   }
 
   async function library(before=null) {
@@ -592,6 +641,8 @@
     if(owner&&next!==owner){
       setChatReturn(null);
       readyReport=null;
+      latestOffer=null;
+      if(companion){companion.remove();companion=null;}
       pendingPreview=null;
       latestEntry=null;
       reopenOffer=false;
@@ -619,7 +670,7 @@
         return [{name:String(profile.name||'나').slice(0,20),ymd,hourValue:String(profile.hourValue??'unknown'),cal:profile.calType==='lunar'?(profile.isLeap?2:1):0}];
       });
     },
-    scroll,offer,showHistory,setMode,ask,startIntake,openPreview
+    scroll,offer,showHistory,setMode,ask,startIntake,openPreview,resumeOffer
   });
   mount();
 })();

@@ -683,6 +683,33 @@
     return first;
   }
 
+  const offerSubjects={
+    seohwa:['맞는 인연','관계의 속도','대화의 시기'],
+    dogyeom:['수입 기회','내게 남는 돈','함께 쓰는 돈'],
+    ijun:['연락의 시기','인연의 방향'],
+    mujin:['내 일의 강점','이직의 조건','성과의 시기']
+  };
+  // Keep just the most recent offer in this document. The home link alone
+  // carries no birth data and can never initiate payment or grant access.
+  let recentPreview=null;
+  function rememberOffer(data){
+    if(!data.owner.owner||!accountStore.current(data.owner))return;
+    recentPreview={data,at:Date.now()};
+    window.TaekilReportJourney?.remember(data.reading.id);
+  }
+  function resumeOffer(id){
+    const data=recentPreview?.data;
+    if(!data||data.reading.id!==id||!accountStore.current(data.owner)||dialog.open||
+      !data.host.closest('.view')?.classList.contains('visible'))return false;
+    const age=Date.now()-recentPreview.at;
+    if(age<0||age>=86400000){recentPreview=null;return false;}
+    active=data;
+    drawPreview(data);
+    const methods=body.querySelector('.sr-access-methods');
+    methods.focus({preventScroll:true});
+    methods.scrollIntoView({block:'center',behavior:'instant'});
+    return true;
+  }
   function drawPreview(data) {
     const {first,context,choice,reading}=data;
     displayTitle(reading);
@@ -690,7 +717,8 @@
     const status=el('p',null,'sr-status');
     status.setAttribute('role','status');
     const adminPreview=client.canPreviewAsAdmin();
-    const payLabel=(accountStore.owner()?'':'로그인 후 ')+won.format(reading.PRICE)+'원 결제하기';
+    const subject=offerSubjects[reading.id]?.[choice]||reading.label;
+    const payLabel=(accountStore.owner()?subject+' · ':'로그인 후 ')+won.format(reading.PRICE)+'원 결제하기';
     const pay=button(adminPreview?client.adminLabel:payLabel,'sr-primary',
       ()=>adminPreview?openAsAdmin(data,status,pay):buy(data,status));
     if(!adminPreview)pay.dataset.checkoutAction='';
@@ -733,17 +761,29 @@
     const length=el('p',null,'report-offer-length');
     length.append(el('strong','A4 기준 약 '+(reading.id==='dogyeom'?35:30)+'쪽'),
       ' · 표지와 목차 포함, 개인 풀이에 따라 달라요.');
-    gate.append(window.TaekilPaidPageSample.turn(reading.topic,''),el('h3','전체 리포트로 이어 읽기'),length,benefits);
-    if(!adminPreview)gate.append(paymentNote);
+    const bridge=el('p',reading.stories[choice]?.label||reading.title,'sr-offer-interest');
+    const freeLine=first.highlight||first.title;
+    gate.append(window.TaekilPaidPageSample.turn(reading.topic,''),bridge);
+    if(freeLine)gate.append(el('blockquote',freeLine,'sr-offer-echo'));
+    gate.append(el('h3',subject+'부터 이어 읽기'),length,benefits);
+    if(!adminPreview)gate.append(window.TaekilPurchaseFolios(reading.id));
     const methods=el('section',null,'sr-access-methods');
     methods.tabIndex=-1;
     const methodTitle=adminPreview?'관리자 열람':'결제 또는 쿠폰 사용';
     methods.setAttribute('aria-label',methodTitle);
-    methods.append(el('h4',methodTitle),pay,status);
+    methods.append(el('h4',methodTitle));
+    if(!adminPreview){
+      if(!accountStore.owner()){
+        const benefit=window.TaekilReportJourney?.benefit(reading.id);
+        if(benefit)methods.append(benefit);
+      }
+      methods.append(paymentNote);
+    }
+    methods.append(pay,status);
     gate.append(methods);
     if(!adminPreview)methods.append(paused,checkout.statusNote());
     if(!adminPreview&&!accountStore.owner()){
-      methods.querySelector('h4').after(el('p','로그인 후에도 입력한 정보가 이어져요. 완성된 리포트는 내 기록에서 다시 읽을 수 있어요.','sr-account-hint'));
+      methods.querySelector('h4').after(el('p','로그인해도 첫 장은 그대로예요. 결제창에서 금액을 확인한 뒤 승인해 주세요.','sr-account-hint'));
     }
     if(!adminPreview && accountStore.owner()){
       methods.append(window.TaekilReportCouponUse.control('taekilso_'+reading.id+'_story_report',async(passId,owner)=>{
@@ -754,7 +794,10 @@
         try { agreed=await window.TaekilPrivacy.confirmAI(data.host); }
         finally { if(samePreview()&&!dialog.open)dialog.showModal(); }
         if(!samePreview())return;
-        if(!agreed)throw Error('AI 풀이 이용에 동의하면 리포트를 열 수 있어요. 쿠폰은 내 계정에 보관돼요.');
+        if(!agreed){
+          window.TaekilReportJourney?.event(reading.id,'consent');
+          throw Error('AI 풀이 이용에 동의하면 리포트를 열 수 있어요. 쿠폰은 내 계정에 보관돼요.');
+        }
         const result=await request(reading,{operation:'coupon-open',passId,switchToPass:true,comparison:{profile:data.profile,choice:data.choice}},owner);
         if(!samePreview()||!dialog.open)return;
         if(!result.id||!['paid','generating','ready'].includes(result.state))throw Error('쿠폰으로 리포트를 열지 못했어요. 내 기록을 확인해 주세요.');
@@ -764,7 +807,6 @@
     }else if(!adminPreview){
       methods.append(button('로그인하고 리포트 쿠폰 사용','sr-secondary',()=>signInForReport(data,'coupon')));
     }
-    if(!adminPreview)gate.append(window.TaekilPurchaseFolios(reading.id));
     const cover=header(reading,choice,context.day,context.known,undefined,data.profile);
     const chapter=paper(previewFirst(data),0,reading);
     const coverNav=cover.querySelector('.sr-free-questions');
@@ -823,18 +865,22 @@
     if(sample)contents.append(sample);
     contents.append(menu,gate);
     const quick=el('div',null,'sr-wealth-quick');
-    const jump=button(adminPreview?'관리자 열람으로 이동':'전체 6장 열기 · '+won.format(reading.PRICE)+'원 또는 쿠폰','sr-primary',showMethods);
+    const jump=button(adminPreview?'관리자 열람으로 이동':subject+' 보기 · '+won.format(reading.PRICE)+'원','sr-primary',showMethods);
     if(!adminPreview){
       const coupons=window.TaekilReportCoupons;
       coupons.previewPrice(paymentNote.firstElementChild,reading.PRICE);
-      coupons.previewPrice(pay,reading.PRICE,'{price} 결제하기');
-      coupons.previewPrice(jump,reading.PRICE,'전체 6장 · {off} 할인 → {price}');
+      coupons.previewPrice(pay,reading.PRICE,subject+' · {price} 결제하기');
+      coupons.previewPrice(jump,reading.PRICE,subject+' 보기 · 쿠폰가 {price}');
       const next=chapter.querySelector('.sr-recommended-next button');
       if(next)coupons.previewPrice(next,reading.PRICE,'전체 6장과 상담 3회 · {price}');
     }
     quick.append(jump);
     layout.append(contents);
     show([cover,layout,quick],{menu});
+    if(!adminPreview){
+      window.TaekilReportJourney?.watch(reading.id,'end',bridge);
+      window.TaekilReportJourney?.watch(reading.id,'price',paymentNote.firstElementChild);
+    }
     void loadEditionAssets().then(()=>{
       if(active!==data||!dialog.open||!edition.isConnected)return;
       // A restored checkout can be visible before the pages above it finish loading.
@@ -844,6 +890,7 @@
       const personal=previewEdition(edition,opening,data,coverNav);
       const cue=recommended&&nextChapterCue(reading.id,choice,personal);
       if(cue)benefits.querySelector('li:first-child span').textContent=cue;
+      if(personal)bridge.textContent='첫 장에서 짚은 '+personal.month+'월 · '+personal.label;
       if(anchored)dialog.scrollTop+=methods.getBoundingClientRect().top-before.top;
     }).catch(()=>{edition.hidden=true;});
     if(typeof IntersectionObserver==='function'){
@@ -878,6 +925,10 @@
       data.firstPageSeen=true;
       drawPreview(data);
       focusCheckoutAfterLogin(resumeCheckout);
+      if(resumeCheckout!=='coupon'&&!client.canPreviewAsAdmin()){
+        window.TaekilReportJourney?.event(reading.id,'login');
+        rememberOffer(data);
+      }
       return;
     }
     window.TaekilCampaign?.activity('preview_'+reading.topic);
@@ -966,10 +1017,19 @@
     await checkout.run(async()=>{
       const sameUser=()=>active===data&&accountStore.current(owner)&&data.host.closest('.view')?.classList.contains('visible');
       const current=()=>sameUser()&&dialog.open;
+      if(!current())return false;
+      rememberOffer(data);
+      const prepare=async params=>{
+        try{return await request(reading,{operation:'prepare',comparison:{profile:data.profile,choice:data.choice},allowResume:true,...params},owner);}
+        catch(error){
+          if(current())window.TaekilReportJourney?.event(reading.id,'error');
+          throw error;
+        }
+      };
       let closedForConsent=false;
       try {
         setStatus(status,'저장된 리포트와 결제 상태를 확인하고 있어요.');
-        const result=await request(reading,{operation:'prepare',comparison:{profile:data.profile,choice:data.choice},allowResume:true},owner);
+        const result=await prepare();
         if(!current()) return false;
         if(result.id && ['paid','generating','ready'].includes(result.state)){
           await renderPurchased(result,data.host,owner,false,reading);return false;
@@ -981,14 +1041,23 @@
         if(!sameUser())return false;
         dialog.showModal();
         closedForConsent=false;
-        if(!agreed){setStatus(status,'본편은 AI 풀이로 만들어져요. 동의하시면 결제를 이어갈 수 있어요.');return false;}
+        if(!agreed){
+          window.TaekilReportJourney?.event(reading.id,'consent');
+          setStatus(status,'결제 전이에요. AI 풀이 안내를 확인한 뒤 같은 버튼으로 이어갈 수 있어요.');
+          status.tabIndex=-1;status.focus({preventScroll:true});
+          status.scrollIntoView({block:'center',behavior:'instant'});
+          return false;
+        }
         setStatus(status,'페이앱 결제창에 연결하고 있어요.');
         if(!await checkout.loadSdk()){
-          if(current())setStatus(status,'결제창에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.');
+          if(current()){
+            window.TaekilCampaign?.activity('openError_'+reading.topic);
+            setStatus(status,'결제창에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.');
+          }
           return false;
         }
         if(!current())return false;
-        const order=await client.withDiscount(reading.PRICE,benefit=>request(reading,{operation:'prepare',comparison:{profile:data.profile,choice:data.choice},checkout:true,allowResume:true,expectedPrice:reading.PRICE,...benefit},owner),current,reading.title);
+        const order=await client.withDiscount(reading.PRICE,benefit=>prepare({checkout:true,expectedPrice:reading.PRICE,...benefit}),current,reading.title);
         if(!order){if(current())setStatus(status,'할인 쿠폰은 사용하지 않았어요.');return false;}
         if(!current())return false;
         if(order.id && ['paid','generating','ready'].includes(order.state)){await renderPurchased(order,data.host,owner,false,reading);return false;}
@@ -1939,6 +2008,10 @@
     bindPaidBook(contents,book,menu);
     bindChapterQuestions(result,reading,owner,contents);
     window.TaekilReportReview?.mount(body,reading.id,result);
+    if(!result.adminPreview){
+      if(recentPreview?.data.reading.id===reading.id)recentPreview=null;
+      window.TaekilReportJourney?.paid(reading.id,body);
+    }
     const title=cover.querySelector('h2');
     title.tabIndex=-1;
     title.focus({preventScroll:true});
@@ -2111,6 +2184,7 @@
         dialog.showModal();
         hiddenForConsent=false;
         if(!agreed){
+          if(!result.adminPreview)window.TaekilReportJourney?.event(reading.id,'consent');
           offerRetry('AI 이용에 동의하면 전체 리포트를 만들 수 있어요. 저장한 리포트는 내 기록에서 다시 열 수 있어요.');
           action.textContent='동의하고 작성 시작하기';
           return;
@@ -2365,6 +2439,7 @@
     const next=accountStore.owner();
     if(next===accountOwner){void checkCheckoutReturn();return;}
     accountOwner=next;
+    recentPreview=null;
     returnAttempt=null;
     if(active&&!accountStore.current(active.owner))close();
     window.__seohwaReportSession=null;
@@ -2445,5 +2520,5 @@
     methods.focus({preventScroll:true});
     methods.scrollIntoView({block:'center',behavior:'instant'});
   }
-  window.TaekilSeohwaReport={openPreview,session,setBalance,recordScope,restoreScope,showChatAccess,showRestoredBalance,shouldResume,restoreGuestCheckout};
+  window.TaekilSeohwaReport={openPreview,resumeOffer,closeReader:close,session,setBalance,recordScope,restoreScope,showChatAccess,showRestoredBalance,shouldResume,restoreGuestCheckout};
 })();

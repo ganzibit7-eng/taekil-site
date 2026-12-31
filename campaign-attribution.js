@@ -83,7 +83,16 @@
  }
  const cardTopics = ["love","wealth","career","wedding","first-date","reunion","marriage","career-start","side-job","saving","career-growth","study-routine","exam-planning","major-choice","new-learning","first-home","family-boundaries","work-rest","friendships","move-planning","opening-plan","contract-prep","yeonwoo","newyear"];
  const reportTopics = ['love','wealth','reunion','career','newyear','date','relationship','eunwol'];
+ const personalReaders=['seohwa','dogyeom','mujin','ijun','eunwol'];
+ const dateReaders=['date','moving','opening'];
+ const offerFields=[
+  ...[...personalReaders,'relationship',...dateReaders].flatMap(id=>
+    ['end','pages','price','excerpt','login','resume','error','next'].map(stage=>'journey_'+stage+'_'+id)),
+  ...personalReaders.map(id=>'journey_consent_'+id),
+  ...dateReaders.flatMap(id=>['visit','preview','buy','read','checkout','openError'].map(stage=>'journey_'+stage+'_'+id))
+ ];
  const allowedActions = new Set([
+   ...offerFields,
    'moonLanding','moonStart','moonPreview','moonLogin','moonBuy','moonCheckout','moonPaidView',
    'annualDaily','annualTrialRead','annualCompare','annualPages','annualPrice','annualResume','annualCompanion',
    'annualTrialEnd','annualPayReturn','annualOrderError','annualConsentExit','annualOfferResume','annualExcerpt',
@@ -134,17 +143,23 @@
    'view-topic-career':'career','view-newyear':'newyear','view-moving':'date','view-relationship-report':'relationship',
    'view-eunwol':'eunwol'
  };
- let activeReport=null;
+ // Keep the original public visit counter intact. These private entrance
+ // counts name the page visited, not the eventual date chosen on the form.
+ const dateViews={'view-tool':'date','view-opening':'opening','view-moving':'moving'};
+ let activeReport=null,activeDateView=null;
  function observeReportEntry(restored=false){
    const id=document.querySelector('.view.visible')?.id;
    const topic=reportViews[id]||null;
    const returnFlag=topic==='newyear'?'annualOrder':topic==='eunwol'?'eunwolReport':null;
    const returningFromCheckout=returnFlag&&new URL(location.href).searchParams.has(returnFlag);
    if(topic&&!returningFromCheckout&&(topic!==activeReport||restored))activity('visitReport_'+topic);
+   const datePage=dateViews[id]||null;
+   if(datePage&&(datePage!==activeDateView||restored))activity('journey_visit_'+datePage);
+   activeDateView=datePage;
    activeReport=topic;
  }
  const reportEntryObserver=new MutationObserver(()=>observeReportEntry());
- for(const id of Object.keys(reportViews)){
+ for(const id of Object.keys({...reportViews,...dateViews})){
    const view=document.getElementById(id);
    if(view)reportEntryObserver.observe(view,{attributes:true,attributeFilter:['class']});
  }

@@ -56,10 +56,18 @@ test('report visits count each entry and browser restoration, skip order returns
  visible='view-home';change();visible='view-eunwol';change();change();await flush();assert.equal(entries('eunwol'),1);
  currentUser={uid:'member',isAnonymous:false,getIdToken:async()=>'test-token'};
  const {activity}=context.window.TaekilCampaign;
+ for(const name of ['tool','moving','opening']){
+   visible='view-'+name;change();change();await flush();
+   const id=name==='tool'?'date':name;
+   assert.equal(events.filter(item=>item.field==='journey_visit_'+id).length,1);
+ }
  const fields=['annualTrialEnd','annualPayReturn','annualOrderError','annualConsentExit','annualOfferResume','annualExcerpt',
-   'preview_eunwol','buy_eunwol','checkout_eunwol','openError_eunwol','read_eunwol'];
+   'preview_eunwol','buy_eunwol','checkout_eunwol','openError_eunwol','read_eunwol',
+   'journey_price_seohwa','journey_pages_eunwol','journey_excerpt_ijun','journey_login_mujin',
+   'journey_next_dogyeom','journey_error_relationship','journey_resume_date','journey_consent_eunwol',
+   'journey_preview_opening','journey_checkout_moving','journey_openError_date'];
  const start=events.length;
- for(const field of [...fields,'moonExcerpt','annualPaid','purchases','paid_eunwol','unexpected'])await activity(field);
+ for(const field of [...fields,'moonExcerpt','annualPaid','purchases','paid_eunwol','unexpected','journey_paid_moving','journey_consent_opening','journey_buy_seohwa'])await activity(field);
  assert.deepEqual(events.slice(start).map(e=>e.field),fields);
  allowed=false;await activity('annualTrialEnd');await activity('read_eunwol');allowed=true;
  visible='view-home';change();enabled=false;location.search='';visible='view-newyear';change();await flush();assert.equal(entries(),3);

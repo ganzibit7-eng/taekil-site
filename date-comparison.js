@@ -394,7 +394,7 @@
       comparisonNote,
       ...(moving||comparison.event==='개업'?[dateInterval(comparison)]:[]),
       consult,
-      window.TaekilDateReport.offer(comparison, recordPreview)
+      window.TaekilDateReport.offer(comparison, recordPreview, points)
     );
     results.hidden = false;
     heading.focus({ preventScroll: true });
@@ -514,14 +514,15 @@
   document.querySelectorAll('[data-open-date-comparison]').forEach(link => {
     link.addEventListener('click', () => openExactComparison(link));
   });
-  window.addEventListener('DOMContentLoaded', () => {
-    const saved = window.TaekilAccountAge.takeReturnedOffer('tool');
+  function restore(saved){
     if (!view.classList.contains('visible') || !saved || !Array.isArray(saved.days) ||
         saved.days.length < 2 || saved.days.length > 5 || !saved.days.every(parseDate) ||
         !CHEONGAN_OHAENG.includes(saved.mine) || (saved.partner !== null && !CHEONGAN_OHAENG.includes(saved.partner)) ||
-        ![...form.querySelectorAll('.event-opt')].some(option => option.dataset.val === saved.event)) return;
+        ![...form.querySelectorAll('.event-opt')].some(option => option.dataset.val === saved.event)) return false;
     selectToolEvent(saved.event);
     setMode('exact');
+    extras.replaceChildren();
+    addDate.hidden=false;
     for (let i = 2; i < saved.days.length; i++) addDate.click();
     [...dateFields, ...extras.querySelectorAll('input[type="date"]')].forEach((input, i) => {
       input.value = saved.days[i];
@@ -529,6 +530,11 @@
     });
     render(saved.days.slice(0, 2).map(day => buildTaekilCandidate(parseDate(day), saved.event, saved.mine, saved.partner)), saved, false);
     results.querySelector('.date-report-offer').scrollIntoView({block:'start',behavior:'instant'});
+    return true;
+  }
+  window.TaekilDateReport.restore=restore;
+  window.addEventListener('DOMContentLoaded', () => {
+    restore(window.TaekilAccountAge.takeReturnedOffer('tool'));
   }, {once:true});
   new MutationObserver(() => {
     if (!view.classList.contains('visible') && view.dataset.comparisonMode !== 'range') setMode('range');

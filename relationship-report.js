@@ -30,7 +30,27 @@
   const buyButton = field('buyRelationshipReport');
   const paymentCopy = buyButton.closest('[data-relationship-payment-copy]');
   const purchaseFolios=window.TaekilPurchaseFolios('relationship');
-  paymentCopy.after(purchaseFolios);
+  const offerPrice=el('p','','relationship-journey-price');
+  offerPrice.append(el('strong','7,900원'),el('span','1회 결제 · 자동 갱신 없음'));
+  paymentCopy.querySelector('[data-checkout-paused]').before(purchaseFolios,offerPrice);
+  window.TaekilReportCoupons.previewPrice(buyButton,null);
+  window.TaekilReportCoupons.previewPrice(offerPrice.firstElementChild,price);
+  const showOffer=()=>{
+    offerPrice.tabIndex=-1;
+    offerPrice.focus({preventScroll:true});
+    offerPrice.scrollIntoView({block:'center',behavior:'instant'});
+  };
+  let returnPoint=null;
+  function rememberPair(){
+    returnPoint={comparison,token:accountStore.snapshot(),at:Date.now()};
+  }
+  window.TaekilRelationshipResume=()=>{
+    if(!returnPoint||!comparison||comparison!==returnPoint.comparison||review.hidden||paymentCopy.hidden||
+      !accountStore.current(returnPoint.token)||Date.now()-returnPoint.at>=86400000)return false;
+    goTo('relationship-report');
+    showOffer();
+    return true;
+  };
   const adminButton = el('button',client.adminLabel,'btn btn-primary');
   adminButton.type='button';
   const people = ['Mine','Partner'].map(role => ({
@@ -328,6 +348,7 @@
     jump.type='button';
     jump.addEventListener('click',()=>{
       if(!comparison){openEntry(entryStep);return;}
+      if(jump===dockJump&&!paymentCopy.hidden){showOffer();return;}
       const heading=field('relationshipReviewTitle');
       heading.focus({preventScroll:true});
       heading.scrollIntoView({block:'start'});
@@ -342,6 +363,7 @@
   dock.append(dockJump);
   const storyJump=view.querySelector('.serial-action');
   function setReadingLabel(label) {
+    window.TaekilReportCoupons.previewPrice(dockJump,null);
     formJump.textContent=dockJump.textContent=label;
     if(storyJump)storyJump.textContent=label;
   }
@@ -358,13 +380,15 @@
         if(isIntersecting)inView.add(target);
         else inView.delete(target);
       }
-      dock.hidden=inView.size>0;
+      dock.hidden=output.childElementCount>0||entry.open||
+        [...inView].some(node=>node!==review||paymentCopy.hidden);
     },{rootMargin:'-70px 0px -70px'});
-    for(const target of [review,output,formJump,storyJump])if(target)observer.observe(target);
+    for(const target of [review,output,formJump,storyJump,offerPrice,buyButton,purchaseStatus])if(target)observer.observe(target);
   }
 
   function resetPreview() {
     comparison=null;
+    returnPoint=null;
     setReadingLabel(freeLabel);
     review.querySelector('.report-coupon-use')?.remove();
     review.querySelector('.relationship-consultation')?.remove();
@@ -462,6 +486,13 @@
     return next+' 두 사람의 일주를 바탕으로 먼저 꺼낼 말과 4주 동안 함께 연습할 방법을 읽어요.';
   }
 
+  function relationshipFocus(a,b){
+    if(a===b)return '같은 마음, 다른 약속';
+    if(GENERATES[a]===b)return '내가 먼저 건넬 말';
+    if(GENERATES[b]===a)return '상대의 마음에 답하는 법';
+    return '대화의 속도를 맞추는 법';
+  }
+
   function freeReading(first,second) {
     const section=el('section','','relationship-free-reading');
     const a=ohaengOf(first), b=ohaengOf(second);
@@ -483,8 +514,10 @@
     review.querySelector('.report-coupon-use')?.remove();
     comparison=source && source.first===first && source.second===second ? source : {first,second};
     guestCoupon.remove();
-    setReadingLabel('입력한 두 사람의 풀이 다시 보기');
-    if(recordPreview)window.TaekilCampaign?.activity('preview_relationship');
+    setReadingLabel('두 사람의 풀이 다시 보기');
+    const journey=window.TaekilReportJourney;
+    const adminPreview=client.canPreviewAsAdmin();
+    if(recordPreview&&!adminPreview)window.TaekilCampaign?.activity('preview_relationship');
     const pillars=field('relationshipPillars');
     const summary=`본인 ${ganjiFull(first)} · 상대방 ${ganjiFull(second)}`;
     pillars.textContent=summary;
@@ -495,10 +528,26 @@
     else pillars.after(consult);
     review.querySelector('.relationship-free-reading')?.remove();
     pillars.after(freeReading(first,second));
-    const continuation=paymentCopy.querySelector('p:first-child');
-    if(continuation)continuation.textContent=relationshipNext(ohaengOf(first),ohaengOf(second));
-    const adminPreview=client.canPreviewAsAdmin();
+    const a=ohaengOf(first),b=ohaengOf(second);
+    const continuation=paymentCopy.querySelector('p:first-of-type');
+    continuation.textContent=relationshipNext(a,b);
+    paymentCopy.querySelector('.relationship-journey-focus')?.remove();
+    const focus=el('h3',relationshipFocus(a,b),'relationship-journey-focus');
+    continuation.before(focus);
+    paymentCopy.querySelector('[data-pair-benefit]')?.remove();
     paymentCopy.hidden=adminPreview;
+    if(!adminPreview){
+      const benefit=!accountStore.owner()&&journey?.benefit('relationship');
+      if(benefit){
+        benefit.dataset.pairBenefit='';
+        offerPrice.before(benefit);
+      }
+      buyButton.textContent=accountStore.owner()?'두 사람 궁합 결제하기':'로그인 후 궁합 결제하기';
+      dockJump.textContent='우리의 궁합 본편 보기 · 7,900원';
+      window.TaekilReportCoupons.previewPrice(dockJump,price,'궁합 본편 보기 · 쿠폰가 {price}');
+      journey?.watch('relationship','end',continuation);
+      journey?.watch('relationship','price',offerPrice);
+    }
     purchaseFolios.hidden=adminPreview;
     if(adminPreview)paymentCopy.after(adminButton);
     else adminButton.remove();
@@ -519,6 +568,12 @@
     }
     if(recordPreview||review.hidden)example.open=false;
     review.hidden=false;
+    if(!recordPreview&&!adminPreview&&accountStore.owner()&&journey?.returned('relationship')){
+      rememberPair();
+      requestAnimationFrame(()=>{
+        if(view.classList.contains('visible')&&!paymentCopy.hidden)showOffer();
+      });
+    }
     if(recordPreview){
       const heading=field('relationshipReviewTitle');
       heading.focus({preventScroll:true});
@@ -526,7 +581,15 @@
     }
   }
 
+  function paidRelationship(report,data){
+    if(data.adminPreview)return;
+    window.TaekilCampaign?.activity('read_relationship');
+    window.TaekilReportJourney?.paid('relationship',report);
+  }
   function displaySaved(data) {
+    returnPoint=null;
+    setReadingLabel('두 사람의 풀이 다시 보기');
+    dock.hidden=true;
     if(data.id&&accountStore.getItem(pendingKey)===data.id)accountStore.removeItem(pendingKey);
     purchaseStatus.replaceChildren();
     example.open=false;
@@ -536,6 +599,7 @@
     const report=reportCard(data.report,data.expiresAtMs);
     window.TaekilReportReview?.mount(report,'relationship',data);
     output.replaceChildren(report);
+    paidRelationship(report,data);
     client.revealReportStart(report);
     purchaseStatus.textContent='내 기록에 저장된 리포트를 열었어요.';
   }
@@ -555,18 +619,24 @@
   });
 
   buyButton.addEventListener('click',async () => {
-    window.TaekilCampaign?.activity('buy_relationship');
+    const journey=window.TaekilReportJourney;
     const token=accountStore.snapshot();
     const selected=comparison;
     if (!selected || !view.classList.contains('visible') || !checkout.requireOpen()) return;
     if (!token.owner) {
+      window.TaekilCampaign?.activity('buy_relationship');
       client.openOfferLogin('relationship-report',selected);
       purchaseStatus.textContent='로그인하면 이 두 사람의 비교 결과에서 결제할 수 있어요.';
       return;
     }
     try {
       await checkout.run(async () => {
+        window.TaekilCampaign?.activity('buy_relationship');
+        rememberPair();
+        journey?.remember('relationship');
         if (!await checkout.loadSdk()) {
+          if(!accountStore.current(token)||comparison!==selected||!view.classList.contains('visible'))return false;
+          window.TaekilCampaign?.activity('openError_relationship');
           purchaseStatus.textContent='결제창에 연결하지 못했어요. 이 버튼을 눌러 다시 시도해 주세요.';
           return false;
         }
@@ -586,7 +656,10 @@
           purchaseStatus.textContent='신규 결제를 잠시 중단했어요.';
         }
         if (data.state !== 'checkout') {
-          if (!['ready','pending','paused'].includes(data.state)) purchaseStatus.textContent='결제 정보를 확인하지 못했어요. 다시 시도해 주세요.';
+          if (!['ready','pending','paused'].includes(data.state)){
+            journey?.event('relationship','error');
+            purchaseStatus.textContent='결제 정보를 확인하지 못했어요. 다시 시도해 주세요.';
+          }
           return false;
         }
         const opened=client.pay(data,{price,name:'두 사람 관계 리포트',pendingKey,
@@ -595,7 +668,10 @@
         return opened;
       });
     } catch (error) {
-      if (accountStore.current(token)) purchaseStatus.textContent=error.message;
+      if (accountStore.current(token)&&comparison===selected&&view.classList.contains('visible')){
+        journey?.event('relationship','error');
+        purchaseStatus.textContent=error.message;
+      }
     }
   });
 
@@ -621,10 +697,10 @@
         if(!row.isConnected || !accountStore.current(token)) return;
         if(result.state==='expired'){status.textContent=client.expiryMessage;return;}
         if(result.state!=='ready') throw new Error('현재 열람할 수 없는 리포트예요. 목록을 다시 확인해 주세요.');
-        if(!result.adminPreview)window.TaekilCampaign?.activity('read_relationship');
         const reportView=reportCard(result.report,result.expiresAtMs);
         window.TaekilReportReview?.mount(reportView,'relationship',result);
         status.replaceWith(reportView);
+        paidRelationship(reportView,result);
         if(open&&row.open&&row.closest('#view-history.visible'))client.revealReportStart(reportView);
         row.removeEventListener('toggle',renderWhenOpened);
       } catch(error) {
