@@ -19,7 +19,7 @@
     if (!active) {
       try {
         clearStats(localStorage, ['taekilso_campaign_v1','taekilso_seo_attribution_v1','taekilso_ai_funnel_v1'], ['seo_conv_']);
-        clearStats(sessionStorage, ['taekilso_preview_funnel_v1','taekilso_report_events_v1','taekilso_metrics_session_v1'], ['taekilso_seo_session_']);
+        clearStats(sessionStorage, ['taekilso_moon_a_entry','taekilso_moon_a_checkout','taekilso_preview_funnel_v1','taekilso_report_events_v1','taekilso_metrics_session_v1'], ['taekilso_seo_session_']);
       } catch (_) { /* Restricted storage already prevents persistent identifiers. */ }
     }
     if (!button || !status) return;

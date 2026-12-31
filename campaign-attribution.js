@@ -16,10 +16,53 @@
  }
  try{localStorage.removeItem('taekilso_campaign_v1');sessionStorage.removeItem('taekilso_preview_funnel_v1');}catch(_){}
  const sent=new Set(),pending=new Set();
+ // Tab-only flags; no identity, order key, URL or amount is retained.
+ const moonKey='taekilso_moon_a_entry',payKey='taekilso_moon_a_checkout';
+ const moonEvents={igAnnualLanding:'moonLanding',igAnnualStart:'moonStart',
+   igAnnualPreview:'moonPreview',igAnnualLogin:'moonLogin',igAnnualTrial:'moonTrial',
+   igAnnualSignup:'moonSignup',buy_newyear:'moonBuy',checkout_newyear:'moonCheckout'};
+ const counted=new Set();
+ function clearMoon(){sessionStorage.removeItem(moonKey);sessionStorage.removeItem(payKey);}
+ function recent(key){
+   const time=Number(sessionStorage.getItem(key)),age=Date.now()-time;
+   return time>0&&age>=0&&age<2*3600000;
+ }
+ try{
+   const url=new URL(location.href),q=url.searchParams;
+   if(!enabled()||['utm_campaign','utm_source','utm_medium','utm_content','n_campaign'].some(key=>q.has(key))){
+     clearMoon();
+     if(enabled()&&['/','/consultation/newyear/'].includes(url.pathname)&&
+        ['','#newyear','#newyear-example','#newyear-trial'].includes(url.hash)&&
+        !['annualOrder','code','error','n_campaign'].some(k=>q.has(k))&&
+        campaign==='instagram_newyear_2027'&&q.get('utm_source')==='instagram'&&
+        q.get('utm_medium')==='paid_social'&&q.get('utm_content')==='moon_a')
+       sessionStorage.setItem(moonKey,String(Date.now()));
+   }
+ }catch(_){}
+ function moonStage(field){
+   try{
+     if(!enabled()||!recent(moonKey))return;
+     const stage=moonEvents[field];
+     if(!stage)return;
+     if(stage==='moonCheckout')sessionStorage.setItem(payKey,String(Date.now()));
+     if(counted.has(stage))return;
+     counted.add(stage);
+     if(stage==='moonSignup'||stage==='moonTrial')void emit({kind:'funnel',field:stage});
+     else void activity(stage);
+   }catch(_){}
+ }
+ function annualReturn(state){
+   try{
+     if(state==='pending')return;
+     const paid=state==='paid'&&enabled()&&recent(moonKey)&&recent(payKey);
+     sessionStorage.removeItem(payKey);
+     if(paid)void activity('moonPaidView');
+   }catch(_){}
+ }
  const instagramSignup='taekilso_ig_annual_signup_at';
  const instagramStages=new Set(['igAnnualLanding','igAnnualStart','igAnnualPreview','igAnnualLogin','igAnnualSignup','igAnnualTrial']);
  function instagramAnnual(field){
-   if(instagramStages.has(field))void emit({kind:'funnel',field});
+   if(instagramStages.has(field)){moonStage(field);void emit({kind:'funnel',field});}
  }
  async function post(event,actor){
   const headers={'Content-Type':'application/json'};
@@ -41,6 +84,7 @@
  const cardTopics = ["love","wealth","career","wedding","first-date","reunion","marriage","career-start","side-job","saving","career-growth","study-routine","exam-planning","major-choice","new-learning","first-home","family-boundaries","work-rest","friendships","move-planning","opening-plan","contract-prep","yeonwoo","newyear"];
  const reportTopics = ['love','wealth','reunion','career','newyear','date','relationship'];
  const allowedActions = new Set([
+   'moonLanding','moonStart','moonPreview','moonLogin','moonBuy','moonCheckout','moonPaidView',
    'annualDaily','annualTrialRead','annualCompare','annualPages','annualPrice','annualResume','annualCompanion',
    ...['love','wealth','reunion','career'].map(topic=>'firstPage_'+topic),
    'exampleReads','consultationOpens','homeBasicStart','basicResult','loginStart',
@@ -54,6 +98,7 @@
    const provider=event.target.closest?.('#authOverlay button[data-provider]:not(:disabled)');
    if(provider){
      activity('loginStart');
+     moonStage('igAnnualLogin');
      try{
        if(provider.closest('.annual-instagram-auth[data-instagram-annual-ad]')){
          sessionStorage.setItem(instagramSignup,String(Date.now()));
@@ -63,6 +108,7 @@
    }
  },true);
  window.addEventListener('taekilso:signupCreated',()=>{
+   moonStage('igAnnualSignup');
    try{
      const age=Date.now()-Number(sessionStorage.getItem(instagramSignup));
      sessionStorage.removeItem(instagramSignup);
@@ -70,6 +116,7 @@
    }catch(_){}
  });
  async function activity(field){
+  if(field==='buy_newyear'||field==='checkout_newyear')moonStage(field);
   if(!['taekilso.com','www.taekilso.com'].includes(location.hostname)||!enabled()||!allowedActions.has(field))return;
   await firebaseAuthSettled;
   if(!canRecordVisitorAnalytics())return;
@@ -78,7 +125,7 @@
    try{const r=await post(event,null);if(!r || r.status<500)return;}catch(_){}
   }
  }
- window.TaekilCampaign={analytics:()=>enabled()?{seoSlug:typeof getSeoAttribution==='function'?getSeoAttribution()?.slug||'':''}:{disabled:true},emit,activity,instagramAnnual};
+ window.TaekilCampaign={analytics:()=>enabled()?{seoSlug:typeof getSeoAttribution==='function'?getSeoAttribution()?.slug||'':''}:{disabled:true},emit,activity,instagramAnnual,annualReturn};
  // Observe route entry, including direct links and back/forward restoration.
  // A transport retry reuses the original event ID inside activity().
  const reportViews={

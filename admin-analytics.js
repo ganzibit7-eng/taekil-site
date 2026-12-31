@@ -191,6 +191,24 @@
       ['buy_newyear','결제 버튼 선택'],['checkout_newyear','결제창 이동'],['annualCompanion','본편에서 다른 리포트로 이동']
     ].map(([field,label])=>[label,fmt(data.funnel.filter(day=>day.date>=start&&day.date<=end)
       .reduce((total,day)=>total+A.number(day[field]),0))]);
+    const moonDays=data.funnel.filter(day=>day.date>=start&&day.date<=end);
+    const moonSteps=[
+      ['moonLanding','광고 도착'],['moonStart','입력 시작'],['moonPreview','짧은 풀이 확인'],
+      ['moonLogin','로그인 시도'],['moonSignup','신규 가입 완료'],['moonTrial','한 달 풀이 완료'],
+      ['moonBuy','구매 버튼 선택'],['moonCheckout','결제창 연결'],['moonPaidView','결제 승인 후 복귀']
+    ].map(([field,label])=>[label,moonDays.reduce((sum,day)=>sum+A.number(day[field]),0)]);
+    const moonDaily=moonDays.filter(day=>['moonLanding','moonStart','moonPreview','moonLogin','moonSignup','moonTrial','moonBuy','moonCheckout','moonPaidView']
+      .some(key=>A.number(day[key])>0)).sort((a,b)=>b.date.localeCompare(a.date));
+    const moonOpen=selector=>root.querySelector(selector)?.open?' open':'';
+    const annualPaid=r.productActivity.find(row=>row.topic==='newyear')?.totals.approved;
+    const moonPanel=!funnelOK?'<p>광고 통계를 불러오지 못했습니다. 새로고침해 주세요.</p>':
+      !moonDaily.length?'<p>선택한 기간에 기록된 광고 활동이 없습니다. 집계 시작 전 기록은 포함되지 않습니다.</p>':
+      table(['단계','건수'],moonSteps.map(([label,n])=>[label,fmt(n)]),'기록 없음')+
+      '<p>도착 대비 신규 가입 <b>'+ratio(moonSteps[4][1],moonSteps[0][1])+'</b><br>'+
+      '결제창 연결 대비 승인 후 복귀 <b>'+ratio(moonSteps[8][1],moonSteps[7][1])+'</b></p>'+
+      '<details data-moon-days'+moonOpen('[data-moon-days]')+'><summary>활동이 있는 날 비교 · 최신순</summary>'+
+      table(['날짜','도착','가입','결제창','복귀'],moonDaily.map(day=>[day.date,...['moonLanding','moonSignup','moonCheckout','moonPaidView'].map(key=>fmt(A.number(day[key])))]),'기록 없음')+
+      '</details>';
     const instagramSteps=[
       ['igAnnualLanding','광고 랜딩 도착'],['igAnnualStart','정보 입력 시작'],['igAnnualPreview','짧은 풀이 확인'],
       ['igAnnualLogin','소셜 로그인 시도'],['igAnnualSignup','신규 가입 완료'],['igAnnualTrial','한 달 풀이 완료']
@@ -203,10 +221,18 @@
       <p>전체 유입의 행동 건수로, 재방문과 반복 선택도 포함합니다. 지면과 가격은 각각 절반 이상 보일 때 집계하며 예시에서 바로 결제한 경우도 포함합니다. 실제 승인 건수는 위 상품별 통계에서 확인하세요.</p>
       ${funnelOK?table(['행동','건수'],annualSteps,'기록이 없습니다.'):'행동 집계를 불러오지 못했어요.'}
     </details></section>
-    <section class="aa-panel"><h3>인스타그램 신년운세 광고</h3><p>새 광고 화면에서 집계한 단계별 건수입니다. 로그인 시도와 한 달 풀이에는 기존 회원도 포함됩니다.</p>${funnelOK
-      ?table(['단계','건수'],instagramSteps.map(([label,count])=>[label,fmt(count)]),'선택한 기간에 기록이 없습니다.')
-        +`<p>신규 가입 ÷ 광고 랜딩 도착 · ${instagramSteps[0][1]?ratio(instagramSteps[4][1],instagramSteps[0][1]):'—'}</p>`
-      :'<p class="aa-empty">가입 단계 집계를 불러오지 못했습니다.</p>'}</section>
+    <section class="aa-panel" aria-labelledby="aaMoonTitle"><h3 id="aaMoonTitle">황금빛 달 · 인스타그램 신년운세</h3>
+      <p>moon_a · 선택 기간 · 한국시간 기준</p>${moonPanel}
+      <p>같은 탭에서 광고 유입 후 2시간까지 집계합니다. 각 단계는 독립된 건수이며 기존 회원의 구매도 포함됩니다.</p>
+      <p><b>전체 경로의 신년운세 결제</b> · ${!paidOK?'주문 조회 실패':data.capped?'일부 주문만 조회되어 합계 생략':annualPaid==null?'집계 없음':fmt(annualPaid)+'건'}<br>
+        광고와 연결하지 않은 전체 유료 승인 건수입니다. 테스트·취소·환불 주문은 제외합니다.</p>
+      <p>승인 후 복귀는 결제창 연결 뒤 사이트로 돌아와 승인 상태가 확인된 화면 기록입니다. 미복귀·통계 거부 시 누락될 수 있고 이후 환불은 차감되지 않습니다.</p>
+      <details data-ig-all${moonOpen('[data-ig-all]')}><summary>인스타그램 신년운세 광고 전체 보기</summary>
+        <p>황금빛 달을 포함한 모든 소재의 가입·체험 단계입니다. 두 표의 건수는 합산하지 마세요.</p>${funnelOK
+        ?table(['단계','건수'],instagramSteps.map(([label,count])=>[label,fmt(count)]),'선택한 기간에 기록이 없습니다.')
+          +`<p>도착 대비 신규 가입 · ${ratio(instagramSteps[4][1],instagramSteps[0][1])}</p>`
+        :'<p class="aa-empty">가입 단계 집계를 불러오지 못했습니다.</p>'}</details>
+    </section>
     ${paymentDetails(r.transactions,paidOK)}
     <details class="aa-breakdown"${expandedBreakdown?' open':''}><summary>일별 추이와 유입 상세</summary>
     <aside class="aa-baseline"><span class="aa-eyebrow">테스트 매출 구분</span><p>${correction}</p><small>운영자가 테스트로 확인한 2026년 11월 11일 01:36:26 이전 생성 주문을 제외했습니다.</small></aside>
