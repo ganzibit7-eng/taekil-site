@@ -11,7 +11,10 @@ for (const file of ['paid-brief.js','report-coupons.js','report-coupon-use.js','
 // Verify the approved membership module, then compare the rest of the page to the existing contract.
 const historyNoteHook = '  window.TaekilExperience?.attachHistoryNotes?.(host,list);\n';
 assert(current.includes(historyNoteHook));
-const comparable = require('./admin-membership-ui-contract.cjs')(current.replace(historyNoteHook,''));
+const firstReading='<script src="first-reading.js?v=pine-1"></script>';
+assert.equal(current.split(firstReading).length,2);
+new Function(fs.readFileSync('first-reading.js','utf8'));
+const comparable = require('./admin-membership-ui-contract.cjs')(current.replace(historyNoteHook,'').replace(firstReading,''));
 // The active payment SDK was replaced in place by local privacy controls.
 const paySdk='https://lite.payapp.kr/public/api/v2/payapp-lite.js';
 assert(!scripts(current).some(([attrs])=>attrs.includes(paySdk)));

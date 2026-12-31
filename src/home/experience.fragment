@@ -1,19 +1,25 @@
 
 
 <div class="saju-insight-modal" id="sajuInsightModal" onclick="if(event.target===this) closeSajuInsight()">
-  <div class="saju-insight-box">
+  <div class="saju-insight-box" role="dialog" aria-modal="true" aria-labelledby="sajuInsightTitle">
     <button class="fortune-close" onclick="closeSajuInsight()" aria-label="닫기">×</button>
     <div data-insight-form>
+    <header class="first-hero" hidden>
+      <div class="first-brand"><svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="14" cy="11" r="8.2"/><path d="M2 18h24M6 21h16M11 24h6M1 15l7-5 6 5 5-3 8 4"/></svg>택일소</div>
+      <h2 id="firstReadingTitle" tabindex="-1">내 사주 첫 풀이</h2>
+      <p>나는 어떤 사람일까요?<br>태어난 날에서 시작해요.</p>
+    </header>
     <div class="section-kicker">FREE · SAJU INSIGHT</div>
     <h3 id="sajuInsightTitle">내 사주 핵심</h3>
     <p class="sub">생년월일만 입력하면 핵심 결과를 무료로 확인할 수 있어요.</p>
     <label class="couple-row" id="insightLockWrap" style="margin-bottom:10px;">
       <span class="switch"><input type="checkbox" id="insightLock" onchange="onBirthLockToggle('insight')"></span>
-      이 생년월일 고정하기 (다른 곳에서도 자동으로 채워져요)
+      다른 풀이에도 이 생년월일 사용
     </label>
     <div class="field full" style="margin-bottom:8px;">
       <label>달력 기준</label>
-      <div class="cal-type-toggle" id="insightCalType">
+      <span class="first-label" hidden>생년월일</span>
+      <div class="cal-type-toggle" id="insightCalType" role="group" aria-label="달력 기준">
         <button type="button" class="ct-btn active" data-type="solar" aria-pressed="true">양력</button>
         <button type="button" class="ct-btn" data-type="lunar" aria-pressed="false">음력</button>
       </div>
@@ -31,7 +37,14 @@
       <span class="switch"><input type="checkbox" id="insightLeap"><span class="switch-track"><span class="switch-thumb"></span></span></span>
       윤달이에요
     </label>
+    <div class="first-clock" hidden>
+      <label for="insightHour">태어난 시간 <small>선택</small></label>
+      <select id="insightHour"></select>
+    </div>
+    <p class="first-help" hidden>시간을 모르면 확인된 기둥만 풀이해요.<br>만 14세 이상 본인의 정보만 입력해 주세요.</p>
+    <p class="first-error" role="alert"></p>
     <button class="btn btn-primary form-submit" style="margin-top:16px" onclick="calculateSajuInsight()">무료 결과 보기</button>
+    <p class="first-free" hidden>로그인 없이 바로 읽을 수 있어요.</p>
     </div>
     <section class="insight-preparation" data-insight-preparation aria-labelledby="insightPreparationTitle" hidden>
       <div class="insight-preparation-portrait yeonwoo-video-frame">
@@ -180,6 +193,9 @@
     title.textContent=titles[type]||titles.profile;
     modal.dataset.type=type||'profile';
     fillInsightDateSelects();
+    /* INSIGHT_PREVIEW_START */
+    window.TaekilFirstReading?.open(modal.dataset.type);
+    /* INSIGHT_PREVIEW_END */
     document.getElementById('sajuInsightResult').innerHTML='';
     modal.classList.add('show');
     applyLockedBirthTo('insight');
@@ -187,7 +203,7 @@
   window.closeSajuInsight=function(){document.getElementById('sajuInsightModal').classList.remove('show')};
   /* INSIGHT_PREVIEW_START */
   const closeInsight=window.closeSajuInsight;
-  window.closeSajuInsight=function(){resetInsightPreparation();closeInsight();};
+  window.closeSajuInsight=function(){resetInsightPreparation();closeInsight();window.TaekilFirstReading?.close();};
   /* INSIGHT_PREVIEW_END */
   /* 구매한 리포트를 예쁘게 PDF로 저장할 수 있게 브라우저 인쇄 기능을 씁니다.
      인쇄 대화상자에서 "PDF로 저장"을 고르면 실제 파일로 남길 수 있어요. */
@@ -209,6 +225,7 @@
   window.calculateSajuInsight=function({restore=false}={}){
     /* INSIGHT_PREVIEW_START */
     if(preparationTimer!==null)return;
+    if(insightModal.dataset.type==='profile'&&!restore&&window.TaekilFirstReading?.validate()===false)return;
     /* INSIGHT_PREVIEW_END */
     const y=+document.getElementById('insightYear').value,m=+document.getElementById('insightMonth').value,d=+document.getElementById('insightDay').value;
     if (!y || !m || !d) { showToast('생년월일을 모두 선택해주세요.'); return; }
