@@ -41,66 +41,81 @@
     const scroll = modal.querySelector('.daily-scroll');
     const birth = modal.querySelector('.daily-birth');
     const result = document.getElementById('fortuneResult');
-    const coverDate = modal.querySelector('[data-daily-cover-date]');
-    const updateCoverDate = () => {
-      coverDate.dateTime = getKstDateKey();
-      coverDate.textContent = new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'});
-    };
+    const dialog = modal.querySelector('.fortune-box');
+    const header = modal.querySelector('.daily-reading-header');
+    const title = document.getElementById('dailyFortuneTitle');
     // Preserve yesterday's reading while it is being read. Recalculate only on request.
     document.addEventListener('taekilso:almanacChanged', () => {
-      if (!modal.classList.contains('show') || coverDate.dateTime === getKstDateKey()) return;
-      if (!result.firstElementChild) { updateCoverDate(); return; }
+      const date = result.querySelector('[data-reading-date]');
+      if (!modal.classList.contains('show') || !date || date.dateTime === getKstDateKey()) return;
       if (modal.querySelector('.daily-refresh')) return;
       const refresh = document.createElement('button');
       refresh.type = 'button';
       refresh.className = 'daily-refresh';
       refresh.textContent = '날이 바뀌었어요 · 오늘 운세 다시 보기';
       refresh.addEventListener('click', () => birth.querySelector('.form-submit').click());
-      birth.before(refresh);
+      result.before(refresh);
     });
     let opener;
     let requestedArea;
-    const title = document.getElementById('dailyFortuneTitle');
-    const defaultTitle = title.textContent;
     const opening = document.querySelector('.daily-opening');
     opening?.querySelector('[data-home-day-open]')?.addEventListener('click', () => {
       const selected = opening.querySelector('[data-day-topic][aria-pressed="true"]');
       requestedArea = selected.dataset.dayTopic;
-      title.textContent = defaultTitle + ' · ' + selected.textContent;
       openFortuneModal();
     });
     function reset() {
-      birth.open = true;
-      birth.querySelector('[data-daily-birth-label]').textContent = '출생 정보';
+      birth.hidden = header.hidden = false;
+      dialog.setAttribute('aria-labelledby',title.id);
       scroll.scrollTop = 0;
     }
+    function showArea(area) {
+      requestedArea = area;
+      result.querySelectorAll('.daily-areas dt').forEach(term => {
+        const current = term.dataset.area === area;
+        term.querySelector('button').setAttribute('aria-pressed',String(current));
+        term.nextElementSibling.hidden = !current;
+      });
+    }
+    result.addEventListener('click', event => {
+      if (event.target.closest('[data-daily-edit]')) {
+        result.replaceChildren();
+        reset();
+        title.focus({preventScroll:true});
+        return;
+      }
+      const area = event.target.closest('.daily-areas dt button');
+      if (area) showArea(area.parentElement.dataset.area);
+    });
     new MutationObserver(() => {
       if (!modal.classList.contains('show')) {
         requestedArea = undefined;
-        title.textContent = defaultTitle;
         if (opener?.isConnected && modal.contains(document.activeElement)) opener.focus({preventScroll:true});
         return;
       }
       opener = document.activeElement;
       reset();
-      updateCoverDate();
-      modal.querySelector('#dailyFortuneTitle').focus({preventScroll:true});
+      title.focus({preventScroll:true});
     }).observe(modal,{attributes:true,attributeFilter:['class']});
     new MutationObserver(() => {
       modal.querySelector('.daily-refresh')?.remove();
       if (!modal.classList.contains('show')) return;
-      updateCoverDate();
       if (!result.firstElementChild) { reset(); return; }
-      // Move only the requested term and its definition. Keep all three readings.
-      const term = requestedArea && result.querySelector('dt[data-area="' + requestedArea + '"]');
-      if (term && term.previousElementSibling) term.parentElement.prepend(term, term.nextElementSibling);
+      const date = result.querySelector('[data-reading-date]');
+      if (!date) return;
+      date.dateTime = getKstDateKey();
+      const {today,ganji} = almanacDay(date.dateTime);
+      date.textContent = today.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'}) + ' · ' + ganji + '일';
+      showArea(requestedArea || 'work');
       const calendar = modal.querySelector('#fortuneCalType [aria-pressed="true"]')?.textContent.trim() || '';
-      const parts = ['Year','Month','Day'].map(key => document.getElementById('fortune'+key).selectedOptions[0].textContent.trim());
+      const parts = ['Year','Month','Day'].map(key => document.getElementById('fortune'+key).value.padStart(2,'0'));
       const leap = calendar === '음력' && document.getElementById('fortuneLeap').checked;
-      birth.querySelector('[data-daily-birth-label]').textContent = [calendar, leap ? '윤달' : '', ...parts].filter(Boolean).join(' ');
-      birth.open = false;
+      result.querySelector('[data-daily-birth-label]').textContent = calendar + (leap ? ' 윤달 ' : ' ') + parts.join('. ');
+      birth.hidden = header.hidden = true;
+      const headline = result.querySelector('.daily-headline');
+      dialog.setAttribute('aria-labelledby',headline.id);
       scroll.scrollTop = 0;
-      result.focus({preventScroll:true});
+      headline.focus({preventScroll:true});
     }).observe(result,{childList:true});
     modal.addEventListener('keydown', event => {
       if (event.key === 'Escape') { event.preventDefault(); closeFortuneModal(); return; }
