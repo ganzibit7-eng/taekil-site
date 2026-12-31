@@ -148,6 +148,7 @@
   async function redeem(code, token = store.snapshot()) {
     const data = await request({action:'redeem', code:normalize(code)}, token);
     invalidate();
+    window.dispatchEvent?.(new Event('taekilso:walletChanged'));
     return data;
   }
   function focusRedeem() {
@@ -210,7 +211,8 @@
       delete item.dataset.couponLabel;
       return item;
     }
-    const original=item.textContent;
+    const previous=prices.get(item);
+    const original=previous?.price===price&&previous.label===label?previous.original:item.textContent;
     prices.set(item,{price,original,label});
     if(!priceObserver){
       item.dataset.previewPrice=price;
@@ -219,15 +221,29 @@
     if(inView.has(item))refreshPrices();
     return item;
   }
+  function visibleSaving(price){
+    for(const item of inView){
+      const entry=prices.get(item);
+      if(entry?.price===price&&item.isConnected&&entry.saving>0&&item.getClientRects().length)return entry.saving;
+    }
+    return 0;
+  }
   function paintPrice(item,offer) {
     const {price,original,label}=prices.get(item);
     const amount=offer?.amount;
     const pass=offer?.discountPassId;
     const valid=!pass||offer.codes?.some(c=>c.couponId===pass&&c.expiresAtMs>Date.now());
     const discounted=offer?.state==='available'&&valid&&[1000,2000].includes(amount)&&amount<price;
+    prices.get(item).saving=discounted?amount:0;
     if(label){
       const text=discounted?label.replace('{price}',won(price-amount)).replace('{off}',won(amount)):original;
       if(item.textContent!==text)item.textContent=text;
+      // Home cards have an explicit accessible name, which would otherwise retain the old amount.
+      if(item.dataset.shelfTitle){
+        const link=item.closest('a');
+        const name=item.dataset.shelfTitle+' · '+text;
+        if(link&&link.getAttribute('aria-label')!==name)link.setAttribute('aria-label',name);
+      }
       return;
     }
     const note=discounted?(amount===2000?'첫 가입 쿠폰':pass?'등록 쿠폰':'첫 구매 감사 쿠폰')+' '+won(amount)+' 할인'
@@ -281,7 +297,7 @@
       previewPrice(item,Number(item.dataset.previewPrice),item.dataset.couponLabel);
     }
   }
-  window.TaekilReportCoupons = Object.freeze({available, redeem, invalidate, previewPrice, focusRedeem, enableGiftPaste, mountMemberGrant, productName:key=>products[key]?.[0]});
+  window.TaekilReportCoupons = Object.freeze({available, redeem, invalidate, previewPrice, visibleSaving, focusRedeem, enableGiftPaste, mountMemberGrant, productName:key=>products[key]?.[0]});
 
   function node(tag, label, className) {
     const el = document.createElement(tag);
@@ -632,11 +648,30 @@
       timer=0;
       banner.hidden=true;
     };
+    const lake=document.querySelector('#view-home .daily-opening');
+    const dock=()=>{
+      if(!lake||banner.hidden||banner.classList.contains('welcome-docked'))return;
+      const a=lake.getBoundingClientRect(), b=banner.getBoundingClientRect();
+      if(!b.height||a.bottom<b.top-8||a.top>b.bottom+8)return;
+      // Move once, in flow, so the coupon follows the page as the reader scrolls.
+      banner.classList.add('welcome-docked');
+      if(a.top>100)lake.before(banner);
+      else lake.after(banner);
+    };
+    let queued=false;
+    const nudge=()=>{
+      if(queued||banner.hidden||banner.classList.contains('welcome-docked'))return;
+      queued=true;
+      requestAnimationFrame(()=>{queued=false;dock();});
+    };
+    window.addEventListener('scroll',nudge,{passive:true});
+    window.addEventListener('resize',nudge,{passive:true});
+    if(lake&&window.ResizeObserver)new ResizeObserver(nudge).observe(lake);
     const schedule=()=>{
       if(!eligible()){hide();return;}
       if(banner.hidden&&!timer)timer=setTimeout(()=>{
         timer=0;
-        if(eligible())banner.hidden=false;
+        if(eligible()){banner.hidden=false;dock();}
       },800);
     };
     function dismiss(day){
@@ -707,6 +742,14 @@
       if(profileOpen && store.owner())showWallet(store.snapshot());
     };
     window.addEventListener('pageshow',event=>{if(event.persisted)refreshOnReturn();});
+    // Only a wake-up signal crosses tabs. Prices and ownership always come from the current account.
+    if(typeof BroadcastChannel==='function'){
+      try{
+        const channel=new BroadcastChannel('taekilso-coupon-refresh');
+        channel.onmessage=e=>{if(e.data==='changed'&&!document.hidden)refreshOnReturn();};
+        window.addEventListener('taekilso:walletChanged',()=>channel.postMessage('changed'));
+      }catch{}
+    }
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOnReturn();});
     window.addEventListener('pagehide', () => { clearIssued(); byId('couponNumber').value = ''; });
     syncViews();

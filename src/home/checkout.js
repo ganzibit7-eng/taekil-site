@@ -153,14 +153,32 @@ async function refreshQuestionCreditUI(uid) {
   const panel = document.getElementById('aiChatPanel');
   const status = document.getElementById('aiChatStatus');
   if (!status || panel?.style.display !== 'flex') return;
-  const previousStatus = status.textContent;
+  if (window.TaekilSeohwaReport?.session() || window.TaekilFeaturedReports?.forId(window.__aiConsultantId)) return;
   const conversationId = window.__aiConversationId;
-  const credits = await getQuestionCreditsFromServer(uid);
-  if (credits == null || !accountStore.current(token) || panel.style.display !== 'flex' ||
-      conversationId !== window.__aiConversationId || status.textContent !== previousStatus ||
-      document.getElementById('aiChatSendBtn')?.disabled) return;
-  if (credits > 0 || previousStatus.startsWith('질문권 ')) {
-    updateAiChatStatus(null, null, false, { usingCredit: true, questionCreditsLeft: credits });
+  const waiting = '일반 상담 횟수 확인 중';
+  status.textContent = waiting;
+  const current = () => accountStore.current(token) && panel.style.display === 'flex' &&
+    conversationId === window.__aiConversationId && status.textContent === waiting &&
+    !window.TaekilSeohwaReport?.session();
+  try {
+    // Read both counters in one snapshot. Sending still uses the server's reservation check.
+    const snap = await db.collection('users').doc(uid).get({ source:'server' });
+    if (!current()) return;
+    if (document.getElementById('aiChatSendBtn')?.disabled) {
+      status.textContent = '답변을 받은 뒤 남은 횟수를 확인해 주세요.';
+      return;
+    }
+    const data = snap.exists && snap.data();
+    const credits = Number(data?.aiQuestionCredits ?? 0);
+    const used = Number(data?.aiFreeUsed ?? 0);
+    if (!data || ![used,credits].every(n=>Number.isSafeInteger(n)&&n>=0)) throw Error('balance');
+    if (credits>0 && data.aiFreeUsed==null) {
+      updateAiChatStatus(null,null,false,{usingCredit:true,questionCreditsLeft:credits});
+    } else {
+      status.textContent = '일반 상담 · 무료 '+Math.max(0,3-used)+'회 남음'+(credits?' · 질문권 '+credits+'개':'');
+    }
+  } catch {
+    if (current()) status.textContent = '일반 상담 횟수를 확인하지 못했어요.';
   }
 }
 

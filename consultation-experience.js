@@ -108,9 +108,15 @@
    const title=section.querySelector('h2').textContent;
    const leaves=section.querySelectorAll(':scope > .annual-report-area-grid > .annual-report-area,:scope > .annual-report-quarter > .annual-report-month');
    const lastLeaf=leaves[leaves.length-1]||section;
-   lastLeaf.append(btn('이 부분을 연우에게 물어보기',()=>ask('신년 리포트의 「'+title+'」 내용을 제 상황에 어떻게 적용하면 좋을까요?'),'reading-report-ask'));
+   const month=Number(lastLeaf.dataset.reportMonth);
+   const part=month?month+'월':lastLeaf.dataset.annualField||title;
+   const clue=lastLeaf.querySelector('.annual-practice p,.annual-field-action p,.annual-month-lead,p')?.textContent?.trim();
+   const excerpt=clue&&clue.length<=140?' “'+clue+'”라는 대목이 궁금해요.':'';
+   lastLeaf.append(btn('이 부분을 연우에게 물어보기',()=>{
+     if(store.current(captured))ask('신년 리포트의 「'+part+'」을 읽었어요.'+excerpt+' 먼저 정할 것과 기다릴 것을 짚어 주세요.');
+   },'reading-report-ask'));
   });
-  const note=el('details',null,'reading-report-note');note.append(el('summary','올해의 실천 메모'));editNote(note,key,'내가 선택한 계획');content.append(note,el('p',data.access?'메모와 읽던 위치는 이 기기에 저장됩니다. 이어 묻기는 질문을 입력창에 준비하며, 전송할 때 현재 상담 이용 한도가 적용됩니다.':'메모와 읽던 위치는 이 기기에 저장됩니다.','reading-muted'));
+  const note=el('details',null,'reading-report-note');note.append(el('summary','올해의 실천 메모'));editNote(note,key,'내가 선택한 계획');content.append(note,el('p',data.access?'메모와 읽던 위치는 이 기기에 저장됩니다. 이어 묻기를 누르면 질문을 미리 작성해요. 전송 전 일반 상담 잔여 횟수를 확인하세요.':'메모와 읽던 위치는 이 기기에 저장됩니다.','reading-muted'));
 
   // Pagination moves headings and creates continuation sheets. Bind to the final leaves.
   return ()=>trackAnnualReading(content,captured,key);

@@ -22,6 +22,81 @@
    ['먼 길을 찾아가는','큰물','사람과 정보가 어디로 모이는지 넓게 보는 편이에요. 여러 길을 동시에 열어 두면 첫 결정을 미루기 쉬워요.'],
    ['조용히 스며드는','단비','바로 대답하기보다 흩어진 단서를 모아 속뜻을 읽어요. 충분히 생각해도 상대는 그 과정을 몰라 답답할 수 있어요.']
   ];
+  // Use only the month branch already confirmed by timeSlots. Never infer it
+  // from a Gregorian month or from the date on the input form.
+  const seasons=[
+    ['봄에 새 가지를 뻗는 모습','인묘진'],['여름에 기운이 밖으로 드러나는 모습','사오미'],
+    ['가을에 열매를 거두고 추리는 모습','신유술'],['겨울에 힘을 모으는 모습','해자축']
+  ];
+  const openings={
+    갑:[
+      '할 일이 여럿 보이면 일단 시작부터 하는 쪽이에요. 제일 먼저 키울 일 하나를 정해야 나머지 일에 힘을 빼앗기지 않아요.',
+      '방향이 정해지면 주변 사람까지 이끌고 싶어져요. 혼자 앞서가기 전에 어디까지 함께할지 먼저 물어보세요.',
+      '새 일을 맡을 때 무엇을 포기해야 할지부터 보여요. 처음 세운 목표를 지키려다 더 나은 방법까지 놓치지 마세요.',
+      '남들이 첫발을 뗄 때 이미 혼자 순서를 짜 둔 편이에요. 그동안 머릿속으로 그린 계획을 꺼내면 함께할 사람도 보일 거예요.'
+    ],
+    을:[
+      '새로운 사람과 일 사이에서 연결할 거리를 빨리 찾아요. 소개해 준 일의 뒤처리까지 혼자 떠맡지 마세요.',
+      '사람들 반응을 보며 말이나 계획을 그 자리에서 잘 바꿔요. 호응을 얻으려다 처음 원했던 조건을 놓치기 쉬워요.',
+      '막힌 길을 오래 붙들기보다 가능한 길을 다시 골라요. 양보할 것과 지킬 것을 미리 적어야 내 몫이 남아요.',
+      '바로 부탁하는 대신 상대가 받아들일 만한 때를 기다려요. 기다리는 동안에도 내게 필요한 게 뭔지는 알려 두세요.'
+    ],
+    병:[
+      '새 아이디어를 사람들 앞에서 말로 풀어 갈 때 더 선명해져요. 반응이 좋을수록 어디까지 약속했는지 다시 짚어 보세요.',
+      '분위기가 달아오르면 가장 먼저 주도권을 잡아요. 답을 기다리는 사람에게도 자기 생각을 말할 시간을 남겨 주세요.',
+      '사람들이 긴 설명에 지칠 때 요점을 짚어 주는 힘이 있어요. 결론을 말한 뒤에는 누가 무엇을 맡을지도 정해 보세요.',
+      '다들 조용히 눈치를 볼 때 먼저 의견을 내는 쪽이에요. 반응이 더뎌도 말한 내용을 서둘러 거둬들일 필요는 없어요.'
+    ],
+    정:[
+      '막 시작하는 사람이 어디서 막혔는지 먼저 짚어 줘요. 방법을 알려준 뒤에는 직접 해 볼 틈도 남겨 주세요.',
+      '함께한 사람들의 표정이 바뀌면 금세 알아차려요. 자리의 분위기를 끝까지 혼자 감당하면 정작 내가 지쳐요.',
+      '일이 끝나 갈수록 남들이 놓친 작은 불편을 잘 찾아요. 마지막 손질을 부탁받으면 끝낼 시간도 같이 정하세요.',
+      '여럿이 있을 때보다 둘이 마주 앉았을 때 상대의 마음을 잘 읽어요. 들은 고민을 전부 내 숙제로 가져오지는 마세요.'
+    ],
+    무:[
+      '계획이 자꾸 커질 때 현실적으로 가능한 선을 먼저 그어요. 바꾸기 어려운 조건 하나만 정하면 나머지는 훨씬 가벼워져요.',
+      '일이 급해지면 사람들은 정리를 맡길 곳부터 찾아요. 내가 직접 나서야 할 일과 함께 나눌 일을 처음부터 구분하세요.',
+      '벌여 둔 일을 끝낼 때 내 기준이 또렷해져요. 맡은 사람이 따로 있는 일이라면 마무리까지 대신하지 마세요.',
+      '상황이 불투명하면 오래 지켜 온 방식을 먼저 살펴요. 새 방법이 궁금할 때는 한 가지 일에만 작게 시험해 보세요.'
+    ],
+    기:[
+      '거친 아이디어를 받아 당장 해 볼 수 있는 순서로 다듬는 데 능해요. 처음 제안한 사람의 역할도 남겨 두세요.',
+      '바쁜 자리에서 비어 있는 역할을 먼저 메워요. 한 번 도운 일이 매번 내 차례가 되지 않게 이번 범위를 말해 두세요.',
+      '이미 끝낸 일에서도 다음에 다시 쓸 방법을 찾아내요. 기록을 남길 때에는 자주 쓰는 절차부터 추려 보세요.',
+      '아무도 재촉하지 않아도 다음에 필요한 걸 미리 챙겨요. 아직 정해지지 않은 일까지 준비하면 정작 쉴 틈이 줄어요.'
+    ],
+    경:[
+      '새 일을 시작할 때 필요한 조건부터 빠르게 가려내요. 막 나온 의견에는 다듬어 볼 기회도 한 번 주세요.',
+      '의견이 부딪치면 미뤄 온 결정을 직접 내리는 편이에요. 기준을 먼저 밝혀야 결론을 듣는 사람도 납득해요.',
+      '해야 할 일과 그만둘 일을 가르는 판단이 빨라요. 함께한 사람이 들인 수고까지 지나치지 않도록 먼저 짚어 주세요.',
+      '겉으로 조용한 사이에도 머릿속에서 선택지를 하나씩 지워요. 혼자 결정하기 전에 남은 두 가지를 함께 펼쳐 보세요.'
+    ],
+    신:[
+      '막 나온 제안에서도 가다듬으면 달라질 부분이 보여요. 고칠 점을 전하기 전에 살리고 싶은 부분을 먼저 말하세요.',
+      '남들 앞에 결과물을 내놓을 때 작은 차이까지 신경 써요. 보여 줄 시간이 가까워질수록 꼭 고칠 한 곳에 집중하세요.',
+      '비슷한 두 선택지 사이에서 오래 쓸 만한 쪽을 잘 골라요. 이미 충분한 조건을 갖췄다면 비교를 멈춰도 좋아요.',
+      '말을 꺼내기 전에 어색한 표현부터 몇 번씩 고쳐요. 답장이 늦어질 것 같으면 언제까지 답할지 먼저 전하세요.'
+    ],
+    임:[
+      '서로 다른 사람의 이야기를 듣다 보면 새 길이 보여요. 흥미로운 갈래가 여럿이어도 첫 시도는 하나면 충분해요.',
+      '사람과 정보가 몰리는 곳에서 기회를 빨리 찾아요. 그 자리의 열기가 가신 뒤에도 해 보고 싶은 일인지 살펴보세요.',
+      '많은 자료를 한데 놓으면 반복되는 흐름부터 눈에 들어와요. 결정을 앞뒀다면 더 알아볼 조건을 하나만 남기세요.',
+      '당장 고르는 일보다 그 뒤에 이어질 여러 길을 먼저 그려요. 더 알아볼수록 결정이 늦어진다면 답을 낼 날부터 정하세요.'
+    ],
+    계:[
+      '무심코 들은 한마디에서 상대가 원하는 다음 단계를 잘 짚어요. 도와주기 전에 내 짐작이 맞는지 물어보세요.',
+      '주변이 들뜰수록 조용해진 사람의 표정이 눈에 들어와요. 그 표정만으로 이유까지 정해 버리지는 마세요.',
+      '흩어진 말 속에서 앞뒤가 다른 대목을 금세 찾아요. 혼자 뜻을 붙이기 전에 그 부분만 짧게 되물어 보세요.',
+      '대화가 끝나고 혼자 있을 때야 말의 의미가 선명해져요. 그 자리에서 답이 어렵다면 다시 이야기할 때를 약속하세요.'
+    ]
+  };
+  const topicReasons={
+    목:['시작할 때 드러나는 추진력','새 일을 구체화하는 방식','먼저 나서서 돕는 습관','앞으로 해 볼 일에 쓰는 돈'],
+    화:['감정이 표현되는 속도','사람 앞에서 설명하는 힘','호감을 주고받는 속도','기분에 따라 늘어나는 씀씀이'],
+    토:['익숙한 순서를 지키는 힘','마무리를 맡는 습관','약속을 지키려는 마음','익숙한 비용을 유지하는 습관'],
+    금:['선택의 기준을 세우는 힘','조건을 비교하고 점검하는 일','조언을 전하는 말투','품질을 따져 보는 습관'],
+    수:['생각을 모으는 시간','정보를 살펴보는 습관','말에 담긴 뜻을 읽는 방식','구매 전 정보를 비교하는 습관']
+  };
   const topics=[
    [
    ['출발선에서 보이는 장점','막연한 얘기가 길어지면 먼저 초안을 꺼내는 쪽이에요. 눈앞에 고칠 것이 생겨야 생각도 또렷해지거든요.','시작하기 전에 끝낼 기준도 한 줄 적어 두세요.'],
@@ -151,6 +226,10 @@
     const kicker=node('div','first-kicker');
     kicker.append(node('span','first-chop',snapshot.day),node('span','',day.name+'일주'));
     const [first,name,lead]=theme[stem];
+    const month=parse(pillars.month);
+    const complete=known&&parse(pillars.hour)&&parse(pillars.year)&&month&&chart.day===snapshot.day;
+    const season=complete?seasons.findIndex(([,branches])=>branches.includes(month.branch)):-1;
+    const introduction=season<0?lead:openings[day.stem][season];
     const title=node('h2');
     title.id='firstResultTitle';
     title.append(first,document.createElement('br'),name+', '+day.stem+day.stemElement);
@@ -172,6 +251,7 @@
         if(pillar){
           const energy=elements.indexOf(pillar[part]);
           line.style.color=colors[energy];totals[energy]++;
+          if(i===0&&key==='day')line.className='first-day-stem';
         }
         col.append(line);
       }
@@ -184,9 +264,11 @@
       const item=node('span'),dot=node('i');dot.style.background=colors[i];
       item.append(dot,name+' '+totals[i]);tones.append(item);
     });
-    body.append(node('p','',lead),node('h3','first-sub','나의 사주 원국'),grid,tones);
+    body.append(node('p','first-introduction',introduction),node('h3','first-sub','나의 사주 원국'),grid,tones);
     if(!chart)body.append(node('p','first-note','만세력을 불러오지 못해 일주만 표시했어요. 연결을 확인한 뒤 다시 열어 주세요.'));
     else if(!pillars.year||!pillars.month)body.append(node('p','first-note','절기가 바뀌는 시각에 따라 달라지는 기둥은 비워 두었어요.'));
+    else if(!known)body.append(node('p','first-note','시간을 몰라 시주를 비우고, 확인한 세 기둥만 세었어요.'));
+    else if(!pillars.hour)body.append(node('p','first-note','선택한 시간 안에서 시주가 달라져 확정된 글자만 세었어요.'));
     const tabs=node('div','first-tabs');
     tabs.setAttribute('role','group');tabs.setAttribute('aria-label','관심사별 풀이');
     const copy=node('section','first-detail');
@@ -201,12 +283,20 @@
       const [heading,text,tip]=topics[elements.indexOf(day.stemElement)][i];
       const step=node('div','first-step');
       step.append(node('b','','한 가지 제안'),node('span','',tip));
-      copy.replaceChildren(node('h3','',heading),node('p','',text),step);
+      const reason=node('details','first-reason');
+      const explanation=node('p');
+      const reference=node('strong','',day.stem+'('+day.hanja[0]+')');
+      explanation.append('일주 윗글자 ',reference,'에 담긴 '+day.stemElement+'의 기운을 ‘'+topicReasons[day.stemElement][i]+'’에 빗대어 읽었어요.');
+      reason.append(node('summary','','왜 이렇게 읽었나요?'),explanation);
+      if(season>=0){
+        reason.append(node('p','','첫 문장에는 월주 아랫글자 '+month.branch+'('+month.hanja[1]+')에서 읽은 계절도 담았어요. '+seasons[season][0]+'을 떠올려 보세요.'));
+      }
+      copy.replaceChildren(node('h3','',heading),node('p','',text),step,reason);
     }
     select(0);
     const guide=node('details','first-notes');
     guide.append(node('summary','','내 사주표 읽는 법'),
-      node('p','','태어난 날을 뜻하는 일주는 '+day.name+'입니다. 그 위 글자인 '+day.stem+'('+snapshot.day[0]+')을 일간이라고 해요. 오행으로는 '+day.stemElement+'에 속해요.'+(known?'':' 태어난 시간을 몰라 시주는 비워 두었어요.')),
+      node('p','','연주·월주·일주·시주는 차례로 태어난 해·달·날·시간을 뜻해요. 나를 나타내는 일주의 윗글자 '+day.stem+'('+snapshot.day[0]+')을 일간이라고 해요.'),
       node('p','','위아래 두 글자가 한 기둥을 이뤄요. 오행은 표에 보이는 글자만 세었어요. 숫자가 크다고 더 좋은 건 아니에요.'));
     const extra=node('details','first-notes first-original');
     extra.append(node('summary','','오늘의 흐름과 강점 더 읽기'));

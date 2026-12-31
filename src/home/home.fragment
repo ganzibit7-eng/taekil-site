@@ -137,7 +137,18 @@
     <section class="directory-section directory-report-mode" aria-labelledby="directoryTopicsTitle">
       <div class="directory-mode-heading">
         <h2 id="directoryTopicsTitle" tabindex="-1">사주 리포트</h2>
-        <p class="directory-report-note">카드에 표시된 금액은 전체 리포트 가격이에요.</p>
+        <details class="shelf-advice">
+          <summary>어떤 리포트가 맞을까요?</summary>
+          <div class="shelf-paths">
+            <a href="/#newyear-example"><span>올해 움직일 달을 고른다면</span><strong>연우의 신년운세</strong></a>
+            <a href="/#topic-career"><span>제안받은 자리와 지금을 비교한다면</span><strong>무진의 직업·이직운</strong></a>
+          </div>
+          <dl class="shelf-range">
+            <dt>신년운세 예시</dt><dd>가상 인물 윤슬의 3월·7월·11월을 무료로 읽어요.</dd>
+            <dt>내 한 달</dt><dd>로그인 후 내 사주로 한 달 무료 · 계정당 1회</dd>
+            <dt>유료 본편</dt><dd>한 해 총평과 분야별 풀이, 열두 달의 흐름을 읽고 두 달을 골라 비교해요.</dd>
+          </dl>
+        </details>
       </div>
       <div class="directory-characters" role="group" aria-label="사주 리포트 목록">
         <a class="directory-character" href="#eunwol">

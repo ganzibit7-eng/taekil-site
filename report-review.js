@@ -449,6 +449,10 @@
     };
     return {measure};
   }
+  const returnLabel={
+    newyear:'신년운세 풀이',seohwa:'서운함을 전하는 대화',dogyeom:'정산과 지출',mujin:'이직 제안',ijun:'다시 연락할 때',
+    eunwol:'도움을 청하는 방법',relationship:'두 사람의 대화',moving:'잔금과 열쇠 인도',opening:'가오픈 준비',date:'후보일 비교'
+  };
   function slide(data,date,home){
     const row=entry(data,date,true,home);
     if(home){
@@ -647,6 +651,21 @@
         if(!wrapper.hasAttribute('data-ready')){
           wrapper.setAttribute('data-ready','');
           wrapper.replaceChildren(node('h3',homeQueue?'리포트를 읽고 나서':topics[topic]+' 후기'),list,note,status,retry);
+          // The real fictional excerpt remains visible even with no public reviews.
+          // Do not attach invented tags to individual reviewers.
+          const section=!homeQueue&&wrapper.closest?.('.purchase-folios');
+          const passage=section&&(section.classList.contains('annual-review-rail')
+            ? section.parentElement?.querySelector('.purchase-folios .folio-passage')
+            : section.querySelector('.folio-passage'));
+          if(passage&&returnLabel[topic]){
+            const jump=action(returnLabel[topic]+' 예시 다시 읽기',()=>{
+              passage.tabIndex=-1;
+              passage.focus({preventScroll:true});
+              passage.scrollIntoView({block:'center',behavior:'instant'});
+            });
+            jump.className='review-passage-link';
+            wrapper.append(jump);
+          }
         }
         if(list.childElementCount){
           rail??=readingRail(wrapper,list,fetchMore);

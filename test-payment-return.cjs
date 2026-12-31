@@ -27,7 +27,7 @@ function fixture(options = {}) {
     db:{ collection:name=>({doc:id=>({async get(){
       calls.push([name,id]);
       if (name==='users' && balance===null) throw new Error('Temporary network error');
-      return {exists:true, data:()=>name==='users'?{aiQuestionCredits:balance}:order};
+      return {exists:true, data:()=>name==='users'?{aiQuestionCredits:balance,aiFreeUsed:options.used}:order};
     }})})},
     AI_QUESTION_PACKS:{ai_question_pack_5:{count:5}}, showToast:message=>notices.push(message),
     trackSeoConversion(){}, trackAiFunnel(){}, restoreKakaoUserState(){}, updateAuthNav(){},
@@ -86,6 +86,14 @@ test('confirmation retries pending state, deduplicates overlapping checks, and d
   assert.match(f.notices.at(-1),/현재 0개 남아/);
   f.timers.find(([,ms])=>ms===700)[0]();
   assert(!f.calls.includes('resume'));
+});
+
+test('the free quota and question packs are displayed separately from one account snapshot',async()=>{
+  for(const [used,credits,want] of [[2,4,'일반 상담 · 무료 1회 남음 · 질문권 4개'],[3,0,'일반 상담 · 무료 0회 남음']]){
+    const f=fixture({owner:'owner',used,credits});
+    await f.context.refreshQuestionCreditUI('owner');
+    assert.equal(f.nodes.aiChatStatus.textContent,want);
+  }
 });
 
 test('a restored chat shows its current server balance without overwriting a newer response', async () => {

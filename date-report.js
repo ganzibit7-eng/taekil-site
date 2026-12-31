@@ -127,15 +127,12 @@
     const heading = node('h4','이삿날 결정에 필요한 한 장');
     const content = node('div','','moving-summary-content');
     const list = node('ul');
-    const title = '담원의 이사 날짜 비교'+(example?' · 가상 예시':'');
-    const lines = [];
     for (const candidate of report.candidates) {
       const cues = candidate.people.map(person => person.label+' '+person.relation);
       if (candidate.eventWeight > 0) cues.push('이사 오행 가점');
       if (candidate.folkWeight > 0) cues.push('손없는 날');
       const line = dayLabel(candidate.day)+' · '+candidate.points+'점 · '+cues.join(' · ');
       list.append(node('li',line));
-      lines.push(line);
     }
     const checklist = [
       '잔금 이체와 열쇠를 받을 시간을 확인해요.',
@@ -149,62 +146,28 @@
     const planner = node('details','','moving-planner');
     const cards = node('div','','moving-planner-cards');
     const fields = ['잔금·열쇠 인도','엘리베이터·짐차 주차','짐차 출발·도착'];
-    const inputs = report.candidates.map(candidate => {
-      const day = dayLabel(candidate.day);
+    for (const candidate of report.candidates) {
       const card = node('fieldset');
-      card.append(node('legend',day));
-      const entries = fields.map(field => {
+      card.append(node('legend', dayLabel(candidate.day)));
+      for (const field of fields) {
         const label = node('label',field);
         const input = node('input');
         input.type='text';
         input.maxLength=60;
+        input.autocomplete='off';
         input.placeholder='예 오후 1시';
         label.append(input);
         card.append(label);
-        return {field,input};
-      });
+      }
       cards.append(card);
-      return {day,entries};
-    });
-    planner.append(node('summary','후보일별 실제 일정 적어보기'),
-      node('p','확인한 시간만 적어도 돼요. 적은 내용은 아래 복사와 PDF에 함께 담겨요.'),cards);
-    function planNotes() {
-      return inputs.flatMap(({day,entries}) => {
-        const notes = entries.filter(({input}) => input.value.trim())
-          .map(({field,input})=>field+' '+input.value.trim());
-        return notes.length ? [day+' · '+notes.join(' / ')] : [];
-      });
     }
-    const status = node('p','','moving-summary-status');
-    status.setAttribute('role','status');
-    const copy = action('요약 복사',async () => {
-      try {
-        const plans = planNotes();
-        const text = [title,'',...lines,'',...checklist.map((check,i)=>`${i+1}. ${check}`),
-          ...(plans.length ? ['','내가 확인한 일정',...plans] : []),'',note].join('\n');
-        await navigator.clipboard.writeText(text);
-        status.textContent='후보일과 확인 순서를 복사했어요.';
-      } catch (_) {
-        status.textContent='자동 복사를 사용할 수 없어요. 본문에서 내용을 선택해 복사해 주세요.';
-      }
-    },'date-report-text-button');
-    const print = action('인쇄 · PDF 저장',() => {
-      document.querySelector('.moving-print-sheet')?.remove();
-      const sheet = node('section','','moving-print-sheet');
-      sheet.append(node('h1',title),content.cloneNode(true));
-      const plans = planNotes();
-      if (plans.length) {
-        const memo = node('ul');
-        for (const plan of plans) memo.append(node('li',plan));
-        sheet.append(node('h5','내가 확인한 일정'),memo);
-      }
-      document.body.append(sheet);
-      window.addEventListener('afterprint',()=>sheet.remove(),{once:true});
-      window.print();
-    },'date-report-text-button');
+    planner.append(node('summary','후보일별 실제 일정 적어보기'),
+      node('p','메모는 이 화면에서만 볼 수 있어요. 내 계정과 복사본, PDF에는 담지 않아요.'),cards);
     const actions=node('div','','moving-summary-actions');
-    actions.append(copy,print);
-    section.append(heading,content,planner,actions,status);
+    const preview = type => window.TaekilDatePlan.preview(type,report.event,report.candidates.map(c=>c.day),{example});
+    actions.append(action('날짜와 준비 목록 복사',()=>preview('copy'),'date-report-text-button'),
+      action('인쇄 · PDF 저장',()=>preview('print'),'date-report-text-button'));
+    section.append(heading,content,planner,actions);
     return section;
   }
 
@@ -332,11 +295,14 @@
       row.append(nav);
     }
     if (!example) {
-      const consult = node('button','이 후보일로 AI 상담하기','btn btn-primary');
+      const calendar = action('후보일을 캘린더에 담기', () =>
+        window.TaekilDatePlan.preview('calendar',report.event,report.candidates.map(c=>c.day)),
+        'btn btn-primary date-plan-calendar');
+      const consult = node('button','이 후보일로 AI 상담하기','date-report-text-button date-plan-consult');
       consult.type = 'button';
       consult.addEventListener('click', () =>
         window.TaekilGuidedConsultation.fromDates(consult, report.event, report.candidates));
-      box.append(consult);
+      box.append(calendar,consult);
       window.TaekilReportGuide.bindComparisonBook(box,opening?'opening':moving?'moving':'date',
         opening?'giyun-opening-ledger.webp':moving?'moving-date-courtyard.webp':
           report.event==='계약체결'?'topic-contract-prep-scene.webp':'sodam-date-comparison.jpg');

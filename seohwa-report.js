@@ -2165,7 +2165,14 @@
       const index=Number(pick.value);
       if(chapters[index])followup(result,chapters[index],index-1,owner,reading);
     });
-    drawer.append(el('p','남은 질문 '+result.questionsLeft+'회 · 전송할 때 차감돼요.'),pick,ask);
+    drawer.append(el('p','리포트 전용 질문 '+result.questionsLeft+'회 남음 · 전송할 때 차감돼요.'),pick,ask);
+    const end=el('div',null,'sr-last-question');
+    const final=chapters[chapters.length-1];
+    end.append(el('p','리포트 전용 질문 '+result.questionsLeft+'회 남음 · 전송 전 수정할 수 있어요.'),
+      button('마지막 장을 '+reading.name+'에게 물어보기','sr-secondary',()=>{
+        if(accountStore.current(owner))followup(result,final,chapters.length-2,owner,reading);
+      }));
+    body.append(end);
     tocControl.after(toggle,drawer);
     const dismiss=event=>{
       if(!drawer.hidden&&!toggle.contains(event.target)&&!drawer.contains(event.target))hide();
@@ -2199,7 +2206,8 @@
     if(!accountStore.current(owner)||window.__aiConsultantId!==reading.id||by('aiChatPanel').style.display!=='flex')return;
     window.__seohwaReportSession={owner,id:result.id,chapter:index,conversationId:window.__aiConversationId,reading};
     window.TaekilSeohwaReport.setBalance(result.questionsLeft);
-    prepareAiQuestion('리포트의 “'+chapter.highlight+'” 부분을 제 상황에 맞춰 좀 더 풀어주세요.');
+    const takeaway=chapter.highlight||chapter.title;
+    prepareAiQuestion('리포트에서 “'+takeaway+'”라고 읽었어요. 제 상황에서 먼저 할 일과 미뤄도 되는 일을 하나씩 짚어 주세요.');
   }
 
   async function reopen(id,owner,status,reading) {
@@ -2306,7 +2314,7 @@
           break;
         }
         if(Date.now()-started>=30000){
-          setStatus(returnStatus,'아직 페이앱 결제 완료 결과를 받지 못했어요. 결제 알림을 받으셨다면 다시 결제하기 전에 상태를 확인해 주세요.');
+          setStatus(returnStatus,'승인 결과가 아직 도착하지 않았어요. 결제 알림을 받았다면 다시 결제하지 마세요. 상태를 다시 조회하거나 내 리포트에서 확인해 주세요.');
           break;
         }
         await new Promise(resolve=>setTimeout(resolve,2500));

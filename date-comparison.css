@@ -58,10 +58,12 @@
   outline: 2px solid #dfc69c;
   outline-offset: 3px;
 }
-#view-tool:not([data-comparison-mode="exact"]) #eventPicker { display: none; }
-#view-tool[data-comparison-mode="exact"] #eventPicker { margin-bottom: 20px; }
-#view-tool[data-comparison-mode="exact"] > :is(.hero,.hero + .block),
-#view-tool[data-comparison-mode="exact"] :is(#toolSelectedLabel,.tool-range-dates,#submitBtn,#loadingLine,#results),
+#view-tool:not([data-comparison-mode="exact"],[data-comparison-mode="fixed"]) #eventPicker { display: none; }
+#view-tool #eventPicker { margin-bottom: 20px; }
+#view-tool:is([data-comparison-mode="exact"],[data-comparison-mode="fixed"]) > :is(.hero,.hero + .block),
+#view-tool:is([data-comparison-mode="exact"],[data-comparison-mode="fixed"]) :is(#toolSelectedLabel,.tool-range-dates,#submitBtn,#loadingLine,#results),
+#view-tool[data-comparison-mode="fixed"] .tool-shell > :is(.tool-calendar-field,.tool-birth-field,.couple-row,#coupleFields,#partnerCalType,#sajuPreview,.date-quick-entry),
+.tool-fixed-date[hidden],
 .tool-exact-dates[hidden],
 .tool-exact-output[hidden],
 .tool-exact-results[hidden] { display: none !important; }
@@ -293,7 +295,8 @@
 @media print {
   body:has(> .moving-print-sheet) { background: #fff !important; color: #201810 !important; }
   body:has(> .moving-print-sheet) > :not(.moving-print-sheet) { display: none !important; }
-  .moving-print-sheet { display: block; font: 11pt/1.65 var(--sans, sans-serif); max-width: 170mm; margin: 0 auto; }
+  .moving-print-sheet { display: block; font: 11pt/1.65 var(--sans, sans-serif); max-width: 170mm; margin: 0 auto; white-space:pre-wrap; }
+  .date-shortlist,.date-export-preview,.date-plan-calendar { display:none !important; }
   .moving-print-sheet h5 { font-size: 12pt; margin: 1em 0 .25em; }
 }
 .view:is(#view-tool,#view-legal) .hero :is(.eyebrow,h1,.hero-copy,.hero-actions) {
@@ -386,14 +389,14 @@
 #view-tool .tool-shell > p.lead { margin: 4px 0 16px; color: var(--date-secondary); line-height: 1.65; word-break: keep-all; }
 #view-tool .tool-date-mode {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr 1.23fr 1fr;
   gap: 5px;
   padding: 4px;
   margin: 0 0 18px;
   background: #1c1817;
   border-radius: 7px;
 }
-#view-tool .tool-date-mode button { min-width: 0; padding-inline: 5px; border-color: transparent; font-size: 14px; word-break: keep-all; }
+#view-tool .tool-date-mode button { min-width: 0; padding-inline: 2px; border-color: transparent; font-size: clamp(13px,3.8vw,15px); word-break: keep-all; }
 #view-tool .tool-date-mode button[aria-pressed="true"] { background: var(--date-accent); color: #322219; }
 #view-tool .tool-field-label { margin-bottom: 7px; color: var(--date-text); font: 600 14px/1.45 var(--sans); }
 #view-tool .tool-birth-field { margin-top: 14px; }
@@ -476,6 +479,65 @@
 }
 
 #view-tool .mode-guide{font:400 14px/1.6 var(--sans);margin:0 0 12px;color:#e4d1b8;word-break:keep-all;text-wrap:pretty}
-#view-tool[data-comparison-mode="exact"] .mode-guide{display:none}
+#view-tool:is([data-comparison-mode="exact"],[data-comparison-mode="fixed"]) .mode-guide{display:none}
 
 #view-tool #toolFormAnchor{scroll-margin-top:84px}
+
+#view-tool .result-actions button.mini-action {
+  background:none; border:0; padding:0; min-height:44px; color:var(--date-accent); font:500 14px/1.5 var(--sans);
+}
+#view-tool .tool-fixed-date h3, #view-tool .date-shortlist h3 {
+  color:var(--date-text); font:600 20px/1.45 var(--serif); margin:0; scroll-margin-top:90px;
+}
+#view-tool :is(.tool-fixed-date,.date-shortlist) p:not(.tool-exact-error) {
+  margin:8px 0; color:var(--date-secondary); font:400 15px/1.7 var(--sans); word-break:keep-all; text-wrap:pretty;
+}
+#view-tool .tool-fixed-date .field { margin-top:18px; }
+#view-tool .tool-fixed-date input[type=date] { color-scheme:dark; }
+#view-tool #fixedEventPlan, #view-tool .date-shortlist {
+  margin:22px 0 16px; padding:18px 0 0; border-top:1px solid var(--date-line); grid-column:1 / -1; min-width:0;
+}
+#view-tool .date-shortlist { border-bottom:1px solid var(--date-line); }
+#view-tool .date-shortlist .date-plan-choice { color:var(--date-text); font-variant-numeric:tabular-nums; }
+#view-tool .date-plan-choice > span { display:block; margin:5px 0; }
+#view-tool .date-plan-choice strong { color:var(--date-accent); display:inline-block; min-width:4.6em; font-size:14px; }
+#view-tool .date-shortlist summary {
+  cursor:pointer; min-height:44px; padding-block:10px; color:var(--date-accent); font:600 14px/1.7 var(--sans); word-break:keep-all;
+}
+#view-tool .date-plan-row {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px;
+  padding:13px 0; border-top:1px solid var(--date-line); font-size:14px; color:var(--date-text);
+}
+#view-tool .date-plan-row select, dialog.date-export-preview select {
+  appearance:auto; width:100%; box-sizing:border-box; min-height:44px; padding:6px 9px; max-width:100%;
+  border:1px solid #796451; border-radius:5px; background-color:#201c1a; color:#f1e6da; font:400 16px/1.4 var(--sans);
+}
+#view-tool .date-plan-row select { flex:1 0 190px; min-width:0; }
+#view-tool .date-set-aside span { color:var(--date-secondary); text-decoration:line-through; }
+#view-tool .date-set-aside select { color:#ffd096; }
+.date-prep-checks label, dialog.date-export-preview label {
+  display:flex; gap:10px; min-height:44px; align-items:center; cursor:pointer; margin:4px 0;
+  font:500 15px/1.55 var(--sans); color:#f1e6da; word-break:keep-all;
+}
+.date-prep-checks label { padding:9px 0; border-bottom:1px solid var(--date-line); }
+.date-prep-checks input:checked + span { color:var(--date-secondary); text-decoration:line-through; }
+.date-prep-checks input, dialog.date-export-preview input[type=checkbox] {
+  flex:0 0 19px; width:19px; height:19px; margin:0; accent-color:#ebcd9f;
+}
+dialog.date-export-preview {
+  position:fixed; margin:auto; width:min(408px,calc(100% - 28px)); max-height:85vh; max-height:85dvh;
+  padding:clamp(16px,5vw,24px); box-sizing:border-box; overflow:auto; overscroll-behavior:contain;
+  border-radius:14px; border:1px solid #957959; color:#f4eadb; background:#292322; word-break:keep-all;
+}
+dialog.date-export-preview::backdrop { background:#120f0dda; }
+dialog.date-export-preview h2 { color:#f4eadb; margin:0 0 14px; font:600 22px/1.45 var(--serif); }
+dialog.date-export-preview label:has(select) { flex-wrap:wrap; margin-bottom:14px; }
+dialog.date-export-preview .date-export-text {
+  font:450 15px/1.7 var(--sans); white-space:pre-line; user-select:text; -webkit-user-select:text;
+  border-block:1px solid #6c5949; padding:14px 0; text-wrap:pretty;
+}
+dialog.date-export-preview p { font:400 14px/1.65 var(--sans); color:#d7cabc; margin:0; }
+.date-export-actions { margin-top:16px; display:grid; grid-template-columns:1fr 2fr; gap:10px; }
+.date-export-actions .btn { padding:10px; min-height:48px; margin:0; color:#31241a; background:#e6c799; }
+.date-report-result .date-plan-calendar { margin:18px auto 6px; }
+.date-report-result .date-plan-consult { display:block; margin:0 auto; color:#65472d; }

@@ -765,3 +765,66 @@ body:has(#view-newyear.visible.annual-trial-route) #bottomTabbar{display:none!im
 #view-newyear .newyear-confirm[hidden]{display:none}
 #authOverlay.annual-instagram-auth .auth-entry-copy{display:none}
 #authOverlay.annual-instagram-auth .annual-instagram-auth-note{display:block;word-break:keep-all;text-wrap:pretty;margin:0 0 14px;line-height:1.6;color:var(--muted)}
+
+/* The opening follows the printed folio's ink and paper. The illustration
+   labels the same episode control as the secondary action. */
+#view-newyear.annual-public-preview .annual-public-reading .annual-paper-heading .annual-first-cut label {
+  display:block;margin:0;padding:0;cursor:pointer
+}
+#view-newyear.annual-public-preview .annual-public-reading .annual-paper-heading .annual-offer-intro {
+  order:0;font-size:clamp(15px,3.9vw,17px);letter-spacing:-.025em;line-height:1.65;margin:11px 0 6px;
+  word-break:keep-all;text-wrap:pretty;border:0
+}
+#view-newyear .annual-paper-heading .annual-offer-intro strong {
+  color:#86523a;font-weight:650;margin-right:.65em
+}
+#view-newyear.annual-public-preview .annual-public-reading .annual-paper-heading .annual-public-links {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;
+  gap:8px;justify-content:start;align-items:center;margin:12px 0 6px;
+  padding-top:14px;border-top:1px solid #baa08770
+}
+#view-newyear.annual-public-preview .annual-paper-heading .annual-public-links > a.annual-personal-entry,
+#view-newyear.annual-public-preview .annual-paper-heading .annual-public-links > button.annual-comic-start {
+  display:inline-flex;min-height:46px;align-items:center;justify-content:center;
+  padding:10px 4px;letter-spacing:-.03em;text-align:center;line-height:1.4;
+  font-size:clamp(14px,3.7vw,16px);font-weight:600;word-break:keep-all;overflow-wrap:anywhere
+}
+#view-newyear.annual-public-preview .annual-public-reading .annual-paper-heading .annual-public-links > a.annual-personal-entry {
+  background:var(--annual-plum,#50383f);color:#fffaf2;border-radius:6px;text-decoration:none
+}
+#view-newyear.annual-public-preview .annual-public-reading .annual-paper-heading .annual-public-links > a.annual-personal-entry:hover {
+  background:#38262a
+}
+#view-newyear.annual-public-preview .annual-paper-heading .annual-public-links > .annual-trial-terms {
+  grid-column:1/-1;text-align:center;margin:0;font-size:13px;word-break:keep-all
+}
+@media(max-width:335px){
+  #view-newyear.annual-public-preview .annual-public-reading .annual-paper-heading .annual-public-links {grid-template-columns:minmax(0,1fr);gap:2px}
+}
+#view-newyear .annual-example-toc .annual-opening-months {margin:16px 0 0}
+#view-newyear #annual-purchase-choices .annual-offer-pair {
+  margin:10px 0 3px;padding:0;border-bottom:1px solid var(--annual-rule)
+}
+#view-newyear #annual-purchase-choices .annual-offer-pair > div {
+  display:grid;grid-template-columns:4.7em minmax(0,1fr);gap:5px;
+  padding:8px 0;border-top:1px solid var(--annual-rule);text-align:left
+}
+#view-newyear #annual-purchase-choices .annual-offer-pair :is(dt,dd,.annual-purchase-intro) {
+  font:450 15px/1.55 var(--sans);margin:0;padding:0;letter-spacing:-.02em;
+  word-break:keep-all;overflow-wrap:anywhere;color:var(--annual-ink);text-wrap:pretty
+}
+#view-newyear #annual-purchase-choices .annual-offer-pair dt {
+  font-weight:650;color:#75402e
+}
+#view-newyear #annual-purchase-choices .annual-passage-topics {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-bottom:1px solid var(--annual-rule);margin:4px 0 0
+}
+#view-newyear #annual-purchase-choices .annual-passage-topics button {
+  min-width:0;min-height:44px;width:auto;padding:4px 0;margin:0;border:0;border-bottom:2px solid transparent;
+  border-radius:0;box-shadow:none;background:none;color:#674f43;font:500 15px/1.45 var(--sans);cursor:pointer
+}
+#view-newyear #annual-purchase-choices .annual-passage-topics button[aria-pressed=true] {
+  color:#60332c;font-weight:700;border-color:#8d5537
+}
+#view-newyear #annual-purchase-choices .annual-passage-topics + .folio-passage {margin-top:10px}
+#view-newyear #annual-purchase-choices .purchase-folios:has(.annual-passage-topics) {margin:8px 0;padding:10px 0}

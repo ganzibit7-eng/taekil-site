@@ -40,6 +40,14 @@ function render(time, pillars, day='甲寅'){
   const get=cls=>nodes.find(n=>n.className===cls);
   return {
     labels:get('first-pillars').children.map(c=>c.children.at(-1).textContent),
+    introduction:get('first-introduction').textContent,
+    dayStem:get('first-day-stem').textContent,
+    reasons:get('first-tabs').children.map(tab=>{
+      tab.click();
+      const reason=get('first-detail').children.at(-1);
+      const read=n=>typeof n==='string'?n:n.textContent||n.children.map(read).join('');
+      return read(reason);
+    }),
     total:get('first-tones').children.reduce((sum,t)=>sum+Number(t.children[1].split(' ')[1]),0),
     topics:get('first-tabs').children.map(tab=>{tab.click();return get('first-detail').children[1].textContent})
   };
@@ -56,4 +64,30 @@ test('first reading counts only chart entries confirmed by the existing calendar
   assert.equal(render('unknown',{year:'壬申',month:'癸丑'}).total,6);
   assert.deepEqual(render('unknown',{day:'丙辰'},'丙辰').labels,['경계','경계','병진','모름']);
   assert.deepEqual(render('range-0',null).labels,['미확인','미확인','갑인','미확인']);
+});
+
+test('confirmed birth season changes the opening without changing the day or the subject',()=>{
+  const data={year:'壬申',day:'甲寅',hour:'庚午'};
+  const samples=['甲寅','丁巳','庚申','癸丑'].map(month=>render('range-6',{...data,month}));
+  assert.equal(new Set(samples.map(r=>r.introduction)).size,4);
+  for(const [i,reading] of samples.entries()){
+    assert.equal(reading.dayStem,'甲');
+    assert.equal(new Set(reading.reasons).size,4);
+    for(const reason of reading.reasons){
+      assert.match(reason,/일주 윗글자 갑\(甲\)/);
+      assert.ok(reason.includes(['봄','여름','가을','겨울'][i]));
+    }
+  }
+});
+
+test('incomplete chart or unknown time does not manufacture a birth season',()=>{
+  const fallback=render('unknown',null);
+  for(const r of [
+    render('unknown',{year:'壬申',day:'甲寅',month:'丁巳'}),
+    render('range-4',{year:'壬申',day:'甲寅',hour:'戊辰'}),
+    render('23',{year:'壬申',month:'癸丑',day:'甲寅'})
+  ]){
+    assert.equal(r.introduction,fallback.introduction);
+    assert.doesNotMatch(r.reasons.join(''),/월주|undefined/);
+  }
 });
