@@ -294,6 +294,26 @@
   border:0;border-radius:6px;background:#e8cba3;color:#39291e;
   font:650 16px/1.45 var(--sans);letter-spacing:-.025em;white-space:normal;word-break:keep-all;
 }
+#view-newyear .annual-purchase-dock button[data-trial=true]{
+  font-size:clamp(13px,3.8vw,16px);padding-inline:6px;text-wrap:balance
+}
+#view-newyear #annual-purchase-choices .annual-checkout-steps{
+  margin:7px 0 4px;text-align:center;font:400 .84rem/1.65 var(--sans);color:#694f42;word-break:keep-all
+}
+#view-newyear .annual-pending-methods .newyear-muted{margin:16px 0 6px;font-size:.93rem;line-height:1.7;word-break:keep-all}
+#view-newyear .annual-pending-methods .btn{min-height:46px}
+#homeDirectory:has(.report-return-reminder) .annual-home-bookmark:not([hidden]){display:none}
+#view-newyear .annual-interest-tabs{display:flex;gap:6px}
+#view-newyear .annual-interest-tabs button{
+  appearance:none;flex:1;min-width:0;min-height:46px;margin:0;padding:0;
+  font:500 15px/1.4 var(--sans);color:#63483f;background:none;border:0;border-bottom:2px solid transparent
+}
+#view-newyear .annual-interest-tabs button[aria-pressed=true]{font-weight:700;color:#492538;border-color:#8c5042}
+#view-newyear .annual-interest-tabs button:focus-visible{outline:2px solid #724235;outline-offset:-2px}
+#view-newyear .annual-companion .annual-interest-choice button.btn{
+  display:grid;gap:5px;place-items:start;width:100%;margin:0;padding:17px 0 10px;background:none;
+  white-space:normal;word-break:keep-all;text-align:left;font:500 1.08rem/1.72 var(--serif)
+}
 #view-newyear .annual-purchase-dock button:hover {background:#f2dbba}
 #view-newyear .annual-purchase-dock button:focus-visible {outline:2px solid #ffebcd;outline-offset:2px}
 #view-newyear .annual-purchase-dock[hidden],
@@ -726,6 +746,12 @@ body:has(#view-newyear.visible.annual-trial-route) #bottomTabbar{display:none!im
 #view-newyear .annual-instagram-result .annual-entry-next-note small {
   display:block;margin-top:6px;color:#72585c;font:400 13px/1.55 var(--sans);word-break:keep-all;
 }
+#view-newyear .annual-instagram-result .annual-entry-next-note small.annual-signup-benefit{
+  margin-top:12px;padding-top:11px;border-top:1px solid #ceb8a8;
+  color:#522c3a;font:500 15px/1.6 var(--sans)
+}
+#view-newyear .annual-instagram-result .annual-signup-benefit strong{font-weight:650;color:inherit}
+#view-newyear .annual-instagram-result .annual-signup-benefit span{display:block;color:#674f46;font:400 13px/1.55 var(--sans)}
 #view-newyear .annual-instagram-result [data-entry-next]{margin-top:14px}
 @media (max-height:760px) and (orientation:portrait) {
   #view-newyear .annual-instagram-result .newyear-kicker{padding-top:17px}
@@ -828,3 +854,44 @@ body:has(#view-newyear.visible.annual-trial-route) #bottomTabbar{display:none!im
 }
 #view-newyear #annual-purchase-choices .annual-passage-topics + .folio-passage {margin-top:10px}
 #view-newyear #annual-purchase-choices .purchase-folios:has(.annual-passage-topics) {margin:8px 0;padding:10px 0}
+
+/* Echo the reader's free passage, then clearly mark the fictional pages. */
+#view-newyear .annual-thread .annual-thread-echo {
+  margin:10px 0 24px;padding:0 0 0 14px;border:0;border-inline-start:2px solid #bc9461;
+  color:#523932;background:none;font:500 17px/1.77 "Maru Buri",var(--serif);letter-spacing:-.02em;
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty
+}
+#view-newyear .annual-trial-offer #annual-purchase-choices #annual-purchase-title::before {margin-bottom:16px}
+#view-newyear #annual-purchase-choices .purchase-folios .annual-passage-theme {
+  margin:12px 0 6px;color:#51332b;font:600 18px/1.55 "Maru Buri",var(--serif);
+  text-align:left;text-wrap:pretty;letter-spacing:-.035em
+}
+#view-newyear #annual-purchase-choices .purchase-folios .folio-passage {
+  margin:8px 0 0;border:0;padding:0;white-space:pre-line;
+  font:400 16px/1.78 "Maru Buri",var(--serif);letter-spacing:-.02em;color:#3f302b
+}
+#view-newyear #annual-purchase-choices .annual-passage-more.btn {
+  display:block;min-height:44px;margin:2px 0 0;padding:5px 0;width:auto;border:0;
+  color:#703e30;box-shadow:none;background:transparent;font:600 14px/1.6 var(--sans);
+  text-decoration:underline;text-underline-offset:5px;text-decoration-color:#b98d65;cursor:pointer
+}
+#view-newyear #annual-purchase-choices .annual-passage-more.btn[hidden] {display:none}
+#view-newyear #annual-purchase-choices .purchase-folios.annual-review-rail {
+  margin:0 0 16px;padding:10px 0 6px;border-top:0;border-bottom:1px solid var(--annual-rule)
+}
+#view-newyear #annual-purchase-choices .annual-review-rail report-reviews[data-pending] {margin:0}
+#view-newyear #annual-purchase-choices .annual-review-rail report-reviews > h3 {
+  margin:0 88px 8px 0;font:600 18px/1.55 "Maru Buri",var(--serif);text-align:start;letter-spacing:-.035em
+}
+#view-newyear #annual-purchase-choices .annual-review-rail .review-slides .review-entry {padding:10px 0 4px}
+#view-newyear #annual-purchase-choices .annual-review-rail .review-entry > header {margin-bottom:6px;align-items:center}
+#view-newyear #annual-purchase-choices .annual-review-rail .review-entry > header small {display:inline;margin:0 0 0 8px}
+#view-newyear #annual-purchase-choices .annual-review-rail .review-entry > header span {color:#87511c}
+#view-newyear #annual-purchase-choices .annual-review-rail .review-entry > p {line-height:1.7;text-wrap:pretty}
+#view-newyear #annual-purchase-choices > button.btn.newyear-purchase-action {
+  padding-inline:8px;word-break:keep-all;text-wrap:balance;letter-spacing:-.025em
+}
+@media(max-width:375px) {
+  #view-newyear #annual-purchase-choices .purchase-folios .folio-passage {line-height:1.68}
+  #view-newyear #annual-purchase-choices .annual-offer-pair > div {padding-block:6px}
+}

@@ -82,10 +82,11 @@
   }catch(_){console.warn('방문 집계가 지연되었습니다.');}finally{pending.delete(key);}
  }
  const cardTopics = ["love","wealth","career","wedding","first-date","reunion","marriage","career-start","side-job","saving","career-growth","study-routine","exam-planning","major-choice","new-learning","first-home","family-boundaries","work-rest","friendships","move-planning","opening-plan","contract-prep","yeonwoo","newyear"];
- const reportTopics = ['love','wealth','reunion','career','newyear','date','relationship'];
+ const reportTopics = ['love','wealth','reunion','career','newyear','date','relationship','eunwol'];
  const allowedActions = new Set([
    'moonLanding','moonStart','moonPreview','moonLogin','moonBuy','moonCheckout','moonPaidView',
    'annualDaily','annualTrialRead','annualCompare','annualPages','annualPrice','annualResume','annualCompanion',
+   'annualTrialEnd','annualPayReturn','annualOrderError','annualConsentExit','annualOfferResume','annualExcerpt',
    ...['love','wealth','reunion','career'].map(topic=>'firstPage_'+topic),
    'exampleReads','consultationOpens','homeBasicStart','basicResult','loginStart',
    ...cardTopics.map(topic=>'card_'+topic),
@@ -130,13 +131,15 @@
  // A transport retry reuses the original event ID inside activity().
  const reportViews={
    'view-topic-love':'love','view-topic-wealth':'wealth','view-topic-reunion':'reunion',
-   'view-topic-career':'career','view-newyear':'newyear','view-moving':'date','view-relationship-report':'relationship'
+   'view-topic-career':'career','view-newyear':'newyear','view-moving':'date','view-relationship-report':'relationship',
+   'view-eunwol':'eunwol'
  };
  let activeReport=null;
  function observeReportEntry(restored=false){
    const id=document.querySelector('.view.visible')?.id;
    const topic=reportViews[id]||null;
-   const returningFromCheckout=topic==='newyear'&&new URL(location.href).searchParams.has('annualOrder');
+   const returnFlag=topic==='newyear'?'annualOrder':topic==='eunwol'?'eunwolReport':null;
+   const returningFromCheckout=returnFlag&&new URL(location.href).searchParams.has(returnFlag);
    if(topic&&!returningFromCheckout&&(topic!==activeReport||restored))activity('visitReport_'+topic);
    activeReport=topic;
  }

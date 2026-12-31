@@ -41,7 +41,10 @@
   let progressTimer=0;
 
   const visible=()=>view.classList.contains('visible');
-  const reader=()=>frame.contentWindow?.TaekilEunwolReader;
+  // A failed iframe navigation may put a browser-owned error page in the frame.
+  // Do not access that document or consume a pending preview until our reader is ready.
+  const reader=()=>frame.contentDocument===null?null:frame.contentWindow?.TaekilEunwolReader;
+  let retryFrame=null;
   const send=(payload,token)=>client.request(endpoint,payload,token,payload.operation==='generate'?155000:undefined);
   const validId=id=>typeof id==='string'&&/^[0-9a-f]{64}$/.test(id);
   function button(label,fn,primary=false) {
@@ -62,7 +65,7 @@
     const target=story||demo?frame:gate;
     const {bottom,top}=target.getBoundingClientRect();
     const reached=story||demo?bottom<=window.innerHeight+220:top<=window.innerHeight-68;
-    dock.hidden=!visible()||!['story','preview','demo'].includes(mode)||panel.open||reached;
+    dock.hidden=!!retryFrame||!visible()||!['story','preview','demo'].includes(mode)||panel.open||reached;
   }
   function setMode(mode){
     view.dataset.reader=mode;
@@ -113,7 +116,11 @@
     if(!pendingPreview||!visible()||!target)return false;
     const {input,timeLabel,name}=pendingPreview;
     pendingPreview=null;
-    try{target.read(input,name,timeLabel);}
+    try{
+      target.read(input,name,timeLabel);
+      // This path only handles a fresh submission. Login restores the offer separately.
+      if(view.dataset.reader==='preview')window.TaekilCampaign?.activity('preview_eunwol');
+    }
     catch{showToast('무료 첫 장을 열지 못했어요. 입력을 다시 확인해 주세요.');}
     return true;
   }
@@ -153,8 +160,10 @@
   function display(data) {
     if(data.state!=='ready'||!validId(data.id))throw Error('열람할 리포트를 확인하지 못했어요.');
     const target=reader();
-    if(target)target.open(data.report,data.expiresAtMs);
-    else readyReport=data;
+    if(target){
+      target.open(data.report,data.expiresAtMs);
+      if(!data.adminPreview)window.TaekilCampaign?.activity('read_eunwol');
+    }else readyReport=data;
     if(accountStore.getItem(pendingKey)===data.id)accountStore.removeItem(pendingKey);
     if(panel.open)panel.close();
   }
@@ -285,7 +294,13 @@
       if(!current(token,version)||gate.hidden||!checkout.requireOpen())return;
       try{
         await checkout.run(async()=>{
-          if(!await checkout.loadSdk()||!current(token,version)||gate.hidden)return false;
+          window.TaekilCampaign?.activity('buy_eunwol');
+          const loaded=await checkout.loadSdk();
+          if(!current(token,version)||gate.hidden)return false;
+          if(!loaded){
+            window.TaekilCampaign?.activity('openError_eunwol');
+            return false;
+          }
           const data=await client.withDiscount(price,benefit=>send({operation:'prepare',comparison:input,checkout:true,
             allowResume:true,expectedPrice:price,...benefit},token),()=>current(token,version)&&!gate.hidden,'은월의 귀인운');
           if(!data||!current(token,version)||gate.hidden)return false;
@@ -293,14 +308,14 @@
             case 'ready':
             case 'paid':
             case 'generating': void openReading(data,token);return false;
-            case 'resume': return client.showResume(status,data,pendingKey,price);
+            case 'resume': return client.showResume(status,data,pendingKey,price,route);
             case 'pending':
               if(validId(data.id))accountStore.setItem(pendingKey,data.id);
               status.textContent=client.pendingMessage(data);
               return false;
             case 'paused': status.textContent='신규 결제를 잠시 중단했어요.';return false;
             default: {
-              const opened=client.pay(data,{name,price,pendingKey,returnPath:'/?eunwolReport=1#eunwol',memo:'은월 귀인운 리포트 1건'});
+              const opened=client.pay(data,{name,price,pendingKey,metricTopic:route,returnPath:'/?eunwolReport=1#eunwol',memo:'은월 귀인운 리포트 1건'});
               if(!opened)status.textContent='결제창을 열지 못했어요. 다시 시도해 주세요.';
               return opened;
             }
@@ -534,6 +549,25 @@
   });
   savedButton.addEventListener('click',()=>void loadSaved());
   frame.addEventListener('load',()=>{
+    if(!reader()){
+      if(frame.getAttribute('src')&&frame.contentDocument?.URL!=='about:blank'){
+        if(!retryFrame){
+          retryFrame=button('은월의 귀인운 다시 불러오기',()=>{
+            frame.loading='eager';
+            frame.src='/eunwol/?v=9';
+          },true);
+          frame.before(retryFrame);
+        }
+        frame.style.display='none';
+        dock.hidden=true;
+      }
+      return;
+    }
+    if(retryFrame){
+      retryFrame.remove();
+      retryFrame=null;
+      frame.style.removeProperty('display');
+    }
     setReaderViewport();
     if(readyReport&&visible()){
       const data=readyReport;

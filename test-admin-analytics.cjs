@@ -104,8 +104,67 @@ const reportStages=A.aggregate({...data,funnel:[
   {id:'2026-12-03',firstPage_love:30}
 ],orders:[sampleOrder,{...sampleOrder,isTest:true},{...sampleOrder,refundedAmount:5900},
   {...sampleOrder,amount:0},{...sampleOrder,status:'cancelled'},{...sampleOrder,paidAtMs:sampleTime-3600000}]},sampleDay,sampleDay).productActivity;
-assert.equal(reportStages.length,7);
+assert.equal(reportStages.length,8);
+assert.deepEqual(reportStages.map(row=>row.topic).sort(),['career','date','eunwol','love','newyear','relationship','reunion','wealth']);
 assert.deepEqual(reportStages.find(r=>r.topic==='love').totals,{seen:15,clicks:8,handoffs:6,approved:1});
 assert.equal(reportStages.find(r=>r.topic==='newyear').totals.seen,7);
 assert.deepEqual(reportStages.find(r=>r.topic==='love').stages,[{date:sampleDay,seen:15,clicks:8,handoffs:6,approved:1}]);
 assert.equal(wealth.totals.seen,null);
+
+const rollout='2026-12-31',before='2026-12-30',after='2027-01-01';
+const midnight=ms(rollout+'T00:00:00+09:00');
+const annualOrder={...sampleOrder,product:'taekilso_newyear_2027_report',amount:9900,paidAtMs:midnight};
+const eunwolOrder={...sampleOrder,product:'taekilso_eunwol_report',paidAtMs:midnight-1};
+const reportDataSource={...data,orders:[
+  eunwolOrder,{...eunwolOrder,paidAtMs:midnight+1},annualOrder,
+  {...annualOrder,isTest:true},{...annualOrder,amount:0},{...annualOrder,refundedAmount:1},
+  {...annualOrder,cancelledAtMs:midnight+100},{...annualOrder,paidAtMs:midnight+86400000}
+],funnel:[
+  {id:before,annualTrialRead:21,annualTrialEnd:32,preview_eunwol:12,visitReport_eunwol:1,moonStart:1},
+  {id:rollout,annualTrialRead:12,annualTrialEnd:7,annualPrice:14,annualPayReturn:3,annualOrderError:4,
+    annualConsentExit:2,annualOfferResume:1,annualExcerpt:10,annualPages:8,annualCompare:7,annualCompanion:3,
+    annualDaily:5,annualResume:1,visitReport_newyear:45,preview_newyear:16,buy_newyear:6,checkout_newyear:5,
+    openError_newyear:2,read_newyear:9,igAnnualLanding:100,igAnnualStart:50,igAnnualPreview:42,igAnnualLogin:24,
+    igAnnualSignup:15,igAnnualTrial:11,moonLanding:14,moonStart:12,moonPreview:11,moonLogin:6,moonSignup:3,moonTrial:2,
+    moonBuy:4,moonCheckout:2,moonPaidView:3,visitReport_eunwol:42,preview_eunwol:27,buy_eunwol:10,
+    checkout_eunwol:6,openError_eunwol:4,read_eunwol:11},
+  {date:after,moonPaidView:20,annualTrialEnd:9,igAnnualLogin:30,preview_eunwol:100}
+]};
+const historical=A.aggregate(reportDataSource,before,before);
+const earlyEunwol=historical.productActivity.find(row=>row.topic==='eunwol');
+assert.deepEqual(earlyEunwol.totals,{seen:null,clicks:null,handoffs:null,approved:1});
+assert.deepEqual([earlyEunwol.visits,earlyEunwol.openError,earlyEunwol.read],[null,null,null]);
+assert.equal(historical.annual.events.annualTrialRead,21);
+for(const key of A.additionalAnnualFields)assert.equal(historical.annual.events[key],null,key);
+assert.equal(historical.annual.instagram.Login,null);
+const daily=A.aggregate(reportDataSource,rollout,rollout);
+const eunwol=daily.productActivity.find(row=>row.topic==='eunwol');
+assert.deepEqual(eunwol.totals,{seen:27,clicks:10,handoffs:6,approved:1});
+assert.deepEqual([eunwol.cards,eunwol.visits,eunwol.previews,eunwol.buy,eunwol.checkout,eunwol.openError,eunwol.read],[null,42,27,10,6,4,11]);
+assert.deepEqual(daily.products.find(row=>row.id===eunwolOrder.product),
+  {id:eunwolOrder.product,name:'은월 · 귀인운',count:1,revenue:5900});
+assert.equal(daily.products.some(row=>row.id==='other'),false);
+assert.equal(daily.annual.approved,1);
+assert.deepEqual(daily.annual.events,{
+  annualTrialRead:12,annualTrialEnd:7,annualPrice:14,annualPayReturn:3,annualOrderError:4,
+  annualConsentExit:2,annualOfferResume:1,annualExcerpt:10,annualPages:8,annualCompare:7,annualCompanion:3,
+  annualDaily:5,annualResume:1,visitReport_newyear:45,preview_newyear:16,buy_newyear:6,checkout_newyear:5,
+  openError_newyear:2,read_newyear:9
+});
+assert.deepEqual(daily.annual.instagram,{Landing:100,Start:50,Preview:42,Login:24,Signup:15,Trial:11});
+assert.deepEqual(daily.annual.moon,{Landing:14,Start:12,Preview:11,Login:6,Signup:3,Trial:2,Buy:4,Checkout:2,PaidView:3});
+assert.deepEqual(daily.annual.moonDaily,[{date:rollout,...daily.annual.moon}]);
+const mixed=A.aggregate(reportDataSource,before,rollout);
+assert.equal(mixed.annual.events.annualTrialRead,33);
+assert.equal(mixed.annual.events.annualTrialEnd,7);
+assert.equal(mixed.productActivity.find(row=>row.topic==='eunwol').totals.seen,27);
+assert.equal(mixed.productActivity.find(row=>row.topic==='eunwol').visits,42);
+assert.deepEqual(mixed.annual.moonDaily.map(row=>row.date),[rollout,before]);
+assert.equal(mixed.annual.moonDaily[1].PaidView,null);
+const noActions=A.aggregate({...reportDataSource,funnel:[]},after,after);
+for(const key of A.additionalAnnualFields)assert.equal(noActions.annual.events[key],0,key);
+assert.equal(noActions.annual.approved,1);
+assert.equal(noActions.annual.moon.PaidView,0);
+assert.equal(noActions.annual.instagram.Login,0);
+assert.deepEqual(noActions.productActivity.find(row=>row.topic==='eunwol').totals,{seen:0,clicks:0,handoffs:0,approved:0});
+console.log('PASS: annual actions, ad activity, confirmed orders and Eunwol product history use independent KST counts and rollout boundaries.');
