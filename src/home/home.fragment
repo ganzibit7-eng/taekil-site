@@ -88,14 +88,23 @@
     </div>
 
     <section class="directory-almanac" aria-labelledby="directoryFeaturedTitle">
-      <article class="daily-opening" aria-labelledby="homeDailyReading">
-        <img src="assets/home-scene-daily.jpg" width="180" height="193" alt="" loading="lazy" decoding="async">
+      <article class="daily-opening" aria-labelledby="homeDailyTitle">
+        <img src="assets/daily-moon-lake.webp" width="1200" height="840" alt="" loading="lazy" decoding="async">
         <div class="daily-opening-copy">
-          <p class="daily-date">오늘의 운세 <time data-home-almanac-date></time></p>
-          <h2 id="homeDailyReading" data-home-day-reading>오늘의 일진을 읽어보세요</h2>
-          <div class="daily-symbols"><span data-home-day-pillar></span><span data-home-day-element></span></div>
-          <p class="daily-tip" data-home-day-tip></p>
-          <button type="button" onclick="openFortuneModal()">내 사주로 오늘 운세 보기</button>
+          <p class="daily-date"><span id="homeDailyTitle">오늘의 운세</span><time data-home-almanac-date></time></p>
+          <div class="daily-topics" role="group" aria-label="오늘의 운세 관심사">
+            <button type="button" data-day-topic="work" aria-pressed="true" aria-controls="homeDailyText">일</button>
+            <button type="button" data-day-topic="people" aria-pressed="false" aria-controls="homeDailyText">관계</button>
+            <button type="button" data-day-topic="money" aria-pressed="false" aria-controls="homeDailyText">금전</button>
+          </div>
+          <div id="homeDailyText" aria-live="polite" aria-atomic="true">
+            <h2 id="homeDailyReading" data-home-day-reading>오늘의 일진을<br>읽어보세요</h2>
+            <p class="daily-tip" data-home-day-tip></p>
+          </div>
+          <div class="daily-foot">
+            <button type="button" data-home-day-open aria-haspopup="dialog">내 사주로 무료 운세 보기</button>
+            <div class="daily-symbols"><span data-home-day-pillar></span><span data-home-day-element></span></div>
+          </div>
         </div>
       </article>
       <div class="free-readings">

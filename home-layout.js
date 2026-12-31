@@ -59,6 +59,16 @@
       birth.before(refresh);
     });
     let opener;
+    let requestedArea;
+    const title = document.getElementById('dailyFortuneTitle');
+    const defaultTitle = title.textContent;
+    const opening = document.querySelector('.daily-opening');
+    opening?.querySelector('[data-home-day-open]')?.addEventListener('click', () => {
+      const selected = opening.querySelector('[data-day-topic][aria-pressed="true"]');
+      requestedArea = selected.dataset.dayTopic;
+      title.textContent = defaultTitle + ' · ' + selected.textContent;
+      openFortuneModal();
+    });
     function reset() {
       birth.open = true;
       birth.querySelector('[data-daily-birth-label]').textContent = '출생 정보';
@@ -66,6 +76,8 @@
     }
     new MutationObserver(() => {
       if (!modal.classList.contains('show')) {
+        requestedArea = undefined;
+        title.textContent = defaultTitle;
         if (opener?.isConnected && modal.contains(document.activeElement)) opener.focus({preventScroll:true});
         return;
       }
@@ -79,6 +91,9 @@
       if (!modal.classList.contains('show')) return;
       updateCoverDate();
       if (!result.firstElementChild) { reset(); return; }
+      // Move only the requested term and its definition. Keep all three readings.
+      const term = requestedArea && result.querySelector('dt[data-area="' + requestedArea + '"]');
+      if (term && term.previousElementSibling) term.parentElement.prepend(term, term.nextElementSibling);
       const calendar = modal.querySelector('#fortuneCalType [aria-pressed="true"]')?.textContent.trim() || '';
       const parts = ['Year','Month','Day'].map(key => document.getElementById('fortune'+key).selectedOptions[0].textContent.trim());
       const leap = calendar === '음력' && document.getElementById('fortuneLeap').checked;
@@ -103,6 +118,31 @@
     const idx = dayGanjiIndex(today);
     return {key, today, ganji:ganjiName(idx), element:ohaengOf(idx)};
   }
+  function paintDailyTopic(card, stem, topic) {
+    // A missing reading bundle must not interrupt the rest of the home page.
+    const note = typeof DAILY_HOME_NOTES !== 'undefined' && DAILY_HOME_NOTES[stem]?.[topic];
+    if (!note) {
+      card.querySelector('.daily-topics').hidden = true;
+      return;
+    }
+    const [first, second, tip] = note;
+    card.querySelector('[data-home-day-reading]').replaceChildren(first, document.createElement('br'), second);
+    card.querySelector('[data-home-day-tip]').textContent = tip;
+    card.querySelectorAll('[data-day-topic]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.dayTopic === topic));
+    });
+  }
+  function setupDailyTopics() {
+    const card = document.querySelector('.daily-opening');
+    if (!card) return;
+    card.querySelectorAll('[data-day-topic]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        const {ganji} = almanacDay(getKstDateKey());
+        paintDailyTopic(card, ganji[0], button.dataset.dayTopic);
+      });
+    });
+  }
   let midnightTimer;
   function refreshAlmanac() {
     clearTimeout(midnightTimer);
@@ -112,19 +152,15 @@
       const changed = date.dateTime !== key;
       date.dateTime = key;
       date.textContent = today.toLocaleDateString('ko-KR', {month:'long', day:'numeric', weekday:'long'});
-      const readings = {
-        목: ['작은 시작에 마음을 써볼 날이에요.', '나무', '미뤄 둔 일의 첫 단계를 하나 정해 보세요.'],
-        화: ['마음속 말을 꺼내 볼 날이에요.', '불', '전하고 싶던 고마움을 짧은 말로 건네 보세요.'],
-        토: ['흩어진 일에 자리를 잡아줄 날이에요.', '흙', '오늘 마칠 일 하나를 골라 시간을 비워 두세요.'],
-        금: ['결정의 기준을 세워볼 날이에요.', '쇠', '두 선택 사이에서 꼭 지킬 조건을 하나 적어 보세요.'],
-        수: ['한발 물러서서 들어볼 날이에요.', '물', '답을 정하기 전에 상대의 이야기를 끝까지 들어 보세요.']
-      };
-      const [reading, symbol, tip] = readings[element];
-      document.querySelector('[data-home-day-pillar]').textContent = ganji + '일';
-      document.querySelector('[data-home-day-element]').textContent = symbol + '의 기운';
-      document.querySelector('[data-home-day-reading]').textContent = reading;
-      document.querySelector('[data-home-day-tip]').textContent = tip;
-      if (changed) document.dispatchEvent(new Event('taekilso:almanacChanged'));
+      if (changed) {
+        const card = date.closest('.daily-opening');
+        const symbol = {목:'나무', 화:'불', 토:'흙', 금:'쇠', 수:'물'}[element];
+        card.querySelector('[data-home-day-pillar]').textContent = ganji + '일';
+        card.querySelector('[data-home-day-element]').textContent = symbol + '의 기운';
+        const selected = card.querySelector('[data-day-topic][aria-pressed="true"]');
+        paintDailyTopic(card, ganji[0], selected.dataset.dayTopic);
+        document.dispatchEvent(new Event('taekilso:almanacChanged'));
+      }
       const nextDay = Date.parse(key + 'T00:00:00+09:00') + 86400000;
       if (!document.hidden) midnightTimer = setTimeout(refreshAlmanac, Math.max(1000, nextDay - Date.now() + 100));
     }
@@ -281,6 +317,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('fortuneModal')) {
       window.TaekilAlmanacDay = almanacDay;
+      setupDailyTopics();
       refreshAlmanac();
       window.addEventListener('pageshow', refreshAlmanac);
       document.addEventListener('visibilitychange', () => {
