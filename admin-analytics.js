@@ -109,10 +109,77 @@
   const stageLabels=['미리보기 열람','구매 버튼 클릭','결제창 이동','결제 완료'];
   const stageValue=(row,key)=>fmt(data.ok[key==='approved'?'orders':'funnel']?row[key]:null);
   let selectedReport='newyear', jumpToStages=false, jumpToPayment=false;
-  function reportStages(rows,start,end){
+  let selectedJourney='all';
+  function journeyPanel({summary,reports}){
+    return `<section class="aa-journey" aria-labelledby="aaJourneyTitle">
+      <header><h4 id="aaJourneyTitle">신년운세 외 9종 · 전체 경로</h4>
+        <label>리포트 선택 <select data-aa-journey-product aria-controls="aaJourneyDetail">
+          ${[summary,...reports].map(row=>`<option value="${row.id}"${row.id===selectedJourney?' selected':''}>${esc(row.name)}</option>`).join('')}
+        </select></label>
+      </header>
+      <div id="aaJourneyDetail"></div>
+    </section>`;
+  }
+  function bindJourney({summary,reports,dateApproved},expanded){
+    const picker=root.querySelector('[data-aa-journey-product]');
+    const panel=root.querySelector('#aaJourneyDetail');
+    function update(open){
+      const row=reports.find(item=>item.id===picker.value)||summary;
+      const {id,events,shared}=row,all=id==='all',allNew=shared||id==='eunwol';
+      const count=key=>data.ok.funnel&&events[key]!=null?fmt(events[key])+'회':'—';
+      const approved=!data.ok.orders?'조회 실패':data.capped?'일부 조회':fmt(shared?dateApproved:row.approved)+'건';
+      const groups=[
+        ['무료 풀이',[
+          ['visit',shared?'해당 메뉴 방문':'리포트 방문'],['request',all?'첫 장 요청 · 상담사 4종':'첫 장 요청'],
+          ['preview','무료 풀이 열람'],['end','끝부분 노출'],['resume','홈에서 보던 리포트 다시 보기']
+        ]],
+        ['구매 검토',[
+          ['pages','본편 지면 노출'],['excerpt','예시 선택·펼치기'],['price','가격 노출'],
+          ['buy','구매 버튼 선택'],['login','로그인 후 구매로 복귀'],
+          ...(id==='eunwol'?[]:[['consent',all?'AI 동의 보류 · 상담사 4종':'AI 동의 보류']])
+        ]],
+        ['결제와 열람',[
+          ['error','주문 준비 실패'],['openError','결제창 연결 오류'],['checkout','결제창 이동'],
+          id==='eunwol'?['consent','본편 작성 AI 동의 보류']:['eunwolConsent','은월 본편 작성 AI 동의 보류'],
+          ['read','본편 열람'],['next','추천 리포트로 이동']
+        ]]
+      ];
+      const added=key=>!allNew&&!['visit','request','preview','buy','openError','checkout','read'].includes(key);
+      panel.innerHTML=`<dl class="aa-journey-summary" aria-label="${esc(row.name)} 요약">
+        <div><dt>무료 풀이 열람</dt><dd>${count('preview')}</dd></div>
+        <div><dt>가격 노출</dt><dd>${count('price')}</dd></div>
+        <div><dt>결제창 이동</dt><dd>${count('checkout')}</dd></div>
+        <div><dt>${shared?'택일 3종 통합 승인':'유료 승인 · 주문 원장'}</dt><dd>${approved}</dd></div>
+      </dl>
+      ${shared?'<p>정밀 택일·이사·개업은 하나의 상품으로 결제돼 승인 건수는 세 종류를 합쳐 표시해요.</p>':''}
+      ${data.capped?'<p>주문 조회 한도에 도달해 승인 합계를 생략했어요.</p>':''}
+      ${!data.ok.funnel?'<p class="aa-empty">행동 기록을 불러오지 못했어요. 새로고침해 주세요.</p>':`
+        <details data-aa-journey${open?' open':''}><summary>${esc(row.name)} · 단계별 행동과 오류</summary>
+          <div class="aa-journey-groups">${groups.map(([label,fields])=>`
+            <section><h5>${label}</h5><dl>${fields.filter(([key])=>Object.hasOwn(events,key)).map(([key,title])=>`
+              <div><dt>${title}${added(key)?'<sup>*</sup>':''}</dt><dd>${count(key)}</dd></div>`).join('')}
+            </dl></section>`).join('')}
+          </div>
+          ${all||shared?'<p>택일 3종의 방문은 들어온 메뉴로, 풀이와 구매는 입력한 행사로 나눠요. 이전 주문을 다시 결제할 때는 세부 유형을 알 수 없어 전체 기록과 세부 합계가 다를 수 있어요.</p>':''}
+          ${all?'<p>상담사 4종은 서화·도겸·무진·이준이에요. 은월은 본편 작성 전 동의 보류를 따로 세요.</p>':''}
+          <p>끝부분·지면·가격은 각각 절반 이상 보일 때 집계해요. 반복 이용과 쿠폰 열람도 포함돼 단계 차이로 이탈 인원을 알 수 없어요. 승인은 테스트·취소·환불을 제외한 유료 주문만 세요.</p>
+          <p>${allNew?'행동은':'<b>*</b> 표시한 행동은'} 2026년 12월 31일 적용 시점부터 집계해요. 첫날은 일부 시간만 포함해요. 수집 전은 —, 기록이 없으면 0회로 표시해요.</p>
+        </details>`}`;
+    }
+    picker.addEventListener('change',()=>{
+      if(!allowed())return;
+      selectedJourney=picker.value;
+      update(true);
+    });
+    update(expanded);
+  }
+  function reportStages(rows,start,end,journeys){
+    rows=rows.map(row=>row.topic==='date'?{...row,name:'정밀 택일 · 3종 통합'}:row);
     const ranked=[...rows].sort((a,b)=>(b.totals.seen||0)-(a.totals.seen||0));
     return `<section class="aa-panel aa-stages" aria-labelledby="aaStagesTitle"><h3 id="aaStagesTitle" tabindex="-1">리포트 구매 흐름</h3>
       <p>${start} ~ ${end} · 한국시간</p>
+      ${journeyPanel(journeys)}
+      <h4 class="aa-product-heading">상품별 비교 · 신년운세 포함</h4>
       <div class="aa-stage-list">${ranked.map(row=>`<article><h4><button type="button" class="aa-stage-link" data-aa-open-stage="${esc(row.topic)}" aria-controls="aaStageDays" aria-label="${esc(row.name)} 일별 기록 보기">${esc(row.name)} <small>일별 보기</small></button></h4><dl>${stageKeys.map((key,i)=>`<div><dt>${stageLabels[i]}</dt><dd>${stageValue(row.totals,key)}</dd></div>`).join('')}</dl></article>`).join('')}</div>
       <p class="aa-stage-note">앞의 세 단계는 행동 횟수, 결제 완료는 승인된 주문 수예요. 재시도와 다른 날의 결제가 포함돼 각 단계의 차이로 정확한 이탈 인원을 알 수는 없어요.</p>
       ${!data.ok.funnel||!data.ok.orders?'<p>조회에 실패한 항목은 —로 표시합니다. 새로고침하면 다시 확인할 수 있어요.</p>':''}
@@ -243,7 +310,7 @@
     if(!covers(data,period())){applyPeriod();return;}
     syncPaymentTotals();
     const {start,end,priorStart,priorEnd}=period(),r=A.aggregate(data,start,end),p=A.aggregate(data,priorStart,priorEnd);
-    const expandedDays=isExpanded('.aa-stage-days');
+    const expandedDays=isExpanded('.aa-stage-days'),expandedJourney=isExpanded('[data-aa-journey]');
     const previous=root.querySelector('#aaPaymentDetails');
     const expandedBreakdown=isExpanded('.aa-breakdown');
     const paidOK=data.ok.orders,visitsOK=data.ok.visits,funnelOK=data.ok.funnel;
@@ -260,7 +327,7 @@
     ${reviewNotice}
     ${annualPanel(r.annual,start,end)}
     ${annualAds(r.annual)}
-    ${reportStages(r.productActivity,start,end)}
+    ${reportStages(r.productActivity,start,end,r.journeys)}
     ${paymentDetails(r.transactions,paidOK)}
     <details class="aa-breakdown"${expandedBreakdown?' open':''}><summary>일별 추이와 유입 상세</summary>
     <aside class="aa-baseline"><span class="aa-eyebrow">테스트 매출 구분</span><p>${correction}</p><small>운영자가 테스트로 확인한 2026년 11월 11일 01:36:26 이전 생성 주문을 제외했습니다.</small></aside>
@@ -271,7 +338,7 @@
     <section class="aa-panel"><h3>무료 사주와 상품 이용</h3><p>11월 22일 적용 이후의 독립 건수예요. 로그인 시도에는 기존 회원도 포함돼요. 주문은 승인 후 취소·환불되지 않은 건만 셉니다. 결제창 연결 오류는 카드 승인 거절과 구분합니다.</p>
     ${funnelOK?bars([{name:'무료 사주 시작',value:r.basic.start},{name:'무료 결과 열람',value:r.basic.result},{name:'로그인·가입 시도',value:r.basic.login}]):'행동 집계를 불러오지 못했어요.'}
     <details><summary>리포트 진입과 추가 행동</summary>
-    <p>네 상담사의 첫 장 요청은 준비 화면이 열릴 때 셉니다. 신년운세 진입은 12월 4일부터 광고·공유 링크도 포함해요.</p>
+    <p>네 상담사의 첫 장 요청은 준비 화면이 열릴 때 셉니다. 신년운세 진입은 12월 4일부터 광고·공유 링크도 포함해요. 이 표의 정밀 택일 방문은 기존 집계 기준에 따라 이사 메뉴 방문만 포함해요. 세 메뉴의 방문은 리포트 구매 흐름에서 확인할 수 있어요.</p>
     ${funnelOK?table(['상품','예전 카드·진입','페이지 방문','첫 장 요청','결제창 연결 오류','본편 열람'],r.productActivity.map(x=>[x.name,fmt(x.cards),fmt(x.visits),['love','wealth','reunion','career'].includes(x.topic)?fmt(x.previews):'—',fmt(x.openError),fmt(x.read)]),'기록이 없어요.'):'행동 집계를 불러오지 못했어요.'}</details>
     <details><summary>상담사별 카드 선택과 신년운세 진입</summary>${funnelOK&&r.cards.length?bars(r.cards):'표시할 기록이 없어요.'}</details></section>
     <section class="aa-panel"><h3>상담과 구매로 이어지는 주요 행동</h3><p>각 항목은 기간 내 독립적인 이벤트 건수입니다. 같은 이용자의 순서나 이동을 추적한 전환율이 아니며, 항목 간 차이를 이탈률로 해석하지 않습니다.</p>${funnelOK?bars(r.events):'<p class="aa-empty">행동 기록을 불러오지 못했습니다.</p>'}</section>
@@ -279,6 +346,7 @@
     <section class="aa-panel"><h3>검색 가이드 성과</h3><p>가이드에서 상담으로 이어진 기록 · 결제 이벤트, 주문 원장과 집계 기준이 다를 수 있습니다.</p>${data.ok.seo?table(['가이드','상담 유입','가입','첫 답변','결제 이벤트'],r.seo.slice(0,20).map(x=>['/'+x.name+'/',fmt(x.visits),fmt(x.signups),fmt(x.answers),fmt(x.purchases)]),'선택한 기간에 검색 가이드 유입 기록이 없습니다.'):'<p class="aa-empty">검색 가이드 기록을 불러오지 못했습니다.</p>'}${data.seoCapped?'<p>검색 가이드 조회 한도(요청당 2,000건)에 도달해 일부 기록만 집계했어요.</p>':''}</section>
     <details class="aa-definitions"><summary>집계 기준과 데이터 범위</summary><p>기록이 없는 날짜는 조회가 성공하면 0으로 표시해요. 비교 기간은 ${priorStart} ~ ${priorEnd}예요. 날짜는 한국시간 자정을 기준으로 나눠요.</p><p>결제는 승인 기록을 기준으로 집계해요. 과거 주문에 승인 시각이 없으면 저장된 결제일이나 주문 생성일을 사용해요. 부분환불도 주문 금액 합계에서 제외하며 수수료는 반영되지 않아요.</p><p>주문은 생성일과 승인일 등 조회 기준별로 최대 1,000건을 읽고 중복을 제거해요. 검색 가이드는 요청당 최대 2,000건까지 집계해요. CSV에는 선택 기간의 일별 합계를 담아요.</p></details></details>`;
     expandedDuringLoad=[];
+    bindJourney(r.journeys,expandedJourney);
     bindStageDays(r.productActivity,expandedDays);
     if(jumpToStages)goToStages();
     const paymentPanel=root.querySelector('#aaPaymentDetails');
@@ -391,6 +459,7 @@
   }
   function resetPeriod(){
     expandedDuringLoad=[];
+    selectedJourney='all';
     days=1;yesterday=false;customPeriod=null;syncPeriodControls();
   }
   function applyPeriod(){
@@ -403,7 +472,7 @@
     const cached=[data,baselineData].find(candidate=>covers(candidate,range));
     if(cached){data=cached;asOf=cached.asOf;render();return;}
     data=null;
-    expandedDuringLoad=['[data-aa-annual]','[data-moon-days]','.aa-stage-days','.aa-breakdown'].filter(isExpanded);
+    expandedDuringLoad=['[data-aa-annual]','[data-aa-journey]','[data-moon-days]','.aa-stage-days','.aa-breakdown'].filter(isExpanded);
     root.querySelector('#aaReport').replaceChildren();
     root.querySelector('[data-aa-export]').disabled=true;
     load(true);

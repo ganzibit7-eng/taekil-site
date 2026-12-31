@@ -45,6 +45,11 @@ body:has(dialog[open],#authOverlay[style*="flex"],#startupRecovery:not([hidden])
 #eunwolGate .eunwol-actions p,#eunwolGate .ew-feedback,#eunwolGate .checkout-connection{color:#24463d;font-size:14px}
 #eunwolGate .ew-feedback:empty{display:none}
 #eunwolGate details{scroll-margin-block:86px 20px}
+#eunwolGate .eunwol-actions .btn-primary{
+  font-size:clamp(14px,4vw,16px);padding-inline:6px;letter-spacing:-.03em;word-break:keep-all
+}
+#view-eunwol .ew-companion{max-width:760px;margin:auto;padding-bottom:env(safe-area-inset-bottom)}
+@media print{#view-eunwol .ew-companion{display:none}}
 #eunwolGate .report-coupon-entry input{min-height:48px;font-size:16px}
 
 

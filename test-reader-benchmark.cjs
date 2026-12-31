@@ -52,17 +52,36 @@ test('malformed quotes fail before rendering any payable amount',async()=>{
 test('all ten report galleries show one distinct illustration in text and four noninteractive pages',()=>{
   const ctx={window:{},document:{
     createTextNode:text=>({textContent:text}),
-    createElement:tag=>({tag,children:[],dataset:{},setAttribute(){},append(...nodes){this.children.push(...nodes)}})
+    createElement:tag=>({tag,children:[],dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];},append(...nodes){this.children.push(...nodes)}})
   }};
   vm.runInNewContext(fs.readFileSync(require.resolve('./report-purchase-folios.js'),'utf8'),ctx);
   const passages=new Set();
   for(const key of ['newyear','seohwa','dogyeom','mujin','ijun','eunwol','relationship','moving','opening','date']){
     const gallery=ctx.window.TaekilPurchaseFolios(key);
-    const group=tag=>gallery.children.filter(n=>n.tag===tag);
+    const all=parent=>[parent,...(parent.children||[]).flatMap(all)];
+    const group=tag=>all(gallery).filter(n=>n.tag===tag);
     assert.equal(group('blockquote').length,1);
     const passage=group('blockquote')[0].textContent;
     if(key==='newyear')assert.equal(passage,require('./content/newyear-example-1990.json').report.seasons[0].action);
     passages.add(passage);
+    assert.equal(group('report-reviews')[0].dataset.topic,key);
+    if(key!=='newyear'){
+      const buttons=group('button');
+      assert.ok(buttons.every(b=>b.type==='button'));
+      const tabs=buttons.filter(b=>b.className==='journey-tab'),toggle=buttons.find(b=>b.className==='journey-more');
+      assert.equal(tabs.length,3);
+      const snippets=new Set();
+      for(const tab of tabs){
+        tab.onclick();
+        const short=group('blockquote')[0].textContent;
+        snippets.add(short);
+        toggle.onclick();
+        assert.ok(group('blockquote')[0].textContent.startsWith(short+'\n\n'));
+        toggle.onclick();
+        assert.equal(group('blockquote')[0].textContent,short);
+      }
+      assert.equal(snippets.size,3);
+    }
     const pages=group('ul')[0].children;
     assert.equal(pages.length,4);
     for(const page of pages){

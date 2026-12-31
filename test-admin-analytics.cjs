@@ -168,3 +168,74 @@ assert.equal(noActions.annual.moon.PaidView,0);
 assert.equal(noActions.annual.instagram.Login,0);
 assert.deepEqual(noActions.productActivity.find(row=>row.topic==='eunwol').totals,{seen:0,clicks:0,handoffs:0,approved:0});
 console.log('PASS: annual actions, ad activity, confirmed orders and Eunwol product history use independent KST counts and rollout boundaries.');
+
+const topics={seohwa:'love',dogyeom:'wealth',mujin:'career',ijun:'reunion',eunwol:'eunwol',relationship:'relationship'};
+const split=['date','moving','opening'];
+const detailIds=[...Object.keys(topics),...split];
+const actions={date:rollout,preview_newyear:5000,annualPrice:1000,buy_newyear:3000,
+  preview_date:120,visitReport_date:999,buy_date:91,checkout_date:89,openError_date:2,read_date:95};
+const journeyOrders=[annualOrder];
+for(const [i,id] of detailIds.entries()){
+  const n=i+1;
+  for(const stage of ['end','price','pages','excerpt','resume','login','error','next','consent'])
+    actions['journey_'+stage+'_'+id]=n;
+  if(split.includes(id)){
+    for(const stage of ['visit','preview','buy','checkout','openError','read'])actions['journey_'+stage+'_'+id]=n;
+  }else{
+    const topic=topics[id];
+    for(const field of ['visitReport','buy','checkout','openError','read'])actions[field+'_'+topic]=n;
+    if(i<4)actions['firstPage_'+topic]=n;
+    actions['preview_'+topic]=i<4?n*10:n;
+    const product=i<4?'taekilso_'+id+'_story_report':'taekilso_'+id+'_report';
+    journeyOrders.push({...annualOrder,product},{...annualOrder,product,isTest:true},{...annualOrder,product,amount:0});
+  }
+}
+const dateOrder={...annualOrder,product:'taekilso_date_report'};
+journeyOrders.push(dateOrder,dateOrder,{...dateOrder,refundedAmount:1},{...dateOrder,paidAtMs:midnight+86400000});
+const journeySource={...data,orders:journeyOrders,funnel:[
+  {id:before,journey_end_seohwa:55,journey_buy_date:60,journey_preview_opening:75,buy_date:4,firstPage_love:8},
+  actions,{id:after,journey_price_seohwa:99,buy_date:50,journey_checkout_moving:66}
+]};
+const journeyResult=A.aggregate(journeySource,rollout,rollout);
+const {summary,reports,dateApproved}=journeyResult.journeys;
+assert.deepEqual(reports.map(row=>row.id),detailIds);
+assert.equal(dateApproved,2);
+assert.equal(summary.approved,8);
+assert.equal(journeyResult.annual.approved,1);
+assert.deepEqual(summary.events,{
+  preview:141,buy:112,checkout:110,read:116,openError:23,
+  request:100,visit:45,end:45,price:45,pages:45,excerpt:45,resume:45,login:45,error:45,next:45,
+  consent:10,eunwolConsent:5
+});
+for(const [i,row] of reports.entries()){
+  const n=i+1;
+  assert.equal(row.shared,split.includes(row.id));
+  assert.equal(row.approved,row.shared?null:1,row.id);
+  assert.equal(row.events.request,i<4?n*10:undefined,row.id);
+  assert.equal(row.events.consent,i<5?n:undefined,row.id);
+  for(const key of ['visit','preview','buy','checkout','openError','read','end','price','pages','excerpt','resume','login','error','next']){
+    assert.equal(row.events[key],n,row.id+' '+key);
+  }
+}
+const priorJourneys=A.aggregate(journeySource,before,before).journeys;
+assert.equal(priorJourneys.summary.events.price,null);
+assert.equal(priorJourneys.summary.events.buy,4);
+assert.equal(priorJourneys.reports[0].events.preview,8);
+assert.equal(priorJourneys.reports[4].events.preview,null);
+for(const row of priorJourneys.reports.filter(r=>r.shared))assert.ok(Object.values(row.events).every(value=>value===null));
+const partialJourneys=A.aggregate(journeySource,before,rollout).journeys;
+assert.equal(partialJourneys.summary.events.end,45);
+assert.equal(partialJourneys.summary.events.buy,116);
+assert.equal(partialJourneys.reports.find(row=>row.id==='date').events.buy,7);
+assert.equal(partialJourneys.reports.find(row=>row.id==='opening').events.preview,9);
+assert.ok(Object.values(noActions.journeys.summary.events).every(value=>value===0));
+assert.ok(noActions.journeys.reports.every(row=>Object.values(row.events).every(value=>value===0)));
+const dateSignals={visit:12,preview:11,end:10,price:9,pages:8,excerpt:7,resume:6,login:5,buy:4,checkout:3,openError:2,error:1,read:14,next:13};
+const onlyMoving=A.aggregate({...data,funnel:[{id:rollout,
+  ...Object.fromEntries(Object.entries(dateSignals).map(([key,n])=>['journey_'+key+'_moving',n]))
+}]},rollout,rollout).journeys;
+assert.deepEqual(onlyMoving.reports.find(row=>row.id==='moving').events,dateSignals);
+assert.equal(onlyMoving.reports.find(row=>row.id==='opening').events.price,0);
+assert.equal(onlyMoving.summary.events.price,9);
+assert.equal(onlyMoving.summary.events.checkout,0); // The shared counter is authoritative, even when split records arrived first.
+console.log('PASS: nine report journeys separate free requests, previews, consent and event-specific flows without duplicating the shared date ledger.');

@@ -15,6 +15,11 @@
   const additionalAnnualFields=['annualTrialEnd','annualPayReturn','annualOrderError','annualConsentExit','annualOfferResume','annualExcerpt'];
   const adSteps=['Landing','Start','Preview','Login','Signup','Trial'];
   const moonSteps=[...adSteps,'Buy','Checkout','PaidView'];
+  const journeyTopics={seohwa:'love',dogyeom:'wealth',mujin:'career',ijun:'reunion',eunwol:'eunwol',
+    relationship:'relationship',date:'date',moving:'date',opening:'date'};
+  const journeyNames={relationship:'두 사람 궁합',date:'정밀 택일',moving:'담원 · 이사 날짜 비교',opening:'기윤 · 개업 준비'};
+  const journeyFields=['end','price','pages','excerpt','resume','login','error','next'];
+  const dateFields=['visit','preview','buy','read','checkout','openError'];
   for (const [id,name] of Object.values(reportProducts)) products[id] ??= name;
   const number=v=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):0;
   function settledPaid(o){
@@ -93,6 +98,45 @@
       buy_newyear:clicks,checkout_newyear:handoffs,openError_newyear:count('openError_newyear'),read_newyear:count('read_newyear')},
       approved,instagram,moon,moonDaily};
   }
+  function reportJourneys(rows,start,end,products){
+    const current=rows.filter(row=>(row.date||row.id)>=start&&(row.date||row.id)<=end);
+    const recent=current.filter(row=>(row.date||row.id)>=additionalTrackingStart);
+    const count=(id,stage)=>end<additionalTrackingStart?null:
+      recent.reduce((sum,row)=>sum+number(row['journey_'+stage+'_'+id]),0);
+    const sum=values=>values.every(n=>n==null)?null:values.reduce((total,n)=>total+(n||0),0);
+    const ledger=products.filter(row=>row.topic!=='newyear');
+    const byTopic=Object.fromEntries(ledger.map(row=>[row.topic,row]));
+    function existing(row){
+      const {seen,clicks,handoffs}=row.totals;
+      return {preview:seen,buy:clicks,checkout:handoffs,openError:clicks==null?null:row.openError,read:clicks==null?null:row.read};
+    }
+    const reports=Object.entries(journeyTopics).map(([id,topic])=>{
+      const product=byTopic[topic],shared=topic==='date';
+      const events=Object.fromEntries(journeyFields.map(stage=>[stage,count(id,stage)]));
+      if(shared){
+        for(const stage of dateFields)events[stage]=count(id,stage);
+      }else{
+        Object.assign(events,existing(product));
+        events.visit=end<additionalTrackingStart&&!current.some(row=>Object.hasOwn(row,'visitReport_'+topic))?null:product.visits;
+        if(id!=='relationship'){
+          events.consent=count(id,'consent');
+          if(id!=='eunwol')events.request=events.buy==null?null:product.previews;
+        }
+      }
+      return {id,name:journeyNames[id]||product.name,shared,events,approved:shared?null:product.totals.approved};
+    });
+    // A single date product backs all three experiences. Older checkouts may only
+    // have the shared counter. Never add the split counters to the shared one.
+    const base=ledger.map(existing);
+    const events=Object.fromEntries(Object.keys(base[0]).map(key=>[key,sum(base.map(row=>row[key]))]));
+    for(const stage of [...journeyFields,'visit','request']){
+      events[stage]=sum(reports.map(row=>row.events[stage]));
+    }
+    events.consent=sum(reports.filter(row=>row.id!=='eunwol').map(row=>row.events.consent));
+    events.eunwolConsent=reports.find(row=>row.id==='eunwol').events.consent;
+    const summary={id:'all',name:'9종 합계',events,approved:sum(ledger.map(row=>row.totals.approved))};
+    return {summary,reports,dateApproved:byTopic.date.totals.approved};
+  }
   function aggregate(data,start,end){
     const inRange=k=>k>=start&&k<=end;
     const sum=(rows,key)=>rows.filter(r=>inRange(r.date||r.id)).reduce((n,r)=>n+number(r[key]),0);
@@ -156,7 +200,8 @@
     const cards=Object.entries({"love": "서화의 연애·관계 리포트", "wealth": "도겸의 재물운 리포트", "career": "무진의 직업·이직 리포트", "wedding": "소담의 결혼·택일 상담", "first-date": "하린의 새로운 만남 상담", "reunion": "이준의 재회운 리포트", "marriage": "연서의 결혼을 앞두고 상담", "career-start": "해온의 취업·진로 상담", "side-job": "태율의 창업·부업 상담", "saving": "다온의 소비·저축 상담", "career-growth": "시현의 승진·역할 변화 상담", "study-routine": "여울의 공부 습관 상담", "exam-planning": "서진의 시험·자격증 상담", "major-choice": "윤슬의 전공·진학 상담", "new-learning": "지안의 새 기술 배우기 상담", "first-home": "모은의 독립·첫 살림 상담", "family-boundaries": "이솔의 가족과 거리 상담", "work-rest": "유현의 일과 쉼 상담", "friendships": "소율의 친구·모임 상담", "move-planning": "담원의 이사 준비 상담", "opening-plan": "기윤의 개업 계획 상담", "contract-prep": "정온의 계약 전 점검 상담", "yeonwoo": "연우의 AI 사주 상담", "newyear": "2027 신년 리포트"}).map(([key,name])=>({name,value:sum(data.funnel,'card_'+key)})).filter(x=>x.value);
     const basic={start:sum(data.funnel,'homeBasicStart'),result:sum(data.funnel,'basicResult'),login:sum(data.funnel,'loginStart')};
     const annual=annualActivity(data.funnel,start,end,productActivity.find(row=>row.topic==='newyear'));
-    return {basic,cards,productActivity,annual,visits:sum(data.visits,'count'),signups:sum(data.funnel,'signups'),paid:paid.length,revenue,aov:paid.length?Math.round(revenue/paid.length):null,products:productRows,transactions,campaigns,traffic,trafficChannels,trafficTotal,events,reportEvents,reportInstrumented,dailyActivities,series,seo:[...seoMap.values()].sort((a,b)=>b.purchases-a.purchases||b.visits-a.visits)};
+    const journeys=reportJourneys(data.funnel,start,end,productActivity);
+    return {basic,cards,productActivity,annual,journeys,visits:sum(data.visits,'count'),signups:sum(data.funnel,'signups'),paid:paid.length,revenue,aov:paid.length?Math.round(revenue/paid.length):null,products:productRows,transactions,campaigns,traffic,trafficChannels,trafficTotal,events,reportEvents,reportInstrumented,dailyActivities,series,seo:[...seoMap.values()].sort((a,b)=>b.purchases-a.purchases||b.visits-a.visits)};
   }
   function change(current,previous){return previous>0?Math.round((current-previous)/previous*1000)/10:null;}
   function baseline(counters){const count=number(counters.purchases),revenue=number(counters.revenue);return count>=13&&revenue>=33200?{count:count-13,revenue:revenue-33200}:null;}

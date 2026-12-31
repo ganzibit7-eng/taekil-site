@@ -164,10 +164,13 @@
     return data;
   }
 
-  function openOfferLogin(route, comparison, coupon = false) {
+  function openOfferLogin(route, comparison, coupon = false, purchase = true) {
     const label=({'relationship-report':'두 사람 궁합',eunwol:'귀인운',tool:'택일'})[route];
     openAuthModal(coupon?'redeem':'payment',label);
     window.TaekilAccountAge.setLoginOffer({route,comparison,coupon});
+    const id=route==='tool'?(comparison?.event==='이사'?'moving':comparison?.event==='개업'?'opening':'date')
+      :route==='relationship-report'?'relationship':route;
+    window.TaekilReportJourney?.loginIntent(!coupon&&purchase?id:null);
   }
 
   function resumeCoupon(route, comparison, panel) {
@@ -259,7 +262,14 @@
     return order;
   }
 
-  function pay(data, { price, name, payAppName = name, pendingKey, returnFlag, returnPath, memo, metricTopic }) {
+  function recordHandoff(metricTopic,journeyId,stage){
+    if(metricTopic)window.TaekilCampaign?.activity(stage+'_'+metricTopic);
+    // Older library orders don't carry the event. Do not guess the sub-product.
+    if(metricTopic==='date'&&['date','moving','opening'].includes(journeyId))
+      window.TaekilReportJourney?.event(journeyId,stage);
+  }
+
+  function pay(data, { price, name, payAppName = name, pendingKey, returnFlag, returnPath, memo, metricTopic, journeyId }) {
     if([1000,2000].includes(data.discount) && price>data.discount)price-=data.discount;
     if (data.state !== 'checkout' || data.price !== price || data.name !== name ||
         !checkout.requireOpen() || !window.PayApp) return false;
@@ -275,14 +285,14 @@
       window.PayApp.payrequest();
       rememberCheckout(pendingKey);
     } catch (error) {
-      if(metricTopic)window.TaekilCampaign?.activity('openError_'+metricTopic);
+      recordHandoff(metricTopic,journeyId,'openError');
       throw error;
     }
-    if(metricTopic)window.TaekilCampaign?.activity('checkout_'+metricTopic);
+    recordHandoff(metricTopic,journeyId,'checkout');
     return true;
   }
 
-  function showResume(status,data,pendingKey,purchasePrice,metricTopic){
+  function showResume(status,data,pendingKey,purchasePrice,metricTopic,journeyId){
     const url=new URL(data.resumeUrl);
     if(url.protocol!=='https:' || !['payapp.kr','www.payapp.kr','lite.payapp.kr'].includes(url.hostname) ||
         url.username || url.password || url.port) throw new Error('결제 주소를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.');
@@ -297,10 +307,10 @@
         window.location.assign(url.href);
         rememberCheckout(pendingKey);
       }catch(error){
-        if(metricTopic)window.TaekilCampaign?.activity('openError_'+metricTopic);
+        recordHandoff(metricTopic,journeyId,'openError');
         throw error;
       }
-      if(metricTopic)window.TaekilCampaign?.activity('checkout_'+metricTopic);
+      recordHandoff(metricTopic,journeyId,'checkout');
       return true;
     }
     const link=document.createElement('a');
@@ -313,7 +323,7 @@
       if(!accountStore.current(owner) || !checkout.requireOpen()){event.preventDefault();return;}
       accountStore.setItem(pendingKey,data.id);
       rememberCheckout(pendingKey);
-      if(metricTopic)window.TaekilCampaign?.activity('checkout_'+metricTopic);
+      recordHandoff(metricTopic,journeyId,'checkout');
     });
     const note=purchasePrice ? '앞서 신청한 주문의 금액이 달라요. 금액을 확인해 주세요. ' : '';
     status.replaceChildren(document.createTextNode(note),link);

@@ -275,3 +275,23 @@ body:has(.relationship-entry[open]) {overflow:hidden}
 #view-plans .plan-shortcuts {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:1rem}
 #view-plans .plan-shortcuts button {padding:8px 0;min-height:44px;border:0;background:transparent;color:var(--white,#f5efe6);text-decoration:underline;text-underline-offset:5px;font:inherit;cursor:pointer}
 #view-plans .payment-editorial h3[tabindex],#toolFormAnchor .date-report-offer h3[tabindex],.date-report-offer h3[tabindex],#relationshipReportForm h2 {scroll-margin-block-start:94px}
+
+#relationshipReview .relationship-journey-focus{
+  color:#f9ded4;font:600 clamp(22px,5vw,28px)/1.5 var(--serif);
+  margin:1.5rem 0 .7rem;padding-top:1.2rem;border-top:1px solid var(--relationship-rule);text-wrap:balance
+}
+#relationshipReview .relationship-journey-focus+p{line-height:1.78;color:#e8d9d2;word-break:keep-all}
+#relationshipReview .relationship-journey-price{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;
+  padding-top:16px;margin:16px 0 10px;border-top:1px solid var(--relationship-rule);
+  color:#ddc3bc;font:400 .84rem/1.6 var(--sans);scroll-margin-top:92px
+}
+#relationshipReview .relationship-journey-price strong{font-size:1.29rem;color:#f6dbcb;letter-spacing:-.025em}
+#relationshipReview .report-expiry-note{color:#dbc4bd;font-size:.84rem;margin-top:9px}
+#relationshipReview #buyRelationshipReport,#view-relationship-report .relationship-dock .btn{
+  width:100%;margin:0;min-height:49px;color:#361c24;background:#e6b9b7;
+  border:0;border-radius:7px;padding-inline:7px;font:650 clamp(14px,4vw,16px)/1.5 var(--sans);
+  white-space:normal;word-break:keep-all;letter-spacing:-.025em
+}
+#view-relationship-report:has(dialog[open]) .relationship-dock,
+body:has(#authOverlay[style*="flex"]) .relationship-dock {display:none!important}
