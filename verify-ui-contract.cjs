@@ -175,16 +175,18 @@ for(const file of detailFiles){
    continue;
  }
  let original=cp.execFileSync('git',['show',baselineRef+':'+file],{encoding:'utf8'}).replace(/\r\n/g,'\n');
- original=original.replaceAll('© 2026 택일소. All rights reserved.','© 2026 TALEMORRA. All rights reserved.');
  if(file==='404.html')original=original.replace('href="/taekil-site/"','href="/"');
  if(['compatibility','wealth','moving-date','opening-date','wedding-date'].includes(file.split('/')[0])){
    original=original.replaceAll('href="/#view-home"','href="/consultation/yeonwoo/"');
    if(file==='wealth/index.html')original=original.replaceAll('href="https://taekilso.com/#wealth"','href="/consultation/wealth/"');
    if(file==='compatibility/index.html')original=original.replaceAll('href="https://taekilso.com/#compatibility"','href="/#relationship-report"');
  }
- // The approved static business footer adds public identity/contact details only.
- // Strip that separately verified block when comparing the original article.
- let updated=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n').replace(/<!-- BUSINESS_INFO_START -->\n[\s\S]*?\n<!-- BUSINESS_INFO_END -->\n/g,'');
+ // Verify the policy footer separately and compare the full article against its baseline.
+ let updated=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+ const footer=updated.match(/<footer class="business-footer"[^>]*>[\s\S]*?<\/footer>\n/);
+ assert.ok(footer,file+': policy links missing');
+ assert.deepEqual(anchors(footer[0]),['/#legal','/?privacy=policy#legal']);
+ updated=updated.replace(footer[0],'');
  const relatedLinks=updated.match(/<nav class="links" aria-label="함께 읽는 가이드">.*?<\/nav>/);
  if(relatedLinks){
    assert(anchors(relatedLinks[0]).every(href=>readingSlugs.some(slug=>href==='/'+slug+'/')));

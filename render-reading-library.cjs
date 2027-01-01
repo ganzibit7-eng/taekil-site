@@ -37,7 +37,7 @@ const link = (href,label) => {
   if (url.protocol !== 'https:' || (!href.startsWith('#') && !href.startsWith('/') && !href.startsWith('https://'))) throw Error('Unexpected guide URL '+href);
   return '<a href="'+escape(href)+'">'+escape(label)+'</a>';
 };
-const business = fs.readFileSync(path.join(__dirname,'lunar-birthday-guide/index.html'),'utf8').match(/<!-- BUSINESS_INFO_START -->[\s\S]+?<!-- BUSINESS_INFO_END -->/)[0];
+const policyFooter = fs.readFileSync(path.join(__dirname,'lunar-birthday-guide/index.html'),'utf8').match(/<footer class="business-footer"[\s\S]*?<\/footer>/)[0];
 function page({slug, title, description, body, image, kind}) {
   const url = origin + slugPath(slug);
   const schema = {'@context':'https://schema.org','@type':kind,name:title,description,url,inLanguage:'ko',image:origin+'/'+image};
@@ -48,12 +48,12 @@ function page({slug, title, description, body, image, kind}) {
 <link rel="canonical" href="${url}"><meta property="og:type" content="${kind==='Article'?'article':'website'}"><meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="택일소"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/${image}">
-<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/reading-guides.css"><link rel="stylesheet" href="/reading-library.css"><link rel="stylesheet" href="/business-info.css?v=home-only-1">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/reading-guides.css"><link rel="stylesheet" href="/reading-library.css"><link rel="stylesheet" href="/business-info.css?v=policy-links-1">
 <link rel="alternate" type="application/rss+xml" title="택일소 사주·택일 읽는 법" href="/reading-guides.xml">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script></head>
 <body><header class="masthead">${link('/','택일소')}</header><main class="guide">
 <nav class="crumbs" aria-label="현재 위치">${link('/','홈')} ／ ${kind==='Article'?link(slugPath(library),name):name}</nav>
-${body}</main>${business}</body></html>`;
+${body}</main>${policyFooter}</body></html>`;
 }
 function tableMarkup({headers,rows}) {
   const header = headers.map(h=>'<th scope="col">'+escape(h)+'</th>').join('');
