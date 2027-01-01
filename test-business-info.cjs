@@ -10,17 +10,37 @@ test('home footer only presents the service brand and policy links',()=>{
  assert.ok(html.includes('<meta name="format-detection" content="telephone=no">'));
  assert.ok(html.includes("goTo('support')"));
 });
-test('standalone page business details contain valid contacts and use the home visibility stylesheet',()=>{
+const formerBusiness=/테일모라|talemorra|BUSINESS_INFO_START|택일소 사업자 안내|사업자등록번호|첨단연신로|\d{3}-\d{2}-\d{5}/i;
+test('legal notices keep prior rights and a single privacy contact after sales end',()=>{
+ const html=renderHome();
+ assert.doesNotMatch(html,formerBusiness);
+ const terms=html.split('id="terms-detail">')[1].split('</section>')[0];
+ const policy=html.split('id="privacy-detail">')[1].split('</section>')[0];
+ for(const section of [terms,policy]){
+  assert.ok(section.includes('2027년 1월 1일'));
+  assert.ok(section.includes('mailto:contact@taekilso.com'));
+ }
+ assert.ok(terms.includes('신규 판매를 종료'));
+ assert.ok(terms.includes('청약철회·환불 및 과오금'));
+ assert.doesNotMatch(terms,/tel:/);
+ assert.match(policy,/개인정보 보호책임자[^<]+<br>전화 <a href="tel:\d+">/);
+ assert.equal((html.match(/href="tel:/g)||[]).length,1);
+ assert.ok(policy.includes('열람·정정·삭제·처리정지'));
+ assert.ok(policy.includes('5년')&&policy.includes('3년'));
+});
+test('standalone guides link to the current policies without former seller details',()=>{
  const pages=cp.execFileSync('git',['ls-files','*.html'],{encoding:'utf8'}).trim().split('\n');let count=0;
  for(const file of pages){
-  const html=fs.readFileSync(file,'utf8');if(!html.includes('</body>'))continue;
-  const block=html.match(/<!-- BUSINESS_INFO_START -->\s*([\s\S]*?)\s*<!-- BUSINESS_INFO_END -->/)?.[1];assert.ok(block,file);
-  for(const value of ['테일모라','김도윤','804-03-03583','첨단연신로 216, 109동 1501호','<dt>통신판매업</dt><dd>신고 면제</dd>','<dt>호스팅 제공자</dt><dd>Cloudflare, Inc.</dd>'])assert.ok(block.includes(value),file+': '+value);
-  assert.ok(block.includes('tel:01021305797'),file);
-  assert.ok(block.includes('mailto:contact@taekilso.com'),file);
-  assert.ok(!/2004|생년월일|간이과세자|<img/.test(block),file+': unrelated certificate data');
+  const html=fs.readFileSync(file,'utf8');
+  assert.doesNotMatch(html,formerBusiness,file);
+  assert.doesNotMatch(html,/href="tel:|010-?\d{4}-?\d{4}/,file);
+  if(!html.includes('</body>')||file==='eunwol/index.html')continue;
+  const footer=html.match(/<footer class="business-footer"[^>]*>[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(footer,file);
+  assert.deepEqual([...footer.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['/#legal','/?privacy=policy#legal'],file);
+  assert.ok(footer.includes('© 2026 택일소.'),file);
   assert.equal((html.match(/href="\/business-info\.css\?v=[\w-]+"/g)||[]).length,1,file);
-  assert.ok(html.indexOf(block)<html.lastIndexOf('© 2026 TALEMORRA. All rights reserved.'),file+': business details before copyright');count++;
+  count++;
  }
- assert.ok(count>=70);
+ assert.ok(count>=72);
 });
